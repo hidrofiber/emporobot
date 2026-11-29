@@ -10,7 +10,7 @@ Stand: [DATUM DER VERÖFFENTLICHUNG]
 
 Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:
 
-Hidro Youssef [OPTIONAL: „Emporobot“]
+Hidro Youssef<!-- [OPTIONAL: „Emporobot“] -->
 Einzelunternehmer
 [STRASSE UND HAUSNUMMER], [PLZ] Bonn, Deutschland
 E-Mail: [DATENSCHUTZ-E-MAIL]
@@ -25,7 +25,7 @@ Emporobot ist ein weltweiter Online-Marktplatz für neue und gebrauchte Roboter.
 - Wir setzen **keine** Analyse-, Tracking- oder Werbe-Cookies ein.
 - Wir binden **keine** Schriftarten oder Skripte von Drittanbietern wie Google Fonts oder Google reCAPTCHA ein.
 - Klicks auf Partner- und Händlerangebote zählen wir über eine eigene Weiterleitung, ohne Cookies und ohne Partner-Pixel (Abschnitt 12).
-- Unsere Datenbank, die Anmeldung und die Bildspeicherung liegen in einem Rechenzentrum in **Frankfurt am Main** (Phase B).
+- Unsere Datenbank, die Anmeldung und die Bildspeicherung liegen in einem Rechenzentrum in **Frankfurt am Main**.
 
 ## 3. Rechtsgrundlagen
 
@@ -38,7 +38,7 @@ Emporobot ist ein weltweiter Online-Marktplatz für neue und gebrauchte Roboter.
 
 ## 4. Hosting und Infrastruktur
 
-### 4.1 [Phase A] Vorschau über GitHub Pages
+### 4.1 Vorschau über GitHub Pages
 
 Die Vorschau-Website wird über GitHub Pages bereitgestellt. Anbieter: GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA.
 
@@ -46,13 +46,14 @@ Beim Aufruf einer GitHub-Pages-Seite **protokolliert und speichert GitHub die IP
 
 - Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer zuverlässigen, kostenlosen Bereitstellung der Vorschau).
 - Drittlandübermittlung: GitHub kann diese Daten in den USA verarbeiten. GitHub, Inc. ist (über Microsoft) nach dem EU-U.S. Data Privacy Framework zertifiziert (Angemessenheitsbeschluss der EU-Kommission vom 10.07.2023, Art. 45 DSGVO). <!-- *(⚖️ PRÜFEN: Zertifizierungsstatus vor Veröffentlichung auf dataprivacyframework.gov bestätigen.)* -->
-- Cookies von GitHub auf der Vorschau: [ERGEBNIS DER BROWSERPRÜFUNG OHNE GITHUB-LOGIN: keine / Liste]. Unsere Vorschau selbst setzt keine Cookies.
+- Cookies von GitHub auf der Vorschau: [ERGEBNIS DER BROWSERPRÜFUNG]. Unsere Vorschau selbst setzt keine Cookies.
+<!-- keine / Liste, Prüfung ohne GitHub-Login -->
 - Datenschutzhinweise von GitHub: https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement
 <!-- *(⚖️ PRÜFEN: Ob für ein kostenloses, öffentliches Repository ein Auftragsverarbeitungsvertrag mit GitHub zu Pages-Besucherdaten besteht oder GitHub hier als eigener Verantwortlicher darzustellen ist.)* -->
 
 Die Vorschau enthält keine Nutzerkonten und keine Datenbank. Das Wartelisten-Formular der Vorschau speichert und versendet nichts.
 
-### 4.2 [Phase B] Datenbank, Anmeldung und Dateispeicher: Supabase (Frankfurt)
+### 4.2 Datenbank, Anmeldung und Dateispeicher: Supabase (Frankfurt)
 
 Für unsere Datenbank (PostgreSQL), die Anmeldung (Supabase Auth) und den Dateispeicher (Supabase Storage) nutzen wir Supabase. Vertragspartner und Auftragsverarbeiter ist die **Supabase Pte. Ltd.**, 65 Chulia Street #38-02/03, OCBC Centre, Singapur 049513 (Datenschutz-Kontakt: privacy@supabase.io).
 
@@ -63,6 +64,7 @@ Für unsere Datenbank (PostgreSQL), die Anmeldung (Supabase Auth) und den Dateis
 - Liste der Unterauftragsverarbeiter: https://supabase.com/legal/customer-resources/subprocessor-list
 - Datenschutzhinweise von Supabase: https://supabase.com/privacy
 
+<!--
 ### 4.3 [Phase B, Platzhalter] Server für die Web-Anwendung
 
 [NOCH OFFEN – erst einsetzen, wenn der Host für die Server-Teile der Web-Anwendung feststeht.]
@@ -75,7 +77,8 @@ Die Web-Anwendung (Seitenauslieferung, Anmelde-Rückleitung, Bild-Upload, Weiter
 
 ### 4.4 [Phase B, Platzhalter] Weiteres Content Delivery Network
 
-[NOCH OFFEN – nur einsetzen, wenn zusätzlich zum Supabase-Storage-CDN ein eigenes CDN gewählt wird.] Anbieter: [CDN-ANBIETER]. Verarbeitet IP-Adresse und Verbindungsdaten weltweit. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO; Auftragsverarbeitung nach Art. 28 DSGVO; [Drittlandgrundlage]. <!-- *(⚖️ PRÜFEN bei Auswahl.)* -->
+[NOCH OFFEN – nur einsetzen, wenn zusätzlich zum Supabase-Storage-CDN ein eigenes CDN gewählt wird.] Anbieter: [CDN-ANBIETER]. Verarbeitet IP-Adresse und Verbindungsdaten weltweit. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO; Auftragsverarbeitung nach Art. 28 DSGVO; [Drittlandgrundlage]. *(⚖️ PRÜFEN bei Auswahl.)*
+-->
 
 ## 5. Schriftarten
 
@@ -83,9 +86,9 @@ Wir verwenden die Schriftarten „Space Grotesk“ und „IBM Plex Sans“ (SIL 
 
 ## 6. Cookies und Speicherung auf Ihrem Endgerät (§ 25 TDDDG)
 
-**[Phase A]** Die Vorschau setzt keine eigenen Cookies. Die Sprache steht in der Adresse (`/de`, `/en`).
+Die Vorschau setzt keine eigenen Cookies. Die Sprache steht in der Adresse (`/de`, `/en`).
 
-**[Phase B]** Wir setzen nur Cookies ein, die für den von Ihnen ausdrücklich gewünschten Dienst unbedingt erforderlich sind (§ 25 Abs. 2 Nr. 2 TDDDG). Dafür ist keine Einwilligung erforderlich:
+Wir setzen nur Cookies ein, die für den von Ihnen ausdrücklich gewünschten Dienst unbedingt erforderlich sind (§ 25 Abs. 2 Nr. 2 TDDDG). Dafür ist keine Einwilligung erforderlich:
 
 | Name | Zweck | Speicherdauer |
 | --- | --- | --- |
@@ -106,7 +109,7 @@ Sie können sich in die Warteliste eintragen, um über den Start von Emporobot i
 
 **Double-Opt-in:** Nach der Eintragung erhalten Sie eine E-Mail mit einem Bestätigungslink. Erst nach Bestätigung nehmen wir Ihre Adresse aktiv in die Warteliste auf. Unbestätigte Einträge löschen wir nach **30 Tagen**.
 
-**Versand:** Die Bestätigungs-E-Mail versenden wir über unseren eigenen SMTP-Versanddienst [SMTP-ANBIETER mit Anschrift und Serverstandort], der im Auftrag von uns tätig ist (Art. 28 DSGVO). <!-- *(⚖️ PRÜFEN: bei einem Anbieter außerhalb der EU Drittlandgrundlage ergänzen.)* -->
+**Versand:** Die Bestätigungs-E-Mail versenden wir über unseren eigenen SMTP-Versanddienst [SMTP-ANBIETER], der im Auftrag von uns tätig ist (Art. 28 DSGVO). <!-- mit Anschrift und Serverstandort --> <!-- *(⚖️ PRÜFEN: bei einem Anbieter außerhalb der EU Drittlandgrundlage ergänzen.)* -->
 
 **Widerruf:** Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, z. B. über den Abmeldelink in jeder E-Mail oder per E-Mail an [DATENSCHUTZ-E-MAIL]. Die Rechtmäßigkeit der bis dahin erfolgten Verarbeitung bleibt unberührt.
 
@@ -119,8 +122,8 @@ Sie können sich in die Warteliste eintragen, um über den Start von Emporobot i
 Formulare (Warteliste, Registrierung, Kontakt, Meldungen) schützen wir wie folgt:
 
 - **Honeypot:** ein für Menschen unsichtbares Feld, das automatisierte Programme ausfüllen. Solche Einträge verwerfen wir. Es werden dabei keine zusätzlichen Daten erhoben.
-- **Ratenbegrenzung:** Unser Server zählt Anfragen pro IP-Adresse in einem kurzen Zeitfenster und blockiert zu viele Anfragen vorübergehend. Die IP-Adresse wird dafür nur flüchtig verarbeitet und spätestens nach [DAUER, z. B. 24 Stunden] verworfen. Es werden keine Cookies gesetzt.
-- **[OPTIONAL, nur falls aktiviert] Friendly Captcha:** Bei erhöhtem Missbrauch setzen wir Friendly Captcha der Friendly Captcha GmbH, Am Anger 3–5, 82237 Wörthsee, Deutschland, ein. Ihr Browser löst dabei eine Rechenaufgabe; dazu werden IP-Adresse (zur Missbrauchserkennung) und technische Browserdaten an den Anbieter übertragen. Friendly Captcha setzt nach Angaben des Anbieters keine Cookies und kein Tracking ein. Wir nutzen den Server-Standort in der EU (Deutschland). Auftragsverarbeitung nach Art. 28 DSGVO. Datenschutzhinweise: https://friendlycaptcha.com/privacy/gdpr/
+- **Ratenbegrenzung:** Unser Server zählt Anfragen pro IP-Adresse in einem kurzen Zeitfenster und blockiert zu viele Anfragen vorübergehend. Die IP-Adresse wird dafür nur flüchtig verarbeitet und spätestens nach [DAUER] verworfen. <!-- z. B. 24 Stunden --> Es werden keine Cookies gesetzt.
+<!-- [OPTIONAL, nur falls aktiviert] Friendly Captcha: Bei erhöhtem Missbrauch setzen wir Friendly Captcha der Friendly Captcha GmbH, Am Anger 3–5, 82237 Wörthsee, Deutschland, ein. Ihr Browser löst dabei eine Rechenaufgabe; dazu werden IP-Adresse (zur Missbrauchserkennung) und technische Browserdaten an den Anbieter übertragen. Friendly Captcha setzt nach Angaben des Anbieters keine Cookies und kein Tracking ein. Wir nutzen den Server-Standort in der EU (Deutschland). Auftragsverarbeitung nach Art. 28 DSGVO. Datenschutzhinweise: https://friendlycaptcha.com/privacy/gdpr/ -->
 - Google reCAPTCHA setzen wir **nicht** ein.
 
 Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Abwehr von Spam, Missbrauch und Angriffen).
@@ -129,16 +132,16 @@ Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Abweh
 
 Wenn Sie uns per E-Mail oder Kontaktformular kontaktieren, verarbeiten wir Ihre Angaben (Name, E-Mail-Adresse, Inhalt der Nachricht) zur Bearbeitung Ihrer Anfrage. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit die Anfrage mit einem Vertrag zusammenhängt, sonst Art. 6 Abs. 1 lit. f DSGVO. Wir löschen die Daten, wenn die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen. E-Mails werden über [E-MAIL-ANBIETER FÜR POSTFÄCHER] verarbeitet.
 
-## 10. [Phase B] Nutzerkonto und Anmeldung
+## 10. Nutzerkonto und Anmeldung
 
 Für das Einstellen von Inseraten und das Senden von Nachrichten ist ein Nutzerkonto erforderlich. Wir verarbeiten: E-Mail-Adresse, Passwort (nur als sicherer Hash gespeichert; entfällt bei Social Login), Anzeigename, Rolle (Käufer/Verkäufer/beides), Kontotyp (privat/gewerblich), Land und Ort, Sprache, bevorzugte Anzeigewährung, Zeitzone, Maßsystem, Anmeldemethode, Zeitpunkt der Registrierung und der letzten Anmeldung.
 
-Die Anmeldung läuft über **Supabase Auth** (Abschnitt 4.2). E-Mails zur Bestätigung der Adresse und zum Zurücksetzen des Passworts versenden wir über denselben SMTP-Versanddienst wie bei der Warteliste ([SMTP-ANBIETER]). Eine Sitzung bleibt **7 Tage** gültig.
+Die Anmeldung läuft über **Supabase Auth** (Abschnitt 4.2). E-Mails zur Bestätigung der Adresse und zum Zurücksetzen des Passworts versenden wir über denselben SMTP-Versanddienst wie bei der Warteliste ([SMTP-ANBIETER]). <!-- mit Anschrift und Serverstandort --> Eine Sitzung bleibt **7 Tage** gültig.
 
 - Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
 - Speicherdauer: Bis zur Löschung des Kontos. Danach löschen wir die Daten innerhalb von **30 Tagen**, soweit keine gesetzlichen Aufbewahrungspflichten (z. B. § 147 AO, § 257 HGB) oder DSA-Pflichten (Abschnitt 13) entgegenstehen.
 
-## 11. [Phase B] Anmeldung mit Google oder Apple (Social Login)
+## 11. Anmeldung mit Google oder Apple (Social Login)
 
 Sie können sich statt mit E-Mail und Passwort auch mit Ihrem Google- oder Apple-Konto registrieren und anmelden. Das ist freiwillig.
 
@@ -153,12 +156,13 @@ Sie können sich statt mit E-Mail und Passwort auch mit Ihrem Google- oder Apple
 4. **Wir erhalten:** eine eindeutige Kennung Ihres Kontos beim Anbieter, Ihre E-Mail-Adresse und – soweit Sie es freigeben – Ihren Namen; bei Google ggf. die Adresse Ihres Profilbilds. Bei Apple können Sie Ihre E-Mail-Adresse verbergen; dann erhalten wir eine anonyme Weiterleitungsadresse von Apple. Apple übermittelt den Namen nur bei der ersten Anmeldung.
 5. Wir erhalten **kein** Passwort Ihres Google- oder Apple-Kontos und keinen Zugriff auf weitere Daten dort. Wir übermitteln den Anbietern keine Daten über Ihre Aktivitäten auf Emporobot.
 
-[Genaue Felder vor Go-live gegen die gebaute Anbindung abgleichen.]
+<!-- Genaue Felder vor Go-live gegen die gebaute Anbindung abgleichen. -->
 
 - Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der von Ihnen gewählten Anmeldemethode für Ihr Nutzerkonto).
 - Speicherdauer: wie beim Nutzerkonto (Abschnitt 10). Sie können die Verbindung jederzeit in Ihrem Google- bzw. Apple-Konto aufheben; dann ist eine Anmeldung bei uns per E-Mail und Passwort weiter möglich, nachdem Sie ein Passwort gesetzt haben.
 - Drittlandübermittlung durch die Anbieter: Google LLC und Apple Inc. (USA) können Daten in den USA verarbeiten; beide sind nach dem EU-U.S. Data Privacy Framework zertifiziert. <!-- *(⚖️ PRÜFEN: Zertifizierungen bestätigen; Frage einer gemeinsamen Verantwortlichkeit nach Art. 26 DSGVO für die Weiterleitung zum Anbieter bewerten.)* -->
 
+<!--
 ## 12. [Später] Partner- und Händlerangebote
 
 Neben den Inseraten unserer Nutzer zeigen wir künftig Angebote von Partner-Shops (Affiliate-Programme) und von Händlern, die uns ihre Angebote als Datenfeed bereitstellen. Diese Angebote sind als **„Werbung“** bzw. **„Anzeige“** gekennzeichnet. Der Kauf findet ausschließlich auf der Website des jeweiligen Shops bzw. Händlers statt.
@@ -166,7 +170,7 @@ Neben den Inseraten unserer Nutzer zeigen wir künftig Angebote von Partner-Shop
 **Klickzählung über eine eigene Weiterleitung:** Wenn Sie ein solches Angebot anklicken, führt der Link zunächst über eine Weiterleitungsadresse auf unserem eigenen Server und von dort zum Shop. Dabei speichern wir: Angebot, Partner bzw. Händler, Zeitpunkt, Seite, von der Sie kamen, und [KEINE IP-ADRESSE / EINE GEKÜRZTE IP-ADRESSE (letztes Oktett entfernt)]. Wir setzen dabei **keine Cookies** und lesen keine Informationen von Ihrem Endgerät aus. An den Shop übergeben wir lediglich eine nicht personenbezogene Klick- bzw. Kampagnenkennung, damit eine etwaige Provision uns zugeordnet werden kann.
 
 - Zweck: Abrechnung von Provisionen, Erkennung von Klickbetrug, Statistik über die Nutzung der Angebote.
-- Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Finanzierung der Plattform und an korrekter Abrechnung). § 25 TDDDG ist nicht betroffen, weil nichts auf Ihrem Endgerät gespeichert oder ausgelesen wird. <!-- *(⚖️ PRÜFEN)* -->
+- Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Finanzierung der Plattform und an korrekter Abrechnung). § 25 TDDDG ist nicht betroffen, weil nichts auf Ihrem Endgerät gespeichert oder ausgelesen wird. *(⚖️ PRÜFEN)*
 - Speicherdauer: [FRIST KLICKDATEN, z. B. 13 Monate]; danach nur noch zusammengefasste Zahlen ohne Personenbezug.
 
 **Nach der Weiterleitung:** Auf der Website des Shops bzw. Händlers und ggf. des Affiliate-Netzwerks gelten deren Datenschutzbestimmungen. Diese Anbieter können dort eigene Cookies setzen, um Ihren Kauf unserer Weiterleitung zuzuordnen; dafür sind sie selbst verantwortlich. Partner: [LISTE DER AFFILIATE-NETZWERKE / PARTNER-SHOPS mit Anschrift].
@@ -174,8 +178,9 @@ Neben den Inseraten unserer Nutzer zeigen wir künftig Angebote von Partner-Shop
 **Keine Partner-Pixel ohne Einwilligung:** Tracking-Pixel oder Skripte von Partnern oder Netzwerken binden wir auf Emporobot **nicht** ein. Sollten wir dies künftig tun wollen, geschieht das nur nach Ihrer vorherigen Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG), die Sie jederzeit widerrufen können.
 
 **Händler-Feeds:** Von Händlern, die Angebote per Feed liefern, verarbeiten wir die Firmen- und Kontaktdaten der Ansprechpartner sowie die Angebotsdaten zur Vertragsdurchführung (Art. 6 Abs. 1 lit. b DSGVO) und zur Erfüllung von Pflichten aus dem Digital Services Act (Art. 6 Abs. 1 lit. c DSGVO, Abschnitt 13).
+-->
 
-## 13. [Phase B] Pflichten nach dem Digital Services Act und Verifizierung gewerblicher Verkäufer
+## 13. Pflichten nach dem Digital Services Act und Verifizierung gewerblicher Verkäufer
 
 **Nachverfolgbarkeit gewerblicher Verkäufer (Art. 30 DSA):** Von Unternehmern, die über Emporobot an Verbraucher in der EU verkaufen, erheben wir Name, Anschrift, Telefonnummer, E-Mail-Adresse, eine Kopie eines Ausweisdokuments oder eines anderen Identitätsnachweises, Zahlungskontodaten, ggf. Handelsregister und -nummer sowie eine Selbstbescheinigung, nur Produkte anzubieten, die dem EU-Recht entsprechen. Wir prüfen diese Angaben in zumutbarem Umfang, auch anhand frei zugänglicher amtlicher Datenbanken. Rechtsgrundlage: Art. 6 Abs. 1 lit. c DSGVO i. V. m. Art. 30 DSA; soweit wir dies als Kleinunternehmen freiwillig tun (Art. 29 DSA), Art. 6 Abs. 1 lit. f DSGVO (sicherer, vertrauenswürdiger Marktplatz). Speicherdauer: für die Dauer der Vertragsbeziehung und sechs Monate danach (Art. 30 Abs. 5 DSA), Ausweiskopien nur so lange wie für die Prüfung erforderlich. <!-- *(⚖️ PRÜFEN: Umfang der Ausweisprüfung, Schwärzung, ob ein externer Identifizierungsdienst eingesetzt wird.)* -->
 
@@ -183,9 +188,9 @@ Neben den Inseraten unserer Nutzer zeigen wir künftig Angebote von Partner-Shop
 
 **Behördenanfragen:** Auf Anordnung von Behörden oder Gerichten geben wir Daten heraus, soweit wir dazu gesetzlich verpflichtet sind (Art. 6 Abs. 1 lit. c DSGVO, Art. 9 und 10 DSA).
 
-**Steuerliche Meldepflichten:** <!-- [⚖️ PRÜFEN: Ob Emporobot als Plattformbetreiber im Sinne des Plattformen-Steuertransparenzgesetzes (PStTG, DAC7) Verkäuferdaten an das Bundeszentralamt für Steuern melden muss – spätestens in der Zahlungsphase mit Provision wahrscheinlich. Falls ja: Abschnitt mit Datenkategorien, Rechtsgrundlage Art. 6 Abs. 1 lit. c DSGVO i. V. m. PStTG und Aufbewahrung 10 Jahre ergänzen.] -->
+<!-- **Steuerliche Meldepflichten:** [⚖️ PRÜFEN: Ob Emporobot als Plattformbetreiber im Sinne des Plattformen-Steuertransparenzgesetzes (PStTG, DAC7) Verkäuferdaten an das Bundeszentralamt für Steuern melden muss – spätestens in der Zahlungsphase mit Provision wahrscheinlich. Falls ja: Abschnitt mit Datenkategorien, Rechtsgrundlage Art. 6 Abs. 1 lit. c DSGVO i. V. m. PStTG und Aufbewahrung 10 Jahre ergänzen.] -->
 
-## 14. [Phase B] Inserate, Nachrichten und Vermittlung
+## 14. Inserate, Nachrichten und Vermittlung
 
 **Inserate:** Inhalte Ihrer Inserate (Titel, Beschreibung, Fotos, Zustandsstufe und Selbstauskunft wie Betriebsstunden, Baujahr, Firmware, Mängel, Akkuzustand, Preis und Währung, Standort auf Ortsebene, Versandoptionen) sowie Ihr Anzeigename und – bei gewerblichen Verkäufern – die Pflichtangaben zur Anbieterkennzeichnung sind **öffentlich weltweit sichtbar**. Ihre genaue Adresse zeigen wir nicht an, es sei denn, Sie sind gewerblicher Verkäufer und gesetzlich zur Angabe verpflichtet.
 
@@ -202,6 +207,7 @@ Neben den Inseraten unserer Nutzer zeigen wir künftig Angebote von Partner-Shop
 - Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO; für Sicherheits- und Missbrauchsprüfungen Art. 6 Abs. 1 lit. f DSGVO.
 - Speicherdauer: Inserate bis zur Löschung durch Sie bzw. **12 Monate** nach Ablauf oder Verkauf; Nachrichten bis zur Löschung des Kontos bzw. **24 Monate** nach dem letzten Austausch.
 
+<!--
 ## 15. [Später, optional] Partner-Inspektion
 
 Wenn Sie als Verkäufer eine Inspektion durch einen Partner-Prüfer beauftragen, übermitteln wir die nötigen Angaben (Name, Kontaktdaten, Inserat, Standort des Geräts) an den von Ihnen gewählten Prüfer: [PARTNER-PRÜFER mit Anschrift]. Der Prüfer ist für seine Verarbeitung selbst verantwortlich. Der Prüfbericht wird mit Ihrem Inserat veröffentlicht, wenn Sie das wünschen. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
@@ -210,13 +216,14 @@ Wenn Sie als Verkäufer eine Inspektion durch einen Partner-Prüfer beauftragen,
 
 [Abschnitt erst einsetzen, wenn die Zahlungsphase aktiviert wird.]
 
-Zahlungen über Emporobot wickelt [Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Irland („Stripe“)] ab. Emporobot nimmt selbst keine Zahlungen entgegen. Stripe verarbeitet Zahlungsdaten sowie bei Verkäufern Identifizierungsdaten zur Erfüllung geldwäscherechtlicher Pflichten (KYC) in eigener Verantwortung. Wir erhalten nur Zahlungsstatus, Beträge und Referenzen. Stripe kann Daten auch in den USA verarbeiten. Datenschutzerklärung: https://stripe.com/de/privacy. Rechtsgrundlage: Art. 6 Abs. 1 lit. b und c DSGVO. Aufbewahrung von Buchungsbelegen: bis zu 8 bzw. 10 Jahre (§ 147 AO, § 257 HGB). <!-- *(⚖️ PRÜFEN: Rollenverteilung Stripe/Emporobot bei Connect, gemeinsame Verantwortlichkeit?)* -->
+Zahlungen über Emporobot wickelt [Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Irland („Stripe“)] ab. Emporobot nimmt selbst keine Zahlungen entgegen. Stripe verarbeitet Zahlungsdaten sowie bei Verkäufern Identifizierungsdaten zur Erfüllung geldwäscherechtlicher Pflichten (KYC) in eigener Verantwortung. Wir erhalten nur Zahlungsstatus, Beträge und Referenzen. Stripe kann Daten auch in den USA verarbeiten. Datenschutzerklärung: https://stripe.com/de/privacy. Rechtsgrundlage: Art. 6 Abs. 1 lit. b und c DSGVO. Aufbewahrung von Buchungsbelegen: bis zu 8 bzw. 10 Jahre (§ 147 AO, § 257 HGB). *(⚖️ PRÜFEN: Rollenverteilung Stripe/Emporobot bei Connect, gemeinsame Verantwortlichkeit?)*
+-->
 
 ## 17. Empfänger und Drittlandübermittlung
 
 Empfänger Ihrer Daten sind nur die genannten Dienstleister (Auftragsverarbeiter), andere Nutzer im beschriebenen Umfang sowie Behörden, soweit gesetzlich vorgeschrieben. Wir verkaufen keine personenbezogenen Daten.
 
-Eine Übermittlung in Länder außerhalb des EWR erfolgt nur, wenn ein Angemessenheitsbeschluss (z. B. EU-U.S. Data Privacy Framework für zertifizierte Unternehmen) oder geeignete Garantien (EU-Standardvertragsklauseln, Art. 46 DSGVO) vorliegen. Das betrifft insbesondere: GitHub (USA, Phase A), Supabase Pte. Ltd. (Singapur) mit ihren Unterauftragsverarbeitern in den USA (Standardvertragsklauseln, Abschnitt 4.2) sowie Google und Apple beim Social Login.
+Eine Übermittlung in Länder außerhalb des EWR erfolgt nur, wenn ein Angemessenheitsbeschluss (z. B. EU-U.S. Data Privacy Framework für zertifizierte Unternehmen) oder geeignete Garantien (EU-Standardvertragsklauseln, Art. 46 DSGVO) vorliegen. Das betrifft insbesondere: GitHub (USA), Supabase Pte. Ltd. (Singapur) mit ihren Unterauftragsverarbeitern in den USA (Standardvertragsklauseln, Abschnitt 4.2) sowie Google und Apple beim Social Login.
 
 Da Emporobot ein weltweiter Marktplatz ist, sind öffentliche Inserate weltweit abrufbar, und Nachrichten können an Nutzer in Drittländern gehen; dies geschieht auf Ihre Veranlassung zur Vertragserfüllung (Art. 49 Abs. 1 lit. b DSGVO). <!-- *(⚖️ PRÜFEN.)* -->
 
@@ -227,16 +234,16 @@ Da Emporobot ein weltweiter Marktplatz ist, sind öffentliche Inserate weltweit 
 | Unbestätigte Warteliste-Einträge | 30 Tage |
 | Bestätigte Warteliste | bis Widerruf oder 12 Monate nach Marktplatz-Start |
 | Einwilligungsnachweis Warteliste | 3 Jahre nach Ende der Verarbeitung |
-| Ratenbegrenzung (IP-Zähler) | [DAUER, z. B. 24 Stunden] |
+| Ratenbegrenzung (IP-Zähler) | [DAUER] |
 | Server-Logs der Web-Anwendung | 14 Tage |
 | GitHub-Pages-Protokolle | durch GitHub festgelegt |
-| Datensicherungen bei Supabase | [7 Tage (Supabase Pro) / ggf. eigene längere Frist] |
+| Datensicherungen bei Supabase | [SPEICHERDAUER DATENSICHERUNGEN] |
 | Nutzerkonto nach Löschung | 30 Tage, vorbehaltlich gesetzlicher bzw. DSA-Pflichten |
 | Angaben gewerblicher Verkäufer (Art. 30 DSA) | Vertragsdauer plus 6 Monate |
 | Inserate | bis Löschung bzw. 12 Monate nach Ablauf oder Verkauf |
 | Nachrichten | bis Kontolöschung bzw. 24 Monate nach letztem Austausch |
 | Klickdaten Partner-/Händlerangebote | [FRIST KLICKDATEN] |
-| Buchungsbelege (erst Zahlungs-/Provisionsphase) | 6 Jahre (§ 257 HGB) bzw. 8/10 Jahre (§ 147 AO) |
+<!-- | Buchungsbelege (erst Zahlungs-/Provisionsphase) | 6 Jahre (§ 257 HGB) bzw. 8/10 Jahre (§ 147 AO) | -->
 
 Danach löschen wir die Daten oder schränken ihre Verarbeitung ein, wenn gesetzliche Aufbewahrungspflichten entgegenstehen.
 
@@ -269,9 +276,11 @@ Wir treffen keine ausschließlich automatisierten Entscheidungen einschließlich
 
 Wir verwenden TLS-Verschlüsselung (HTTPS), speichern Passwörter nur als Hash, schützen die Datenbank durch Zugriffsregeln auf Zeilenebene, trennen Test- und Produktionsdaten, entfernen Metadaten aus Fotos und lassen Datensicherungen verschlüsselt erstellen (Art. 32 DSGVO).
 
+<!--
 ## 23. Nutzer außerhalb der EU
 
-<!-- [⚖️ PRÜFEN: Da Emporobot weltweit ab dem ersten Tag angeboten wird, können zusätzliche Datenschutzgesetze gelten, z. B. UK GDPR (ggf. Vertreter nach Art. 27 UK GDPR), Schweizer DSG, kalifornisches CCPA/CPRA oder brasilianisches LGPD. Ergänzende Länderhinweise vor einem gezielten Marketing in diesen Märkten aufnehmen.] -->
+[⚖️ PRÜFEN: Da Emporobot weltweit ab dem ersten Tag angeboten wird, können zusätzliche Datenschutzgesetze gelten, z. B. UK GDPR (ggf. Vertreter nach Art. 27 UK GDPR), Schweizer DSG, kalifornisches CCPA/CPRA oder brasilianisches LGPD. Ergänzende Länderhinweise vor einem gezielten Marketing in diesen Märkten aufnehmen.]
+-->
 
 ## 24. Änderungen
 

@@ -10,7 +10,7 @@ Last updated: [DATE] · Version [X.Y]
 
 1.1 These Terms of Use govern the use of the online marketplace "Emporobot" at emporobot.com, including all subdomains and apps (together the "Platform").
 
-1.2 The operator and contracting party for use of the Platform is **Hidro Youssef**, sole proprietor, [OPTIONAL: trading as "Emporobot"], [STREET AND NUMBER], [POSTCODE] Bonn, Germany, email: [EMAIL ADDRESS], phone: [PHONE NUMBER] ("Emporobot", "we").
+1.2 The operator and contracting party for use of the Platform is **Hidro Youssef**, sole proprietor, <!-- [OPTIONAL: trading as "Emporobot"] --> [STREET AND NUMBER], [POSTCODE] Bonn, Germany, email: [EMAIL ADDRESS], phone: [PHONE NUMBER] ("Emporobot", "we").
 
 1.3 The Platform is aimed at consumers and traders worldwide. A consumer is any natural person acting for purposes predominantly outside their trade, business or profession (Section 13 German Civil Code, BGB). A trader is anyone acting in the exercise of their trade, business or profession (Section 14 BGB).
 
@@ -102,7 +102,7 @@ Last updated: [DATE] · Version [X.Y]
 
 8.2 **Safety tips:** For high-value devices we recommend inspecting the device before payment or using an independent escrow service or partner inspection, not paying in advance via money transfer or gift card services, and keeping communication on the Platform. Emporobot never asks users by email or message to pay Emporobot.
 
-8.3 **Later phase – payment via a payment service provider:** Emporobot may in future offer a payment function via an appointed payment service provider (e.g. Stripe Connect), under which the purchase price is held by the payment service provider until handover is confirmed and only then paid out to the seller. Funds are then held by the payment service provider, not by Emporobot. The payment service provider's terms, including identity verification (KYC) of sellers, apply additionally. We will announce its introduction at least 15 days in advance under Section 22.
+<!-- 8.3 **Later phase – payment via a payment service provider:** Emporobot may in future offer a payment function via an appointed payment service provider (e.g. Stripe Connect), under which the purchase price is held by the payment service provider until handover is confirmed and only then paid out to the seller. Funds are then held by the payment service provider, not by Emporobot. The payment service provider's terms, including identity verification (KYC) of sellers, apply additionally. We will announce its introduction at least 15 days in advance under Section 22. -->
 
 ## 9. Fees
 
@@ -154,16 +154,16 @@ Prohibited in particular are:
 
 13.2 Other users' contact details may only be used to complete the respective transaction.
 
-13.3 Reviews [if introduced] must be based on an actual transaction and must not be bought or faked.
+<!-- 13.3 Reviews [if introduced] must be based on an actual transaction and must not be bought or faked. -->
 
 ## 14. Ranking and transparency
 
 14.1 Search results and lists are sorted by the following **main parameters** (Art. 5 P2B Regulation, Section 5b(2) UWG, Art. 246d EGBGB, Art. 27 DSA):
-- **Default sort "Relevance":** match of the listing with the search term and selected filters (title, manufacturer, model, category, description), then recency (publication or update date). [OPTIONAL: listing completeness and existence of a partner inspection report as secondary factors – include only if implemented.]
-- **User-selectable sorting:** newest first, price ascending/descending (based on converted approximations), distance [if available].
+- **Default sort "Relevance":** match of the listing with the search term and selected filters (title, manufacturer, model, category, description), then recency (publication or update date). <!-- [OPTIONAL: listing completeness and existence of a partner inspection report as secondary factors – include only if implemented.] -->
+- **User-selectable sorting:** newest first, price ascending/descending (based on converted approximations). <!-- distance [if available] -->
 - Filters (e.g. condition grade, country, price, operating hours, year of manufacture) narrow results but do not weight them.
 
-14.2 Emporobot currently accepts **no payment for better placement** of user listings and offers no goods of its own. Partner and merchant offers (Section 14a), for which Emporobot may receive a commission or remuneration, are labelled "Advertisement" ("Werbung"/"Anzeige"), can be separated from user listings by a filter, and are [sorted by the same relevance criteria as user listings / displayed in separate, labelled areas]. The amount of any commission does [not] affect the order. Should paid promotions be introduced, they will also be labelled and this description updated beforehand. <!-- *(⚖️ REVIEW: Section 5b(2) and 5a(4) UWG, Art. 5 P2B Regulation, no. 11a Annex UWG – disclosure of whether and how remuneration affects ranking.)* -->
+14.2 Emporobot currently accepts **no payment for better placement** of user listings and offers no goods of its own. Partner and merchant offers (Section 14a), for which Emporobot may receive a commission or remuneration, are labelled "Advertisement" ("Werbung"/"Anzeige"), can be separated from user listings by a filter, and are shown [PARTNER OFFER ORDER]. The amount of any commission affects the order [COMMISSION EFFECT]. <!-- previously: sorted by the same relevance criteria as user listings / displayed in separate, labelled areas; order [not] --> Should paid promotions be introduced, they will also be labelled and this description updated beforehand. <!-- *(⚖️ REVIEW: Section 5b(2) and 5a(4) UWG, Art. 5 P2B Regulation, no. 11a Annex UWG – disclosure of whether and how remuneration affects ranking.)* -->
 
 14.3 We currently use no personalised recommendations based on profiling.
 
@@ -235,7 +235,7 @@ Information on the processing of personal data is provided in our [Privacy Polic
 
 ## 21. Access to data (business sellers, Art. 9 P2B Regulation)
 
-Business sellers can view [and export] the listing data they provide and the deal and message data generated for their listings in their account. Emporobot accesses this data only to operate the Platform, combat abuse, comply with legal obligations and, in aggregated anonymised form, to improve the service. It is not passed to third parties for their own purposes.
+Business sellers can view the listing data they provide <!-- [and export] --> and the deal and message data generated for their listings in their account. Emporobot accesses this data only to operate the Platform, combat abuse, comply with legal obligations and, in aggregated anonymised form, to improve the service. It is not passed to third parties for their own purposes.
 
 ## 22. Changes to these terms
 

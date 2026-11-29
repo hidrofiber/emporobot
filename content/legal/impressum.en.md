@@ -8,7 +8,7 @@
 ## Information pursuant to Section 5 German Digital Services Act (DDG)
 
 **Hidro Youssef**
-[OPTIONAL: trading name "Emporobot" – only as an addition to the full name, e.g. "Emporobot – owner Hidro Youssef"]
+<!-- [OPTIONAL: trading name "Emporobot" – only as an addition to the full name, e.g. "Emporobot – owner Hidro Youssef"] -->
 Sole proprietor (Einzelunternehmer)
 
 [STREET AND NUMBER]<br>
@@ -17,16 +17,20 @@ Germany
 
 ## Contact
 
-Email: [EMAIL ADDRESS]
+Email: [EMAIL ADDRESS]<br>
 Phone: [PHONE NUMBER]
 
 ## VAT
 
+[VAT INFORMATION]
+
+<!--
 *Choose the applicable option:*
 
 - **Option A:** VAT identification number pursuant to Section 27a German VAT Act: [VAT ID DE…]
 - **Option B:** Business identification number pursuant to Section 139c German Fiscal Code: [W-IdNr., if issued]
 - **Small business (if applicable):** No VAT is charged pursuant to Section 19 German VAT Act (small business scheme).
+-->
 
 ## Register
 
@@ -59,6 +63,6 @@ Emporobot is an online marketplace. Purchase contracts for the robots offered ar
 
 Our pages may contain links to third-party websites whose content we do not control. The respective provider is always responsible for such content. We will remove such links promptly upon becoming aware of any infringement.
 
-## Preview notice (Phase A, GitHub Pages only)
+## Preview notice
 
 This site is a preview of Emporobot and not yet the live marketplace. Listings and purchases are not yet possible.

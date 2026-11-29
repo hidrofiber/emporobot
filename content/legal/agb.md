@@ -10,7 +10,7 @@ Stand: [DATUM] · Version [X.Y]
 
 1.1 Diese Nutzungsbedingungen regeln die Nutzung des Online-Marktplatzes „Emporobot“ unter emporobot.com einschließlich aller Subdomains und Apps (zusammen „Plattform“).
 
-1.2 Betreiber und Vertragspartner für die Nutzung der Plattform ist **Hidro Youssef**, Einzelunternehmer, [OPTIONAL: handelnd unter der Geschäftsbezeichnung „Emporobot“], [STRASSE UND HAUSNUMMER], [PLZ] Bonn, Deutschland, E-Mail: [E-MAIL-ADRESSE], Telefon: [TELEFONNUMMER] („Emporobot“, „wir“).
+1.2 Betreiber und Vertragspartner für die Nutzung der Plattform ist **Hidro Youssef**, Einzelunternehmer, <!-- [OPTIONAL: handelnd unter der Geschäftsbezeichnung „Emporobot“] --> [STRASSE UND HAUSNUMMER], [PLZ] Bonn, Deutschland, E-Mail: [E-MAIL-ADRESSE], Telefon: [TELEFONNUMMER] („Emporobot“, „wir“).
 
 1.3 Die Plattform richtet sich an Verbraucher und Unternehmer weltweit. Verbraucher ist jede natürliche Person, die ein Rechtsgeschäft zu Zwecken abschließt, die überwiegend weder ihrer gewerblichen noch ihrer selbständigen beruflichen Tätigkeit zugerechnet werden können (§ 13 BGB). Unternehmer ist, wer in Ausübung seiner gewerblichen oder selbständigen beruflichen Tätigkeit handelt (§ 14 BGB).
 
@@ -102,7 +102,7 @@ Stand: [DATUM] · Version [X.Y]
 
 8.2 **Sicherheitshinweise:** Wir empfehlen, bei hochwertigen Geräten das Gerät vor Zahlung zu besichtigen oder einen unabhängigen Treuhanddienst bzw. eine Partner-Inspektion zu nutzen, keine Vorauszahlung per Bargeldtransfer- oder Geschenkkartendienst zu leisten und Kommunikation auf der Plattform zu führen. Emporobot fordert Nutzer niemals per E-Mail oder Nachricht zur Zahlung an Emporobot auf.
 
-8.3 **Spätere Phase – Zahlung über Zahlungsdienstleister:** Emporobot kann künftig eine Zahlungsfunktion über einen beauftragten Zahlungsdienstleister (z. B. Stripe Connect) anbieten, bei der der Kaufpreis bis zur Bestätigung der Übergabe beim Zahlungsdienstleister zurückgehalten und erst dann an den Verkäufer ausgezahlt wird. Die Gelder liegen dann beim Zahlungsdienstleister, nicht bei Emporobot. Für die Nutzung gelten zusätzlich die Bedingungen des Zahlungsdienstleisters, einschließlich dessen Identitätsprüfung (KYC) bei Verkäufern. Wir informieren über die Einführung mindestens 15 Tage vorher nach Abschnitt 22. <!-- *(⚖️ PRÜFEN vor Aktivierung: Erlaubnispflicht nach ZAG ausgeschlossen? Handelsvertreterausnahme, Einordnung als „Treuhand“-Begriff, Streitfallregeln.)* -->
+<!-- 8.3 **Spätere Phase – Zahlung über Zahlungsdienstleister:** Emporobot kann künftig eine Zahlungsfunktion über einen beauftragten Zahlungsdienstleister (z. B. Stripe Connect) anbieten, bei der der Kaufpreis bis zur Bestätigung der Übergabe beim Zahlungsdienstleister zurückgehalten und erst dann an den Verkäufer ausgezahlt wird. Die Gelder liegen dann beim Zahlungsdienstleister, nicht bei Emporobot. Für die Nutzung gelten zusätzlich die Bedingungen des Zahlungsdienstleisters, einschließlich dessen Identitätsprüfung (KYC) bei Verkäufern. Wir informieren über die Einführung mindestens 15 Tage vorher nach Abschnitt 22. *(⚖️ PRÜFEN vor Aktivierung: Erlaubnispflicht nach ZAG ausgeschlossen? Handelsvertreterausnahme, Einordnung als „Treuhand“-Begriff, Streitfallregeln.)* -->
 
 ## 9. Entgelte
 
@@ -155,16 +155,16 @@ Verboten sind insbesondere:
 
 13.2 Kontaktdaten anderer Nutzer dürfen nur zur Abwicklung des jeweiligen Geschäfts verwendet werden.
 
-13.3 Bewertungen [falls eingeführt] müssen auf einem tatsächlichen Geschäftsvorgang beruhen und dürfen nicht gekauft oder gefälscht werden (§ 5b Abs. 3 UWG).
+<!-- 13.3 Bewertungen [falls eingeführt] müssen auf einem tatsächlichen Geschäftsvorgang beruhen und dürfen nicht gekauft oder gefälscht werden (§ 5b Abs. 3 UWG). -->
 
 ## 14. Ranking und Transparenz
 
 14.1 Suchergebnisse und Listen werden nach folgenden **Hauptparametern** sortiert (Art. 5 P2B-VO, § 5b Abs. 2 UWG, Art. 246d § 1 Nr. 2 EGBGB, Art. 27 DSA):
-- **Standardsortierung „Relevanz“:** Übereinstimmung des Inserats mit Suchbegriff und gewählten Filtern (Titel, Hersteller, Modell, Kategorie, Beschreibung), danach Aktualität des Inserats (Veröffentlichungs- oder Aktualisierungsdatum). [OPTIONAL: Vollständigkeit des Inserats und Vorliegen eines Partner-Prüfberichts als nachrangige Faktoren – nur aufnehmen, wenn so umgesetzt.]
-- **Vom Nutzer wählbare Sortierungen:** Neueste zuerst, Preis aufsteigend/absteigend (auf Basis der umgerechneten Näherungswerte), Entfernung [falls vorhanden].
+- **Standardsortierung „Relevanz“:** Übereinstimmung des Inserats mit Suchbegriff und gewählten Filtern (Titel, Hersteller, Modell, Kategorie, Beschreibung), danach Aktualität des Inserats (Veröffentlichungs- oder Aktualisierungsdatum). <!-- [OPTIONAL: Vollständigkeit des Inserats und Vorliegen eines Partner-Prüfberichts als nachrangige Faktoren – nur aufnehmen, wenn so umgesetzt.] -->
+- **Vom Nutzer wählbare Sortierungen:** Neueste zuerst, Preis aufsteigend/absteigend (auf Basis der umgerechneten Näherungswerte). <!-- Entfernung [falls vorhanden] -->
 - Die Filter (z. B. Zustandsstufe, Land, Preis, Betriebsstunden, Baujahr) begrenzen die Ergebnisse, gewichten sie aber nicht.
 
-14.2 Derzeit nimmt Emporobot **keine Zahlungen für eine bessere Platzierung** von Nutzer-Inseraten entgegen und bietet keine eigenen Waren an. Partner- und Händlerangebote (Abschnitt 14a), für die Emporobot eine Provision oder Vergütung erhalten kann, sind als „Werbung“ bzw. „Anzeige“ gekennzeichnet, lassen sich über einen Filter von Nutzer-Inseraten trennen und werden [nach denselben Relevanzkriterien wie Nutzer-Inserate sortiert / in eigenen, gekennzeichneten Bereichen angezeigt]. Die Höhe einer Provision beeinflusst die Reihenfolge [nicht]. Sollten künftig bezahlte Hervorhebungen eingeführt werden, werden sie ebenfalls gekennzeichnet und diese Beschreibung wird vorher angepasst. <!-- *(⚖️ PRÜFEN: § 5b Abs. 2 und § 5a Abs. 4 UWG, Art. 5 P2B-VO, Nr. 11a Anhang UWG – Darstellung, ob und wie Vergütungen das Ranking beeinflussen.)* -->
+14.2 Derzeit nimmt Emporobot **keine Zahlungen für eine bessere Platzierung** von Nutzer-Inseraten entgegen und bietet keine eigenen Waren an. Partner- und Händlerangebote (Abschnitt 14a), für die Emporobot eine Provision oder Vergütung erhalten kann, sind als „Werbung“ bzw. „Anzeige“ gekennzeichnet, lassen sich über einen Filter von Nutzer-Inseraten trennen und werden [SORTIERUNG DER PARTNERANGEBOTE] angezeigt. Die Höhe einer Provision beeinflusst die Reihenfolge [EINFLUSS DER PROVISION]. <!-- vorher: nach denselben Relevanzkriterien wie Nutzer-Inserate sortiert / in eigenen, gekennzeichneten Bereichen angezeigt; Reihenfolge [nicht] --> Sollten künftig bezahlte Hervorhebungen eingeführt werden, werden sie ebenfalls gekennzeichnet und diese Beschreibung wird vorher angepasst. <!-- *(⚖️ PRÜFEN: § 5b Abs. 2 und § 5a Abs. 4 UWG, Art. 5 P2B-VO, Nr. 11a Anhang UWG – Darstellung, ob und wie Vergütungen das Ranking beeinflussen.)* -->
 
 14.3 Personalisierte Empfehlungen auf Basis von Profiling setzen wir derzeit nicht ein.
 
@@ -236,7 +236,7 @@ Informationen zur Verarbeitung personenbezogener Daten enthält unsere [Datensch
 
 ## 21. Zugang zu Daten (für gewerbliche Verkäufer, Art. 9 P2B-VO)
 
-Gewerbliche Verkäufer können die von ihnen bereitgestellten Inseratsdaten und die zu ihren Inseraten erzeugten Vorgangs- und Nachrichtendaten in ihrem Konto einsehen [und exportieren]. Emporobot greift auf diese Daten nur zum Betrieb der Plattform, zur Missbrauchsbekämpfung, zur Erfüllung gesetzlicher Pflichten und in aggregierter, anonymisierter Form zur Verbesserung des Dienstes zu. Eine Weitergabe an Dritte zu deren eigenen Zwecken erfolgt nicht.
+Gewerbliche Verkäufer können die von ihnen bereitgestellten Inseratsdaten und die zu ihren Inseraten erzeugten Vorgangs- und Nachrichtendaten in ihrem Konto einsehen. <!-- [und exportieren] --> Emporobot greift auf diese Daten nur zum Betrieb der Plattform, zur Missbrauchsbekämpfung, zur Erfüllung gesetzlicher Pflichten und in aggregierter, anonymisierter Form zur Verbesserung des Dienstes zu. Eine Weitergabe an Dritte zu deren eigenen Zwecken erfolgt nicht.
 
 ## 22. Änderungen dieser Bedingungen
 

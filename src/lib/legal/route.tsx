@@ -62,12 +62,13 @@ export function createLegalPage(slug: LegalSlug) {
     const t = await getTranslations({ locale, namespace: "legal" });
 
     return (
-      <main id="inhalt" className="py-16 pb-24">
-        <div className="wrap">
+      <main id="inhalt" className="min-w-0 max-w-full py-16 pb-24">
+        <div className="wrap min-w-0">
           <LegalArticle
             markdown={readLegalMarkdown(locale, slug)}
             draftNotice={DRAFT_NOTICE[locale]}
             renderLink={renderLink}
+            locale={locale}
           />
           <p className="mt-10">
             <Link href="/" className={linkClass}>

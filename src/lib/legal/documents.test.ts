@@ -13,6 +13,7 @@ function renderPage(locale: Locale, slug: (typeof LEGAL_SLUGS)[number]) {
     createElement(LegalArticle, {
       markdown,
       draftNotice: DRAFT_NOTICE[locale],
+      locale,
       renderLink: (href: string, children: ReactNode) => createElement("a", { href }, children),
     }),
   );
@@ -95,6 +96,12 @@ test("privacy and terms use the v2 drafts", () => {
   expect(dePrivacy).toContain("7 Tage");
   expect(dePrivacy).toContain("Partner");
   expect(dePrivacy).toContain('<mark class="legal-mark">[PROJEKT-REF]</mark>');
+  expect(dePrivacy).toContain('tabindex="0"');
+  expect(dePrivacy).toContain('role="region"');
+  expect(dePrivacy).toContain('aria-label="Tabelle, seitwärts scrollbar"');
+  expect(dePrivacy).toContain("Seitwärts scrollen");
+  expect(enPrivacy).toContain('aria-label="Table, scroll sideways"');
+  expect(enPrivacy).toContain("Scroll sideways");
 
   expect(readLegalMarkdown("en", "datenschutz")).toContain("Draft v2");
   expect(enPrivacy).not.toContain("Draft v2");

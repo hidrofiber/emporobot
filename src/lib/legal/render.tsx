@@ -1,4 +1,5 @@
 import { cloneElement, isValidElement, type ReactNode } from "react";
+import type { Locale } from "@/i18n/routing";
 
 export type LegalLink = (href: string, children: ReactNode) => ReactNode;
 
@@ -19,6 +20,11 @@ type Block =
   | { type: "table"; headers: Inline[][]; rows: Inline[][][] };
 
 const MARK = "legal-mark";
+
+const TABLE_SCROLL: Record<Locale, { label: string; hint: string }> = {
+  de: { label: "Tabelle, seitwärts scrollbar", hint: "Seitwärts scrollen" },
+  en: { label: "Table, scroll sideways", hint: "Scroll sideways" },
+};
 
 export function normalizeLegalHref(href: string) {
   if (href === "/en/privacy" || href === "/privacy" || href === "/de/datenschutz" || href === "/en/datenschutz") {
@@ -321,7 +327,8 @@ export function stripEditorial(source: string) {
   return source.replace(/<!--[\s\S]*?-->/g, "");
 }
 
-export function renderLegalMarkdown(source: string, renderLink: LegalLink) {
+export function renderLegalMarkdown(source: string, renderLink: LegalLink, locale: Locale = "de") {
+  const scroll = TABLE_SCROLL[locale];
   return parseBlocks(stripEditorial(source)).map((block, index) => {
     const key = String(index);
     switch (block.type) {
@@ -366,7 +373,9 @@ export function renderLegalMarkdown(source: string, renderLink: LegalLink) {
       }
       case "table":
         return (
-          <div key={key} className="mb-4 overflow-x-auto">
+          <div key={key} className="mb-4 min-w-0 max-w-full">
+            <p className="mb-2 text-sm text-ink-secondary">{scroll.hint}</p>
+            <div tabIndex={0} role="region" aria-label={scroll.label} className="max-w-full overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr>
@@ -389,6 +398,7 @@ export function renderLegalMarkdown(source: string, renderLink: LegalLink) {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         );
       default:

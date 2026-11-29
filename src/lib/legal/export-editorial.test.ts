@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 
@@ -6,7 +6,7 @@ const PAGES = ["de", "en"].flatMap((locale) =>
   ["impressum", "datenschutz", "agb"].map((slug) => path.join("out", locale, slug, "index.html")),
 );
 
-const FORBIDDEN = [
+const PHRASES = [
   "Nicht veröffentlichen",
   "Do not publish",
   "liste-platzhalter.md",
@@ -19,16 +19,59 @@ const FORBIDDEN = [
   "⚖️",
   "PRÜFEN",
   "REVIEW",
+  "OPTIONAL",
+  "NOCH OFFEN",
+  "NOT YET DECIDED",
+  "falls zutreffend",
+  "falls vorhanden",
+  "falls eingeführt",
+  "if applicable",
+  "if issued",
+  "if available",
+  "if introduced",
+  "if enabled",
+  "Choose the applicable",
+  "erst einsetzen",
+  "insert only",
+  "Insert only",
+  "Phase A",
+  "Variante wählen",
+  "Option A",
 ];
 
-const exportReady = PAGES.every((file) => existsSync(path.join(process.cwd(), file)));
+function newest(dir: string) {
+  let latest = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    const stat = statSync(full);
+    latest = Math.max(latest, stat.mtimeMs);
+    if (entry.isDirectory()) latest = Math.max(latest, newest(full));
+  }
+  return latest;
+}
 
-test.skipIf(!exportReady)("built legal pages omit editorial notes", () => {
+function exportIsCurrent() {
+  const root = process.cwd();
+  const pages = PAGES.map((file) => path.join(root, file));
+  if (!pages.every((file) => existsSync(file))) return false;
+  const built = Math.min(...pages.map((file) => statSync(file).mtimeMs));
+  const sources = Math.max(
+    newest(path.join(root, "content", "legal")),
+    statSync(path.join(root, "src", "lib", "legal", "render.tsx")).mtimeMs,
+    statSync(path.join(root, "src", "lib", "legal", "route.tsx")).mtimeMs,
+    statSync(path.join(root, "src", "components", "legal-article.tsx")).mtimeMs,
+  );
+  return built >= sources;
+}
+
+test.skipIf(!exportIsCurrent())("built legal pages omit editorial notes", () => {
   for (const file of PAGES) {
     const html = readFileSync(path.join(process.cwd(), file), "utf8");
-    for (const phrase of FORBIDDEN) {
+    for (const phrase of PHRASES) {
       expect(html, `${file} contains ${phrase}`).not.toContain(phrase);
     }
+    expect(html, file).not.toMatch(/\bVariante\b/);
+    expect(html, file).not.toMatch(/\[[^\]]*\/[^\]]*\]/);
     expect(html, file).toMatch(/Entwurf – noch nicht rechtlich geprüft|Draft – not yet legally reviewed/);
     expect(html, file).toContain('class="legal-mark"');
   }

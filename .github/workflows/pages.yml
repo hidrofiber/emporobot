@@ -40,6 +40,9 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://hidrofiber.github.io/emporobot
         run: npm run build
 
+      - name: Check built legal pages
+        run: npx vitest run src/lib/legal/export-editorial.test.ts
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

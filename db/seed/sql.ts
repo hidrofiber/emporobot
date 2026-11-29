@@ -20,11 +20,10 @@ function userRows() {
   return SAMPLE_SELLERS.map((seller) => `      (${q(seller.id)}::uuid, ${q(seller.email)})`).join(",\n");
 }
 
-function categoryValues() {
-  return SAMPLE_CATEGORIES.map(
-    (row) =>
-      `  (${q(row.id)}::uuid, ${q(row.slug)}, ${q(row.nameDe)}, ${q(row.nameEn)}, ${STAMP}, ${STAMP})`,
-  ).join(",\n");
+function categoryId(slug: (typeof SAMPLE_LISTINGS)[number]["category"]) {
+  const found = SAMPLE_CATEGORIES.find((row) => row.slug === slug);
+  if (!found) throw new Error(`Unknown category ${slug}`);
+  return found.id;
 }
 
 function conditionValues() {
@@ -50,10 +49,10 @@ function listingInsert(listing: (typeof SAMPLE_LISTINGS)[number]) {
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   ${q(listing.id)}::uuid,
   ${q(listing.sellerId)}::uuid,
-  categories.id,
+  ${q(categoryId(listing.category))}::uuid,
   ${q(listing.condition)}::public.condition_code,
   ${q(listing.title)},
   ${q(listing.descriptionDe)},
@@ -72,8 +71,7 @@ select
   'off_platform'::public.payment_mode,
   ${STAMP},
   ${STAMP}
-from public.categories
-where categories.slug = ${q(listing.category)}
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -162,6 +160,8 @@ where public.fx_rates.id is distinct from excluded.id
 export function renderSeedSql() {
   return `-- Beispielkatalog P2. Erzeugt aus db/seed/catalog.ts. Nicht von Hand ändern.
 -- Idempotent: ein zweiter Lauf schreibt keine Zeile um.
+-- Kategorie-IDs setzt die Migration. Dieser Seed schreibt categories nicht
+-- und setzt in den Inseraten nur diese festen IDs.
 -- Namen, Städte, Preise und Kurse sind erfunden. Keine echten Marken, keine Fotos.
 -- Englische Beschreibungstexte stehen im statischen Snapshot, weil listings.description ein Feld ist.
 -- ${SAMPLE_FX_NOTICE.de}
@@ -240,17 +240,6 @@ where public.profiles.display_name is distinct from excluded.display_name
    or public.profiles.country is distinct from excluded.country
    or public.profiles.locale is distinct from excluded.locale
    or public.profiles.display_currency is distinct from excluded.display_currency;
-
-insert into public.categories (id, slug, name_de, name_en, created_at, updated_at)
-values
-${categoryValues()}
-on conflict (slug) do update set
-  id = excluded.id,
-  name_de = excluded.name_de,
-  name_en = excluded.name_en
-where public.categories.id is distinct from excluded.id
-   or public.categories.name_de is distinct from excluded.name_de
-   or public.categories.name_en is distinct from excluded.name_en;
 
 insert into public.condition_levels (
   id, code, label_de, label_en, criteria_de, criteria_en, sort_order, created_at, updated_at

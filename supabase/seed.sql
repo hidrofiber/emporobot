@@ -1,5 +1,7 @@
 -- Beispielkatalog P2. Erzeugt aus db/seed/catalog.ts. Nicht von Hand ändern.
 -- Idempotent: ein zweiter Lauf schreibt keine Zeile um.
+-- Kategorie-IDs setzt die Migration. Dieser Seed schreibt categories nicht
+-- und setzt in den Inseraten nur diese festen IDs.
 -- Namen, Städte, Preise und Kurse sind erfunden. Keine echten Marken, keine Fotos.
 -- Englische Beschreibungstexte stehen im statischen Snapshot, weil listings.description ein Feld ist.
 -- Feste Beispielkurse vom 15.01.2026. Keine EZB-Kurse und keine Live-Daten.
@@ -103,21 +105,6 @@ where public.profiles.display_name is distinct from excluded.display_name
    or public.profiles.locale is distinct from excluded.locale
    or public.profiles.display_currency is distinct from excluded.display_currency;
 
-insert into public.categories (id, slug, name_de, name_en, created_at, updated_at)
-values
-  ('a1000000-0000-4000-8000-000000000001'::uuid, 'humanoid', 'Humanoide', 'Humanoids', timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('a1000000-0000-4000-8000-000000000002'::uuid, 'industrial', 'Industrie', 'Industrial', timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('a1000000-0000-4000-8000-000000000003'::uuid, 'service', 'Service', 'Service', timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('a1000000-0000-4000-8000-000000000004'::uuid, 'home', 'Haushalt', 'Household', timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('a1000000-0000-4000-8000-000000000005'::uuid, 'drone', 'Drohnen', 'Drones', timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00')
-on conflict (slug) do update set
-  id = excluded.id,
-  name_de = excluded.name_de,
-  name_en = excluded.name_en
-where public.categories.id is distinct from excluded.id
-   or public.categories.name_de is distinct from excluded.name_de
-   or public.categories.name_en is distinct from excluded.name_en;
-
 insert into public.condition_levels (
   id, code, label_de, label_en, criteria_de, criteria_en, sort_order, created_at, updated_at
 ) values
@@ -165,10 +152,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000001'::uuid,
   'c1000000-0000-4000-8000-000000000001'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000002'::uuid,
   'good_used'::public.condition_code,
   'Nebelwerk Gelenkarm',
   'Regulär genutzt. Eine kleine Schramme an der Verkleidung steht in der Beispiel-Selbstauskunft. Betriebsstunden in der Beispiel-Selbstauskunft: 840.',
@@ -187,8 +174,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'industrial'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -233,10 +219,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000002'::uuid,
   'c1000000-0000-4000-8000-000000000003'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000002'::uuid,
   'new'::public.condition_code,
   'Silbernaht Schweißarm',
   'Unbenutzt. Der Beispieltext nennt das Gerät vollständig und ohne Gebrauchsspuren.',
@@ -255,8 +241,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'industrial'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -301,10 +286,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000003'::uuid,
   'c1000000-0000-4000-8000-000000000004'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000002'::uuid,
   'like_new'::public.condition_code,
   'Brummbein Schieber',
   'Kaum genutzt. Die Beispiel-Selbstauskunft nennt keine sichtbaren Spuren. Betriebsstunden in der Beispiel-Selbstauskunft: 60.',
@@ -323,8 +308,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'industrial'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -369,10 +353,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000004'::uuid,
   'c1000000-0000-4000-8000-000000000002'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000002'::uuid,
   'used_visible_wear'::public.condition_code,
   'Harnischrad Portal',
   'Deutlich genutzt. Die Beispiel-Selbstauskunft nennt Kratzer und ein lockeres Abdeckteil. Betriebsstunden in der Beispiel-Selbstauskunft: 2400.',
@@ -391,8 +375,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'industrial'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -437,10 +420,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000005'::uuid,
   'c1000000-0000-4000-8000-000000000008'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000002'::uuid,
   'for_parts'::public.condition_code,
   'Knotenrad Etikett',
   'Nicht betriebsbereit. Die Beispiel-Selbstauskunft nennt einen defekten Antrieb und fehlende Kabel. Betriebsstunden in der Beispiel-Selbstauskunft: 6100.',
@@ -459,8 +442,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'industrial'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -505,10 +487,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000006'::uuid,
   'c1000000-0000-4000-8000-00000000000b'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000002'::uuid,
   'good_used'::public.condition_code,
   'Orbiton Hallenläufer',
   'Regulär genutzt. Eine kleine Schramme an der Verkleidung steht in der Beispiel-Selbstauskunft. Betriebsstunden in der Beispiel-Selbstauskunft: 1500.',
@@ -527,8 +509,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'industrial'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -573,10 +554,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000007'::uuid,
   'c1000000-0000-4000-8000-000000000007'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000003'::uuid,
   'new'::public.condition_code,
   'Quellspinne Regalheber',
   'Unbenutzt. Der Beispieltext nennt das Gerät vollständig und ohne Gebrauchsspuren.',
@@ -595,8 +576,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'service'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -641,10 +621,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000008'::uuid,
   'c1000000-0000-4000-8000-000000000009'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000003'::uuid,
   'like_new'::public.condition_code,
   'Kiesrad Lagerläufer',
   'Kaum genutzt. Die Beispiel-Selbstauskunft nennt keine sichtbaren Spuren. Betriebsstunden in der Beispiel-Selbstauskunft: 80.',
@@ -663,8 +643,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'service'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -709,10 +688,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000009'::uuid,
   'c1000000-0000-4000-8000-000000000006'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000003'::uuid,
   'good_used'::public.condition_code,
   'Laternenbein Zweiarm',
   'Regulär genutzt. Eine kleine Schramme an der Verkleidung steht in der Beispiel-Selbstauskunft. Betriebsstunden in der Beispiel-Selbstauskunft: 960.',
@@ -731,8 +710,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'service'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -777,10 +755,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-00000000000a'::uuid,
   'c1000000-0000-4000-8000-00000000000a'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000003'::uuid,
   'used_visible_wear'::public.condition_code,
   'Nachtkamm Sortierer',
   'Deutlich genutzt. Die Beispiel-Selbstauskunft nennt Kratzer und ein lockeres Abdeckteil. Betriebsstunden in der Beispiel-Selbstauskunft: 3200.',
@@ -799,8 +777,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'service'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -845,10 +822,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-00000000000b'::uuid,
   'c1000000-0000-4000-8000-00000000000c'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000003'::uuid,
   'for_parts'::public.condition_code,
   'Talfuchs Paketroller',
   'Nicht betriebsbereit. Die Beispiel-Selbstauskunft nennt einen defekten Antrieb und fehlende Kabel. Betriebsstunden in der Beispiel-Selbstauskunft: 4700.',
@@ -867,8 +844,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'service'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -913,10 +889,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-00000000000c'::uuid,
   'c1000000-0000-4000-8000-000000000001'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000004'::uuid,
   'new'::public.condition_code,
   'Staubfuchs Bodenhelfer',
   'Unbenutzt. Der Beispieltext nennt das Gerät vollständig und ohne Gebrauchsspuren.',
@@ -935,8 +911,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'home'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -981,10 +956,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-00000000000d'::uuid,
   'c1000000-0000-4000-8000-00000000000d'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000004'::uuid,
   'like_new'::public.condition_code,
   'Moosgelenk Küchenhilfe',
   'Kaum genutzt. Die Beispiel-Selbstauskunft nennt keine sichtbaren Spuren. Betriebsstunden in der Beispiel-Selbstauskunft: 30.',
@@ -1003,8 +978,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'home'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1049,10 +1023,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-00000000000e'::uuid,
   'c1000000-0000-4000-8000-000000000005'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000004'::uuid,
   'good_used'::public.condition_code,
   'Glanzmulde Bürste',
   'Regulär genutzt. Eine kleine Schramme an der Verkleidung steht in der Beispiel-Selbstauskunft. Betriebsstunden in der Beispiel-Selbstauskunft: 420.',
@@ -1071,8 +1045,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'home'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1117,10 +1090,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-00000000000f'::uuid,
   'c1000000-0000-4000-8000-000000000004'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000004'::uuid,
   'used_visible_wear'::public.condition_code,
   'Pfotenrad Hofkarre',
   'Deutlich genutzt. Die Beispiel-Selbstauskunft nennt Kratzer und ein lockeres Abdeckteil. Betriebsstunden in der Beispiel-Selbstauskunft: 1800.',
@@ -1139,8 +1112,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'home'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1185,10 +1157,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000010'::uuid,
   'c1000000-0000-4000-8000-000000000002'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000004'::uuid,
   'new'::public.condition_code,
   'Flockenspindel Wickler',
   'Unbenutzt. Der Beispieltext nennt das Gerät vollständig und ohne Gebrauchsspuren.',
@@ -1207,8 +1179,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'home'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1253,10 +1224,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000011'::uuid,
   'c1000000-0000-4000-8000-000000000005'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000001'::uuid,
   'new'::public.condition_code,
   'Wirbelkamm Bein',
   'Unbenutzt. Der Beispieltext nennt das Gerät vollständig und ohne Gebrauchsspuren.',
@@ -1275,8 +1246,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'humanoid'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1321,10 +1291,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000012'::uuid,
   'c1000000-0000-4000-8000-000000000003'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000001'::uuid,
   'like_new'::public.condition_code,
   'Lumenkamm Greifhand',
   'Kaum genutzt. Die Beispiel-Selbstauskunft nennt keine sichtbaren Spuren. Betriebsstunden in der Beispiel-Selbstauskunft: 50.',
@@ -1343,8 +1313,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'humanoid'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1389,10 +1358,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000013'::uuid,
   'c1000000-0000-4000-8000-000000000006'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000001'::uuid,
   'good_used'::public.condition_code,
   'Binsenarm Montage',
   'Regulär genutzt. Eine kleine Schramme an der Verkleidung steht in der Beispiel-Selbstauskunft. Betriebsstunden in der Beispiel-Selbstauskunft: 1100.',
@@ -1411,8 +1380,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'humanoid'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1457,10 +1425,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000014'::uuid,
   'c1000000-0000-4000-8000-000000000009'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000001'::uuid,
   'used_visible_wear'::public.condition_code,
   'Ortwinkel Deckenläufer',
   'Deutlich genutzt. Die Beispiel-Selbstauskunft nennt Kratzer und ein lockeres Abdeckteil. Betriebsstunden in der Beispiel-Selbstauskunft: 2700.',
@@ -1479,8 +1447,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'humanoid'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1525,10 +1492,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000015'::uuid,
   'c1000000-0000-4000-8000-000000000008'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000001'::uuid,
   'for_parts'::public.condition_code,
   'Klammerling Tischgerät',
   'Nicht betriebsbereit. Die Beispiel-Selbstauskunft nennt einen defekten Antrieb und fehlende Kabel. Betriebsstunden in der Beispiel-Selbstauskunft: 3900.',
@@ -1547,8 +1514,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'humanoid'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1593,10 +1559,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000016'::uuid,
   'c1000000-0000-4000-8000-00000000000a'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000005'::uuid,
   'new'::public.condition_code,
   'Dunstkahn Flügel',
   'Unbenutzt. Der Beispieltext nennt das Gerät vollständig und ohne Gebrauchsspuren.',
@@ -1615,8 +1581,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'drone'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1661,10 +1626,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000017'::uuid,
   'c1000000-0000-4000-8000-000000000007'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000005'::uuid,
   'like_new'::public.condition_code,
   'Schattenkiel Dachflügel',
   'Kaum genutzt. Die Beispiel-Selbstauskunft nennt keine sichtbaren Spuren. Betriebsstunden in der Beispiel-Selbstauskunft: 25.',
@@ -1683,8 +1648,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'drone'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1729,10 +1693,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000018'::uuid,
   'c1000000-0000-4000-8000-00000000000b'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000005'::uuid,
   'used_visible_wear'::public.condition_code,
   'Höhenkamm Flügel',
   'Deutlich genutzt. Die Beispiel-Selbstauskunft nennt Kratzer und ein lockeres Abdeckteil. Betriebsstunden in der Beispiel-Selbstauskunft: 900.',
@@ -1751,8 +1715,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'drone'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1797,10 +1760,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-000000000019'::uuid,
   'c1000000-0000-4000-8000-000000000001'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000002'::uuid,
   'good_used'::public.condition_code,
   'Graupelzange Ersatz',
   'Regulär genutzt. Eine kleine Schramme an der Verkleidung steht in der Beispiel-Selbstauskunft. Betriebsstunden in der Beispiel-Selbstauskunft: 2000.',
@@ -1819,8 +1782,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'industrial'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1865,10 +1827,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-00000000001a'::uuid,
   'c1000000-0000-4000-8000-00000000000c'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000005'::uuid,
   'for_parts'::public.condition_code,
   'Nebeldock Prototyp',
   'Nicht betriebsbereit. Die Beispiel-Selbstauskunft nennt einen defekten Antrieb und fehlende Kabel. Betriebsstunden in der Beispiel-Selbstauskunft: 12.',
@@ -1887,8 +1849,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'drone'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,
@@ -1933,10 +1894,10 @@ insert into public.listings (
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
   inspection_status, fee_bps, payment_mode, created_at, updated_at
 )
-select
+values (
   'd1000000-0000-4000-8000-00000000001b'::uuid,
   'c1000000-0000-4000-8000-000000000007'::uuid,
-  categories.id,
+  'a1000000-0000-4000-8000-000000000003'::uuid,
   'good_used'::public.condition_code,
   'Rauhspindel Stillstand',
   'Regulär genutzt. Eine kleine Schramme an der Verkleidung steht in der Beispiel-Selbstauskunft. Betriebsstunden in der Beispiel-Selbstauskunft: 640.',
@@ -1955,8 +1916,7 @@ select
   'off_platform'::public.payment_mode,
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
-from public.categories
-where categories.slug = 'service'
+)
 on conflict (id) do update set
   seller_id = excluded.seller_id,
   category_id = excluded.category_id,

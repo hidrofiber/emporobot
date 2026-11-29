@@ -565,6 +565,37 @@ test("a seller cannot move a listing out of hidden by any status", async () => {
   });
 });
 
+test("the owner may set a sold listing back to published, another user may not", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada", "user", "haendler");
+    await insertUser(OTHER, "Cem");
+    const listing = await insertListing({ sellerId: SELLER, status: "sold", title: "Verkauft" });
+    const listingId = listing.rows[0].id;
+
+    await asRole("authenticated", OTHER);
+    const blocked = await db.query("update listings set status = 'published' where id = $1", [listingId]);
+    expect(blocked.rowCount).toBe(0);
+
+    await db.exec("reset role");
+    const stillSold = await db.query<{ status: string }>(
+      "select status::text as status from listings where id = $1",
+      [listingId],
+    );
+    expect(stillSold.rows[0]?.status).toBe("sold");
+
+    await asRole("authenticated", SELLER);
+    const restored = await db.query("update listings set status = 'published' where id = $1", [listingId]);
+    expect(restored.rowCount).toBe(1);
+
+    await db.exec("reset role");
+    const stored = await db.query<{ status: string }>(
+      "select status::text as status from listings where id = $1",
+      [listingId],
+    );
+    expect(stored.rows[0]?.status).toBe("published");
+  });
+});
+
 test("a seller can pause and publish again, anon does not see paused", async () => {
   await scenario(async () => {
     await insertUser(SELLER, "Ada", "user", "haendler");
@@ -614,26 +645,118 @@ test("anon and authenticated without a uid do not get the privilege exception", 
       db.query("update listings set inspection_status = 'coming_soon' where id = $1", [listingId]),
     );
     await expectRejected(() => db.query("update listings set status = 'hidden' where id = $1", [listingId]));
+  });
+});
 
-    await db.exec("reset role");
-    await db.query("select set_config('request.jwt.claim.sub', '', true)");
-    await db.query(`select set_config('request.jwt.claims', '{"role":"service_role"}', true)`);
-    await db.exec("set local role authenticated");
-    const allowed = await db.query(
-      "update listings set inspection_status = 'coming_soon' where id = $1",
+test("a forged service_role jwt claim without the service_role db role has no extended rights", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada", "user", "haendler");
+    const listing = await insertListing({ sellerId: SELLER, status: "published" });
+    const listingId = listing.rows[0].id;
+    const media = await db.query<{ id: string }>(
+      `insert into listing_media (listing_id, storage_path, exif_stripped, sort)
+       values ($1, 'listings/own/forged.jpg', false, 0)
+       returning id`,
       [listingId],
     );
-    expect(allowed.rowCount).toBe(1);
+    const mediaId = media.rows[0].id;
 
-    const body = await db.query<{ prosrc: string }>(
-      `select p.prosrc
-       from pg_proc p
-       join pg_namespace n on n.oid = p.pronamespace
-       where n.nspname = 'public' and p.proname = 'protect_listing_fields'`,
+    await db.exec("grant update on public.listings to anon, authenticated");
+    await db.exec("grant update on public.listing_media to anon, authenticated");
+    await db.exec("grant update (role) on public.profiles to anon, authenticated");
+    await db.exec(
+      "create policy listings_forged_update on public.listings for update to anon, authenticated using (true) with check (true)",
     );
-    expect(body.rows[0]?.prosrc).toContain("current_user not in ('anon', 'authenticated')");
-    expect(body.rows[0]?.prosrc).toContain("service_role");
+    await db.exec(
+      "create policy listing_media_forged_update on public.listing_media for update to anon, authenticated using (true) with check (true)",
+    );
+    await db.exec(
+      "create policy profiles_forged_role on public.profiles for update to anon, authenticated using (true) with check (true)",
+    );
+
+    await db.exec("reset role");
+    await db.query("select set_config('request.jwt.claim.sub', $1, true)", [SELLER]);
+    await db.query(`select set_config('request.jwt.claims', '{"role":"service_role"}', true)`);
+    await db.exec("set local role authenticated");
+
+    const session = await db.query<{ db_role: string; claim: string | null }>(
+      `select current_user as db_role, auth.jwt()->>'role' as claim`,
+    );
+    expect(session.rows[0]).toEqual({ db_role: "authenticated", claim: "service_role" });
+
+    await expectRejected(() =>
+      db.query("update listings set inspection_status = 'coming_soon' where id = $1", [listingId]),
+    );
+    await expectRejected(() => db.query("update listings set status = 'hidden' where id = $1", [listingId]));
+    await expectRejected(() =>
+      db.query("update listing_media set exif_stripped = true where id = $1", [mediaId]),
+    );
+    await expectRejected(() => db.query("update profiles set role = 'admin' where id = $1", [SELLER]));
+
+    const paused = await db.query("update listings set status = 'paused' where id = $1", [listingId]);
+    expect(paused.rowCount).toBe(1);
+
+    const unchanged = await db.query<{
+      inspection_status: string;
+      status: string;
+      role: string;
+      exif_stripped: boolean;
+    }>(
+      `select
+         (select inspection_status::text from listings where id = $1) as inspection_status,
+         (select status::text from listings where id = $1) as status,
+         (select role::text from profiles where id = $2) as role,
+         (select exif_stripped from listing_media where id = $3) as exif_stripped`,
+      [listingId, SELLER, mediaId],
+    );
+    expect(unchanged.rows[0]).toEqual({
+      inspection_status: "none",
+      status: "paused",
+      role: "user",
+      exif_stripped: false,
+    });
+
+    await db.exec("reset role");
+    await db.query("select set_config('request.jwt.claims', '', true)");
+    await db.query("select set_config('request.jwt.claim.sub', '', true)");
+    const cleared = await db.query<{ claim: string | null }>(`select auth.jwt()->>'role' as claim`);
+    expect(cleared.rows[0]?.claim ?? null).toBeNull();
+    await db.exec("set local role service_role");
+    const who = await db.query<{ db_role: string }>("select current_user as db_role");
+    expect(who.rows[0]?.db_role).toBe("service_role");
+    const privileged = await db.query(
+      "update listings set inspection_status = 'coming_soon', status = 'published' where id = $1",
+      [listingId],
+    );
+    expect(privileged.rowCount).toBe(1);
   });
+
+  const bodies = await db.query<{ proname: string; prosrc: string }>(
+    `select p.proname, p.prosrc
+     from pg_proc p
+     join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public'
+       and p.proname in ('protect_profile_role', 'protect_listing_fields', 'protect_listing_media_fields')
+     order by p.proname`,
+  );
+  expect(bodies.rows.map((row) => row.proname)).toEqual([
+    "protect_listing_fields",
+    "protect_listing_media_fields",
+    "protect_profile_role",
+  ]);
+  for (const row of bodies.rows) {
+    expect(row.prosrc, row.proname).not.toContain("service_role");
+    expect(row.prosrc, row.proname).not.toContain("auth.jwt()");
+    expect(row.prosrc, row.proname).toContain("current_user not in ('anon', 'authenticated')");
+  }
+
+  const policies = await db.query<{ qual: string | null; with_check: string | null }>(
+    "select qual, with_check from pg_policies where schemaname = 'public'",
+  );
+  for (const policy of policies.rows) {
+    expect(policy.qual ?? "").not.toContain("service_role");
+    expect(policy.with_check ?? "").not.toContain("service_role");
+  }
 });
 
 test("a new storage path clears exif_stripped unless an admin or the service role sets it", async () => {

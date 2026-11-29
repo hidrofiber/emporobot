@@ -101,6 +101,8 @@ npm run db:test
 
 Tabellen: `profiles`, `categories`, `condition_levels`, `listings`, `listing_media`, `purchase_requests`, `fx_rates`. Nachrichten kommen später. Der Seed legt die fünf Kategorien der Startseite und die fünf Zustandsstufen an, keine Demo-Inserate. `fee_bps` ist in dieser Phase fest 0, `payment_mode` nur `off_platform`.
 
+`service_role` bekommt in `20261129211000_rls_followup.sql` ausdrücklich alle Rechte auf `public`, wenn die Rolle existiert. Die frühere Migration nimmt nur `anon` und `authenticated` die Defaults. Was Supabase der Service-Rolle beim Anlegen der Tabellen mitgegeben hat, wäre danach nur noch Zufall. Ohne die Rolle, etwa auf nacktem Docker-Postgres, überspringt die Migration diese Grants. Ein verstecktes Inserat verlässt `hidden` nur als Admin oder ohne Nutzer-JWT. Wechselt der Speicherpfad eines Bildes, setzt der Trigger `exif_stripped` wieder auf falsch, außer Admin oder Service-Rolle setzen es in derselben Änderung.
+
 ## Warteliste
 
 Das Formular prüft im Browser E-Mail, Rolle (`kaeufer`, `verkaeufer`, `beides`) und die Pflicht-Einwilligung. Ein unsichtbares Feld `company_url` bleibt als Honeypot. Es geht kein Request raus. Die Danke-Meldung sagt das ausdrücklich.

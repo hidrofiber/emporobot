@@ -13,6 +13,9 @@ const assetPrefix = optionalPath(process.env.NEXT_PUBLIC_ASSET_PREFIX) || basePa
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
+  experimental: {
+    globalNotFound: true,
+  },
   images: { unoptimized: true },
   ...(basePath ? { basePath } : {}),
   ...(assetPrefix ? { assetPrefix } : {}),

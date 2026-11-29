@@ -57,7 +57,7 @@ export function WaitlistForm() {
                 type="email"
                 autoComplete="email"
                 required
-                placeholder="name@firma.de"
+                placeholder={t("emailPlaceholder")}
                 aria-invalid={errors.email ? true : undefined}
                 aria-describedby={errors.email ? "email-error" : undefined}
                 className="min-h-11 w-full rounded-md border border-line-strong bg-bg-input px-[0.85rem] py-[0.6rem] text-[1rem] text-ink placeholder:text-ink-tertiary"

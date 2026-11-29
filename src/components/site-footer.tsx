@@ -16,6 +16,9 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           <Link href="/datenschutz" className="text-ink-secondary no-underline hover:text-ink">
             {t("privacy")}
           </Link>
+          <Link href="/agb" className="text-ink-secondary no-underline hover:text-ink">
+            {t("terms")}
+          </Link>
         </nav>
       </div>
     </footer>

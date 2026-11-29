@@ -69,7 +69,7 @@ export default async function LocaleLayout({
               {t("skip")}
             </a>
             <SiteHeader />
-            <div className="flex flex-1 flex-col">{children}</div>
+            <div className="flex w-full min-w-0 flex-1 flex-col">{children}</div>
             <SiteFooter locale={locale} />
           </div>
         </NextIntlClientProvider>

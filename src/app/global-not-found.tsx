@@ -30,7 +30,7 @@ export default async function GlobalNotFound() {
             </a>
             <SiteHeader />
             <div className="flex w-full min-w-0 flex-1 flex-col">
-              <main id="inhalt" className="py-16 pb-24">
+              <main id="inhalt" data-not-found="" className="py-16 pb-24">
                 <div className="wrap">
                   <h1 className="font-display text-3xl font-semibold tracking-display">{t("title")}</h1>
                   <p className="mt-4 max-w-narrow text-ink-secondary">{t("text")}</p>

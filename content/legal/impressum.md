@@ -7,8 +7,7 @@
 
 ## Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)
 
-**Hidro Youssef**
-<!-- [OPTIONAL: Geschäftsbezeichnung „Emporobot“ – nur als Zusatz zum vollen Namen, z. B. „Emporobot – Inhaber Hidro Youssef“] -->
+**Hidro Youssef**<!-- [OPTIONAL: Geschäftsbezeichnung „Emporobot“ – nur als Zusatz zum vollen Namen, z. B. „Emporobot – Inhaber Hidro Youssef“] --><br>
 Einzelunternehmer
 
 [STRASSE UND HAUSNUMMER]<br>

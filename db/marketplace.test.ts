@@ -1,0 +1,360 @@
+import { afterAll, beforeAll, expect, test } from "vitest";
+import type { PGlite } from "@electric-sql/pglite";
+import { CATEGORY_ORDER } from "@/lib/catalog";
+import { createMigratedDb } from "./test-db";
+
+const SELLER = "11111111-1111-4111-8111-111111111111";
+const BUYER = "22222222-2222-4222-8222-222222222222";
+const OTHER = "33333333-3333-4333-8333-333333333333";
+const ADMIN = "44444444-4444-4444-8444-444444444444";
+
+let db: PGlite;
+let categoryId: string;
+
+beforeAll(async () => {
+  db = await createMigratedDb();
+  const category = await db.query<{ id: string }>(
+    "select id from categories where slug = 'industrial'",
+  );
+  categoryId = category.rows[0]?.id ?? "";
+  if (!categoryId) throw new Error("Seed did not insert the industrial category.");
+});
+
+afterAll(async () => {
+  await db.close();
+});
+
+async function scenario(run: () => Promise<void>) {
+  await db.exec("begin");
+  try {
+    await run();
+  } finally {
+    await db.exec("rollback");
+  }
+}
+
+async function expectRejected(run: () => Promise<unknown>) {
+  await db.exec("savepoint attempt");
+  await expect(run()).rejects.toThrow();
+  await db.exec("rollback to savepoint attempt");
+}
+
+async function asRole(role: "anon" | "authenticated", userId?: string) {
+  await db.exec("reset role");
+  await db.query("select set_config('request.jwt.claim.sub', $1, true)", [userId ?? ""]);
+  await db.exec(`set local role ${role}`);
+}
+
+async function insertUser(
+  id: string,
+  name: string,
+  role: "user" | "admin" = "user",
+  sellerType: "privat" | "haendler" = "privat",
+) {
+  await db.query("insert into auth.users (id) values ($1)", [id]);
+  await db.query(
+    `insert into profiles (id, display_name, seller_type, country, locale, display_currency, role)
+     values ($1, $2, $3, 'DE', 'de', 'EUR', $4)`,
+    [id, name, sellerType, role],
+  );
+}
+
+async function insertListing(input: {
+  sellerId?: string;
+  title?: string;
+  status?: string;
+  conditionCode?: string;
+  priceCurrency?: string;
+  feeBps?: number;
+  paymentMode?: string;
+} = {}) {
+  return db.query<{ id: string }>(
+    `insert into listings (
+      seller_id, category_id, condition_code, title, description, offer_type,
+      price_amount_minor, price_currency, location_country, location_city,
+      shipping_options, status, fee_bps, payment_mode
+    ) values (
+      $1, $2, $3, $4, 'Sechs Achsen, betriebsbereit.', 'used',
+      250000, $5, 'DE', 'Bonn', '[]'::jsonb, $6, $7, $8
+    ) returning id`,
+    [
+      input.sellerId ?? SELLER,
+      categoryId,
+      input.conditionCode ?? "good_used",
+      input.title ?? "Cobot",
+      input.priceCurrency ?? "EUR",
+      input.status ?? "published",
+      input.feeBps ?? 0,
+      input.paymentMode ?? "off_platform",
+    ],
+  );
+}
+
+test("row level security is enabled and the policy set is complete", async () => {
+  const tables = await db.query<{ relname: string; relrowsecurity: boolean }>(
+    `select c.relname, c.relrowsecurity
+     from pg_class c
+     join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relkind = 'r'
+     order by c.relname`,
+  );
+  expect(tables.rows.map((row) => row.relname)).toEqual([
+    "categories",
+    "condition_levels",
+    "fx_rates",
+    "listing_media",
+    "listings",
+    "profiles",
+    "purchase_requests",
+  ]);
+  expect(tables.rows.every((row) => row.relrowsecurity)).toBe(true);
+
+  const policies = await db.query<{ policyname: string }>(
+    "select policyname from pg_policies where schemaname = 'public' order by policyname",
+  );
+  expect(policies.rows.map((row) => row.policyname)).toEqual([
+    "categories_select_public",
+    "condition_levels_select_public",
+    "fx_rates_select_public",
+    "listing_media_delete",
+    "listing_media_insert",
+    "listing_media_select",
+    "listing_media_update",
+    "listings_delete",
+    "listings_insert",
+    "listings_select",
+    "listings_update",
+    "profiles_insert_own",
+    "profiles_select_own",
+    "profiles_update_own",
+    "purchase_requests_admin_all",
+    "purchase_requests_insert",
+    "purchase_requests_select",
+  ]);
+});
+
+test("seed loads the five categories and condition levels", async () => {
+  const categories = await db.query<{ slug: string; name_de: string; name_en: string }>(
+    "select slug, name_de, name_en from categories",
+  );
+  expect(categories.rows.map((row) => row.slug).sort()).toEqual([...CATEGORY_ORDER].sort());
+  expect(categories.rows).toEqual(
+    expect.arrayContaining([
+      { slug: "humanoid", name_de: "Humanoide", name_en: "Humanoids" },
+      { slug: "industrial", name_de: "Industrie", name_en: "Industrial" },
+      { slug: "home", name_de: "Haushalt", name_en: "Household" },
+    ]),
+  );
+
+  const levels = await db.query<{
+    code: string;
+    label_de: string;
+    label_en: string;
+    criteria_de: string;
+    criteria_en: string;
+  }>("select code, label_de, label_en, criteria_de, criteria_en from condition_levels order by sort_order");
+
+  expect(levels.rows.map((row) => row.code)).toEqual([
+    "new",
+    "like_new",
+    "good_used",
+    "used_visible_wear",
+    "for_parts",
+  ]);
+  expect(levels.rows.map((row) => row.label_de)).toEqual([
+    "Neu",
+    "Wie neu",
+    "Gut gebraucht",
+    "Gebraucht mit Gebrauchsspuren",
+    "Für Teile / defekt",
+  ]);
+  expect(levels.rows.map((row) => row.label_en)).toEqual([
+    "New",
+    "Like new",
+    "Good used",
+    "Used with visible wear",
+    "For parts / defective",
+  ]);
+  for (const row of levels.rows) {
+    expect(row.criteria_de.length).toBeGreaterThan(20);
+    expect(row.criteria_en.length).toBeGreaterThan(20);
+  }
+});
+
+test("currency, fee, payment mode and condition are constrained", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada", "user", "haendler");
+
+    const created = await insertListing();
+    expect(created.rows).toHaveLength(1);
+    const stored = await db.query<{ fee_bps: number; payment_mode: string; price_currency: string }>(
+      "select fee_bps, payment_mode, price_currency from listings where id = $1",
+      [created.rows[0].id],
+    );
+    expect(stored.rows[0]).toMatchObject({
+      fee_bps: 0,
+      payment_mode: "off_platform",
+      price_currency: "EUR",
+    });
+
+    await expectRejected(() => insertListing({ priceCurrency: "EU" }));
+    await expectRejected(() => insertListing({ priceCurrency: "EURO" }));
+    await expectRejected(() => insertListing({ priceCurrency: "eur" }));
+    await expectRejected(() => insertListing({ feeBps: 1 }));
+    await expectRejected(() => insertListing({ paymentMode: "card" }));
+    await expectRejected(() => insertListing({ conditionCode: "mint" }));
+
+    await expectRejected(() =>
+      db.query(
+        `insert into fx_rates (base, quote, rate, as_of, source)
+         values ('EU', 'USD', 1.1, '2026-11-01', 'ECB')`,
+      ),
+    );
+    await expectRejected(() =>
+      db.query(
+        `insert into fx_rates (base, quote, rate, as_of, source)
+         values ('EUR', 'USD', 1.1, '2026-11-01', 'other')`,
+      ),
+    );
+  });
+});
+
+test("anon reads only published listings and reference data", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada", "user", "haendler");
+    const published = await insertListing({ title: "Sichtbar", status: "published" });
+    const draft = await insertListing({ title: "Entwurf", status: "draft" });
+    await db.query(
+      `insert into listing_media (listing_id, storage_path, width, height, exif_stripped, sort)
+       values ($1, 'listings/public/1.jpg', 1200, 800, true, 0)`,
+      [published.rows[0].id],
+    );
+    await db.query(
+      `insert into listing_media (listing_id, storage_path, width, height, exif_stripped, sort)
+       values ($1, 'listings/draft/1.jpg', 800, 600, false, 0)`,
+      [draft.rows[0].id],
+    );
+
+    await asRole("anon");
+
+    const listings = await db.query<{ title: string }>("select title from listings order by title");
+    expect(listings.rows.map((row) => row.title)).toEqual(["Sichtbar"]);
+
+    const media = await db.query<{ storage_path: string }>("select storage_path from listing_media");
+    expect(media.rows.map((row) => row.storage_path)).toEqual(["listings/public/1.jpg"]);
+
+    const categories = await db.query("select id from categories");
+    expect(categories.rows).toHaveLength(5);
+    const levels = await db.query("select code from condition_levels");
+    expect(levels.rows).toHaveLength(5);
+
+    const uid = await db.query<{ uid: string | null }>("select auth.uid() as uid");
+    expect(uid.rows[0].uid).toBeNull();
+  });
+});
+
+test("a stranger cannot change a listing, the owner can", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada", "user", "haendler");
+    await insertUser(OTHER, "Cem");
+    const listing = await insertListing({ title: "Cobot", status: "draft" });
+    const id = listing.rows[0].id;
+
+    await asRole("authenticated", OTHER);
+    const blocked = await db.query("update listings set title = 'Fremd' where id = $1", [id]);
+    expect(blocked.rowCount).toBe(0);
+
+    await asRole("authenticated", SELLER);
+    const uid = await db.query<{ uid: string }>("select auth.uid() as uid");
+    expect(uid.rows[0].uid).toBe(SELLER);
+    const updated = await db.query("update listings set title = 'Cobot überarbeitet' where id = $1", [id]);
+    expect(updated.rowCount).toBe(1);
+
+    await db.exec("reset role");
+    const stored = await db.query<{ title: string }>("select title from listings where id = $1", [id]);
+    expect(stored.rows[0].title).toBe("Cobot überarbeitet");
+  });
+});
+
+test("an admin can read and update a foreign draft", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada", "user", "haendler");
+    await insertUser(ADMIN, "Admin", "admin");
+    const listing = await insertListing({ title: "Entwurf", status: "draft" });
+
+    await asRole("authenticated", ADMIN);
+    const visible = await db.query<{ title: string }>("select title from listings where id = $1", [
+      listing.rows[0].id,
+    ]);
+    expect(visible.rows.map((row) => row.title)).toEqual(["Entwurf"]);
+    const updated = await db.query("update listings set status = 'hidden' where id = $1", [
+      listing.rows[0].id,
+    ]);
+    expect(updated.rowCount).toBe(1);
+  });
+});
+
+test("a purchase request is visible only to the buyer and the seller", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada", "user", "haendler");
+    await insertUser(BUYER, "Bea");
+    await insertUser(OTHER, "Cem");
+    const listing = await insertListing({ title: "Sichtbar", status: "published" });
+    const listingId = listing.rows[0].id;
+
+    await asRole("anon");
+    await expectRejected(() =>
+      db.query(
+        `insert into purchase_requests (listing_id, buyer_name, buyer_email, delivery_country)
+         values ($1, 'Bea', 'bea@example.com', 'FR')`,
+        [listingId],
+      ),
+    );
+
+    await asRole("authenticated", BUYER);
+    await db.query(
+      `insert into purchase_requests (
+        listing_id, buyer_id, buyer_name, buyer_email, delivery_country, message
+      ) values ($1, $2, 'Bea', 'bea@example.com', 'FR', 'Ist der Roboter noch da?')`,
+      [listingId, BUYER],
+    );
+
+    const asBuyer = await db.query("select id from purchase_requests");
+    expect(asBuyer.rows).toHaveLength(1);
+
+    await asRole("authenticated", SELLER);
+    const asSeller = await db.query<{ buyer_email: string }>(
+      "select buyer_email from purchase_requests",
+    );
+    expect(asSeller.rows.map((row) => row.buyer_email)).toEqual(["bea@example.com"]);
+
+    await asRole("authenticated", OTHER);
+    const asOther = await db.query("select id from purchase_requests");
+    expect(asOther.rows).toEqual([]);
+
+    await asRole("anon");
+    await expectRejected(() => db.query("select id from purchase_requests"));
+  });
+});
+
+test("public profile fields are on the view, role stays private", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada", "user", "haendler");
+    await insertUser(OTHER, "Cem");
+
+    await asRole("anon");
+    const pub = await db.query<{ display_name: string }>(
+      "select * from profiles_public order by display_name",
+    );
+    expect(pub.rows.map((row) => row.display_name)).toEqual(["Ada", "Cem"]);
+    expect(pub.fields.map((field) => field.name)).not.toContain("role");
+    await expectRejected(() => db.query("select role from profiles"));
+
+    await asRole("authenticated", OTHER);
+    const own = await db.query<{ display_name: string }>("select display_name from profiles");
+    expect(own.rows.map((row) => row.display_name)).toEqual(["Cem"]);
+    const renamed = await db.query("update profiles set display_name = 'Cem K.' where id = $1", [OTHER]);
+    expect(renamed.rowCount).toBe(1);
+    await expectRejected(() => db.query("update profiles set role = 'admin' where id = $1", [OTHER]));
+  });
+});

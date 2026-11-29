@@ -41,6 +41,8 @@ jobs:
         run: npm run build
 
       - name: Check built legal pages
+        env:
+          REQUIRE_LEGAL_EXPORT: "1"
         run: npx vitest run src/lib/legal/export-editorial.test.ts
 
       - name: Upload Pages artifact

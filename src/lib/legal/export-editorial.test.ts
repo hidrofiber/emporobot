@@ -64,10 +64,10 @@ function exportIsCurrent() {
   return built >= sources;
 }
 
+const requireExport = process.env.REQUIRE_LEGAL_EXPORT === "1";
 const current = exportIsCurrent();
-const ci = process.env.CI === "true" || Boolean(process.env.GITHUB_ACTIONS);
 
-test.skipIf(!ci && !current)("built legal pages omit editorial notes", () => {
+test.skipIf(!requireExport && !current)("built legal pages omit editorial notes", () => {
   if (!current) {
     throw new Error("out/ is missing or older than the legal sources");
   }

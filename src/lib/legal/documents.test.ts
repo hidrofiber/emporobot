@@ -97,7 +97,8 @@ test("editorial notes stay in the markdown sources", () => {
 test("placeholders stay visible", () => {
   const deImprint = renderPage("de", "impressum").html;
   const enImprint = renderPage("en", "impressum").html;
-  expect(deImprint).toContain('<mark class="legal-mark">[STRASSE UND HAUSNUMMER]</mark><br/>');
+  expect(deImprint).toContain("<strong>Hidro Youssef</strong><br/>Einzelunternehmer");
+  expect(enImprint).toContain("<strong>Hidro Youssef</strong><br/>Sole proprietor (Einzelunternehmer)");
   expect(deImprint).toContain('<mark class="legal-mark">[PLZ]</mark> Bonn<br/>');
   expect(enImprint).toContain('<mark class="legal-mark">[STREET AND NUMBER]</mark><br/>');
   expect(enImprint).toContain('<mark class="legal-mark">[POSTCODE]</mark> Bonn<br/>');

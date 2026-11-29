@@ -7,8 +7,7 @@
 
 ## Information pursuant to Section 5 German Digital Services Act (DDG)
 
-**Hidro Youssef**
-<!-- [OPTIONAL: trading name "Emporobot" – only as an addition to the full name, e.g. "Emporobot – owner Hidro Youssef"] -->
+**Hidro Youssef**<!-- [OPTIONAL: trading name "Emporobot" – only as an addition to the full name, e.g. "Emporobot – owner Hidro Youssef"] --><br>
 Sole proprietor (Einzelunternehmer)
 
 [STREET AND NUMBER]<br>

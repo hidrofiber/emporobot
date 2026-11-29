@@ -21,10 +21,12 @@ major_version = 17
 enabled = true
 
 [db.seed]
-# Stammdaten stehen in supabase/migrations, damit dieselben SQL-Dateien
-# auch in den PGlite-Tests laufen. Keine separate seed.sql.
+# Stammdaten (Kategorien, Zustandsstufen) stehen in supabase/migrations,
+# damit die PGlite-Tests sie mit den Migrationen laden.
+# Der Beispielkatalog liegt in seed.sql und wird von `supabase db reset`
+# nach den Migrationen eingespielt. Dieselbe Datei laden die PGlite-Tests.
 enabled = true
-sql_paths = []
+sql_paths = ["./seed.sql"]
 
 [auth]
 enabled = true

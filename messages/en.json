@@ -14,6 +14,7 @@
     "buy": "Buy",
     "sell": "Sell",
     "trust": "Trust",
+    "samples": "Samples",
     "waitlist": "Waitlist"
   },
   "hero": {
@@ -143,6 +144,16 @@
     "imprintDescription": "Draft legal notice for Emporobot. Not yet legally reviewed.",
     "privacyDescription": "Draft privacy policy for Emporobot. Not yet legally reviewed.",
     "termsDescription": "Draft terms of use for Emporobot. Not yet legally reviewed."
+  },
+  "sample": {
+    "banner": "Sample data",
+    "detail": "Invented names, prices and places. Fixed sample rates dated 15 January 2026. Not ECB rates and not live data.",
+    "title": "Sample catalogue",
+    "intro": "Fixed sample data for the later search. No real offers.",
+    "back": "Back to the homepage",
+    "seller": "Seller",
+    "approx": "Sample conversion: {amount}. Rate dated 15 January 2026, not an ECB rate.",
+    "metaDescription": "Sample catalogue of invented listings. No real offers."
   },
   "notFound": {
     "title": "Page not found",

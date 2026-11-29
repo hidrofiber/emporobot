@@ -21,8 +21,9 @@ import {
 
 /**
  * Marktplatz-Schema (P1). Liegt außerhalb von `src/`, damit der statische
- * Next-Export es nicht einbindet. Drizzle beschreibt die Tabellen; Policies,
- * Grants und der Seed stehen als SQL in `supabase/migrations/`.
+ * Next-Export es nicht einbindet. Drizzle beschreibt die Tabellen; Policies
+ * und Grants stehen als SQL in `supabase/migrations/`. Der Beispielkatalog
+ * (P2) liegt in `db/seed/` und erzeugt `supabase/seed.sql`.
  */
 
 export const sellerType = pgEnum("seller_type", ["privat", "haendler"]);
@@ -229,7 +230,8 @@ export const fxRates = pgTable(
     check("fx_rates_base_iso", isoCurrency(table.base)),
     check("fx_rates_quote_iso", isoCurrency(table.quote)),
     check("fx_rates_rate_positive", sql`${table.rate} > 0`),
-    check("fx_rates_source_ecb", sql`${table.source} = 'ECB'`),
+    // 'ECB' ist die spätere Live-Quelle (P5). 'example' markiert feste Beispielkurse.
+    check("fx_rates_source_known", sql`${table.source} in ('ECB', 'example')`),
     unique("fx_rates_base_quote_as_of_unique").on(table.base, table.quote, table.asOf),
   ],
 ).enableRLS();

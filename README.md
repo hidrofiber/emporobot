@@ -47,7 +47,11 @@ src/lib/waitlist/          Validierung und Speicher-Adapter für später
 src/styles/tokens.css      Design-Tokens
 src/fonts/                 Selbst gehostete Schriften (OFL)
 db/                        Drizzle-Schema, außerhalb des Next-Exports
+db/seed/                   Beispielkatalog, eine Quelle für SQL und Snapshot
+src/data/sample-catalog.ts Statischer Snapshot für den Export, erzeugt
+public/sample/             SVG-Platzhalter ohne EXIF, erzeugt
 supabase/migrations/       SQL-Migrationen für Supabase und PGlite
+supabase/seed.sql          Beispielkatalog für die lokale Supabase-CLI, erzeugt
 supabase/config.toml       Lokale Supabase-CLI, ohne Zugangsdaten
 .github/workflows/pages.yml    Build und Deploy nach GitHub Pages
 ```
@@ -99,7 +103,21 @@ npm run db:test
 
 `npm test` führt sie mit aus. PGlite bekommt vorher den Shim `db/pglite-shim.sql`: Schema `auth`, Tabelle `auth.users`, `auth.uid()` aus `current_setting('request.jwt.claim.sub')`, dazu die Rollen `anon` und `authenticated`.
 
-Tabellen: `profiles`, `categories`, `condition_levels`, `listings`, `listing_media`, `purchase_requests`, `fx_rates`. Nachrichten kommen später. Der Seed legt die fünf Kategorien der Startseite und die fünf Zustandsstufen an, keine Demo-Inserate. `fee_bps` ist in dieser Phase fest 0, `payment_mode` nur `off_platform`.
+Tabellen: `profiles`, `categories`, `condition_levels`, `listings`, `listing_media`, `purchase_requests`, `fx_rates`. Nachrichten kommen später. Die Migration legt die fünf Kategorien der Startseite und die fünf Zustandsstufen an. `fee_bps` ist in dieser Phase fest 0, `payment_mode` nur `off_platform`.
+
+## Beispielkatalog
+
+Die Demodaten haben eine Quelle: `db/seed/catalog.ts`. Daraus entstehen drei Ausgaben:
+
+```bash
+npm run seed:generate
+```
+
+- `supabase/seed.sql` für die lokale Supabase-CLI (`supabase db reset`) und für die PGlite-Tests. Der Lauf ist idempotent: ein zweites Mal ändert keine Zeile. Profile hängen an festen Demo-Konten in `auth.users`, ohne Passwort.
+- `src/data/sample-catalog.ts` für den statischen Export. Die Seite `/de/beispiele` und `/en/beispiele` liest nur diese Datei, nicht die Datenbank.
+- `public/sample/*.svg` als gezeichnete Platzhalter. Keine Fotos, kein EXIF.
+
+Namen, Städte und Preise sind erfunden. Die Wechselkurse sind feste Beispielwerte vom 15.01.2026 mit `source = example`. Das sind keine EZB-Kurse; die spätere EZB-Anbindung ersetzt sie. Auf der Katalogseite steht der Hinweis „Beispieldaten“ / „Sample data“. Entwürfe und versteckte Inserate liegen nur in der Datenbank. Die Seite zeigt, was die Rolle `anon` sehen darf: veröffentlichte Inserate.
 
 `service_role` bekommt in `20261129211000_rls_followup.sql` ausdrücklich alle Rechte auf `public`, wenn die Rolle existiert. Die frühere Migration nimmt nur `anon` und `authenticated` die Defaults. Was Supabase der Service-Rolle beim Anlegen der Tabellen mitgegeben hat, wäre danach nur noch Zufall. Ohne die Rolle, etwa auf nacktem Docker-Postgres, überspringt die Migration diese Grants. Ein verstecktes Inserat verlässt `hidden` nur als Admin oder ohne Nutzer-JWT. Wechselt der Speicherpfad eines Bildes, setzt der Trigger `exif_stripped` wieder auf falsch, außer Admin oder Service-Rolle setzen es in derselben Änderung.
 
@@ -118,7 +136,7 @@ Validierung und Speicher bleiben für den echten Betrieb im Code:
 - Impressum und Datenschutz sind absichtlich leer und müssen vor dem Start juristisch gefüllt werden.
 - Die Einwilligung speichert noch nichts und auch keine Version des Hinweistextes.
 - Die Tokens sind ein Arbeitsstand, bis der Entwurf der UX-Designerin da ist.
-- Der Marktplatz in der Oberfläche (Suche, Inserat, Konto) ist noch nicht gebaut. Das Schema liegt bereit, Auth und Storage sind nicht angebunden.
+- Der Marktplatz in der Oberfläche (Suche, Inserat, Konto) ist noch nicht gebaut. Der Beispielkatalog ist eine einfache Vorschau, Auth und Storage sind nicht angebunden.
 - Eine Kaufanfrage startet als `pending`, mit `buyer_id` des angemeldeten Kontos, und nicht auf dem eigenen Inserat. Den Status ändern in dieser Phase nur Admins.
 - Die Profilrolle ändert ein angemeldetes Konto nicht, auch nicht am eigenen Profil. Ein Admin entsteht über die Service-Rolle, ohne Nutzer-JWT.
 - GitHub Pages muss im Repo `hidrofiber/emporobot` einmal als Quelle „GitHub Actions“ erlaubt werden. Der Workflow deployt nur bei einem Push auf `main`.

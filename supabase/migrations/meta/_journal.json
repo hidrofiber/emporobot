@@ -15,6 +15,13 @@
       "when": 1795985682771,
       "tag": "20261129205442_listings_status_created_at",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795987134898,
+      "tag": "20261129211854_fx_rates_source_example",
+      "breakpoints": true
     }
   ]
 }

@@ -10,6 +10,7 @@ const links = [
   { href: "/#kategorien" as const, key: "buy" as const },
   { href: "/#warteliste" as const, key: "sell" as const },
   { href: "/#vertrauen" as const, key: "trust" as const },
+  { href: "/beispiele" as const, key: "samples" as const },
 ];
 
 export function SiteHeader() {

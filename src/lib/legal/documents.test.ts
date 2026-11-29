@@ -117,6 +117,10 @@ test("privacy and terms use the v2 drafts", () => {
 
   expect(readLegalMarkdown("de", "datenschutz")).toContain("Entwurf v2");
   expect(dePrivacy).not.toContain("Entwurf v2");
+  expect(dePrivacy).toContain("Hidro Youssef<br/>Einzelunternehmer<br/>");
+  expect(dePrivacy).toContain('<mark class="legal-mark">[DATENSCHUTZ-E-MAIL]</mark><br/>');
+  expect(enPrivacy).toContain("Hidro Youssef<br/>Sole proprietor<br/>");
+  expect(enPrivacy).toContain('<mark class="legal-mark">[PRIVACY EMAIL]</mark><br/>');
   expect(dePrivacy).toContain("Supabase");
   expect(dePrivacy).toContain("Social Login");
   expect(dePrivacy).toContain("7 Tage");

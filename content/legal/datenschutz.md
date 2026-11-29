@@ -10,10 +10,12 @@ Stand: [DATUM DER VERÖFFENTLICHUNG]
 
 Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:
 
-Hidro Youssef<!-- [OPTIONAL: „Emporobot“] -->
-Einzelunternehmer
-[STRASSE UND HAUSNUMMER], [PLZ] Bonn, Deutschland
-E-Mail: [DATENSCHUTZ-E-MAIL]
+Hidro Youssef<!-- [OPTIONAL: „Emporobot“] --><br>
+Einzelunternehmer<br>
+[STRASSE UND HAUSNUMMER]<br>
+[PLZ] Bonn<br>
+Deutschland<br>
+E-Mail: [DATENSCHUTZ-E-MAIL]<br>
 Telefon: [TELEFONNUMMER]
 
 **Datenschutzbeauftragter:** Ein Datenschutzbeauftragter ist derzeit nicht benannt, da die Voraussetzungen des Art. 37 DSGVO und des § 38 BDSG (in der Regel mindestens 20 Personen, die ständig mit der automatisierten Verarbeitung personenbezogener Daten beschäftigt sind) nicht vorliegen. <!-- *(⚖️ PRÜFEN: Mit wachsendem Marktplatz, insbesondere bei umfangreicher Verifizierung gewerblicher Verkäufer, erneut bewerten.)* -->

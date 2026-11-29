@@ -12,10 +12,12 @@ Last updated: [DATE OF PUBLICATION]
 
 The controller within the meaning of the General Data Protection Regulation (GDPR) is:
 
-Hidro Youssef<!-- [OPTIONAL: "Emporobot"] -->
-Sole proprietor
-[STREET AND NUMBER], [POSTCODE] Bonn, Germany
-Email: [PRIVACY EMAIL]
+Hidro Youssef<!-- [OPTIONAL: "Emporobot"] --><br>
+Sole proprietor<br>
+[STREET AND NUMBER]<br>
+[POSTCODE] Bonn<br>
+Germany<br>
+Email: [PRIVACY EMAIL]<br>
 Phone: [PHONE NUMBER]
 
 **Data protection officer:** None has currently been appointed, as the requirements of Art. 37 GDPR and Section 38 German Federal Data Protection Act (BDSG) are not met (as a rule, at least 20 persons permanently engaged in automated processing of personal data). <!-- *(⚖️ REVIEW: reassess as the marketplace grows.)* -->

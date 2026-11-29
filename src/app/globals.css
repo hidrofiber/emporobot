@@ -5,9 +5,9 @@
 
 /* next/font names the files. :root matches the specificity in tokens.css. */
 :root {
-  --font-display: var(--font-display-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: var(--font-body-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-mono-next), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-display: var(--font-display-ext), var(--font-display-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: var(--font-body-ext), var(--font-body-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono-ext), var(--font-mono-next), ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-price: var(--font-body);
 }
 
@@ -65,9 +65,9 @@
   --color-cond-5: var(--color-cond-5);
   --color-cond-5-bg: var(--color-cond-5-bg);
 
-  --font-display: var(--font-display-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-sans: var(--font-body-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-mono-next), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-display: var(--font-display-ext), var(--font-display-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-body-ext), var(--font-body-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono-ext), var(--font-mono-next), ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-price: var(--font-body);
 
   --text-xs: var(--text-xs);
@@ -203,9 +203,9 @@
 }
 
 .hdr-row > .search.hdr-search {
-  flex: 1 1 8rem;
+  flex: 1 1 auto;
   min-width: 0;
-  max-width: 14rem !important;
+  max-width: none !important;
   margin-bottom: 0;
 }
 
@@ -219,7 +219,7 @@
 
 @media (min-width: 1536px) {
   .hdr-row > .search.hdr-search {
-    max-width: 28rem !important;
+    max-width: 26rem !important;
   }
 }
 

@@ -1,6 +1,8 @@
 # Terms of Use for the Emporobot Marketplace
 
+<!--
 > **Draft, as of 29 Nov 2026. Do not publish.** Not legal advice. These terms apply only once the marketplace launches (Phase B); they are not needed for the preview with waitlist. Placeholders `[…]`: see `liste-platzhalter.md`. **⚖️ REVIEW** = have a lawyer check. Full text should be reviewed by a lawyer before go-live.
+-->
 
 Last updated: [DATE] · Version [X.Y]
 
@@ -14,7 +16,7 @@ Last updated: [DATE] · Version [X.Y]
 
 1.4 Users' own terms do not apply, even if we do not expressly object to them.
 
-1.5 These terms are available in German and English. [⚖️ REVIEW: precedence of the German version towards consumers abroad.]
+1.5 These terms are available in German and English. <!-- [⚖️ REVIEW: precedence of the German version towards consumers abroad.] -->
 
 ## 2. Definitions
 
@@ -161,7 +163,7 @@ Prohibited in particular are:
 - **User-selectable sorting:** newest first, price ascending/descending (based on converted approximations), distance [if available].
 - Filters (e.g. condition grade, country, price, operating hours, year of manufacture) narrow results but do not weight them.
 
-14.2 Emporobot currently accepts **no payment for better placement** of user listings and offers no goods of its own. Partner and merchant offers (Section 14a), for which Emporobot may receive a commission or remuneration, are labelled "Advertisement" ("Werbung"/"Anzeige"), can be separated from user listings by a filter, and are [sorted by the same relevance criteria as user listings / displayed in separate, labelled areas]. The amount of any commission does [not] affect the order. Should paid promotions be introduced, they will also be labelled and this description updated beforehand. *(⚖️ REVIEW: Section 5b(2) and 5a(4) UWG, Art. 5 P2B Regulation, no. 11a Annex UWG – disclosure of whether and how remuneration affects ranking.)*
+14.2 Emporobot currently accepts **no payment for better placement** of user listings and offers no goods of its own. Partner and merchant offers (Section 14a), for which Emporobot may receive a commission or remuneration, are labelled "Advertisement" ("Werbung"/"Anzeige"), can be separated from user listings by a filter, and are [sorted by the same relevance criteria as user listings / displayed in separate, labelled areas]. The amount of any commission does [not] affect the order. Should paid promotions be introduced, they will also be labelled and this description updated beforehand. <!-- *(⚖️ REVIEW: Section 5b(2) and 5a(4) UWG, Art. 5 P2B Regulation, no. 11a Annex UWG – disclosure of whether and how remuneration affects ranking.)* -->
 
 14.3 We currently use no personalised recommendations based on profiling.
 
@@ -169,13 +171,13 @@ Prohibited in particular are:
 
 14a.1 **Types of offers.** In addition to user listings, the Platform may display: (a) **partner offers** from online shops connected to Emporobot via affiliate programmes, and (b) **merchant offers** that merchants with a merchant account provide via data feed. For both types the purchase takes place exclusively on the website of the respective shop or merchant. Emporobot does not operate its own checkout for these.
 
-14a.2 **Labelling.** Partner and merchant offers are clearly labelled **"Advertisement"** ("Werbung"/"Anzeige") and name the shop or merchant. Links to them are marked as sponsored. Emporobot may receive a commission or remuneration for clicks or purchases; we point this out on the offer or via a notice linked there. This causes no extra cost for buyers. *(⚖️ REVIEW: Section 5a(4) UWG, Section 6(1) no. 1 DDG, Art. 26 DSA – currently exempt as a small enterprise under Art. 19 DSA, but labelling is required under UWG anyway.)*
+14a.2 **Labelling.** Partner and merchant offers are clearly labelled **"Advertisement"** ("Werbung"/"Anzeige") and name the shop or merchant. Links to them are marked as sponsored. Emporobot may receive a commission or remuneration for clicks or purchases; we point this out on the offer or via a notice linked there. This causes no extra cost for buyers. <!-- *(⚖️ REVIEW: Section 5a(4) UWG, Section 6(1) no. 1 DDG, Art. 26 DSA – currently exempt as a small enterprise under Art. 19 DSA, but labelling is required under UWG anyway.)* -->
 
 14a.3 **Contracting party.** Purchase contracts are concluded exclusively between the buyer and the shop or merchant; their terms, withdrawal policy and privacy policy apply. Emporobot is not a party to the contract, not the seller and is not liable for performance, delivery, defects or reversal. Section 3 applies accordingly.
 
-14a.4 **Price information.** Towards consumers, prices of partner and merchant offers are shown as the **total price including VAT and other price components** (Section 3 German Price Indication Ordinance, PAngV), together with an indication of whether delivery and shipping costs apply in addition and – where required – the unit price. Source and time of last update are also shown. The price on the shop's or merchant's website at the time of ordering is decisive. For prices in other currencies, Section 6.5 applies. *(⚖️ REVIEW: Emporobot's responsibility for third-party price information, display for feeds without tax information, price information for consumers outside Germany.)*
+14a.4 **Price information.** Towards consumers, prices of partner and merchant offers are shown as the **total price including VAT and other price components** (Section 3 German Price Indication Ordinance, PAngV), together with an indication of whether delivery and shipping costs apply in addition and – where required – the unit price. Source and time of last update are also shown. The price on the shop's or merchant's website at the time of ordering is decisive. For prices in other currencies, Section 6.5 applies. <!-- *(⚖️ REVIEW: Emporobot's responsibility for third-party price information, display for feeds without tax information, price information for consumers outside Germany.)* -->
 
-14a.5 **Obligations of merchants with a data feed.** Merchants supplying offers by feed are traders and must provide the information under Section 5.1 (traceability, Art. 30 DSA) before activation. They warrant that their feed contains only permitted goods (Sections 10–12); states prices correctly, currently and completely as total prices including VAT and other price components, as well as shipping costs; contains availability, condition (mapped to the condition grades under Section 6.3), product identifiers and the mandatory product safety information (Section 5.2); and links to a page where the merchant provides all legally required information. Emporobot may technically check feeds, deactivate erroneous or outdated offers and suspend feeds entirely. Whether and how merchants pay remuneration to Emporobot is governed by a separate agreement or price list (Section 9). *(⚖️ REVIEW: applicability of Art. 30–32 DSA where the contract is concluded only outside the Platform; classification of merchants as business users under the P2B Regulation.)*
+14a.5 **Obligations of merchants with a data feed.** Merchants supplying offers by feed are traders and must provide the information under Section 5.1 (traceability, Art. 30 DSA) before activation. They warrant that their feed contains only permitted goods (Sections 10–12); states prices correctly, currently and completely as total prices including VAT and other price components, as well as shipping costs; contains availability, condition (mapped to the condition grades under Section 6.3), product identifiers and the mandatory product safety information (Section 5.2); and links to a page where the merchant provides all legally required information. Emporobot may technically check feeds, deactivate erroneous or outdated offers and suspend feeds entirely. Whether and how merchants pay remuneration to Emporobot is governed by a separate agreement or price list (Section 9). <!-- *(⚖️ REVIEW: applicability of Art. 30–32 DSA where the contract is concluded only outside the Platform; classification of merchants as business users under the P2B Regulation.)* -->
 
 14a.6 **Partner shops (affiliate).** Sections 14a.2 to 14a.4 apply to partner offers. Emporobot takes offer data from the affiliate programmes' data sources and is not responsible for its accuracy, but removes offers that are recognisably false, illegal or prohibited under Section 12.
 

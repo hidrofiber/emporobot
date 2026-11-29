@@ -1,6 +1,8 @@
 # Nutzungsbedingungen (AGB) für den Marktplatz Emporobot
 
+<!--
 > **Entwurf, Stand 29.11.2026. Nicht veröffentlichen.** Keine Rechtsberatung. Diese Bedingungen gelten erst mit dem Start des Marktplatzes (Phase B); für die reine Vorschau mit Warteliste sind sie nicht nötig. Platzhalter `[…]` siehe `liste-platzhalter.md`. **⚖️ PRÜFEN** = anwaltlich prüfen lassen. Gesamter Text sollte vor Go-live anwaltlich geprüft werden, insbesondere wegen weltweiter Ausrichtung, Verbraucher- und P2B-Recht.
+-->
 
 Stand: [DATUM] · Version [X.Y]
 
@@ -14,7 +16,7 @@ Stand: [DATUM] · Version [X.Y]
 
 1.4 Abweichende Bedingungen von Nutzern gelten nicht, auch wenn wir ihnen nicht ausdrücklich widersprechen.
 
-1.5 Diese Bedingungen sind in deutscher und englischer Sprache verfügbar. [⚖️ PRÜFEN: Vorrang der deutschen Fassung gegenüber Verbrauchern im Ausland zulässig?]
+1.5 Diese Bedingungen sind in deutscher und englischer Sprache verfügbar. <!-- [⚖️ PRÜFEN: Vorrang der deutschen Fassung gegenüber Verbrauchern im Ausland zulässig?] -->
 
 ## 2. Begriffe
 
@@ -31,7 +33,7 @@ Stand: [DATUM] · Version [X.Y]
 
 3.2 **Kaufverträge kommen ausschließlich zwischen Käufer und Verkäufer zustande.** Emporobot ist weder Verkäufer noch Käufer, nicht Vertreter einer Partei und nicht Vertragspartei der Kaufverträge. Emporobot ist nicht Eigentümer oder Besitzer der angebotenen Waren.
 
-3.3 Vor Abschluss eines Kaufvertrags zeigen wir an, ob der Verkäufer nach seiner eigenen Erklärung Unternehmer oder Privatperson ist. Bei Käufen von Privatpersonen gelten die besonderen Verbraucherschutzrechte der EU (z. B. Widerrufsrecht, gesetzliche Gewährleistung nach Verbrauchsgüterkaufrecht) in der Regel **nicht** (Art. 246d § 1 Nr. 4 EGBGB). *(⚖️ PRÜFEN: Darstellung der Pflichtinformationen nach Art. 246d EGBGB / § 312l BGB in der Oberfläche.)*
+3.3 Vor Abschluss eines Kaufvertrags zeigen wir an, ob der Verkäufer nach seiner eigenen Erklärung Unternehmer oder Privatperson ist. Bei Käufen von Privatpersonen gelten die besonderen Verbraucherschutzrechte der EU (z. B. Widerrufsrecht, gesetzliche Gewährleistung nach Verbrauchsgüterkaufrecht) in der Regel **nicht** (Art. 246d § 1 Nr. 4 EGBGB). <!-- *(⚖️ PRÜFEN: Darstellung der Pflichtinformationen nach Art. 246d EGBGB / § 312l BGB in der Oberfläche.)* -->
 
 3.4 Für die Erfüllung, Mängelrechte, Garantie, Widerruf, Versand, Zoll und Steuern des Kaufvertrags ist allein der Verkäufer gegenüber dem Käufer verantwortlich bzw. die Parteien untereinander. Emporobot übernimmt **keine eigene Garantie**, keine Gewährleistung und keine Zusicherung für Zustand, Sicherheit, Rechtmäßigkeit, Herkunft oder Eigenschaften der Waren. *(Eine Garantieversicherung kann später als freiwilliger Zusatz angeboten werden; sie ist dann gesondert geregelt.)*
 
@@ -51,13 +53,13 @@ Stand: [DATUM] · Version [X.Y]
 
 ## 5. Gewerbliche Verkäufer: Nachverfolgbarkeit und Pflichten
 
-5.1 **Nachverfolgbarkeit (Art. 30 DSA):** Gewerbliche Verkäufer, die Verbrauchern in der EU Waren anbieten, müssen vor der Veröffentlichung von Inseraten folgende Angaben machen: Name, Anschrift, Telefonnummer und E-Mail-Adresse; Kopie eines Ausweisdokuments oder sonstigen elektronischen Identitätsnachweises; Zahlungskontodaten; ggf. Handels- oder ähnliches Register und Registernummer; Selbstbescheinigung, nur Produkte anzubieten, die den geltenden Vorschriften des Unionsrechts entsprechen. Wir prüfen diese Angaben mit zumutbarem Aufwand und dürfen Inserate aussetzen, bis die Angaben vollständig und plausibel sind. Name, Anschrift, Telefon, E-Mail, Register und Selbstbescheinigung werden im Verkäuferprofil öffentlich angezeigt. *(Hinweis: Als Kleinst-/Kleinunternehmen ist Emporobot nach Art. 29 DSA derzeit von Art. 30–32 DSA ausgenommen; die freiwillige Umsetzung wird empfohlen, weil sie Vertrauen schafft und für Produktsicherheit und Verbraucherrecht ohnehin weitgehend gebraucht wird. ⚖️ PRÜFEN.)*
+5.1 **Nachverfolgbarkeit (Art. 30 DSA):** Gewerbliche Verkäufer, die Verbrauchern in der EU Waren anbieten, müssen vor der Veröffentlichung von Inseraten folgende Angaben machen: Name, Anschrift, Telefonnummer und E-Mail-Adresse; Kopie eines Ausweisdokuments oder sonstigen elektronischen Identitätsnachweises; Zahlungskontodaten; ggf. Handels- oder ähnliches Register und Registernummer; Selbstbescheinigung, nur Produkte anzubieten, die den geltenden Vorschriften des Unionsrechts entsprechen. Wir prüfen diese Angaben mit zumutbarem Aufwand und dürfen Inserate aussetzen, bis die Angaben vollständig und plausibel sind. Name, Anschrift, Telefon, E-Mail, Register und Selbstbescheinigung werden im Verkäuferprofil öffentlich angezeigt. <!-- *(Hinweis: Als Kleinst-/Kleinunternehmen ist Emporobot nach Art. 29 DSA derzeit von Art. 30–32 DSA ausgenommen; die freiwillige Umsetzung wird empfohlen, weil sie Vertrauen schafft und für Produktsicherheit und Verbraucherrecht ohnehin weitgehend gebraucht wird. ⚖️ PRÜFEN.)* -->
 
 5.2 Gewerbliche Verkäufer sind verpflichtet, alle für ihren Verkauf geltenden Gesetze einzuhalten, insbesondere:
 - eine eigene Anbieterkennzeichnung (Impressum) bereitzustellen,
 - Verbraucher vor Vertragsschluss nach Fernabsatzrecht zu informieren, insbesondere über das Widerrufsrecht, und die gesetzliche Gewährleistung zu erfüllen,
 - die Pflichtangaben zur Produktsicherheit nach Art. 19 der Verordnung (EU) 2023/988 (GPSR) am Inserat zu machen: Hersteller (Name, Anschrift, elektronische Kontaktadresse), ggf. verantwortliche Person in der EU, Produktkennung (Typ, Modell, Serien- oder Chargennummer), Abbildung, Warn- und Sicherheitshinweise in der Sprache des Ziellandes,
-- erforderliche Registrierungen als Hersteller/Vertreiber vorzuhalten, insbesondere nach ElektroG (stiftung ear), Batterierecht (BattDG bzw. EU-Batterieverordnung 2023/1542) und VerpackG (LUCID), und die Registrierungsnummern auf Verlangen nachzuweisen *(⚖️ PRÜFEN: Prüfpflichten von Emporobot als Betreiber eines elektronischen Marktplatzes nach § 6 ElektroG, VerpackG und Batterierecht)*,
+- erforderliche Registrierungen als Hersteller/Vertreiber vorzuhalten, insbesondere nach ElektroG (stiftung ear), Batterierecht (BattDG bzw. EU-Batterieverordnung 2023/1542) und VerpackG (LUCID), und die Registrierungsnummern auf Verlangen nachzuweisen, <!-- *(⚖️ PRÜFEN: Prüfpflichten von Emporobot als Betreiber eines elektronischen Marktplatzes nach § 6 ElektroG, VerpackG und Batterierecht)* -->
 - Preise inklusive Umsatzsteuer und sonstiger Preisbestandteile anzugeben (Preisangabenverordnung bzw. Recht des Ziellandes).
 
 5.3 Für Ansprüche Dritter wegen Verstößen gegen diese Pflichten gilt Abschnitt 18 (Freistellung).
@@ -84,7 +86,7 @@ Stand: [DATUM] · Version [X.Y]
 
 6.6 Wir dürfen Inserate formal anpassen (z. B. Kategorie korrigieren, Bilder zuschneiden), ohne den Inhalt zu verändern, und Inserate nach Abschnitt 15 und 16 entfernen oder einschränken.
 
-6.7 Mit dem Einstellen räumt der Verkäufer Emporobot ein einfaches, weltweites, unentgeltliches, auf die Dauer der Veröffentlichung beschränktes Recht ein, die Inhalte des Inserats zum Betrieb und zur Bewerbung der Plattform zu speichern, zu vervielfältigen, öffentlich zugänglich zu machen und technisch anzupassen. *(⚖️ PRÜFEN: Umfang, auch für Werbung außerhalb der Plattform.)*
+6.7 Mit dem Einstellen räumt der Verkäufer Emporobot ein einfaches, weltweites, unentgeltliches, auf die Dauer der Veröffentlichung beschränktes Recht ein, die Inhalte des Inserats zum Betrieb und zur Bewerbung der Plattform zu speichern, zu vervielfältigen, öffentlich zugänglich zu machen und technisch anzupassen. <!-- *(⚖️ PRÜFEN: Umfang, auch für Werbung außerhalb der Plattform.)* -->
 
 ## 7. Optionale Partner-Inspektion
 
@@ -92,7 +94,7 @@ Stand: [DATUM] · Version [X.Y]
 
 7.2 Der Vertrag über die Inspektion kommt ausschließlich zwischen Verkäufer und Partner-Prüfer zustande; dessen Bedingungen und Entgelte gelten. Der Prüfer haftet für seinen Prüfbericht nach den mit ihm vereinbarten Bedingungen.
 
-7.3 Liegt ein positiver Prüfbericht vor, darf das Inserat ein Kennzeichen „Partner-geprüft“ mit Prüfer, Prüfdatum und Gültigkeit tragen. Das Kennzeichen gibt den Stand zum Prüfzeitpunkt wieder. Es ist **keine Garantie oder Zusicherung von Emporobot**. Weicht die vom Prüfer festgestellte Stufe ab, wird die Prüferstufe angezeigt. *(⚖️ PRÜFEN: Gestaltung des Siegels, Irreführungsgefahr nach UWG, Haftung bei Auswahl der Partner.)*
+7.3 Liegt ein positiver Prüfbericht vor, darf das Inserat ein Kennzeichen „Partner-geprüft“ mit Prüfer, Prüfdatum und Gültigkeit tragen. Das Kennzeichen gibt den Stand zum Prüfzeitpunkt wieder. Es ist **keine Garantie oder Zusicherung von Emporobot**. Weicht die vom Prüfer festgestellte Stufe ab, wird die Prüferstufe angezeigt. <!-- *(⚖️ PRÜFEN: Gestaltung des Siegels, Irreführungsgefahr nach UWG, Haftung bei Auswahl der Partner.)* -->
 
 ## 8. Kaufabwicklung und Zahlungen
 
@@ -100,13 +102,13 @@ Stand: [DATUM] · Version [X.Y]
 
 8.2 **Sicherheitshinweise:** Wir empfehlen, bei hochwertigen Geräten das Gerät vor Zahlung zu besichtigen oder einen unabhängigen Treuhanddienst bzw. eine Partner-Inspektion zu nutzen, keine Vorauszahlung per Bargeldtransfer- oder Geschenkkartendienst zu leisten und Kommunikation auf der Plattform zu führen. Emporobot fordert Nutzer niemals per E-Mail oder Nachricht zur Zahlung an Emporobot auf.
 
-8.3 **Spätere Phase – Zahlung über Zahlungsdienstleister:** Emporobot kann künftig eine Zahlungsfunktion über einen beauftragten Zahlungsdienstleister (z. B. Stripe Connect) anbieten, bei der der Kaufpreis bis zur Bestätigung der Übergabe beim Zahlungsdienstleister zurückgehalten und erst dann an den Verkäufer ausgezahlt wird. Die Gelder liegen dann beim Zahlungsdienstleister, nicht bei Emporobot. Für die Nutzung gelten zusätzlich die Bedingungen des Zahlungsdienstleisters, einschließlich dessen Identitätsprüfung (KYC) bei Verkäufern. Wir informieren über die Einführung mindestens 15 Tage vorher nach Abschnitt 22. *(⚖️ PRÜFEN vor Aktivierung: Erlaubnispflicht nach ZAG ausgeschlossen? Handelsvertreterausnahme, Einordnung als „Treuhand“-Begriff, Streitfallregeln.)*
+8.3 **Spätere Phase – Zahlung über Zahlungsdienstleister:** Emporobot kann künftig eine Zahlungsfunktion über einen beauftragten Zahlungsdienstleister (z. B. Stripe Connect) anbieten, bei der der Kaufpreis bis zur Bestätigung der Übergabe beim Zahlungsdienstleister zurückgehalten und erst dann an den Verkäufer ausgezahlt wird. Die Gelder liegen dann beim Zahlungsdienstleister, nicht bei Emporobot. Für die Nutzung gelten zusätzlich die Bedingungen des Zahlungsdienstleisters, einschließlich dessen Identitätsprüfung (KYC) bei Verkäufern. Wir informieren über die Einführung mindestens 15 Tage vorher nach Abschnitt 22. <!-- *(⚖️ PRÜFEN vor Aktivierung: Erlaubnispflicht nach ZAG ausgeschlossen? Handelsvertreterausnahme, Einordnung als „Treuhand“-Begriff, Streitfallregeln.)* -->
 
 ## 9. Entgelte
 
 9.1 Die Nutzung der Plattform ist **derzeit kostenlos**. Es werden weder Inserat- noch Verkaufsgebühren erhoben.
 
-9.2 Emporobot kann künftig eine **Provision** auf erfolgreich vermittelte Verkäufe und/oder Entgelte für Zusatzleistungen einführen. Höhe, Bemessungsgrundlage, Schuldner und Fälligkeit werden vorher in einer Preisübersicht festgelegt. Die Einführung oder Änderung von Entgelten teilen wir mindestens **15 Tage** (gegenüber gewerblichen Verkäufern nach Art. 3 Abs. 2 P2B-VO) bzw. [30] Tage im Voraus mit; sie gilt nur für Inserate bzw. Verkäufe ab dem Stichtag. Nutzer können den Nutzungsvertrag bis zum Stichtag kostenfrei kündigen. Entgeltpflichtige Leistungen gegenüber Verbrauchern erfordern deren ausdrückliche Zustimmung. *(⚖️ PRÜFEN: Widerrufsbelehrung, sobald Verbraucher kostenpflichtige Leistungen buchen; Umsatzsteuer auf Provisionen bei Nutzern im Ausland.)*
+9.2 Emporobot kann künftig eine **Provision** auf erfolgreich vermittelte Verkäufe und/oder Entgelte für Zusatzleistungen einführen. Höhe, Bemessungsgrundlage, Schuldner und Fälligkeit werden vorher in einer Preisübersicht festgelegt. Die Einführung oder Änderung von Entgelten teilen wir mindestens **15 Tage** (gegenüber gewerblichen Verkäufern nach Art. 3 Abs. 2 P2B-VO) bzw. [30] Tage im Voraus mit; sie gilt nur für Inserate bzw. Verkäufe ab dem Stichtag. Nutzer können den Nutzungsvertrag bis zum Stichtag kostenfrei kündigen. Entgeltpflichtige Leistungen gegenüber Verbrauchern erfordern deren ausdrückliche Zustimmung. <!-- *(⚖️ PRÜFEN: Widerrufsbelehrung, sobald Verbraucher kostenpflichtige Leistungen buchen; Umsatzsteuer auf Provisionen bei Nutzern im Ausland.)* -->
 
 ## 10. Export-, Dual-Use- und Sanktionskontrollen
 
@@ -116,7 +118,7 @@ Stand: [DATUM] · Version [X.Y]
 
 10.3 Verboten ist insbesondere, über die Plattform Waren anzubieten oder zu verkaufen an Personen, Organisationen oder in Länder bzw. Regionen, gegen die Embargos oder Sanktionen bestehen, oder an gelistete Personen, sowie Waren für eine militärische Endverwendung oder für Massenvernichtungswaffen.
 
-10.4 Emporobot darf von Nutzern Angaben zu Endverwender, Endverwendung und Bestimmungsland verlangen, Inserate für bestimmte Länder sperren, Konten aus sanktionierten Ländern oder von gelisteten Personen ausschließen und Inserate entfernen, wenn ein begründeter Verdacht auf einen Verstoß besteht. *(⚖️ PRÜFEN: Sanktionslisten-Screening, Länder-Blocklist, Pflichten von Emporobot als möglicher „Vermittler“ nach Art. 2 Nr. 8 Dual-Use-VO bzw. Vermittlungsverbote der Sanktions-VO.)*
+10.4 Emporobot darf von Nutzern Angaben zu Endverwender, Endverwendung und Bestimmungsland verlangen, Inserate für bestimmte Länder sperren, Konten aus sanktionierten Ländern oder von gelisteten Personen ausschließen und Inserate entfernen, wenn ein begründeter Verdacht auf einen Verstoß besteht. <!-- *(⚖️ PRÜFEN: Sanktionslisten-Screening, Länder-Blocklist, Pflichten von Emporobot als möglicher „Vermittler“ nach Art. 2 Nr. 8 Dual-Use-VO bzw. Vermittlungsverbote der Sanktions-VO.)* -->
 
 ## 11. Produktsicherheit bei Robotern
 
@@ -145,7 +147,7 @@ Verboten sind insbesondere:
 10. Scheinangebote, Lockangebote, Phishing, Schneeballsysteme und Inserate ohne tatsächlich verfügbare Ware;
 11. Dienstleistungen, Finanzprodukte, Immobilien und Fahrzeuge zur Personenbeförderung, soweit wir sie nicht ausdrücklich zulassen;
 12. sonstige Waren, deren Angebot oder Verkauf im Land des Verkäufers, des Käufers oder in Deutschland verboten ist.
-*(⚖️ PRÜFEN: Liste mit Anwalt und nach Kategorien-Seed abgleichen, z. B. medizinische Roboter (MDR), autonome Fahrzeuge, Drohnen nach EU-Drohnenverordnung.)*
+<!-- *(⚖️ PRÜFEN: Liste mit Anwalt und nach Kategorien-Seed abgleichen, z. B. medizinische Roboter (MDR), autonome Fahrzeuge, Drohnen nach EU-Drohnenverordnung.)* -->
 
 ## 13. Pflichten der Nutzer, Kommunikation
 
@@ -162,7 +164,7 @@ Verboten sind insbesondere:
 - **Vom Nutzer wählbare Sortierungen:** Neueste zuerst, Preis aufsteigend/absteigend (auf Basis der umgerechneten Näherungswerte), Entfernung [falls vorhanden].
 - Die Filter (z. B. Zustandsstufe, Land, Preis, Betriebsstunden, Baujahr) begrenzen die Ergebnisse, gewichten sie aber nicht.
 
-14.2 Derzeit nimmt Emporobot **keine Zahlungen für eine bessere Platzierung** von Nutzer-Inseraten entgegen und bietet keine eigenen Waren an. Partner- und Händlerangebote (Abschnitt 14a), für die Emporobot eine Provision oder Vergütung erhalten kann, sind als „Werbung“ bzw. „Anzeige“ gekennzeichnet, lassen sich über einen Filter von Nutzer-Inseraten trennen und werden [nach denselben Relevanzkriterien wie Nutzer-Inserate sortiert / in eigenen, gekennzeichneten Bereichen angezeigt]. Die Höhe einer Provision beeinflusst die Reihenfolge [nicht]. Sollten künftig bezahlte Hervorhebungen eingeführt werden, werden sie ebenfalls gekennzeichnet und diese Beschreibung wird vorher angepasst. *(⚖️ PRÜFEN: § 5b Abs. 2 und § 5a Abs. 4 UWG, Art. 5 P2B-VO, Nr. 11a Anhang UWG – Darstellung, ob und wie Vergütungen das Ranking beeinflussen.)*
+14.2 Derzeit nimmt Emporobot **keine Zahlungen für eine bessere Platzierung** von Nutzer-Inseraten entgegen und bietet keine eigenen Waren an. Partner- und Händlerangebote (Abschnitt 14a), für die Emporobot eine Provision oder Vergütung erhalten kann, sind als „Werbung“ bzw. „Anzeige“ gekennzeichnet, lassen sich über einen Filter von Nutzer-Inseraten trennen und werden [nach denselben Relevanzkriterien wie Nutzer-Inserate sortiert / in eigenen, gekennzeichneten Bereichen angezeigt]. Die Höhe einer Provision beeinflusst die Reihenfolge [nicht]. Sollten künftig bezahlte Hervorhebungen eingeführt werden, werden sie ebenfalls gekennzeichnet und diese Beschreibung wird vorher angepasst. <!-- *(⚖️ PRÜFEN: § 5b Abs. 2 und § 5a Abs. 4 UWG, Art. 5 P2B-VO, Nr. 11a Anhang UWG – Darstellung, ob und wie Vergütungen das Ranking beeinflussen.)* -->
 
 14.3 Personalisierte Empfehlungen auf Basis von Profiling setzen wir derzeit nicht ein.
 
@@ -170,13 +172,13 @@ Verboten sind insbesondere:
 
 14a.1 **Arten von Angeboten.** Neben Inseraten von Nutzern kann die Plattform anzeigen: (a) **Partnerangebote** von Online-Shops, die über Affiliate-Programme mit Emporobot verbunden sind, und (b) **Händlerangebote**, die Händler mit einem Händlerkonto per Datenfeed bereitstellen. Bei beiden Arten erfolgt der Kauf ausschließlich auf der Website des jeweiligen Shops bzw. Händlers. Emporobot betreibt hierfür keinen eigenen Checkout.
 
-14a.2 **Kennzeichnung.** Partner- und Händlerangebote sind deutlich als **„Werbung“** bzw. **„Anzeige“** gekennzeichnet und nennen den Shop bzw. Händler. Links zu ihnen sind als gesponsert ausgezeichnet. Emporobot kann für Klicks oder Käufe eine Provision bzw. Vergütung erhalten; darauf weisen wir am Angebot bzw. über einen dort verlinkten Hinweis hin. Für Käufer entstehen dadurch keine Mehrkosten. *(⚖️ PRÜFEN: § 5a Abs. 4 UWG, § 6 Abs. 1 Nr. 1 DDG, Art. 26 DSA – als Kleinunternehmen nach Art. 19 DSA derzeit ausgenommen, Kennzeichnung trotzdem nach UWG nötig.)*
+14a.2 **Kennzeichnung.** Partner- und Händlerangebote sind deutlich als **„Werbung“** bzw. **„Anzeige“** gekennzeichnet und nennen den Shop bzw. Händler. Links zu ihnen sind als gesponsert ausgezeichnet. Emporobot kann für Klicks oder Käufe eine Provision bzw. Vergütung erhalten; darauf weisen wir am Angebot bzw. über einen dort verlinkten Hinweis hin. Für Käufer entstehen dadurch keine Mehrkosten. <!-- *(⚖️ PRÜFEN: § 5a Abs. 4 UWG, § 6 Abs. 1 Nr. 1 DDG, Art. 26 DSA – als Kleinunternehmen nach Art. 19 DSA derzeit ausgenommen, Kennzeichnung trotzdem nach UWG nötig.)* -->
 
 14a.3 **Vertragspartner.** Kaufverträge kommen ausschließlich zwischen dem Käufer und dem Shop bzw. Händler zustande; es gelten dessen Bedingungen, Widerrufsbelehrung und Datenschutzerklärung. Emporobot ist nicht Vertragspartei, nicht Verkäufer und haftet nicht für Erfüllung, Lieferung, Mängel oder Rückabwicklung. Abschnitt 3 gilt entsprechend.
 
-14a.4 **Preisangaben.** Preise von Partner- und Händlerangeboten werden gegenüber Verbrauchern als **Gesamtpreis einschließlich Umsatzsteuer und sonstiger Preisbestandteile** angezeigt (§ 3 Preisangabenverordnung), zusammen mit dem Hinweis, ob zusätzlich Liefer- und Versandkosten anfallen, und – soweit vorgeschrieben – dem Grundpreis. Angezeigt werden außerdem Quelle und Zeitpunkt der letzten Aktualisierung. Maßgeblich ist der Preis auf der Website des Shops bzw. Händlers im Zeitpunkt der Bestellung. Bei Preisen in anderen Währungen gilt Abschnitt 6.5. *(⚖️ PRÜFEN: Verantwortlichkeit von Emporobot für fremde Preisangaben, Darstellung bei Feeds ohne Steuerangabe, Preisangaben gegenüber Verbrauchern außerhalb Deutschlands.)*
+14a.4 **Preisangaben.** Preise von Partner- und Händlerangeboten werden gegenüber Verbrauchern als **Gesamtpreis einschließlich Umsatzsteuer und sonstiger Preisbestandteile** angezeigt (§ 3 Preisangabenverordnung), zusammen mit dem Hinweis, ob zusätzlich Liefer- und Versandkosten anfallen, und – soweit vorgeschrieben – dem Grundpreis. Angezeigt werden außerdem Quelle und Zeitpunkt der letzten Aktualisierung. Maßgeblich ist der Preis auf der Website des Shops bzw. Händlers im Zeitpunkt der Bestellung. Bei Preisen in anderen Währungen gilt Abschnitt 6.5. <!-- *(⚖️ PRÜFEN: Verantwortlichkeit von Emporobot für fremde Preisangaben, Darstellung bei Feeds ohne Steuerangabe, Preisangaben gegenüber Verbrauchern außerhalb Deutschlands.)* -->
 
-14a.5 **Pflichten von Händlern mit Datenfeed.** Händler, die Angebote per Feed liefern, sind Unternehmer und müssen vor der Freischaltung die Angaben nach Abschnitt 5.1 (Nachverfolgbarkeit, Art. 30 DSA) machen. Sie gewährleisten, dass ihr Feed nur zulässige Waren (Abschnitte 10–12) enthält, Preise als Gesamtpreise inklusive Umsatzsteuer und sonstiger Preisbestandteile sowie Versandkosten korrekt, aktuell und vollständig angibt, Verfügbarkeit, Zustand (Zuordnung zu den Zustandsstufen nach Abschnitt 6.3), Produktkennungen und die Pflichtangaben zur Produktsicherheit (Abschnitt 5.2) enthält und auf eine Seite verweist, auf der der Händler alle gesetzlichen Pflichtinformationen bereitstellt. Emporobot darf Feeds technisch prüfen, fehlerhafte oder veraltete Angebote deaktivieren und Feeds ganz aussetzen. Ob und wie Händler eine Vergütung an Emporobot zahlen, regelt eine gesonderte Vereinbarung bzw. Preisübersicht (Abschnitt 9). *(⚖️ PRÜFEN: Anwendbarkeit von Art. 30–32 DSA, wenn der Vertrag nur außerhalb der Plattform geschlossen wird; Einordnung von Händlern als gewerbliche Nutzer nach P2B-VO.)*
+14a.5 **Pflichten von Händlern mit Datenfeed.** Händler, die Angebote per Feed liefern, sind Unternehmer und müssen vor der Freischaltung die Angaben nach Abschnitt 5.1 (Nachverfolgbarkeit, Art. 30 DSA) machen. Sie gewährleisten, dass ihr Feed nur zulässige Waren (Abschnitte 10–12) enthält, Preise als Gesamtpreise inklusive Umsatzsteuer und sonstiger Preisbestandteile sowie Versandkosten korrekt, aktuell und vollständig angibt, Verfügbarkeit, Zustand (Zuordnung zu den Zustandsstufen nach Abschnitt 6.3), Produktkennungen und die Pflichtangaben zur Produktsicherheit (Abschnitt 5.2) enthält und auf eine Seite verweist, auf der der Händler alle gesetzlichen Pflichtinformationen bereitstellt. Emporobot darf Feeds technisch prüfen, fehlerhafte oder veraltete Angebote deaktivieren und Feeds ganz aussetzen. Ob und wie Händler eine Vergütung an Emporobot zahlen, regelt eine gesonderte Vereinbarung bzw. Preisübersicht (Abschnitt 9). <!-- *(⚖️ PRÜFEN: Anwendbarkeit von Art. 30–32 DSA, wenn der Vertrag nur außerhalb der Plattform geschlossen wird; Einordnung von Händlern als gewerbliche Nutzer nach P2B-VO.)* -->
 
 14a.6 **Partner-Shops (Affiliate).** Für Partnerangebote gelten Abschnitt 14a.2 bis 14a.4. Emporobot übernimmt Angebotsdaten aus den Datenquellen der Affiliate-Programme und ist für deren Richtigkeit nicht verantwortlich, entfernt aber Angebote, die erkennbar falsch, rechtswidrig oder nach Abschnitt 12 verboten sind.
 
@@ -192,9 +194,9 @@ Verboten sind insbesondere:
 
 15.3 **Straftaten (Art. 18 DSA):** Bei Verdacht auf Straftaten, die eine Gefahr für Leben oder Sicherheit von Personen darstellen, informieren wir die zuständigen Strafverfolgungsbehörden.
 
-15.4 **Beschwerde gegen Moderationsentscheidungen:** Betroffene Nutzer und meldende Personen können innerhalb von sechs Monaten nach einer Entscheidung kostenlos elektronisch Beschwerde einlegen über [BESCHWERDE-KANAL]. Wir prüfen die Beschwerde durch eine Person und nicht ausschließlich automatisiert und teilen das Ergebnis mit. *(Als Kleinunternehmen sind wir zu Art. 20 DSA und Art. 11 P2B-VO derzeit nicht verpflichtet, bieten das Verfahren aber freiwillig an. ⚖️ PRÜFEN.)*
+15.4 **Beschwerde gegen Moderationsentscheidungen:** Betroffene Nutzer und meldende Personen können innerhalb von sechs Monaten nach einer Entscheidung kostenlos elektronisch Beschwerde einlegen über [BESCHWERDE-KANAL]. Wir prüfen die Beschwerde durch eine Person und nicht ausschließlich automatisiert und teilen das Ergebnis mit. <!-- *(Als Kleinunternehmen sind wir zu Art. 20 DSA und Art. 11 P2B-VO derzeit nicht verpflichtet, bieten das Verfahren aber freiwillig an. ⚖️ PRÜFEN.)* -->
 
-15.5 **Außergerichtliche Streitbeilegung (Art. 21 DSA):** Nutzer können sich zu Moderationsentscheidungen an eine nach Art. 21 DSA zertifizierte außergerichtliche Streitbeilegungsstelle wenden. Eine Liste veröffentlicht die EU-Kommission. [⚖️ PRÜFEN: Pflicht zur Teilnahme/Kostentragung entfällt für Kleinunternehmen nach Art. 19 DSA; ob und wie freiwillig angeboten wird, festlegen. Mediatoren nach Art. 12 P2B-VO entfällt für Kleinunternehmen.]
+15.5 **Außergerichtliche Streitbeilegung (Art. 21 DSA):** Nutzer können sich zu Moderationsentscheidungen an eine nach Art. 21 DSA zertifizierte außergerichtliche Streitbeilegungsstelle wenden. Eine Liste veröffentlicht die EU-Kommission. <!-- [⚖️ PRÜFEN: Pflicht zur Teilnahme/Kostentragung entfällt für Kleinunternehmen nach Art. 19 DSA; ob und wie freiwillig angeboten wird, festlegen. Mediatoren nach Art. 12 P2B-VO entfällt für Kleinunternehmen.] -->
 
 15.6 **Missbrauch (Art. 23 DSA):** Nutzer, die häufig offensichtlich rechtswidrige Inhalte einstellen, sperren wir nach vorheriger Warnung für einen angemessenen Zeitraum. Personen, die häufig offensichtlich unbegründete Meldungen oder Beschwerden einreichen, können wir für einen angemessenen Zeitraum von der Bearbeitung ausschließen.
 
@@ -212,7 +214,7 @@ Verboten sind insbesondere:
 
 17.1 Emporobot haftet unbeschränkt für Vorsatz und grobe Fahrlässigkeit, für Schäden aus der Verletzung des Lebens, des Körpers oder der Gesundheit, nach dem Produkthaftungsgesetz und soweit wir eine Garantie übernommen haben (was wir hinsichtlich der gehandelten Waren nicht tun).
 
-17.2 Bei leicht fahrlässiger Verletzung wesentlicher Vertragspflichten (Pflichten, deren Erfüllung die ordnungsgemäße Durchführung des Vertrags überhaupt erst ermöglicht und auf deren Einhaltung der Nutzer regelmäßig vertrauen darf) ist die Haftung auf den vertragstypischen, vorhersehbaren Schaden begrenzt. Im Übrigen ist die Haftung für leichte Fahrlässigkeit ausgeschlossen. *(⚖️ PRÜFEN: Wirksamkeit gegenüber Verbrauchern im Ausland, Höchstbeträge bei unentgeltlicher Nutzung, § 521 BGB analog.)*
+17.2 Bei leicht fahrlässiger Verletzung wesentlicher Vertragspflichten (Pflichten, deren Erfüllung die ordnungsgemäße Durchführung des Vertrags überhaupt erst ermöglicht und auf deren Einhaltung der Nutzer regelmäßig vertrauen darf) ist die Haftung auf den vertragstypischen, vorhersehbaren Schaden begrenzt. Im Übrigen ist die Haftung für leichte Fahrlässigkeit ausgeschlossen. <!-- *(⚖️ PRÜFEN: Wirksamkeit gegenüber Verbrauchern im Ausland, Höchstbeträge bei unentgeltlicher Nutzung, § 521 BGB analog.)* -->
 
 17.3 Emporobot haftet nicht für Inhalte der Inserate, das Verhalten der Nutzer, die Erfüllung von Kaufverträgen, Zustand, Sicherheit oder Rechtmäßigkeit der Waren, Angaben der Selbstauskunft oder Prüfberichte von Partner-Prüfern, soweit nicht Abschnitt 17.1 eingreift oder wir nach Kenntnis von rechtswidrigen Inhalten nicht unverzüglich tätig werden (Art. 6 DSA). Art. 6 Abs. 3 DSA bleibt unberührt.
 
@@ -222,7 +224,7 @@ Verboten sind insbesondere:
 
 ## 18. Freistellung
 
-Nutzer stellen Emporobot von Ansprüchen Dritter frei, die diese wegen einer schuldhaften Verletzung von Rechten Dritter oder gesetzlicher Pflichten durch Inhalte oder Handlungen des Nutzers geltend machen, einschließlich angemessener Kosten der Rechtsverteidigung. Weitergehende Ansprüche bleiben unberührt. *(⚖️ PRÜFEN: Wirksamkeit gegenüber Verbrauchern.)*
+Nutzer stellen Emporobot von Ansprüchen Dritter frei, die diese wegen einer schuldhaften Verletzung von Rechten Dritter oder gesetzlicher Pflichten durch Inhalte oder Handlungen des Nutzers geltend machen, einschließlich angemessener Kosten der Rechtsverteidigung. Weitergehende Ansprüche bleiben unberührt. <!-- *(⚖️ PRÜFEN: Wirksamkeit gegenüber Verbrauchern.)* -->
 
 ## 19. Vorschau- und Testphase
 
@@ -240,7 +242,7 @@ Gewerbliche Verkäufer können die von ihnen bereitgestellten Inseratsdaten und 
 
 22.1 Wir können diese Bedingungen mit Wirkung für die Zukunft ändern, wenn dies aus triftigem Grund erforderlich ist, insbesondere wegen neuer gesetzlicher Vorgaben, Rechtsprechung, neuer Funktionen (z. B. Zahlungsfunktion, Provision) oder zur Behebung von Sicherheitsrisiken.
 
-22.2 Änderungen teilen wir per E-Mail mit einer Frist von mindestens **15 Tagen** vor Inkrafttreten mit (Art. 3 Abs. 2 P2B-VO); bei umfangreichen technischen Anpassungen verlängern wir die Frist angemessen. Nutzer können den Nutzungsvertrag bis zum Inkrafttreten kostenfrei kündigen. Gegenüber Verbrauchern werden Änderungen, die wesentliche Vertragsinhalte (Leistung, Entgelt) betreffen, nur mit ausdrücklicher Zustimmung wirksam. *(⚖️ PRÜFEN: Zustimmungsfiktion gegenüber Verbrauchern nach BGH-Rechtsprechung unzulässig.)*
+22.2 Änderungen teilen wir per E-Mail mit einer Frist von mindestens **15 Tagen** vor Inkrafttreten mit (Art. 3 Abs. 2 P2B-VO); bei umfangreichen technischen Anpassungen verlängern wir die Frist angemessen. Nutzer können den Nutzungsvertrag bis zum Inkrafttreten kostenfrei kündigen. Gegenüber Verbrauchern werden Änderungen, die wesentliche Vertragsinhalte (Leistung, Entgelt) betreffen, nur mit ausdrücklicher Zustimmung wirksam. <!-- *(⚖️ PRÜFEN: Zustimmungsfiktion gegenüber Verbrauchern nach BGH-Rechtsprechung unzulässig.)* -->
 
 ## 23. Verbraucherstreitbeilegung
 
@@ -250,7 +252,7 @@ Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor e
 
 24.1 Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts. Gegenüber Verbrauchern gilt diese Rechtswahl nur, soweit dadurch nicht der Schutz entzogen wird, den zwingende Bestimmungen des Rechts des Staates gewähren, in dem der Verbraucher seinen gewöhnlichen Aufenthalt hat (Art. 6 Abs. 2 Rom-I-VO).
 
-24.2 Ist der Nutzer Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen oder hat er keinen allgemeinen Gerichtsstand in Deutschland, ist Gerichtsstand für alle Streitigkeiten aus diesem Vertrag Bonn. *(⚖️ PRÜFEN: Gerichtsstandsvereinbarungen mit Kaufleuten setzen voraus, dass auch Emporobot Kaufmann ist (§ 38 ZPO) – bei einem nicht eingetragenen Einzelunternehmer ggf. unwirksam.)*
+24.2 Ist der Nutzer Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen oder hat er keinen allgemeinen Gerichtsstand in Deutschland, ist Gerichtsstand für alle Streitigkeiten aus diesem Vertrag Bonn. <!-- *(⚖️ PRÜFEN: Gerichtsstandsvereinbarungen mit Kaufleuten setzen voraus, dass auch Emporobot Kaufmann ist (§ 38 ZPO) – bei einem nicht eingetragenen Einzelunternehmer ggf. unwirksam.)* -->
 
 24.3 Diese Bedingungen regeln nur das Verhältnis zwischen Nutzern und Emporobot. Für Kaufverträge zwischen Nutzern gilt das von diesen vereinbarte bzw. gesetzlich anwendbare Recht.
 

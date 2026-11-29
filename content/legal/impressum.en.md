@@ -1,6 +1,8 @@
 # Legal Notice (Imprint)
 
+<!--
 > **Draft, as of 29 Nov 2026. Do not publish.** Not legal advice. Square brackets `[…]` are placeholders to be completed by Hidro Youssef (see `liste-platzhalter.md`). Items marked **⚖️ REVIEW** should be checked by a lawyer.
+-->
 > Note: Under German law the German version is the legally required imprint; this English version is a convenience translation.
 
 ## Information pursuant to Section 5 German Digital Services Act (DDG)

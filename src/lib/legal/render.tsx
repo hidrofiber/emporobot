@@ -299,8 +299,12 @@ const HEADING = [
   "mt-6 mb-2 font-display text-lg font-semibold tracking-display",
 ];
 
+export function stripEditorial(source: string) {
+  return source.replace(/<!--[\s\S]*?-->/g, "");
+}
+
 export function renderLegalMarkdown(source: string, renderLink: LegalLink) {
-  return parseBlocks(source).map((block, index) => {
+  return parseBlocks(stripEditorial(source)).map((block, index) => {
     const key = String(index);
     switch (block.type) {
       case "heading": {

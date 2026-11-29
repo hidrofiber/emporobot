@@ -1,6 +1,9 @@
 # Privacy Policy
 
+<!--
 > **Draft v2, as of 29 Nov 2026. Do not publish.** Not legal advice. Based on Hidro's decisions of 29 Nov 2026 and Felix's `technik-vorschlag-datenschutz.md` and `supabase-pruefung.md`. Sections are marked **[Phase A]** = preview on GitHub Pages, **[Phase B]** = marketplace with Supabase (Frankfurt), **[Later]** = planned features. Before publishing, keep only processing that is actually active. Placeholders `[…]`: see `liste-platzhalter.md`. **⚖️ REVIEW** = have a lawyer check. In case of discrepancies, the German version prevails. *(⚖️ REVIEW: whether this precedence clause is effective towards consumers.)*
+-->
+In case of discrepancies, the German version prevails.
 
 Last updated: [DATE OF PUBLICATION]
 
@@ -14,7 +17,7 @@ Sole trader
 Email: [PRIVACY EMAIL]
 Phone: [PHONE NUMBER]
 
-**Data protection officer:** None has currently been appointed, as the requirements of Art. 37 GDPR and Section 38 German Federal Data Protection Act (BDSG) are not met (as a rule, at least 20 persons permanently engaged in automated processing of personal data). *(⚖️ REVIEW: reassess as the marketplace grows.)*
+**Data protection officer:** None has currently been appointed, as the requirements of Art. 37 GDPR and Section 38 German Federal Data Protection Act (BDSG) are not met (as a rule, at least 20 persons permanently engaged in automated processing of personal data). <!-- *(⚖️ REVIEW: reassess as the marketplace grows.)* -->
 
 ## 2. Overview
 
@@ -43,10 +46,10 @@ The preview website is served via GitHub Pages, provided by GitHub, Inc., 88 Col
 When a GitHub Pages site is visited, **GitHub logs and stores the visitor's IP address for security purposes**, regardless of whether you are signed in to GitHub. GitHub also processes technically necessary connection data (date and time, page requested, browser information) to deliver the page. GitHub's documentation does not state how long these logs are kept; retention is determined by GitHub. We do not receive these logs.
 
 - Legal basis: Art. 6(1)(f) GDPR (legitimate interest in reliable, free provision of the preview).
-- Third-country transfer: GitHub may process this data in the USA. GitHub, Inc. is certified (via Microsoft) under the EU-U.S. Data Privacy Framework (Commission adequacy decision of 10 July 2023, Art. 45 GDPR). *(⚖️ REVIEW: confirm certification status on dataprivacyframework.gov before publication.)*
+- Third-country transfer: GitHub may process this data in the USA. GitHub, Inc. is certified (via Microsoft) under the EU-U.S. Data Privacy Framework (Commission adequacy decision of 10 July 2023, Art. 45 GDPR). <!-- *(⚖️ REVIEW: confirm certification status on dataprivacyframework.gov before publication.)* -->
 - GitHub cookies on the preview: [RESULT OF BROWSER CHECK WITHOUT GITHUB LOGIN: none / list]. Our preview itself sets no cookies.
 - GitHub privacy statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
-- *(⚖️ REVIEW: whether a data processing agreement with GitHub covers Pages visitor data for a free public repository, or whether GitHub should be presented as an independent controller.)*
+<!-- *(⚖️ REVIEW: whether a data processing agreement with GitHub covers Pages visitor data for a free public repository, or whether GitHub should be presented as an independent controller.)* -->
 
 The preview contains no user accounts and no database. The preview's waitlist form neither stores nor sends anything.
 
@@ -57,7 +60,7 @@ For our database (PostgreSQL), login (Supabase Auth) and file storage (Supabase 
 - **Location:** Our project is located in the **Frankfurt am Main, Germany** region (Amazon Web Services, `eu-central-1`). The database, login data, stored files and backups are kept there.
 - **Data processing agreement:** The data processing agreement under Art. 28 GDPR (Data Processing Addendum) forms part of Supabase's terms of service.
 - **Access from outside the EU:** Supabase does not guarantee that data never leaves the region. In particular, support (including by Supabase, Inc., USA, on a case-by-case basis) and sub-processors such as Amazon Web Services, Inc. and Cloudflare, Inc. (USA) may process data. When stored files (e.g. listing images) are delivered, a worldwide Cloudflare content delivery network may cache copies.
-- **Transfer mechanism:** For Singapore and the USA, Supabase has agreed the **EU Standard Contractual Clauses** with us (Implementing Decision (EU) 2021/914, Art. 46(2)(c) GDPR); they are deemed signed on acceptance of Supabase's terms. There is no EU adequacy decision for Singapore. We are not aware of any certification of Supabase under the EU-U.S. Data Privacy Framework. *(⚖️ REVIEW: Supabase DPF status unconfirmed; review Supabase's transfer impact assessment and whether SCCs suffice for Singapore and the USA.)*
+- **Transfer mechanism:** For Singapore and the USA, Supabase has agreed the **EU Standard Contractual Clauses** with us (Implementing Decision (EU) 2021/914, Art. 46(2)(c) GDPR); they are deemed signed on acceptance of Supabase's terms. There is no EU adequacy decision for Singapore. We are not aware of any certification of Supabase under the EU-U.S. Data Privacy Framework. <!-- *(⚖️ REVIEW: Supabase DPF status unconfirmed; review Supabase's transfer impact assessment and whether SCCs suffice for Singapore and the USA.)* -->
 - Sub-processor list: https://supabase.com/legal/customer-resources/subprocessor-list
 - Supabase privacy policy: https://supabase.com/privacy
 
@@ -73,7 +76,7 @@ The web application (page delivery, login callback, image upload, redirects to p
 
 ### 4.4 [Phase B, placeholder] Additional content delivery network
 
-[NOT YET DECIDED – insert only if a separate CDN is chosen in addition to the Supabase Storage CDN.] Provider: [CDN PROVIDER]. Processes IP address and connection data worldwide. Legal basis: Art. 6(1)(f) GDPR; data processing under Art. 28 GDPR; [third-country mechanism]. *(⚖️ REVIEW on selection.)*
+[NOT YET DECIDED – insert only if a separate CDN is chosen in addition to the Supabase Storage CDN.] Provider: [CDN PROVIDER]. Processes IP address and connection data worldwide. Legal basis: Art. 6(1)(f) GDPR; data processing under Art. 28 GDPR; [third-country mechanism]. <!-- *(⚖️ REVIEW on selection.)* -->
 
 ## 5. Fonts
 
@@ -90,7 +93,7 @@ We use the fonts "Space Grotesk" and "IBM Plex Sans" (SIL Open Font License), de
 | `sb-[PROJECT-REF]-auth-token` (split into `.0`, `.1` … for large values) | Keeps you signed in after login (Supabase Auth access and refresh token) | **7 days**, after which you must sign in again; deleted on logout |
 | `sb-[PROJECT-REF]-auth-token-code-verifier` (and variants with `-flow-…`) | Security value for signing in with Google or Apple or via email link (PKCE) | Only during the sign-in process, then deleted; at most 7 days |
 
-We store language and display currency in your user profile or in the address, not in cookies. We do not use analytics, marketing or tracking cookies, so we do not show a consent banner. Should we use services requiring consent in future (e.g. partner pixels, Section 12), we will obtain your consent beforehand and update this policy. *(⚖️ REVIEW: check the actual cookie list against the built app before go-live.)*
+We store language and display currency in your user profile or in the address, not in cookies. We do not use analytics, marketing or tracking cookies, so we do not show a consent banner. Should we use services requiring consent in future (e.g. partner pixels, Section 12), we will obtain your consent beforehand and update this policy. <!-- *(⚖️ REVIEW: check the actual cookie list against the built app before go-live.)* -->
 
 ## 7. Waitlist
 
@@ -104,7 +107,7 @@ You can join the waitlist to be notified when Emporobot launches. **The waitlist
 
 **Double opt-in:** After signing up you receive an email with a confirmation link. Your address is only added to the waitlist after confirmation. Unconfirmed entries are deleted after **30 days**.
 
-**Sending:** We send the confirmation email via our own SMTP email service [SMTP PROVIDER with address and server location], acting on our behalf (Art. 28 GDPR). *(⚖️ REVIEW: add a third-country mechanism if the provider is outside the EU.)*
+**Sending:** We send the confirmation email via our own SMTP email service [SMTP PROVIDER with address and server location], acting on our behalf (Art. 28 GDPR). <!-- *(⚖️ REVIEW: add a third-country mechanism if the provider is outside the EU.)* -->
 
 **Withdrawal:** You may withdraw your consent at any time with effect for the future, e.g. via the unsubscribe link in every email or by emailing [PRIVACY EMAIL]. The lawfulness of processing before withdrawal remains unaffected.
 
@@ -155,7 +158,7 @@ Instead of email and password you can register and sign in with your Google or A
 
 - Legal basis: Art. 6(1)(b) GDPR (providing the sign-in method you chose for your user account).
 - Retention: as for the user account (Section 10). You can remove the connection in your Google or Apple account at any time; you can then still sign in with email and password after setting a password.
-- Third-country transfer by the providers: Google LLC and Apple Inc. (USA) may process data in the USA; both are certified under the EU-U.S. Data Privacy Framework. *(⚖️ REVIEW: confirm certifications; assess possible joint controllership under Art. 26 GDPR for the redirect to the provider.)*
+- Third-country transfer by the providers: Google LLC and Apple Inc. (USA) may process data in the USA; both are certified under the EU-U.S. Data Privacy Framework. <!-- *(⚖️ REVIEW: confirm certifications; assess possible joint controllership under Art. 26 GDPR for the redirect to the provider.)* -->
 
 ## 12. [Later] Partner and merchant offers
 
@@ -164,7 +167,7 @@ In addition to our users' listings, we will show offers from partner shops (affi
 **Click counting via our own redirect:** When you click such an offer, the link first passes through a redirect address on our own server and from there to the shop. We store: offer, partner or merchant, time, the page you came from, and [NO IP ADDRESS / A TRUNCATED IP ADDRESS (last octet removed)]. We set **no cookies** and read no information from your device. We pass only a non-personal click or campaign identifier to the shop so that any commission can be attributed to us.
 
 - Purpose: settlement of commissions, detection of click fraud, statistics on use of offers.
-- Legal basis: Art. 6(1)(f) GDPR (legitimate interest in financing the platform and in correct settlement). Section 25 TDDDG does not apply because nothing is stored on or read from your device. *(⚖️ REVIEW)*
+- Legal basis: Art. 6(1)(f) GDPR (legitimate interest in financing the platform and in correct settlement). Section 25 TDDDG does not apply because nothing is stored on or read from your device. <!-- *(⚖️ REVIEW)* -->
 - Retention: [CLICK DATA RETENTION, e.g. 13 months]; thereafter only aggregated figures without personal reference.
 
 **After the redirect:** The privacy policies of the shop or merchant and, where applicable, of the affiliate network apply on their websites. These providers may set their own cookies there to attribute your purchase to our redirect; they are responsible for this themselves. Partners: [LIST OF AFFILIATE NETWORKS / PARTNER SHOPS with address].
@@ -181,7 +184,7 @@ In addition to our users' listings, we will show offers from partner shops (affi
 
 **Authority requests:** We disclose data on orders of authorities or courts where legally required (Art. 6(1)(c) GDPR, Art. 9 and 10 DSA).
 
-**Tax reporting:** [⚖️ REVIEW: whether Emporobot must report seller data to the German Federal Central Tax Office under the Platform Tax Transparency Act (PStTG, DAC7).]
+**Tax reporting:** <!-- [⚖️ REVIEW: whether Emporobot must report seller data to the German Federal Central Tax Office under the Platform Tax Transparency Act (PStTG, DAC7).] -->
 
 ## 14. [Phase B] Listings, messages and intermediation
 
@@ -208,7 +211,7 @@ If you as a seller commission an inspection by a partner inspector, we transmit 
 
 [Insert only once the payment phase is activated.]
 
-Payments via Emporobot are processed by [Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Ireland ("Stripe")]. Emporobot does not receive payments itself. Stripe processes payment data and, for sellers, identification data for anti-money-laundering obligations (KYC) as an independent controller. We only receive payment status, amounts and references. Stripe may process data in the USA. Privacy policy: https://stripe.com/privacy. Legal basis: Art. 6(1)(b) and (c) GDPR. Accounting records are retained for up to 8 or 10 years. *(⚖️ REVIEW: allocation of roles between Stripe and Emporobot under Connect.)*
+Payments via Emporobot are processed by [Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Ireland ("Stripe")]. Emporobot does not receive payments itself. Stripe processes payment data and, for sellers, identification data for anti-money-laundering obligations (KYC) as an independent controller. We only receive payment status, amounts and references. Stripe may process data in the USA. Privacy policy: https://stripe.com/privacy. Legal basis: Art. 6(1)(b) and (c) GDPR. Accounting records are retained for up to 8 or 10 years. <!-- *(⚖️ REVIEW: allocation of roles between Stripe and Emporobot under Connect.)* -->
 
 ## 17. Recipients and third-country transfers
 
@@ -216,7 +219,7 @@ Recipients of your data are only the service providers named (processors), other
 
 Transfers outside the EEA take place only on the basis of an adequacy decision (e.g. EU-U.S. Data Privacy Framework for certified companies) or appropriate safeguards (EU Standard Contractual Clauses, Art. 46 GDPR). This concerns in particular: GitHub (USA, Phase A), Supabase Pte. Ltd. (Singapore) with its sub-processors in the USA (SCCs, Section 4.2), and Google and Apple for social login.
 
-As Emporobot is a worldwide marketplace, public listings are accessible worldwide and messages may go to users in third countries; this happens at your request for the performance of a contract (Art. 49(1)(b) GDPR). *(⚖️ REVIEW.)*
+As Emporobot is a worldwide marketplace, public listings are accessible worldwide and messages may go to users in third countries; this happens at your request for the performance of a contract (Art. 49(1)(b) GDPR). <!-- *(⚖️ REVIEW.)* -->
 
 ## 18. Retention overview
 
@@ -262,7 +265,7 @@ We use TLS encryption (HTTPS), store passwords only as hashes, protect the datab
 
 ## 23. Users outside the EU
 
-[⚖️ REVIEW: As Emporobot is offered worldwide from day one, additional laws may apply, e.g. UK GDPR (possibly a representative under Art. 27 UK GDPR), Swiss FADP, California CCPA/CPRA or Brazil's LGPD.]
+<!-- [⚖️ REVIEW: As Emporobot is offered worldwide from day one, additional laws may apply, e.g. UK GDPR (possibly a representative under Art. 27 UK GDPR), Swiss FADP, California CCPA/CPRA or Brazil's LGPD.] -->
 
 ## 24. Changes
 

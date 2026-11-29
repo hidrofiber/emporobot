@@ -25,6 +25,21 @@ test("draft notices name the text as not yet legally reviewed", () => {
   expect(LEGAL_ROBOTS).toBe("noindex");
 });
 
+const EDITORIAL = [
+  "Nicht veröffentlichen",
+  "Do not publish",
+  "liste-platzhalter.md",
+  "technik-vorschlag-datenschutz.md",
+  "supabase-pruefung.md",
+  "Abschnitte sind markiert",
+  "Sections are marked",
+  "Vor jeder Veröffentlichung",
+  "Before publishing, keep only",
+  "⚖️",
+  "PRÜFEN",
+  "REVIEW",
+];
+
 test("legal pages show the draft notice and no management wording", () => {
   for (const locale of routing.locales) {
     for (const slug of LEGAL_SLUGS) {
@@ -35,20 +50,32 @@ test("legal pages show the draft notice and no management wording", () => {
       expect(html, `${locale}/${slug}`).not.toMatch(/Geschäftsführ/i);
       expect(html, `${locale}/${slug}`).not.toMatch(/management/i);
       expect(html, `${locale}/${slug}`).toContain('class="legal-mark"');
-      expect(html, `${locale}/${slug}`).toContain("⚖️");
+      for (const phrase of EDITORIAL) {
+        expect(html, `${locale}/${slug} shows ${phrase}`).not.toContain(phrase);
+      }
     }
   }
 });
 
-test("placeholders and review marks stay visible", () => {
+test("editorial notes stay in the markdown sources", () => {
+  expect(readLegalMarkdown("de", "impressum")).toContain("Nicht veröffentlichen");
+  expect(readLegalMarkdown("de", "impressum")).toContain("liste-platzhalter.md");
+  expect(readLegalMarkdown("de", "impressum")).toContain("⚖️");
+  expect(readLegalMarkdown("en", "impressum")).toContain("Do not publish");
+  expect(readLegalMarkdown("de", "datenschutz")).toContain("technik-vorschlag-datenschutz.md");
+  expect(readLegalMarkdown("de", "datenschutz")).toContain("supabase-pruefung.md");
+  expect(readLegalMarkdown("en", "datenschutz")).toContain("Sections are marked");
+  expect(readLegalMarkdown("de", "agb")).toContain("PRÜFEN");
+  expect(readLegalMarkdown("en", "agb")).toContain("REVIEW");
+});
+
+test("placeholders stay visible", () => {
   const deImprint = renderPage("de", "impressum").html;
   const enImprint = renderPage("en", "impressum").html;
   expect(deImprint).toContain('<mark class="legal-mark">[STRASSE UND HAUSNUMMER]</mark>');
   expect(deImprint).toContain('<mark class="legal-mark">[E-MAIL-ADRESSE, z. B. kontakt@emporobot.com]</mark>');
   expect(enImprint).toContain('<mark class="legal-mark">[STREET AND NUMBER]</mark>');
   expect(enImprint).toContain('<mark class="legal-mark">[EMAIL ADDRESS]</mark>');
-  expect(deImprint).toMatch(/<mark class="legal-mark">⚖️/);
-  expect(enImprint).toMatch(/<mark class="legal-mark">⚖️/);
 });
 
 test("privacy and terms use the v2 drafts", () => {
@@ -57,14 +84,16 @@ test("privacy and terms use the v2 drafts", () => {
   const deTerms = renderPage("de", "agb").html;
   const enTerms = renderPage("en", "agb").html;
 
-  expect(dePrivacy).toContain("Entwurf v2");
+  expect(readLegalMarkdown("de", "datenschutz")).toContain("Entwurf v2");
+  expect(dePrivacy).not.toContain("Entwurf v2");
   expect(dePrivacy).toContain("Supabase");
   expect(dePrivacy).toContain("Social Login");
   expect(dePrivacy).toContain("7 Tage");
   expect(dePrivacy).toContain("Partner");
   expect(dePrivacy).toContain('<mark class="legal-mark">[PROJEKT-REF]</mark>');
 
-  expect(enPrivacy).toContain("Draft v2");
+  expect(readLegalMarkdown("en", "datenschutz")).toContain("Draft v2");
+  expect(enPrivacy).not.toContain("Draft v2");
   expect(enPrivacy).toContain("Supabase");
   expect(enPrivacy).toContain("7 days");
   expect(enPrivacy).toContain('<mark class="legal-mark">[PROJECT-REF]</mark>');

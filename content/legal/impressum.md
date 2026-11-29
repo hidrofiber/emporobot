@@ -1,7 +1,9 @@
 # Impressum
 
+<!--
 > **Entwurf, Stand 29.11.2026. Nicht veröffentlichen.** Keine Rechtsberatung. Eckige Klammern `[…]` sind Platzhalter, die Hidro Youssef ausfüllen muss (siehe `liste-platzhalter.md`). Stellen mit **⚖️ PRÜFEN** sollte eine Anwältin oder ein Anwalt ansehen.
 > Platzierung: Von jeder Seite aus mit höchstens zwei Klicks erreichbar, Link „Impressum“ im Footer (§ 5 DDG: „leicht erkennbar, unmittelbar erreichbar, ständig verfügbar“).
+-->
 
 ## Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)
 
@@ -13,7 +15,7 @@ Einzelunternehmer
 [PLZ] Bonn
 Deutschland
 
-*(Ladungsfähige Anschrift erforderlich, kein Postfach. ⚖️ PRÜFEN, falls eine Geschäfts-/Coworking-Adresse genutzt werden soll.)*
+<!-- *(Ladungsfähige Anschrift erforderlich, kein Postfach. ⚖️ PRÜFEN, falls eine Geschäfts-/Coworking-Adresse genutzt werden soll.)* -->
 
 ## Kontakt
 
@@ -31,7 +33,7 @@ Telefon: [TELEFONNUMMER]
 
 ## Register
 
-Keine Eintragung im Handelsregister. *(⚖️ PRÜFEN: Bei Eintragung als „e. K.“ hier Registergericht und HRA-Nummer ergänzen.)*
+Keine Eintragung im Handelsregister. <!-- *(⚖️ PRÜFEN: Bei Eintragung als „e. K.“ hier Registergericht und HRA-Nummer ergänzen.)* -->
 
 ## Verantwortlich für journalistisch-redaktionelle Inhalte gemäß § 18 Abs. 2 MStV
 
@@ -48,7 +50,7 @@ Hidro Youssef, [STRASSE UND HAUSNUMMER], [PLZ] Bonn, Deutschland
 ## Produktsicherheit – zentrale Kontaktstelle (Art. 22 Verordnung (EU) 2023/988, GPSR)
 
 Für Marktüberwachungsbehörden und für Verbraucherinnen und Verbraucher zu Fragen der Produktsicherheit: [PRODUKTSICHERHEITS-KONTAKT, kann identisch mit der DSA-Kontaktstelle sein].
-*(⚖️ PRÜFEN: Registrierung von Emporobot als Online-Marktplatz im Safety-Gate-Portal vor Go-live.)*
+<!-- *(⚖️ PRÜFEN: Registrierung von Emporobot als Online-Marktplatz im Safety-Gate-Portal vor Go-live.)* -->
 
 ## Verbraucherstreitbeilegung
 

@@ -525,6 +525,149 @@ test("the seller cannot set inspection status, republish a hidden listing, or ma
   });
 });
 
+test("a seller cannot move a listing out of hidden by any status", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada", "user", "haendler");
+    await insertUser(ADMIN, "Admin", "admin");
+    const listing = await insertListing({ title: "Cobot", status: "published" });
+    const listingId = listing.rows[0].id;
+
+    await asRole("authenticated", SELLER);
+    const hidden = await db.query("update listings set status = 'hidden' where id = $1", [listingId]);
+    expect(hidden.rowCount).toBe(1);
+    for (const status of ["draft", "published", "sold", "expired"]) {
+      await expectRejected(() => db.query("update listings set status = $2 where id = $1", [listingId, status]));
+    }
+    const renamed = await db.query("update listings set title = 'Weiterhin versteckt' where id = $1", [listingId]);
+    expect(renamed.rowCount).toBe(1);
+
+    await asRole("authenticated", ADMIN);
+    const drafted = await db.query("update listings set status = 'draft' where id = $1", [listingId]);
+    expect(drafted.rowCount).toBe(1);
+    await db.query("update listings set status = 'hidden' where id = $1", [listingId]);
+
+    await db.exec("reset role");
+    await db.query("select set_config('request.jwt.claim.sub', '', true)");
+    const byService = await db.query("update listings set status = 'sold' where id = $1", [listingId]);
+    expect(byService.rowCount).toBe(1);
+  });
+});
+
+test("a new storage path clears exif_stripped unless an admin or the service role sets it", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada", "user", "haendler");
+    await insertUser(ADMIN, "Admin", "admin");
+    const listing = await insertListing({ status: "published" });
+    const media = await db.query<{ id: string }>(
+      `insert into listing_media (listing_id, storage_path, exif_stripped, sort)
+       values ($1, 'listings/own/1.jpg', false, 0)
+       returning id`,
+      [listing.rows[0].id],
+    );
+    const mediaId = media.rows[0].id;
+
+    await asRole("authenticated", ADMIN);
+    await db.query("update listing_media set exif_stripped = true where id = $1", [mediaId]);
+
+    await asRole("authenticated", SELLER);
+    await db.query("update listing_media set storage_path = 'listings/own/replaced.jpg' where id = $1", [mediaId]);
+    const cleared = await db.query<{ exif_stripped: boolean; storage_path: string }>(
+      "select exif_stripped, storage_path from listing_media where id = $1",
+      [mediaId],
+    );
+    expect(cleared.rows[0]).toEqual({
+      exif_stripped: false,
+      storage_path: "listings/own/replaced.jpg",
+    });
+
+    await db.query(
+      "update listing_media set storage_path = 'listings/own/again.jpg', exif_stripped = true where id = $1",
+      [mediaId],
+    );
+    const forced = await db.query<{ exif_stripped: boolean }>(
+      "select exif_stripped from listing_media where id = $1",
+      [mediaId],
+    );
+    expect(forced.rows[0].exif_stripped).toBe(false);
+
+    await asRole("authenticated", ADMIN);
+    await db.query(
+      "update listing_media set storage_path = 'listings/own/admin.jpg', exif_stripped = true where id = $1",
+      [mediaId],
+    );
+    const kept = await db.query<{ exif_stripped: boolean }>(
+      "select exif_stripped from listing_media where id = $1",
+      [mediaId],
+    );
+    expect(kept.rows[0].exif_stripped).toBe(true);
+
+    await db.exec("reset role");
+    await db.query("select set_config('request.jwt.claim.sub', '', true)");
+    await db.query("update listing_media set storage_path = 'listings/own/service.jpg' where id = $1", [mediaId]);
+    const serviceKept = await db.query<{ exif_stripped: boolean; storage_path: string }>(
+      "select exif_stripped, storage_path from listing_media where id = $1",
+      [mediaId],
+    );
+    expect(serviceKept.rows[0]).toEqual({
+      exif_stripped: true,
+      storage_path: "listings/own/service.jpg",
+    });
+  });
+});
+
+test("service_role receives explicit grants and new functions are not executable by public", async () => {
+  const owner = await db.query<{ owner: string }>(
+    `select pg_get_userbyid(c.relowner) as owner
+     from pg_class c
+     join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relname = 'listings'`,
+  );
+  expect(owner.rows[0].owner).toBe("emporobot_migrator");
+
+  const grants = await db.query<{
+    select: boolean;
+    insert: boolean;
+    update: boolean;
+    delete: boolean;
+    truncate: boolean;
+  }>(
+    `select
+       has_table_privilege('service_role', 'public.listings', 'SELECT') as select,
+       has_table_privilege('service_role', 'public.listings', 'INSERT') as insert,
+       has_table_privilege('service_role', 'public.listings', 'UPDATE') as update,
+       has_table_privilege('service_role', 'public.listings', 'DELETE') as delete,
+       has_table_privilege('service_role', 'public.listings', 'TRUNCATE') as truncate`,
+  );
+  expect(grants.rows[0]).toEqual({
+    select: true,
+    insert: true,
+    update: true,
+    delete: true,
+    truncate: true,
+  });
+  const view = await db.query<{ select: boolean }>(
+    "select has_table_privilege('service_role', 'public.profiles_public', 'SELECT') as select",
+  );
+  expect(view.rows[0].select).toBe(true);
+
+  await scenario(async () => {
+    await db.exec("set local role emporobot_migrator");
+    await db.exec("create table public.service_role_probe (id integer)");
+    const future = await db.query<{ select: boolean }>(
+      "select has_table_privilege('service_role', 'public.service_role_probe', 'SELECT') as select",
+    );
+    expect(future.rows[0].select).toBe(true);
+
+    await db.exec(
+      "create function public.default_acl_probe() returns integer language sql set search_path = '' as $$ select 1 $$",
+    );
+    const executable = await db.query<{ allowed: boolean }>(
+      "select has_function_privilege('public', 'public.default_acl_probe()', 'EXECUTE') as allowed",
+    );
+    expect(executable.rows[0].allowed).toBe(false);
+  });
+});
+
 test("is_admin is security definer with an empty search path", async () => {
   const fn = await db.query<{ prosecdef: boolean; proconfig: string[] | null }>(
     `select p.prosecdef, p.proconfig

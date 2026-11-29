@@ -338,6 +338,154 @@ test("anon still sees only published demo listings", async () => {
   }
 });
 
+test("the seed does not rewrite categories and uses the fixed category ids", () => {
+  const sql = renderSeedSql();
+  expect(sql).not.toMatch(/insert\s+into\s+public\.categories/i);
+  expect(sql).not.toMatch(/update\s+public\.categories/i);
+  expect(sql).not.toMatch(/categories\.id\s*=\s*excluded\.id/i);
+  for (const category of SAMPLE_CATEGORIES) {
+    expect(sql).toContain(`${category.id}`);
+  }
+});
+
+test("seeding when listings already exist does not raise a foreign key error and is idempotent", async () => {
+  const fresh = await createMigratedDb();
+  try {
+    const categories = await fresh.query<{ id: string; slug: string }>(
+      "select id::text as id, slug from categories order by slug",
+    );
+    expect(categories.rows).toEqual(
+      [...SAMPLE_CATEGORIES]
+        .map((row) => ({ id: row.id, slug: row.slug }))
+        .sort((a, b) => a.slug.localeCompare(b.slug)),
+    );
+
+    const seller = SAMPLE_SELLERS[0];
+    const industrial = SAMPLE_CATEGORIES.find((row) => row.slug === "industrial");
+    if (!seller || !industrial) throw new Error("Sample catalog is missing the seller or industrial category.");
+    const listingId = "d2000000-0000-4000-8000-000000000001";
+    await fresh.query("insert into auth.users (id) values ($1)", [seller.id]);
+    await fresh.query(
+      `insert into profiles (id, display_name, seller_type, country, locale, display_currency, role)
+       values ($1, $2, $3, $4, $5, $6, 'user')`,
+      [seller.id, seller.displayName, seller.sellerType, seller.country, seller.locale, seller.displayCurrency],
+    );
+    await fresh.query(
+      `insert into listings (
+        id, seller_id, category_id, condition_code, title, description, offer_type,
+        price_amount_minor, price_currency, location_country, location_city,
+        shipping_options, status, fee_bps, payment_mode
+      ) values (
+        $1, $2, $3, 'good_used', 'Bestehendes Inserat', 'Schon da.', 'used',
+        1000, 'EUR', 'DE', 'Bonn', '[]'::jsonb, 'published', 0, 'off_platform'
+      )`,
+      [listingId, seller.id, industrial.id],
+    );
+
+    await applySeed(fresh);
+    const kept = await fresh.query<{ category_id: string; title: string }>(
+      "select category_id::text as category_id, title from listings where id = $1",
+      [listingId],
+    );
+    expect(kept.rows[0]).toEqual({ category_id: industrial.id, title: "Bestehendes Inserat" });
+    const ids = await fresh.query<{ id: string; slug: string }>(
+      "select id::text as id, slug from categories order by slug",
+    );
+    expect(ids.rows).toEqual(categories.rows);
+
+    const first = await fingerprint(fresh);
+    await applySeed(fresh);
+    const second = await fingerprint(fresh);
+    expect(second).toEqual(first);
+    const still = await fresh.query<{ category_id: string }>(
+      "select category_id::text as category_id from listings where id = $1",
+      [listingId],
+    );
+    expect(still.rows[0]?.category_id).toBe(industrial.id);
+  } finally {
+    await fresh.close();
+  }
+});
+
+test("the category id migration keeps listing foreign keys and can run twice", async () => {
+  const fresh = await createMigratedDb();
+  try {
+    const seller = SAMPLE_SELLERS[0];
+    const industrial = SAMPLE_CATEGORIES.find((row) => row.slug === "industrial");
+    if (!seller || !industrial) throw new Error("Sample catalog is missing the seller or industrial category.");
+    const listingId = "d2000000-0000-4000-8000-000000000002";
+    const drifted = "99999999-9999-4999-8999-999999999999";
+    await fresh.query("insert into auth.users (id) values ($1)", [seller.id]);
+    await fresh.query(
+      `insert into profiles (id, display_name, seller_type, country, locale, display_currency, role)
+       values ($1, $2, $3, $4, $5, $6, 'user')`,
+      [seller.id, seller.displayName, seller.sellerType, seller.country, seller.locale, seller.displayCurrency],
+    );
+    await fresh.query(
+      `insert into listings (
+        id, seller_id, category_id, condition_code, title, description, offer_type,
+        price_amount_minor, price_currency, location_country, location_city,
+        shipping_options, status, fee_bps, payment_mode
+      ) values (
+        $1, $2, $3, 'good_used', 'Altes Inserat', 'Hängt an der Kategorie.', 'used',
+        1000, 'EUR', 'DE', 'Bonn', '[]'::jsonb, 'sold', 0, 'off_platform'
+      )`,
+      [listingId, seller.id, industrial.id],
+    );
+
+    await fresh.exec(`
+      alter table public.listings drop constraint listings_category_id_categories_id_fk;
+      alter table public.listings
+        add constraint listings_category_id_categories_id_fk
+        foreign key (category_id) references public.categories (id)
+        on delete restrict on update cascade;
+      alter table public.categories drop constraint categories_parent_id_fkey;
+      alter table public.categories
+        add constraint categories_parent_id_fkey
+        foreign key (parent_id) references public.categories (id)
+        on delete set null on update cascade;
+      update public.categories set id = '${drifted}' where slug = 'industrial';
+      alter table public.listings drop constraint listings_category_id_categories_id_fk;
+      alter table public.listings
+        add constraint listings_category_id_categories_id_fk
+        foreign key (category_id) references public.categories (id)
+        on delete restrict;
+      alter table public.categories drop constraint categories_parent_id_fkey;
+      alter table public.categories
+        add constraint categories_parent_id_fkey
+        foreign key (parent_id) references public.categories (id)
+        on delete set null;
+    `);
+    const driftedRow = await fresh.query<{ category_id: string }>(
+      "select category_id::text as category_id from listings where id = $1",
+      [listingId],
+    );
+    expect(driftedRow.rows[0]?.category_id).toBe(drifted);
+
+    await fresh.exec(await readFile(repoPath("supabase/migrations/20261129215730_fixed_category_ids.sql"), "utf8"));
+    await fresh.exec(await readFile(repoPath("supabase/migrations/20261129215730_fixed_category_ids.sql"), "utf8"));
+
+    const restored = await fresh.query<{ id: string; category_id: string }>(
+      `select categories.id::text as id, listings.category_id::text as category_id
+       from listings
+       join categories on categories.id = listings.category_id
+       where listings.id = $1 and categories.slug = 'industrial'`,
+      [listingId],
+    );
+    expect(restored.rows[0]).toEqual({ id: industrial.id, category_id: industrial.id });
+
+    const actions = await fresh.query<{ name: string; def: string }>(
+      `select conname as name, pg_get_constraintdef(oid) as def
+       from pg_constraint
+       where conname in ('listings_category_id_categories_id_fk', 'categories_parent_id_fkey')
+       order by conname`,
+    );
+    expect(actions.rows.map((row) => row.def).join("\n")).not.toMatch(/ON UPDATE CASCADE/i);
+  } finally {
+    await fresh.close();
+  }
+});
+
 test("stored demo rows keep the fixed ids, condition and example fx source", async () => {
   const industrial = await db.query<{ id: string }>("select id::text as id from categories where slug = 'industrial'");
   expect(industrial.rows[0]?.id).toBe(sampleId("a", 2));

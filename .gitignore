@@ -37,6 +37,10 @@ yarn-error.log*
 # local waitlist entries (development adapter)
 .data/
 
+# supabase local state
+supabase/.branches/
+supabase/.temp/
+
 # vercel
 .vercel
 

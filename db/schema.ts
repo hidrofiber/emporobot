@@ -1,0 +1,235 @@
+import { sql } from "drizzle-orm";
+import {
+  type AnyPgColumn,
+  bigint,
+  boolean,
+  char,
+  check,
+  date,
+  foreignKey,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+/**
+ * Marktplatz-Schema (P1). Liegt außerhalb von `src/`, damit der statische
+ * Next-Export es nicht einbindet. Drizzle beschreibt die Tabellen; Policies,
+ * Grants und der Seed stehen als SQL in `supabase/migrations/`.
+ */
+
+export const sellerType = pgEnum("seller_type", ["privat", "haendler"]);
+export const userRole = pgEnum("user_role", ["user", "admin"]);
+export const offerType = pgEnum("offer_type", ["new", "used"]);
+export const listingStatus = pgEnum("listing_status", [
+  "draft",
+  "published",
+  "hidden",
+  "sold",
+  "expired",
+]);
+export const inspectionStatus = pgEnum("inspection_status", ["none", "coming_soon"]);
+export const paymentMode = pgEnum("payment_mode", ["off_platform"]);
+export const conditionCode = pgEnum("condition_code", [
+  "new",
+  "like_new",
+  "good_used",
+  "used_visible_wear",
+  "for_parts",
+]);
+export const purchaseRequestStatus = pgEnum("purchase_request_status", [
+  "pending",
+  "accepted",
+  "declined",
+  "withdrawn",
+]);
+
+function timestamps() {
+  return {
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  };
+}
+
+function isoCurrency(column: AnyPgColumn) {
+  return sql`${column} ~ '^[A-Z]{3}$'`;
+}
+
+// id verweist in der SQL-Migration auf auth.users. Die Tabelle auth.users
+// legt Supabase an; Drizzle würde sie sonst neu erzeugen.
+export const profiles = pgTable(
+  "profiles",
+  {
+    id: uuid("id").primaryKey(),
+    displayName: text("display_name").notNull(),
+    sellerType: sellerType("seller_type").notNull(),
+    country: text("country").notNull(),
+    locale: text("locale").notNull(),
+    displayCurrency: char("display_currency", { length: 3 }).notNull(),
+    role: userRole("role").notNull().default("user"),
+    ...timestamps(),
+  },
+  (table) => [
+    check("profiles_display_currency_iso", isoCurrency(table.displayCurrency)),
+  ],
+).enableRLS();
+
+export const categories = pgTable(
+  "categories",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull().unique(),
+    nameDe: text("name_de").notNull(),
+    nameEn: text("name_en").notNull(),
+    parentId: uuid("parent_id"),
+    ...timestamps(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.parentId],
+      foreignColumns: [table.id],
+      name: "categories_parent_id_fkey",
+    }).onDelete("set null"),
+    index("categories_parent_id_idx").on(table.parentId),
+  ],
+).enableRLS();
+
+export const conditionLevels = pgTable(
+  "condition_levels",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: conditionCode("code").notNull().unique(),
+    labelDe: text("label_de").notNull(),
+    labelEn: text("label_en").notNull(),
+    criteriaDe: text("criteria_de").notNull(),
+    criteriaEn: text("criteria_en").notNull(),
+    sortOrder: integer("sort_order").notNull(),
+    ...timestamps(),
+  },
+  (table) => [unique("condition_levels_sort_order_unique").on(table.sortOrder)],
+).enableRLS();
+
+export const listings = pgTable(
+  "listings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sellerId: uuid("seller_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "restrict" }),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "restrict" }),
+    conditionCode: conditionCode("condition_code")
+      .notNull()
+      .references(() => conditionLevels.code, { onDelete: "restrict" }),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    offerType: offerType("offer_type").notNull(),
+    priceAmountMinor: bigint("price_amount_minor", { mode: "number" }).notNull(),
+    priceCurrency: char("price_currency", { length: 3 }).notNull(),
+    locationCountry: text("location_country").notNull(),
+    locationCity: text("location_city").notNull(),
+    shippingOptions: jsonb("shipping_options").notNull().default(sql`'[]'::jsonb`),
+    customsNote: text("customs_note"),
+    status: listingStatus("status").notNull().default("draft"),
+    knownDefects: text("known_defects"),
+    selfDisclosureConfirmed: boolean("self_disclosure_confirmed").notNull().default(false),
+    inspectionStatus: inspectionStatus("inspection_status").notNull().default("none"),
+    feeBps: integer("fee_bps").notNull().default(0),
+    paymentMode: paymentMode("payment_mode").notNull().default("off_platform"),
+    ...timestamps(),
+  },
+  (table) => [
+    check("listings_price_nonnegative", sql`${table.priceAmountMinor} >= 0`),
+    check("listings_price_currency_iso", isoCurrency(table.priceCurrency)),
+    check("listings_fee_bps_zero", sql`${table.feeBps} = 0`),
+    index("listings_seller_id_idx").on(table.sellerId),
+    index("listings_category_id_idx").on(table.categoryId),
+    index("listings_status_idx").on(table.status),
+    index("listings_status_created_at_idx").on(table.status, table.createdAt),
+  ],
+).enableRLS();
+
+export const listingMedia = pgTable(
+  "listing_media",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => listings.id, { onDelete: "cascade" }),
+    storagePath: text("storage_path").notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    exifStripped: boolean("exif_stripped").notNull().default(false),
+    sort: integer("sort").notNull().default(0),
+    ...timestamps(),
+  },
+  (table) => [
+    check("listing_media_width_positive", sql`${table.width} is null or ${table.width} > 0`),
+    check("listing_media_height_positive", sql`${table.height} is null or ${table.height} > 0`),
+    index("listing_media_listing_id_idx").on(table.listingId),
+  ],
+).enableRLS();
+
+export const purchaseRequests = pgTable(
+  "purchase_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => listings.id, { onDelete: "restrict" }),
+    buyerId: uuid("buyer_id").references(() => profiles.id, { onDelete: "set null" }),
+    buyerName: text("buyer_name").notNull(),
+    buyerEmail: text("buyer_email").notNull(),
+    deliveryCountry: text("delivery_country").notNull(),
+    offerAmountMinor: bigint("offer_amount_minor", { mode: "number" }),
+    offerCurrency: char("offer_currency", { length: 3 }),
+    message: text("message"),
+    mediatorAck: boolean("mediator_ack").notNull().default(false),
+    status: purchaseRequestStatus("status").notNull().default("pending"),
+    ...timestamps(),
+  },
+  (table) => [
+    check(
+      "purchase_requests_offer_currency_iso",
+      sql`${table.offerCurrency} is null or ${table.offerCurrency} ~ '^[A-Z]{3}$'`,
+    ),
+    check(
+      "purchase_requests_offer_pair",
+      sql`(${table.offerAmountMinor} is null and ${table.offerCurrency} is null) or (${table.offerAmountMinor} is not null and ${table.offerCurrency} is not null)`,
+    ),
+    check(
+      "purchase_requests_offer_nonnegative",
+      sql`${table.offerAmountMinor} is null or ${table.offerAmountMinor} >= 0`,
+    ),
+    index("purchase_requests_listing_id_idx").on(table.listingId),
+    index("purchase_requests_buyer_id_idx").on(table.buyerId),
+  ],
+).enableRLS();
+
+export const fxRates = pgTable(
+  "fx_rates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    base: char("base", { length: 3 }).notNull(),
+    quote: char("quote", { length: 3 }).notNull(),
+    rate: numeric("rate", { precision: 20, scale: 10 }).notNull(),
+    asOf: date("as_of").notNull(),
+    source: text("source").notNull().default("ECB"),
+    ...timestamps(),
+  },
+  (table) => [
+    check("fx_rates_base_iso", isoCurrency(table.base)),
+    check("fx_rates_quote_iso", isoCurrency(table.quote)),
+    check("fx_rates_rate_positive", sql`${table.rate} > 0`),
+    check("fx_rates_source_ecb", sql`${table.source} = 'ECB'`),
+    unique("fx_rates_base_quote_as_of_unique").on(table.base, table.quote, table.asOf),
+  ],
+).enableRLS();

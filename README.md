@@ -46,6 +46,9 @@ src/lib/locale-preference.ts   Sprachwahl für die Wurzel
 src/lib/waitlist/          Validierung und Speicher-Adapter für später
 src/styles/tokens.css      Design-Tokens
 src/fonts/                 Selbst gehostete Schriften (OFL)
+db/                        Drizzle-Schema, außerhalb des Next-Exports
+supabase/migrations/       SQL-Migrationen für Supabase und PGlite
+supabase/config.toml       Lokale Supabase-CLI, ohne Zugangsdaten
 .github/workflows/pages.yml    Build und Deploy nach GitHub Pages
 ```
 
@@ -63,6 +66,41 @@ Schriften: Space Grotesk für Überschriften, IBM Plex Sans für den Text, lokal
 
 Animationen sind kurz und werden bei `prefers-reduced-motion: reduce` abgeschaltet.
 
+## Datenmodell
+
+Das Postgres-Schema ist auf Supabase ausgerichtet, Region des späteren Cloud-Projekts: Frankfurt (eu-central-1). Es gibt hier kein Cloud-Projekt, keine Schlüssel und keine Verbindung. Der statische Export bleibt davon frei: `src/` importiert weder `db/` noch `drizzle-orm`.
+
+Drizzle beschreibt die Tabellen in `db/schema.ts`. `npm run db:generate` schreibt daraus SQL nach `supabase/migrations/`. Policies, Grants und der Seed der Stammdaten liegen als eigene SQL-Dateien daneben und gehören nicht in den Drizzle-Lauf. Eingespielt wird mit `supabase start` oder `psql`, nicht mit `drizzle-kit migrate`. Eine direkte Drizzle-Verbindung läuft als Tabellenbesitzer und umgeht RLS. Drizzle bleibt deshalb bei Schema, Migrationen und späteren Server-Jobs. Abfragen eines angemeldeten Nutzers laufen später über supabase-js, mit der Rolle `anon` oder `authenticated`.
+
+Lokal mit der Supabase-CLI und Docker:
+
+```bash
+supabase start
+```
+
+Die CLI liest `supabase/config.toml` (`project_id` ist `emporobot`) und spielt die Dateien in `supabase/migrations/` ein.
+
+Ohne die CLI, nur mit Docker-Postgres. Das Passwort gilt nur für diesen lokalen Container:
+
+```bash
+docker run --rm --name emporobot-db \
+  -e POSTGRES_PASSWORD=postgres \
+  -p 54322:5432 \
+  postgres:17
+```
+
+Danach die SQL-Dateien in `supabase/migrations/` in Namensreihenfolge mit `psql` einspielen. Die Migration legt im Schema `auth` nichts an. `auth.users` und `auth.uid()` bringt Supabase mit. Auf einem nackten Docker-Postgres zuerst `db/pglite-shim.sql` einspielen, danach die Migrationen. Die Rollen `anon` und `authenticated` legt die Migration nur an, wenn sie fehlen.
+
+Die Tests brauchen weder Docker noch Supabase. Sie laufen auf PGlite:
+
+```bash
+npm run db:test
+```
+
+`npm test` führt sie mit aus. PGlite bekommt vorher den Shim `db/pglite-shim.sql`: Schema `auth`, Tabelle `auth.users`, `auth.uid()` aus `current_setting('request.jwt.claim.sub')`, dazu die Rollen `anon` und `authenticated`.
+
+Tabellen: `profiles`, `categories`, `condition_levels`, `listings`, `listing_media`, `purchase_requests`, `fx_rates`. Nachrichten kommen später. Der Seed legt die fünf Kategorien der Startseite und die fünf Zustandsstufen an, keine Demo-Inserate. `fee_bps` ist in dieser Phase fest 0, `payment_mode` nur `off_platform`.
+
 ## Warteliste
 
 Das Formular prüft im Browser E-Mail, Rolle (`kaeufer`, `verkaeufer`, `beides`) und die Pflicht-Einwilligung. Ein unsichtbares Feld `company_url` bleibt als Honeypot. Es geht kein Request raus. Die Danke-Meldung sagt das ausdrücklich.
@@ -78,5 +116,7 @@ Validierung und Speicher bleiben für den echten Betrieb im Code:
 - Impressum und Datenschutz sind absichtlich leer und müssen vor dem Start juristisch gefüllt werden.
 - Die Einwilligung speichert noch nichts und auch keine Version des Hinweistextes.
 - Die Tokens sind ein Arbeitsstand, bis der Entwurf der UX-Designerin da ist.
-- Der Marktplatz selbst (Angebote, Konten, Zahlung) ist noch nicht gebaut.
+- Der Marktplatz in der Oberfläche (Suche, Inserat, Konto) ist noch nicht gebaut. Das Schema liegt bereit, Auth und Storage sind nicht angebunden.
+- Eine Kaufanfrage startet als `pending`, mit `buyer_id` des angemeldeten Kontos, und nicht auf dem eigenen Inserat. Den Status ändern in dieser Phase nur Admins.
+- Die Profilrolle ändert ein angemeldetes Konto nicht, auch nicht am eigenen Profil. Ein Admin entsteht über die Service-Rolle, ohne Nutzer-JWT.
 - GitHub Pages muss im Repo `hidrofiber/emporobot` einmal als Quelle „GitHub Actions“ erlaubt werden. Der Workflow deployt nur bei einem Push auf `main`.

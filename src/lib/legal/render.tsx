@@ -4,6 +4,7 @@ export type LegalLink = (href: string, children: ReactNode) => ReactNode;
 
 type Inline =
   | { type: "text"; text: string }
+  | { type: "break" }
   | { type: "code"; text: string }
   | { type: "strong"; children: Inline[] }
   | { type: "em"; children: Inline[] }
@@ -61,6 +62,13 @@ function parseInline(input: string): Inline[] {
 
   while (i < input.length) {
     const rest = input.slice(i);
+    const lineBreak = /^<br\s*\/?>/i.exec(rest);
+    if (lineBreak) {
+      flush();
+      out.push({ type: "break" });
+      i += lineBreak[0].length;
+      continue;
+    }
 
     if (rest.startsWith("`")) {
       const end = input.indexOf("`", i + 1);
@@ -226,10 +234,18 @@ function parseBlocks(source: string): Block[] {
       paragraph.push(lines[i].trim());
       i += 1;
     }
-    blocks.push({ type: "paragraph", inlines: parseInline(paragraph.join(" ")) });
+    blocks.push({ type: "paragraph", inlines: parseInline(joinParagraph(paragraph)) });
   }
 
   return blocks;
+}
+
+function joinParagraph(lines: string[]) {
+  return lines.reduce((acc, line) => {
+    if (!acc) return line;
+    if (/<br\s*\/?>$/i.test(acc)) return acc + line;
+    return `${acc} ${line}`;
+  }, "");
 }
 
 function codeNodes(text: string, key: string) {
@@ -258,6 +274,8 @@ function renderInline(node: Inline, index: number, renderLink: LegalLink): React
   switch (node.type) {
     case "text":
       return node.text;
+    case "break":
+      return <br key={key} />;
     case "code":
       return codeNodes(node.text, key);
     case "strong":

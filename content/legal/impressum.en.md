@@ -11,8 +11,8 @@
 [OPTIONAL: trading name "Emporobot" – only as an addition to the full name, e.g. "Emporobot – owner Hidro Youssef"]
 Sole proprietor (Einzelunternehmer)
 
-[STREET AND NUMBER]
-[POSTCODE] Bonn
+[STREET AND NUMBER]<br>
+[POSTCODE] Bonn<br>
 Germany
 
 ## Contact

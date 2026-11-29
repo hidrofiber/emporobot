@@ -11,8 +11,8 @@
 [OPTIONAL: Geschäftsbezeichnung „Emporobot“ – nur als Zusatz zum vollen Namen, z. B. „Emporobot – Inhaber Hidro Youssef“]
 Einzelunternehmer
 
-[STRASSE UND HAUSNUMMER]
-[PLZ] Bonn
+[STRASSE UND HAUSNUMMER]<br>
+[PLZ] Bonn<br>
 Deutschland
 
 <!-- *(Ladungsfähige Anschrift erforderlich, kein Postfach. ⚖️ PRÜFEN, falls eine Geschäfts-/Coworking-Adresse genutzt werden soll.)* -->

@@ -1927,6 +1927,74 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.fee_bps is distinct from excluded.fee_bps
    or public.listings.payment_mode is distinct from excluded.payment_mode;
 
+insert into public.listings (
+  id, seller_id, category_id, condition_code, title, description, offer_type,
+  price_amount_minor, price_currency, location_country, location_city,
+  shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
+  inspection_status, fee_bps, payment_mode, created_at, updated_at
+)
+select
+  'd1000000-0000-4000-8000-00000000001b'::uuid,
+  'c1000000-0000-4000-8000-000000000007'::uuid,
+  categories.id,
+  'good_used'::public.condition_code,
+  'Rauhspindel Stillstand',
+  'Regulär genutzt. Eine kleine Schramme an der Verkleidung steht in der Beispiel-Selbstauskunft. Betriebsstunden in der Beispiel-Selbstauskunft: 640.',
+  'used'::public.offer_type,
+  220000,
+  'SEK',
+  'SE',
+  'Federholm',
+  '[{"kind":"pickup"},{"kind":"carrier_on_request"}]'::jsonb,
+  null,
+  'paused'::public.listing_status,
+  'Kleine Schramme an der Verkleidung.',
+  true,
+  'none'::public.inspection_status,
+  0,
+  'off_platform'::public.payment_mode,
+  timestamptz '2026-01-15 12:00:00+00',
+  timestamptz '2026-01-15 12:00:00+00'
+from public.categories
+where categories.slug = 'service'
+on conflict (id) do update set
+  seller_id = excluded.seller_id,
+  category_id = excluded.category_id,
+  condition_code = excluded.condition_code,
+  title = excluded.title,
+  description = excluded.description,
+  offer_type = excluded.offer_type,
+  price_amount_minor = excluded.price_amount_minor,
+  price_currency = excluded.price_currency,
+  location_country = excluded.location_country,
+  location_city = excluded.location_city,
+  shipping_options = excluded.shipping_options,
+  customs_note = excluded.customs_note,
+  status = excluded.status,
+  known_defects = excluded.known_defects,
+  self_disclosure_confirmed = excluded.self_disclosure_confirmed,
+  inspection_status = excluded.inspection_status,
+  fee_bps = excluded.fee_bps,
+  payment_mode = excluded.payment_mode
+where public.listings.seller_id is distinct from excluded.seller_id
+   or public.listings.category_id is distinct from excluded.category_id
+   or public.listings.condition_code is distinct from excluded.condition_code
+   or public.listings.title is distinct from excluded.title
+   or public.listings.description is distinct from excluded.description
+   or public.listings.offer_type is distinct from excluded.offer_type
+   or public.listings.price_amount_minor is distinct from excluded.price_amount_minor
+   or public.listings.price_currency is distinct from excluded.price_currency
+   or public.listings.location_country is distinct from excluded.location_country
+   or public.listings.location_city is distinct from excluded.location_city
+   or public.listings.shipping_options is distinct from excluded.shipping_options
+   or public.listings.customs_note is distinct from excluded.customs_note
+   or public.listings.status is distinct from excluded.status
+   or public.listings.known_defects is distinct from excluded.known_defects
+   or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
+   or public.listings.inspection_status is distinct from excluded.inspection_status
+   or public.listings.fee_bps is distinct from excluded.fee_bps
+   or public.listings.payment_mode is distinct from excluded.payment_mode;
+
 insert into public.listing_media (
   id, listing_id, storage_path, width, height, exif_stripped, sort, created_at, updated_at
 ) values (
@@ -2608,6 +2676,33 @@ insert into public.listing_media (
   'e1000000-0000-4000-8000-00000000001a'::uuid,
   'd1000000-0000-4000-8000-00000000001a'::uuid,
   'sample/d1000000-0000-4000-8000-00000000001a.svg',
+  640,
+  480,
+  true,
+  0,
+  timestamptz '2026-01-15 12:00:00+00',
+  timestamptz '2026-01-15 12:00:00+00'
+)
+on conflict (id) do update set
+  listing_id = excluded.listing_id,
+  storage_path = excluded.storage_path,
+  width = excluded.width,
+  height = excluded.height,
+  exif_stripped = excluded.exif_stripped,
+  sort = excluded.sort
+where public.listing_media.listing_id is distinct from excluded.listing_id
+   or public.listing_media.storage_path is distinct from excluded.storage_path
+   or public.listing_media.width is distinct from excluded.width
+   or public.listing_media.height is distinct from excluded.height
+   or public.listing_media.exif_stripped is distinct from excluded.exif_stripped
+   or public.listing_media.sort is distinct from excluded.sort;
+
+insert into public.listing_media (
+  id, listing_id, storage_path, width, height, exif_stripped, sort, created_at, updated_at
+) values (
+  'e1000000-0000-4000-8000-00000000001b'::uuid,
+  'd1000000-0000-4000-8000-00000000001b'::uuid,
+  'sample/d1000000-0000-4000-8000-00000000001b.svg',
   640,
   480,
   true,

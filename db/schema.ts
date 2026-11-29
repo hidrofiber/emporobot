@@ -35,6 +35,7 @@ export const listingStatus = pgEnum("listing_status", [
   "hidden",
   "sold",
   "expired",
+  "paused",
 ]);
 export const inspectionStatus = pgEnum("inspection_status", ["none", "coming_soon"]);
 export const paymentMode = pgEnum("payment_mode", ["off_platform"]);

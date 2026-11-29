@@ -207,6 +207,8 @@ test("the catalog covers categories, conditions, currencies and a fixed example 
   expect(SAMPLE_LISTINGS.length).toBeGreaterThanOrEqual(20);
   expect(SAMPLE_LISTINGS.length).toBeLessThanOrEqual(30);
   expect(SAMPLE_LISTINGS.filter((row) => row.status === "published")).toHaveLength(24);
+  expect(SAMPLE_LISTINGS.some((row) => row.status === "paused")).toBe(true);
+  expect(SAMPLE_LISTINGS.some((row) => row.status === "hidden")).toBe(true);
   expect(SAMPLE_SELLERS.length).toBeGreaterThanOrEqual(8);
   expect(new Set(SAMPLE_LISTINGS.map((row) => row.currency)).size).toBeGreaterThanOrEqual(8);
   expect(SAMPLE_FX_RATES.every((row) => row.source === SAMPLE_FX_SOURCE && row.asOf === "2026-01-15")).toBe(true);
@@ -251,8 +253,10 @@ test("generated sql, snapshot and svg files match the catalog", async () => {
   expect(snapshot.fx.source).toBe("example");
   expect(snapshot.listings).toHaveLength(24);
   expect(snapshot.listings.every((row) => row.status === "published")).toBe(true);
-  const unpublished = new Set<string>(["Graupelzange Ersatz", "Nebeldock Prototyp"]);
-  expect(snapshot.listings.some((row) => unpublished.has(row.title))).toBe(false);
+  const withheld = new Set<string>(
+    SAMPLE_LISTINGS.filter((row) => row.status !== "published").map((row) => row.title),
+  );
+  expect(snapshot.listings.some((row) => withheld.has(row.title))).toBe(false);
 
   const expected = SAMPLE_LISTINGS.map((row) => `${sampleId("d", row.n)}.svg`).sort();
   const names = (await readdir(repoPath("public/sample"))).filter((name) => name.endsWith(".svg")).sort();
@@ -318,8 +322,10 @@ test("anon still sees only published demo listings", async () => {
     );
     expect(listings.rows).toHaveLength(24);
     const titles = listings.rows.map((row) => row.title);
-    expect(titles).not.toContain("Graupelzange Ersatz");
-    expect(titles).not.toContain("Nebeldock Prototyp");
+    for (const listing of SAMPLE_LISTINGS) {
+      if (listing.status === "published") expect(titles).toContain(listing.title);
+      else expect(titles).not.toContain(listing.title);
+    }
     for (const row of listings.rows) {
       expect(row.condition_code.length).toBeGreaterThan(0);
       expect(row.price_currency.trim()).toMatch(/^[A-Z]{3}$/);

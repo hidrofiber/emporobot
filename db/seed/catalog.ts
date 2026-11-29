@@ -159,6 +159,7 @@ const LISTING_COPY = [
   { n: 24, title: "Höhenkamm Flügel", category: "drone", condition: "used_visible_wear", offerType: "used", seller: 11, city: "Binsenfeld", currency: "PLN", priceAmountMinor: 640000, status: "published", hours: 900 },
   { n: 25, title: "Graupelzange Ersatz", category: "industrial", condition: "good_used", offerType: "used", seller: 1, city: "Graupelhof", currency: "EUR", priceAmountMinor: 150000, status: "draft", hours: 2000 },
   { n: 26, title: "Nebeldock Prototyp", category: "drone", condition: "for_parts", offerType: "used", seller: 12, city: "Nebeldock", currency: "EUR", priceAmountMinor: 25000, status: "hidden", hours: 12 },
+  { n: 27, title: "Rauhspindel Stillstand", category: "service", condition: "good_used", offerType: "used", seller: 7, city: "Federholm", currency: "SEK", priceAmountMinor: 220000, status: "paused", hours: 640 },
 ] as const;
 
 const FX_COPY = [

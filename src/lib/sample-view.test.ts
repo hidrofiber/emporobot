@@ -30,6 +30,7 @@ test("the german catalogue html shows the sample banner and only published listi
   expect(html).toContain("/sample/");
   expect(html).not.toContain("Graupelzange Ersatz");
   expect(html).not.toContain("Nebeldock Prototyp");
+  expect(html).not.toContain("Rauhspindel Stillstand");
   expect(html.match(/data-sample-listing=""/g)).toHaveLength(24);
 });
 
@@ -44,4 +45,5 @@ test("the english catalogue html shows the sample data banner", () => {
   expect(html).toContain("Nebelwerk Gelenkarm");
   expect(html).toContain("/emporobot/sample/");
   expect(html).not.toContain("Graupelzange Ersatz");
+  expect(html).not.toContain("Rauhspindel Stillstand");
 });

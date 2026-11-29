@@ -21,6 +21,7 @@ revoke all on schema auth from emporobot_migrator;
 grant usage on schema auth to emporobot_migrator;
 grant references on table auth.users to emporobot_migrator;
 grant execute on function auth.uid() to emporobot_migrator;
+grant execute on function auth.jwt() to emporobot_migrator;
 
 -- Supabase legt service_role an. Hier nur für den Grant-Test, ohne Superuser.
 do $$

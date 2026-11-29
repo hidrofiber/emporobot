@@ -101,7 +101,7 @@ Die Tests brauchen weder Docker noch Supabase. Sie laufen auf PGlite:
 npm run db:test
 ```
 
-`npm test` führt sie mit aus. PGlite bekommt vorher den Shim `db/pglite-shim.sql`: Schema `auth`, Tabelle `auth.users`, `auth.uid()` aus `current_setting('request.jwt.claim.sub')`, dazu die Rollen `anon` und `authenticated`.
+`npm test` führt sie mit aus. PGlite bekommt vorher den Shim `db/pglite-shim.sql`: Schema `auth`, Tabelle `auth.users`, `auth.uid()` aus `current_setting('request.jwt.claim.sub')`, `auth.jwt()` aus `current_setting('request.jwt.claims')`, dazu die Rollen `anon` und `authenticated`.
 
 Tabellen: `profiles`, `categories`, `condition_levels`, `listings`, `listing_media`, `purchase_requests`, `fx_rates`. Nachrichten kommen später. Die Migration legt die fünf Kategorien der Startseite und die fünf Zustandsstufen an. `fee_bps` ist in dieser Phase fest 0, `payment_mode` nur `off_platform`.
 
@@ -117,9 +117,9 @@ npm run seed:generate
 - `src/data/sample-catalog.ts` für den statischen Export. Die Seite `/de/beispiele` und `/en/beispiele` liest nur diese Datei, nicht die Datenbank.
 - `public/sample/*.svg` als gezeichnete Platzhalter. Keine Fotos, kein EXIF.
 
-Namen, Städte und Preise sind erfunden. Die Wechselkurse sind feste Beispielwerte vom 15.01.2026 mit `source = example`. Das sind keine EZB-Kurse; die spätere EZB-Anbindung ersetzt sie. Auf der Katalogseite steht der Hinweis „Beispieldaten“ / „Sample data“. Entwürfe und versteckte Inserate liegen nur in der Datenbank. Die Seite zeigt, was die Rolle `anon` sehen darf: veröffentlichte Inserate.
+Namen, Städte und Preise sind erfunden. Die Wechselkurse sind feste Beispielwerte vom 15.01.2026 mit `source = example`. Das sind keine EZB-Kurse; die spätere EZB-Anbindung ersetzt sie. Auf der Katalogseite steht der Hinweis „Beispieldaten“ / „Sample data“. Entwürfe, pausierte und versteckte Inserate liegen nur in der Datenbank. Die Seite zeigt, was die Rolle `anon` sehen darf: veröffentlichte Inserate.
 
-`service_role` bekommt in `20261129211000_rls_followup.sql` ausdrücklich alle Rechte auf `public`, wenn die Rolle existiert. Die frühere Migration nimmt nur `anon` und `authenticated` die Defaults. Was Supabase der Service-Rolle beim Anlegen der Tabellen mitgegeben hat, wäre danach nur noch Zufall. Ohne die Rolle, etwa auf nacktem Docker-Postgres, überspringt die Migration diese Grants. Ein verstecktes Inserat verlässt `hidden` nur als Admin oder ohne Nutzer-JWT. Wechselt der Speicherpfad eines Bildes, setzt der Trigger `exif_stripped` wieder auf falsch, außer Admin oder Service-Rolle setzen es in derselben Änderung.
+`service_role` bekommt in `20261129211000_rls_followup.sql` ausdrücklich alle Rechte auf `public`, wenn die Rolle existiert. Die frühere Migration nimmt nur `anon` und `authenticated` die Defaults. Was Supabase der Service-Rolle beim Anlegen der Tabellen mitgegeben hat, wäre danach nur noch Zufall. Ohne die Rolle, etwa auf nacktem Docker-Postgres, überspringt die Migration diese Grants. Neue Funktionen brauchen ein ausdrückliches `grant execute`. Die Default-Privilegien entziehen `PUBLIC` das Execute, sonst wäre jede neue Funktion für alle ausführbar. `hidden` ist Moderation: ein Verkäufer setzt es nicht und holt ein verstecktes Inserat auch nicht zurück. Pausieren geht über `paused`, hin und her mit `published`. Privilegiert sind Admin, ein JWT mit Rolle `service_role`, und jede Datenbankrolle außer `anon` und `authenticated`. `anon` oder `authenticated` ohne Nutzer-ID gelten nicht als privilegiert. Wechselt der Speicherpfad eines Bildes, setzt der Trigger `exif_stripped` wieder auf falsch, außer Admin oder Service-Rolle setzen es in derselben Änderung.
 
 ## Warteliste
 

@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { LegalArticle } from "@/components/legal-article";
 import { routing, type Locale } from "@/i18n/routing";
 import { DRAFT_NOTICE, LEGAL_ROBOTS, LEGAL_SLUGS, readLegalMarkdown } from "@/lib/legal/content";
+import { stripEditorial } from "@/lib/legal/render";
 import de from "../../../messages/de.json";
 import en from "../../../messages/en.json";
 
@@ -39,6 +40,24 @@ const EDITORIAL = [
   "⚖️",
   "PRÜFEN",
   "REVIEW",
+  "OPTIONAL",
+  "NOCH OFFEN",
+  "NOT YET DECIDED",
+  "falls zutreffend",
+  "falls vorhanden",
+  "falls eingeführt",
+  "if applicable",
+  "if issued",
+  "if available",
+  "if introduced",
+  "if enabled",
+  "Choose the applicable",
+  "erst einsetzen",
+  "insert only",
+  "Insert only",
+  "Phase A",
+  "Variante wählen",
+  "Option A",
 ];
 
 test("legal pages show the draft notice and no management wording", () => {
@@ -54,6 +73,8 @@ test("legal pages show the draft notice and no management wording", () => {
       for (const phrase of EDITORIAL) {
         expect(html, `${locale}/${slug} shows ${phrase}`).not.toContain(phrase);
       }
+      expect(html, `${locale}/${slug}`).not.toMatch(/\bVariante\b/);
+      expect(html, `${locale}/${slug}`).not.toMatch(/\[[^\]]*\/[^\]]*\]/);
     }
   }
 });
@@ -78,7 +99,9 @@ test("placeholders stay visible", () => {
   expect(enImprint).toContain('<mark class="legal-mark">[STREET AND NUMBER]</mark><br/>');
   expect(enImprint).toContain('<mark class="legal-mark">[POSTCODE]</mark> Bonn<br/>');
   expect(deImprint).toContain('<mark class="legal-mark">[STRASSE UND HAUSNUMMER]</mark>');
-  expect(deImprint).toContain('<mark class="legal-mark">[E-MAIL-ADRESSE, z. B. kontakt@emporobot.com]</mark>');
+  expect(deImprint).toContain('<mark class="legal-mark">[E-MAIL-ADRESSE]</mark><br/>');
+  expect(deImprint).toContain("Telefon:");
+  expect(enImprint).toContain('<mark class="legal-mark">[EMAIL ADDRESS]</mark><br/>');
   expect(enImprint).toContain('<mark class="legal-mark">[STREET AND NUMBER]</mark>');
   expect(enImprint).toContain('<mark class="legal-mark">[EMAIL ADDRESS]</mark>');
 });
@@ -98,9 +121,11 @@ test("privacy and terms use the v2 drafts", () => {
   expect(dePrivacy).toContain('<mark class="legal-mark">[PROJEKT-REF]</mark>');
   expect(dePrivacy).toContain('tabindex="0"');
   expect(dePrivacy).toContain('role="region"');
-  expect(dePrivacy).toContain('aria-label="Tabelle, seitwärts scrollbar"');
+  expect(dePrivacy).toContain('aria-label="6. Cookies und Speicherung auf Ihrem Endgerät (§ 25 TDDDG). Tabelle, seitwärts scrollbar"');
+  expect(dePrivacy).toContain('aria-label="18. Speicherdauer im Überblick. Tabelle, seitwärts scrollbar"');
   expect(dePrivacy).toContain("Seitwärts scrollen");
-  expect(enPrivacy).toContain('aria-label="Table, scroll sideways"');
+  expect(enPrivacy).toContain('aria-label="6. Cookies and storage on your device (Section 25 TDDDG). Table, scroll sideways"');
+  expect(enPrivacy).toContain('aria-label="18. Retention overview. Table, scroll sideways"');
   expect(enPrivacy).toContain("Scroll sideways");
 
   expect(readLegalMarkdown("en", "datenschutz")).toContain("Draft v2");
@@ -120,9 +145,10 @@ test("privacy and terms use the v2 drafts", () => {
 test("rendered headings and tables match the drafts", () => {
   for (const locale of routing.locales) {
     for (const slug of LEGAL_SLUGS) {
-      const { markdown, html } = renderPage(locale, slug);
-      const headings = markdown.split("\n").filter((line) => /^#{1,4}\s+/.test(line)).length;
-      const tables = markdown.split("\n").filter((line) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line)).length;
+      const { html } = renderPage(locale, slug);
+      const visible = stripEditorial(readLegalMarkdown(locale, slug));
+      const headings = visible.split("\n").filter((line) => /^#{1,4}\s+/.test(line)).length;
+      const tables = visible.split("\n").filter((line) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line)).length;
       expect(html.match(/<h[1-4]\b/g)?.length ?? 0, `${locale}/${slug} headings`).toBe(headings);
       expect(html.match(/<table\b/g)?.length ?? 0, `${locale}/${slug} tables`).toBe(tables);
     }

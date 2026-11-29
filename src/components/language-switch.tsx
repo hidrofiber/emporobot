@@ -8,6 +8,7 @@ export function LanguageSwitch() {
   const t = useTranslations("nav");
   const locale = useLocale();
   const pathname = usePathname();
+  const href = pathname.includes("_not-found") ? "/" : pathname;
 
   return (
     <div className="inline-flex rounded-full border border-line bg-bg-glass p-0.5" role="group" aria-label={t("language")}>
@@ -16,7 +17,7 @@ export function LanguageSwitch() {
         return (
           <Link
             key={code}
-            href={pathname}
+            href={href}
             locale={code}
             hrefLang={code}
             lang={code}

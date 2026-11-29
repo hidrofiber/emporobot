@@ -17,7 +17,7 @@ type Block =
   | { type: "paragraph"; inlines: Inline[] }
   | { type: "quote"; paragraphs: Inline[][] }
   | { type: "list"; ordered: boolean; items: Inline[][] }
-  | { type: "table"; headers: Inline[][]; rows: Inline[][][] };
+  | { type: "table"; headers: Inline[][]; rows: Inline[][][]; caption: string };
 
 const MARK = "legal-mark";
 
@@ -173,6 +173,8 @@ function parseBlocks(source: string): Block[] {
   const lines = source.replace(/\r\n/g, "\n").split("\n");
   const blocks: Block[] = [];
   let i = 0;
+  let caption = "";
+  const captionCount = new Map<string, number>();
 
   while (i < lines.length) {
     const line = lines[i];
@@ -183,7 +185,8 @@ function parseBlocks(source: string): Block[] {
 
     const heading = /^(#{1,4})\s+(.+)$/.exec(line);
     if (heading) {
-      blocks.push({ type: "heading", level: heading[1].length, inlines: parseInline(heading[2].trim()) });
+      caption = heading[2].trim();
+      blocks.push({ type: "heading", level: heading[1].length, inlines: parseInline(caption) });
       i += 1;
       continue;
     }
@@ -218,7 +221,14 @@ function parseBlocks(source: string): Block[] {
         rows.push(splitRow(lines[i]));
         i += 1;
       }
-      blocks.push({ type: "table", headers, rows });
+      const count = (captionCount.get(caption) ?? 0) + 1;
+      captionCount.set(caption, count);
+      blocks.push({
+        type: "table",
+        headers,
+        rows,
+        caption: count > 1 ? `${caption} (${count})` : caption,
+      });
       continue;
     }
 
@@ -374,8 +384,13 @@ export function renderLegalMarkdown(source: string, renderLink: LegalLink, local
       case "table":
         return (
           <div key={key} className="mb-4 min-w-0 max-w-full">
-            <p className="mb-2 text-sm text-ink-secondary">{scroll.hint}</p>
-            <div tabIndex={0} role="region" aria-label={scroll.label} className="max-w-full overflow-x-auto">
+            <p className="mb-2 text-sm text-ink-secondary md:hidden">{scroll.hint}</p>
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={block.caption ? `${block.caption}. ${scroll.label}` : scroll.label}
+              className="max-w-full overflow-x-auto"
+            >
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr>

@@ -194,7 +194,6 @@
 }
 
 .hdr-row,
-.hdr-nav,
 .brand,
 .search,
 .search-bar,
@@ -217,10 +216,27 @@ main.wrap {
 }
 
 .hdr-row > .search.hdr-search {
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   min-width: 0;
   max-width: none !important;
   margin-bottom: 0;
+  overflow: hidden;
+}
+
+.hdr-nav {
+  flex: 0 0 auto;
+}
+
+.hdr-row > .search.hdr-search .search-bar {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 1151px) {
+  .hdr-row > .search.hdr-search .search-cat {
+    display: none !important;
+  }
 }
 
 @media (max-width: 767px) {
@@ -257,8 +273,7 @@ main.wrap {
 .hdr .brand {
   display: flex;
   align-items: center;
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: 0 0 auto;
   height: var(--header-height);
   max-width: calc(100% - 7.5rem);
 }

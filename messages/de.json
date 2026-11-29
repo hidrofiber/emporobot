@@ -14,6 +14,7 @@
     "buy": "Kaufen",
     "sell": "Inserieren",
     "trust": "Vertrauen",
+    "samples": "Beispiele",
     "waitlist": "Warteliste"
   },
   "hero": {
@@ -143,6 +144,16 @@
     "imprintDescription": "Entwurf des Impressums von Emporobot. Noch nicht rechtlich geprüft.",
     "privacyDescription": "Entwurf der Datenschutzerklärung von Emporobot. Noch nicht rechtlich geprüft.",
     "termsDescription": "Entwurf der Nutzungsbedingungen von Emporobot. Noch nicht rechtlich geprüft."
+  },
+  "sample": {
+    "banner": "Beispieldaten",
+    "detail": "Erfundene Namen, Preise und Orte. Feste Beispielkurse vom 15.01.2026. Keine EZB-Kurse und keine Live-Daten.",
+    "title": "Beispielkatalog",
+    "intro": "Feste Demodaten für die spätere Suche. Keine echten Angebote.",
+    "back": "Zurück zur Startseite",
+    "seller": "Verkäufer",
+    "approx": "Beispielumrechnung: {amount}. Kurs vom 15.01.2026, kein EZB-Kurs.",
+    "metaDescription": "Beispielkatalog mit erfundenen Inseraten. Keine echten Angebote."
   },
   "notFound": {
     "title": "Seite nicht gefunden",

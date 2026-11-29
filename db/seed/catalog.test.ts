@@ -1,0 +1,360 @@
+import { readdir, readFile } from "node:fs/promises";
+import { afterAll, beforeAll, expect, test } from "vitest";
+import type { PGlite } from "@electric-sql/pglite";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import { CATEGORY_ORDER } from "@/lib/catalog";
+import {
+  SAMPLE_CATEGORIES,
+  SAMPLE_CONDITIONS,
+  SAMPLE_CURRENCIES,
+  SAMPLE_FX_NOTICE,
+  SAMPLE_FX_RATES,
+  SAMPLE_FX_SOURCE,
+  SAMPLE_LISTINGS,
+  SAMPLE_SELLERS,
+  collectSeedText,
+  sampleId,
+} from "./catalog";
+import { renderSeedSql } from "./sql";
+import { buildSnapshot, renderSnapshotModule } from "./snapshot";
+import { placeholderSvg } from "./svg";
+import { createMigratedDb, repoPath } from "../test-db";
+
+const ISO_4217 = new Set([
+  "AED", "AFN", "ALL", "AMD", "AOA", "ARS", "AUD", "AWG", "AZN",
+  "BAM", "BBD", "BDT", "BGN", "BHD", "BIF", "BMD", "BND", "BOB", "BRL", "BSD", "BTN", "BWP", "BYN", "BZD",
+  "CAD", "CDF", "CHF", "CLP", "CNY", "COP", "CRC", "CUP", "CVE", "CZK",
+  "DJF", "DKK", "DOP", "DZD",
+  "EGP", "ERN", "ETB", "EUR",
+  "FJD", "FKP",
+  "GBP", "GEL", "GHS", "GIP", "GMD", "GNF", "GTQ", "GYD",
+  "HKD", "HNL", "HTG", "HUF",
+  "IDR", "ILS", "INR", "IQD", "IRR", "ISK",
+  "JMD", "JOD", "JPY",
+  "KES", "KGS", "KHR", "KMF", "KPW", "KRW", "KWD", "KYD", "KZT",
+  "LAK", "LBP", "LKR", "LRD", "LSL", "LYD",
+  "MAD", "MDL", "MGA", "MKD", "MMK", "MNT", "MOP", "MRU", "MUR", "MVR", "MWK", "MXN", "MYR", "MZN",
+  "NAD", "NGN", "NIO", "NOK", "NPR", "NZD",
+  "OMR",
+  "PAB", "PEN", "PGK", "PHP", "PKR", "PLN", "PYG",
+  "QAR",
+  "RON", "RSD", "RUB", "RWF",
+  "SAR", "SBD", "SCR", "SDG", "SEK", "SGD", "SHP", "SLE", "SOS", "SRD", "STN", "SVC", "SYP", "SZL",
+  "THB", "TJS", "TMT", "TND", "TOP", "TRY", "TTD", "TWD", "TZS",
+  "UAH", "UGX", "USD", "UYU", "UZS",
+  "VES", "VND", "VUV",
+  "WST",
+  "XAF", "XCD", "XOF", "XPF",
+  "YER",
+  "ZAR", "ZMW",
+]);
+
+const BRANDS = [
+  "boston dynamics",
+  "bostondynamics",
+  "universal robots",
+  "universalrobots",
+  "mobile industrial robots",
+  "rethink robotics",
+  "willow garage",
+  "fetch robotics",
+  "locus robotics",
+  "engineered arts",
+  "hanson robotics",
+  "pal robotics",
+  "rainbow robotics",
+  "agility robotics",
+  "sanctuary ai",
+  "figure ai",
+  "grey orange",
+  "greyorange",
+  "softbank",
+  "anybotics",
+  "anymal",
+  "unitree",
+  "yaskawa",
+  "fanuc",
+  "kuka",
+  "irobot",
+  "roomba",
+  "roborock",
+  "ecovacs",
+  "husqvarna",
+  "staubli",
+  "stäubli",
+  "franka",
+  "kinova",
+  "robotiq",
+  "onrobot",
+  "schunk",
+  "comau",
+  "denso",
+  "kawasaki",
+  "doosan",
+  "omron",
+  "apptronik",
+  "ubtech",
+  "xiaomi",
+  "cyberdog",
+  "ameca",
+  "asimo",
+  "aibo",
+  "optimus",
+  "tesla",
+  "toyota",
+  "honda",
+  "sony",
+  "hyundai",
+  "festo",
+  "epson",
+  "neato",
+  "dreame",
+  "narwal",
+  "segway",
+  "clearpath",
+  "baxter",
+  "motoman",
+  "geekplus",
+  "abb robotics",
+  "bosch",
+  "siemens",
+  "dyson",
+  "miele",
+  "philips",
+  "samsung",
+  "panasonic",
+  "mitsubishi",
+  "nachi",
+  "karcher",
+  "kärcher",
+  "vorwerk",
+  "abb",
+  "dji",
+  "ur5",
+  "ur10",
+  "mir",
+  "spot",
+  "atlas",
+  "pepper",
+  "panda",
+  "digit",
+  "neo",
+  "walker",
+  "sophia",
+  "hubo",
+];
+
+function hitsBrand(haystack: string, phrase: string) {
+  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}(?:$|[^\\p{L}\\p{N}])`, "iu").test(haystack);
+}
+
+let db: PGlite;
+let seeded: { sig: string; listings: string };
+
+async function applySeed(database: PGlite) {
+  await database.exec(await readFile(repoPath("supabase/seed.sql"), "utf8"));
+}
+
+async function fingerprint(database: PGlite) {
+  const result = await database.query<{ sig: string; listings: string }>(
+    `select
+       (select count(*)::text from listings) as listings,
+       (
+         select md5(string_agg(line, E'\\n' order by line))
+         from (
+           select id::text || slug || name_de || name_en || updated_at::text as line from categories
+           union all
+           select id::text || code::text || label_de || label_en || updated_at::text from condition_levels
+           union all
+           select id::text || display_name || seller_type::text || country || display_currency::text || updated_at::text from profiles
+           union all
+           select id::text || title || description || status::text || price_amount_minor::text || price_currency::text || condition_code::text || location_country || updated_at::text from listings
+           union all
+           select id::text || storage_path || exif_stripped::text || coalesce(width::text, '') || updated_at::text from listing_media
+           union all
+           select id::text || base::text || quote::text || rate::text || as_of::text || source || updated_at::text from fx_rates
+           union all
+           select id::text from auth.users
+         ) rows
+       ) as sig`,
+  );
+  const row = result.rows[0];
+  if (!row?.sig) throw new Error("Fingerprint failed.");
+  return row;
+}
+
+beforeAll(async () => {
+  db = await createMigratedDb();
+  await applySeed(db);
+  seeded = await fingerprint(db);
+});
+
+afterAll(async () => {
+  await db.close();
+});
+
+test("the catalog covers categories, conditions, currencies and a fixed example fx date", () => {
+  expect(SAMPLE_CATEGORIES.map((row) => row.slug)).toEqual([...CATEGORY_ORDER]);
+  expect(SAMPLE_CONDITIONS.map((row) => row.code)).toEqual([
+    "new",
+    "like_new",
+    "good_used",
+    "used_visible_wear",
+    "for_parts",
+  ]);
+  expect(SAMPLE_LISTINGS.length).toBeGreaterThanOrEqual(20);
+  expect(SAMPLE_LISTINGS.length).toBeLessThanOrEqual(30);
+  expect(SAMPLE_LISTINGS.filter((row) => row.status === "published")).toHaveLength(24);
+  expect(SAMPLE_LISTINGS.some((row) => row.status === "paused")).toBe(true);
+  expect(SAMPLE_LISTINGS.some((row) => row.status === "hidden")).toBe(true);
+  expect(SAMPLE_SELLERS.length).toBeGreaterThanOrEqual(8);
+  expect(new Set(SAMPLE_LISTINGS.map((row) => row.currency)).size).toBeGreaterThanOrEqual(8);
+  expect(SAMPLE_FX_RATES.every((row) => row.source === SAMPLE_FX_SOURCE && row.asOf === "2026-01-15")).toBe(true);
+  expect(SAMPLE_FX_SOURCE).toBe("example");
+  expect(de.sample.banner).toBe("Beispieldaten");
+  expect(en.sample.banner).toBe("Sample data");
+  expect(de.sample.detail).toContain(SAMPLE_FX_NOTICE.de);
+  expect(en.sample.detail).toContain(SAMPLE_FX_NOTICE.en);
+});
+
+test("every demo listing has a condition, an ISO currency and a fictional seller", () => {
+  const titles = new Set<string>();
+  for (const listing of SAMPLE_LISTINGS) {
+    expect(SAMPLE_CONDITIONS.some((row) => row.code === listing.condition)).toBe(true);
+    expect(listing.currency).toMatch(/^[A-Z]{3}$/);
+    expect(ISO_4217.has(listing.currency), listing.currency).toBe(true);
+    expect(listing.currency in SAMPLE_CURRENCIES).toBe(true);
+    const seller = SAMPLE_SELLERS.find((row) => row.n === listing.seller);
+    expect(seller, listing.title).toBeDefined();
+    expect(listing.country).toBe(seller?.country);
+    expect(listing.currency).toBe(seller?.displayCurrency);
+    expect(seller?.email.endsWith("@example.invalid")).toBe(true);
+    expect(titles.has(listing.title)).toBe(false);
+    titles.add(listing.title);
+  }
+});
+
+test("seed text does not contain real robot brands", () => {
+  expect(hitsBrand("A used KUKA arm", "kuka")).toBe(true);
+  expect(hitsBrand("Werkstatt Klammergut", "kuka")).toBe(false);
+  expect(hitsBrand("Atelier Lumenkamm", "abb")).toBe(false);
+  const haystack = collectSeedText();
+  const found = BRANDS.filter((phrase) => hitsBrand(haystack, phrase));
+  expect(found).toEqual([]);
+});
+
+test("generated sql, snapshot and svg files match the catalog", async () => {
+  expect(await readFile(repoPath("supabase/seed.sql"), "utf8")).toBe(renderSeedSql());
+  expect(await readFile(repoPath("src/data/sample-catalog.ts"), "utf8")).toBe(renderSnapshotModule());
+  const snapshot = buildSnapshot();
+  expect(snapshot.kind).toBe("example");
+  expect(snapshot.fx.source).toBe("example");
+  expect(snapshot.listings).toHaveLength(24);
+  expect(snapshot.listings.every((row) => row.status === "published")).toBe(true);
+  const withheld = new Set<string>(
+    SAMPLE_LISTINGS.filter((row) => row.status !== "published").map((row) => row.title),
+  );
+  expect(snapshot.listings.some((row) => withheld.has(row.title))).toBe(false);
+
+  const expected = SAMPLE_LISTINGS.map((row) => `${sampleId("d", row.n)}.svg`).sort();
+  const names = (await readdir(repoPath("public/sample"))).filter((name) => name.endsWith(".svg")).sort();
+  expect(names).toEqual(expected);
+  for (const listing of SAMPLE_LISTINGS) {
+    const svg = await readFile(repoPath("public/sample", `${sampleId("d", listing.n)}.svg`), "utf8");
+    expect(svg).toBe(placeholderSvg(listing.title, listing.n));
+    expect(svg.toLowerCase()).not.toContain("exif");
+    expect(svg).not.toContain("GPS");
+  }
+});
+
+test("running the seed twice does not change the row count or the rows", async () => {
+  expect(Number(seeded.listings)).toBe(SAMPLE_LISTINGS.length);
+  await applySeed(db);
+  const again = await fingerprint(db);
+  expect(again).toEqual(seeded);
+
+  const counts = await db.query<{
+    categories: string;
+    conditions: string;
+    profiles: string;
+    listings: string;
+    media: string;
+    fx: string;
+    users: string;
+  }>(
+    `select
+       (select count(*)::text from categories) as categories,
+       (select count(*)::text from condition_levels) as conditions,
+       (select count(*)::text from profiles) as profiles,
+       (select count(*)::text from listings) as listings,
+       (select count(*)::text from listing_media) as media,
+       (select count(*)::text from fx_rates) as fx,
+       (select count(*)::text from auth.users) as users`,
+  );
+  expect(counts.rows[0]).toEqual({
+    categories: String(SAMPLE_CATEGORIES.length),
+    conditions: String(SAMPLE_CONDITIONS.length),
+    profiles: String(SAMPLE_SELLERS.length),
+    listings: String(SAMPLE_LISTINGS.length),
+    media: String(SAMPLE_LISTINGS.length),
+    fx: String(SAMPLE_FX_RATES.length),
+    users: String(SAMPLE_SELLERS.length),
+  });
+});
+
+test("anon still sees only published demo listings", async () => {
+  const guarded = await db.query<{ relrowsecurity: boolean }>(
+    `select c.relrowsecurity
+     from pg_class c
+     join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relname = 'listings'`,
+  );
+  expect(guarded.rows[0]?.relrowsecurity).toBe(true);
+
+  await db.exec("begin");
+  try {
+    await db.query("select set_config('request.jwt.claim.sub', '', true)");
+    await db.exec("set local role anon");
+    const listings = await db.query<{ title: string; condition_code: string; price_currency: string }>(
+      "select title, condition_code::text as condition_code, price_currency from listings order by title",
+    );
+    expect(listings.rows).toHaveLength(24);
+    const titles = listings.rows.map((row) => row.title);
+    for (const listing of SAMPLE_LISTINGS) {
+      if (listing.status === "published") expect(titles).toContain(listing.title);
+      else expect(titles).not.toContain(listing.title);
+    }
+    for (const row of listings.rows) {
+      expect(row.condition_code.length).toBeGreaterThan(0);
+      expect(row.price_currency.trim()).toMatch(/^[A-Z]{3}$/);
+      expect(ISO_4217.has(row.price_currency.trim())).toBe(true);
+    }
+    const media = await db.query("select id from listing_media");
+    expect(media.rows).toHaveLength(24);
+  } finally {
+    await db.exec("rollback");
+  }
+});
+
+test("stored demo rows keep the fixed ids, condition and example fx source", async () => {
+  const industrial = await db.query<{ id: string }>("select id::text as id from categories where slug = 'industrial'");
+  expect(industrial.rows[0]?.id).toBe(sampleId("a", 2));
+
+  const rows = await db.query<{ condition_code: string; price_currency: string; status: string }>(
+    "select condition_code::text as condition_code, price_currency, status::text as status from listings",
+  );
+  expect(rows.rows).toHaveLength(SAMPLE_LISTINGS.length);
+  for (const row of rows.rows) {
+    expect(SAMPLE_CONDITIONS.some((level) => level.code === row.condition_code)).toBe(true);
+    expect(row.price_currency.trim()).toMatch(/^[A-Z]{3}$/);
+    expect(ISO_4217.has(row.price_currency.trim())).toBe(true);
+  }
+
+  const fx = await db.query<{ source: string; as_of: string }>(
+    "select source, as_of::text as as_of from fx_rates",
+  );
+  expect(fx.rows.length).toBe(SAMPLE_FX_RATES.length);
+  expect(fx.rows.every((row) => row.source === "example" && row.as_of === "2026-01-15")).toBe(true);
+});

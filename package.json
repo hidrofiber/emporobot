@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:test": "vitest run db"
+    "db:test": "vitest run db",
+    "seed:generate": "node --experimental-strip-types db/seed/generate.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

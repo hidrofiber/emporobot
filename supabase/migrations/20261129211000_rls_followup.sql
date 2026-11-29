@@ -64,7 +64,7 @@ end;
 $$;
 
 -- EXECUTE für PUBLIC entziehen. Ein Revoke nur IN SCHEMA public ändert auf
--- Postgres 19 die eingebaute Vorgabe nicht; die globale Vorgabe schon.
+-- Postgres 17 die eingebaute Vorgabe nicht; die globale Vorgabe schon.
 -- Gilt für die aktuelle Rolle und, soweit erlaubt, für postgres und emporobot_migrator.
 alter default privileges
   revoke execute on functions from public;

@@ -1,0 +1,150 @@
+{
+  "meta": {
+    "title": "Emporobot — Marktplatz für neue und gebrauchte Roboter",
+    "description": "Emporobot — weltweiter Marktplatz für neue und gebrauchte Roboter.",
+    "homeTitle": "Emporobot — Marktplatz für neue und gebrauchte Roboter"
+  },
+  "nav": {
+    "skip": "Zum Inhalt springen",
+    "home": "Emporobot, zur Startseite",
+    "primary": "Hauptnavigation",
+    "mobile": "Mobilnavigation",
+    "menu": "Menü",
+    "language": "Sprache",
+    "buy": "Kaufen",
+    "sell": "Inserieren",
+    "trust": "Vertrauen",
+    "waitlist": "Warteliste"
+  },
+  "hero": {
+    "kicker": "Weltweiter Marktplatz",
+    "title": "Neue und gebrauchte Roboter. Mit klarem Zustand.",
+    "lead": "Industrie, Service, Haushalt, Humanoide und Drohnen — finden, vergleichen und inserieren. Vertrauen entsteht durch Prüfung, nicht durch Versprechen.",
+    "find": "Roboter finden",
+    "list": "Roboter inserieren",
+    "panelLabel": "Vertrauensprinzipien",
+    "points": {
+      "grades": {
+        "title": "Zustandsstufen",
+        "text": "Feste Angaben, die sich vergleichen lassen."
+      },
+      "report": {
+        "title": "Selbstauskunft",
+        "text": "Stunden, Vollständigkeit und Mängel, vom Verkäufer angegeben."
+      },
+      "sellers": {
+        "title": "Verkäuferprofile",
+        "text": "Händler oder Privatperson, klar gekennzeichnet."
+      }
+    }
+  },
+  "categories": {
+    "title": "Nach Typ entdecken",
+    "intro": "Fünf Einstiege — von Humanoiden bis Drohnen. Detailfilter nach Einsatz, Traglast oder Reichweite in der Suche.",
+    "items": {
+      "humanoid": {
+        "title": "Humanoide",
+        "text": "Forschung, Service und Alltag."
+      },
+      "industrial": {
+        "title": "Industrie",
+        "text": "Fertigung, Handhabung, Schweißen."
+      },
+      "service": {
+        "title": "Service",
+        "text": "Gastronomie, Pflege, Logistik."
+      },
+      "home": {
+        "title": "Haushalt",
+        "text": "Hilfe und Geräte für den Alltag."
+      },
+      "drone": {
+        "title": "Drohnen",
+        "text": "Inspektion, Bild und Technik."
+      }
+    }
+  },
+  "trust": {
+    "title": "Vertrauen, das man nachlesen kann",
+    "intro": "Vertrauen entsteht durch nachvollziehbare Angaben am Gerät, nicht durch große Versprechen.",
+    "items": {
+      "grades": {
+        "title": "Zustandsstufen",
+        "text": "Feste, vorgegebene Stufen von neu bis nicht betriebsbereit — mit kurzem Hilfetext, den Verkäufer nicht umformulieren."
+      },
+      "report": {
+        "title": "Selbstauskunft",
+        "text": "Betriebsstunden, Vollständigkeit und sichtbare Mängel, vom Verkäufer nach festen Kriterien angegeben. Optional später mit Partner-Inspektion."
+      },
+      "sellers": {
+        "title": "Verkäuferprofile",
+        "text": "Händler oder Privatperson, klar gekennzeichnet, mit Standort und Inseraten."
+      }
+    }
+  },
+  "steps": {
+    "title": "In drei Schritten",
+    "intro": "Von der Suche bis zur Anfrage in wenigen Minuten.",
+    "items": {
+      "search": {
+        "title": "Suchen und vergleichen",
+        "text": "Über Typ, Einsatz oder Filter wie Hersteller, Zustand, Baujahr, Betriebsstunden, Traglast, Reichweite, Standort und Preis."
+      },
+      "read": {
+        "title": "Zustand und Prüfung lesen",
+        "text": "Stufen, Bericht und Verkäuferstatus stehen in der Liste und auf der Detailseite — nicht erst nach einer Anfrage."
+      },
+      "act": {
+        "title": "Kaufen oder inserieren",
+        "text": "Kaufanfrage direkt an den Verkäufer senden oder selbst inserieren, zum Start kostenlos."
+      }
+    }
+  },
+  "waitlist": {
+    "title": "In die Warteliste eintragen",
+    "intro": "Wir benachrichtigen Sie, wenn Emporobot startet. Keine erzwungenen Angaben, nur das Nötigste.",
+    "emailLabel": "E-Mail-Adresse",
+    "roleLabel": "Rolle",
+    "rolePlaceholder": "Bitte wählen",
+    "roles": {
+      "kaeufer": "Käufer",
+      "verkaeufer": "Verkäufer",
+      "beides": "Beides"
+    },
+    "consentBefore": "Ich willige in die Verarbeitung meiner Angaben zur Benachrichtigung über den Start ein. Hinweise in der",
+    "privacyLink": "Datenschutzerklärung",
+    "submit": "Eintragen",
+    "note": "Die Warteliste öffnet in Kürze. Noch werden keine Daten gespeichert.",
+    "thanks": "Noch wurde nichts eingetragen. Es werden keine Daten gespeichert.",
+    "honeypot": "Website",
+    "errors": {
+      "invalid_email": "Bitte eine gültige E-Mail-Adresse eintragen.",
+      "consent_required": "Bitte stimmen Sie der Verarbeitung zu.",
+      "invalid_role": "Bitte eine Rolle wählen.",
+      "invalid_body": "Bitte prüfen Sie Ihre Eingaben.",
+      "forbidden": "Die Anfrage wurde abgelehnt.",
+      "unavailable": "Das hat nicht geklappt. Bitte später noch einmal versuchen.",
+      "rate_limited": "Zu viele Versuche. Bitte kurz warten."
+    }
+  },
+  "footer": {
+    "place": "Emporobot, Bonn",
+    "legalNav": "Rechtliches",
+    "imprint": "Impressum",
+    "privacy": "Datenschutz"
+  },
+  "legal": {
+    "imprintTitle": "Impressum",
+    "privacyTitle": "Datenschutz",
+    "imprintBody": "Platzhalter für das Impressum. Der verbindliche Text folgt durch die Geschäftsführung (Hidro Youssef, Bonn). Diese Seite existiert, damit der Footer-Link nicht ins Leere führt.",
+    "privacyBody": "Platzhalter für die Datenschutzerklärung. Der verbindliche Text folgt durch die Geschäftsführung. Die Warteliste erfasst E-Mail, Rolle und die Einwilligung — ohne echte Übermittlung.",
+    "back": "Zurück zur Startseite",
+    "imprintDescription": "Impressum von Emporobot. Der verbindliche Text folgt.",
+    "privacyDescription": "Datenschutz von Emporobot. Der verbindliche Text folgt."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "text": "Dieser Pfad gehört nicht zum Marktplatz.",
+    "home": "Zur Startseite"
+  }
+}

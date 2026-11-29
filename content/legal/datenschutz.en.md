@@ -12,7 +12,7 @@ Last updated: [DATE OF PUBLICATION]
 The controller within the meaning of the General Data Protection Regulation (GDPR) is:
 
 Hidro Youssef [OPTIONAL: "Emporobot"]
-Sole trader
+Sole proprietor
 [STREET AND NUMBER], [POSTCODE] Bonn, Germany
 Email: [PRIVACY EMAIL]
 Phone: [PHONE NUMBER]

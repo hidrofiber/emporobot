@@ -198,8 +198,22 @@
 .brand,
 .search,
 .search-bar,
-.search input {
+.search input,
+main,
+.page-bg,
+.page-bg > div {
   min-width: 0;
+}
+
+main.wrap {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.sum-img,
+.robot-art,
+.ph-slot {
+  overflow: hidden;
 }
 
 .hdr-row > .search.hdr-search {
@@ -225,14 +239,187 @@
 
 @media (max-width: 1535px) {
   .hdr .hdr-link,
-  .hdr .btn-ghost.login,
-  .hdr .btn-solid.sell {
+  .hdr .btn-ghost.login {
     display: none !important;
   }
 
   .hdr .icon-btn.menu {
     display: inline-flex !important;
   }
+}
+
+@media (min-width: 1024px) {
+  .hdr .btn-solid.sell {
+    display: inline-flex !important;
+  }
+}
+
+.hdr .brand {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  height: var(--header-height);
+  max-width: calc(100% - 7.5rem);
+}
+
+.hdr .brand-lockup {
+  height: 32px;
+  width: auto !important;
+  max-width: 100%;
+}
+
+.brand-mark {
+  display: none;
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 767px) {
+  .hdr .brand-lockup {
+    height: 24px;
+  }
+
+  .hdr-nav {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  .hdr .icon-btn {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 359px) {
+  .hdr .brand-lockup {
+    display: none !important;
+  }
+
+  .hdr .brand-mark--dark {
+    display: block;
+  }
+
+  [data-theme="light"] .hdr .brand-mark--dark {
+    display: none;
+  }
+
+  [data-theme="light"] .hdr .brand-mark--light {
+    display: block;
+  }
+}
+
+@media (max-width: 359px) and (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .hdr .brand-mark--dark {
+    display: none;
+  }
+
+  :root:not([data-theme="dark"]) .hdr .brand-mark--light {
+    display: block;
+  }
+}
+
+.flow,
+.flow > *,
+.wiz-side,
+.sum,
+.sum-img,
+.form-card,
+.lvls,
+.lvl,
+.lvl-head,
+.checks,
+.photos,
+.note,
+.note .btn,
+.btn.is-disabled,
+.kgrid,
+.kgrid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sum-img svg,
+.wiz-side svg,
+.robot-art svg {
+  max-width: 100%;
+}
+
+.note .btn,
+.btn.is-disabled {
+  white-space: normal;
+  height: auto;
+  text-align: start;
+}
+
+.kgrid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lang-switch a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+.legal h1 {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.scale-note {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.seller.panel {
+  padding: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.det + .similar {
+  margin-top: var(--space-16);
+}
+
+.save-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 3rem;
+}
+
+.save-text svg {
+  width: 18px;
+  height: 18px;
+}
+
+.seg button {
+  font: inherit;
+  font-size: var(--text-xs);
+  padding: 6px 10px;
+  border: 1px solid var(--color-border-default);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.seg button.is-on {
+  border-color: var(--color-accent);
+  color: var(--color-text-primary);
+  background: var(--color-accent-muted);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--color-accent-text);
+  background: var(--color-accent-muted);
+}
+
+.grid.bento .card:first-child .card-media svg {
+  object-fit: contain;
+  object-position: center;
 }
 
 .ftree button {

@@ -4,8 +4,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SampleCatalogue } from "@/components/sample-catalogue";
 import { Link } from "@/i18n/navigation";
 import { isLocale, type Locale } from "@/i18n/routing";
+import { buildSampleCards } from "@/lib/sample-cards";
 import type { CatalogueCopy } from "@/lib/sample-view";
-import { getBasePath, pageMetadata } from "@/lib/site";
+import { pageMetadata } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -48,7 +49,7 @@ export default async function SampleCataloguePage({ params }: { params: Promise<
 
   return (
     <main id="inhalt" className="wrap" style={{ paddingTop: "var(--space-8)", paddingBottom: "var(--space-16)" }}>
-      <SampleCatalogue locale={current} copy={copyFrom((key) => t(key))} imageBase={getBasePath()} />
+      <SampleCatalogue locale={current} copy={copyFrom((key) => t(key))} cards={buildSampleCards(current)} />
       <p className="mt-8">
         <Link href="/" className="sec-link">
           {t("back")}

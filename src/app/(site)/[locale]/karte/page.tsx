@@ -73,6 +73,11 @@ export default async function CardPage({ params }: { params: Promise<{ locale: s
               </div>
             </div>
             <span className="cond shape-badge" style={{ ["--cc" as string]: "var(--color-cond-1)" }}>
+              <span className="cond-meter" aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((step) => (
+                  <i key={step} className={conditionMeterOn(1, step) ? "on" : undefined} />
+                ))}
+              </span>
               {tx(locale, "Neu", "New")}
             </span>
             <div className="card-body">

@@ -31,6 +31,7 @@ export function SiteHeader() {
 
   useEffect(() => {
     if (!open) return;
+    const root = buttonRef.current?.closest("header");
     const first = panelRef.current?.querySelector<HTMLElement>("a, button");
     first?.focus();
     const onKey = (event: KeyboardEvent) => {
@@ -39,8 +40,22 @@ export function SiteHeader() {
         buttonRef.current?.focus();
       }
     };
+    const onPointer = (event: PointerEvent) => {
+      if (!(event.target instanceof Node) || root?.contains(event.target)) return;
+      setOpen(false);
+    };
+    const onFocus = (event: FocusEvent) => {
+      if (event.target instanceof Node && root?.contains(event.target)) return;
+      setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("focusin", onFocus);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("focusin", onFocus);
+    };
   }, [open]);
 
   return (

@@ -7,7 +7,7 @@ import { RobotArt } from "@/components/robot-art";
 import { SaveButton } from "@/components/save-button";
 import { isLocale, type Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
-import { conditionRank, formatAmount, publishedSeedListings, seedToListing, type SampleListing } from "@/lib/sample-catalog";
+import { conditionRank, formatAmount, formatSpec, publishedSeedListings, seedToListing, type SampleListing } from "@/lib/sample-catalog";
 import { pageMetadata } from "@/lib/site";
 
 function tx(locale: Locale, de: string, en: string) {
@@ -116,6 +116,13 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
             </span>
             <span>{t(`seller.${listing.sellerType}`)}</span>
           </div>
+          <p className="scale-note">
+            {tx(
+              locale,
+              "Mehr Punkte bedeuten einen besseren Zustand. Die Stufe ist die Selbstauskunft des Verkäufers.",
+              "More dots mean a better condition. The grade is the seller’s own report.",
+            )}
+          </p>
           <div className="cond-scale" aria-label={t("conditionTitle", { label: t(`conditionFull.${listing.condition}`) })}>
             {GRADES.map((code, index) => (
               <span key={code} className={code === listing.condition ? "is-on" : undefined} style={{ ["--cc" as string]: `var(--color-cond-${index + 1})` }}>
@@ -138,7 +145,7 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
               <Link className="btn btn-primary shape-ctrl" href={`/anfrage/${listing.id}`}>
                 {tx(locale, "Kaufanfrage senden", "Send a purchase enquiry")}
               </Link>
-              <SaveButton label={t("save")} savedLabel={t("saved")} />
+              <SaveButton label={t("save")} savedLabel={t("saved")} text />
             </div>
             <p className="price-hint">
               {tx(
@@ -148,7 +155,7 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
               )}
             </p>
           </div>
-          <div className="seller">
+          <div className="seller panel shape-card">
             <span className="avatar" aria-hidden="true">
               {(listing.sellerName ?? "??").slice(0, 2).toUpperCase()}
             </span>
@@ -170,7 +177,7 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
               {listing.specs.map((spec) => (
                 <div key={spec.key}>
                   <dt>{t(`spec.${spec.key}`)}</dt>
-                  <dd>{spec.kind === "text" ? spec.text : `${formatAmount(locale, spec.amount, spec.digits ?? 0)} ${spec.unit}`}</dd>
+                  <dd>{formatSpec(spec, locale)}</dd>
                 </div>
               ))}
               <div>
@@ -200,7 +207,7 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
         </div>
       </div>
       {similar.length > 0 ? (
-        <section className="sec">
+        <section className="sec similar">
           <h2 className="sec-title">{tx(locale, "Ähnliche Angebote", "Similar offers")}</h2>
           <div className="grid grid--3">
             {similar.map((item) => (

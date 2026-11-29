@@ -5,7 +5,7 @@ import { SearchResults } from "@/components/search-results";
 import { illustrationMarkup } from "@/components/robot-art";
 import { isLocale } from "@/i18n/routing";
 import type { SearchHit } from "@/lib/search-hits";
-import { publishedSeedListings, seedToListing } from "@/lib/sample-catalog";
+import { formatSpec, publishedSeedListings, seedToListing } from "@/lib/sample-catalog";
 import { pageMetadata } from "@/lib/site";
 
 export async function generateMetadata({
@@ -55,7 +55,7 @@ export default async function SearchPage({ params }: { params: Promise<{ locale:
         return {
           de: label[0],
           en: label[1],
-          value: spec.kind === "measure" ? `${spec.amount} ${spec.unit}` : spec.text,
+          value: formatSpec(spec, locale),
         };
       }),
       price: new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-GB", { maximumFractionDigits: 0 }).format(

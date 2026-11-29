@@ -1,27 +1,31 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { catalogueListings, type CatalogueCopy } from "@/lib/sample-view";
+import { useState } from "react";
+import { conditionMeterOn } from "@/lib/condition-meter";
+import { conditionRank, type ConditionCode } from "@/lib/sample-catalog";
+import type { SampleCard } from "@/lib/sample-cards";
+import type { CatalogueCopy } from "@/lib/sample-view";
 import { SampleDataBanner } from "./sample-data-banner";
 
 const CATEGORIES = ["all", "humanoid", "industrial", "service", "home", "drone"] as const;
+const CONDITIONS = ["all", "new", "like_new", "good_used", "used_visible_wear", "for_parts"] as const;
 
 export function SampleCatalogue({
   locale,
   copy,
-  imageBase,
+  cards,
 }: {
   locale: "de" | "en";
   copy: CatalogueCopy;
-  imageBase: string;
+  cards: SampleCard[];
 }) {
-  const listings = useMemo(() => catalogueListings(locale, copy, imageBase), [locale, copy, imageBase]);
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("all");
-  const [condition, setCondition] = useState<string>("all");
-  const conditions = [...new Set(listings.map((listing) => listing.condition))];
-  const visible = listings.filter((listing) => {
-    if (category !== "all" && listing.categorySlug !== category) return false;
-    if (condition !== "all" && listing.condition !== condition) return false;
+  const [condition, setCondition] = useState<(typeof CONDITIONS)[number]>("all");
+  const labels = Object.fromEntries(cards.map((card) => [card.categorySlug, card.category]));
+  const conditionLabels = Object.fromEntries(cards.map((card) => [card.condition, card.conditionLabel]));
+  const visible = cards.filter((card) => {
+    if (category !== "all" && card.categorySlug !== category) return false;
+    if (condition !== "all" && card.condition !== condition) return false;
     return true;
   });
 
@@ -36,54 +40,83 @@ export function SampleCatalogue({
       </div>
       <div className="chips" role="group" aria-label={locale === "de" ? "Kategorie" : "Category"}>
         {CATEGORIES.map((id) => (
-          <button key={id} type="button" className={category === id ? "chip" : "chip"} aria-pressed={category === id} onClick={() => setCategory(id)}>
-            {id === "all" ? (locale === "de" ? "Alle" : "All") : id}
+          <button
+            key={id}
+            type="button"
+            className="chip"
+            aria-pressed={category === id}
+            onClick={() => setCategory(id)}
+          >
+            {id === "all" ? (locale === "de" ? "Alle" : "All") : labels[id]}
           </button>
         ))}
       </div>
       <div className="seg" role="group" aria-label={locale === "de" ? "Zustand" : "Condition"}>
-        <button type="button" className={condition === "all" ? "is-on" : undefined} onClick={() => setCondition("all")}>
-          {locale === "de" ? "Alle Zustände" : "All conditions"}
-        </button>
-        {conditions.map((item) => (
-          <button key={item} type="button" className={condition === item ? "is-on" : undefined} onClick={() => setCondition(item)}>
-            {item}
+        {CONDITIONS.map((code) => (
+          <button key={code} type="button" className={condition === code ? "is-on" : undefined} onClick={() => setCondition(code)}>
+            {code === "all" ? (locale === "de" ? "Alle Zustände" : "All conditions") : conditionLabels[code]}
           </button>
         ))}
       </div>
       <div className="grid bento" style={{ marginTop: "var(--space-6)" }}>
-        {visible.map((listing) => (
-          <article key={listing.id} data-sample-listing="" className="card shape-card">
-            <a className="card-media" href={`${listing.id}/`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={listing.image} alt={listing.alt} width={640} height={480} />
+        {visible.map((card) => (
+          <article key={card.id} data-sample-listing="" className="card shape-card">
+            <a className="card-media" href={`${card.id}/`}>
+              <span className="robot-art" dangerouslySetInnerHTML={{ __html: card.svg }} />
               <span className="ex-tag">{locale === "de" ? "Beispielbild" : "Sample image"}</span>
+              {card.highlight ? <span className="hl-tag">{locale === "de" ? "Highlight" : "Highlight"}</span> : null}
             </a>
+            <ConditionBadge code={card.condition} label={card.conditionLabel} />
             <div className="card-body">
               <div className="card-meta">
-                <span>{listing.category}</span>
-                <span className="stype">{listing.condition}</span>
+                <span>{card.category}</span>
+                <span className="stype">{card.seller}</span>
               </div>
               <h2 className="card-title">
-                <a href={`${listing.id}/`}>{listing.title}</a>
+                <a href={`${card.id}/`}>{card.title}</a>
               </h2>
-              <p className="sec-sub">{listing.description}</p>
+              {card.specs.length > 0 ? (
+                <dl className="specs">
+                  {card.specs.map((spec) => (
+                    <div key={spec.key}>
+                      <dt>{spec.label}</dt>
+                      <dd>{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
               <div className="price-row">
-                <span className="price">{listing.price}</span>
-              </div>
-              {listing.approx ? <p className="conv">{listing.approx}</p> : null}
-              <div className="loc">
-                <span>{listing.place}</span>
-                <span className="ship">
-                  {copy.seller}: {listing.seller}
+                <span className="price">
+                  {card.price}
+                  <small>{card.currency}</small>
                 </span>
+                {card.approx ? <span className="conv">{card.approx}</span> : null}
               </div>
-              {listing.defects ? <p className="parts-note">{listing.defects}</p> : null}
-              {listing.customs ? <p className="conv">{listing.customs}</p> : null}
+              <div className="loc">
+                <span>
+                  <span className="cc">{card.country}</span>
+                  {card.city}
+                </span>
+                <span className="ship">{card.shipping}</span>
+              </div>
             </div>
           </article>
         ))}
       </div>
     </div>
+  );
+}
+
+function ConditionBadge({ code, label }: { code: ConditionCode; label: string }) {
+  const rank = conditionRank(code);
+  return (
+    <span className="cond shape-badge" style={{ ["--cc" as string]: `var(--color-cond-${rank})` }}>
+      <span className="cond-meter" aria-hidden="true">
+        {[1, 2, 3, 4, 5].map((step) => (
+          <i key={step} className={conditionMeterOn(rank, step) ? "on" : undefined} />
+        ))}
+      </span>
+      {label}
+    </span>
   );
 }

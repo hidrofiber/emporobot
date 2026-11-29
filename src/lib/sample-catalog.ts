@@ -477,7 +477,13 @@ export function seedToListing(row: SeedRow): SampleListing {
     specs.push({ kind: "measure", key: "reach", amount: sampleNumber(row.id, 12, 4) * 100, unit: "mm" });
   }
   if (category === "humanoid") {
-    specs.push({ kind: "measure", key: "height", amount: 1.2 + (sampleNumber(row.id, 8, 0) / 10), unit: "m", digits: 2 });
+    specs.push({
+      kind: "measure",
+      key: "height",
+      amount: Math.round((12 + sampleNumber(row.id, 8, 0)) ) / 10,
+      unit: "m",
+      digits: 1,
+    });
   }
   if (category === "service" || category === "home") {
     specs.push({ kind: "measure", key: category === "home" ? "battery" : "runtime", amount: sampleNumber(row.id, 8, 2), unit: "h" });

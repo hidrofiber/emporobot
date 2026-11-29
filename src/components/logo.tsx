@@ -22,6 +22,10 @@ export function Logo({ priority = false }: { priority?: boolean }) {
         width={253}
         height={32}
       />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="brand-mark brand-mark--dark" src={`${base}/brand/bildmarke-dunkel.svg`} alt="" width={24} height={24} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="brand-mark brand-mark--light" src={`${base}/brand/bildmarke-hell.svg`} alt="" width={24} height={24} />
     </>
   );
 }

@@ -15,6 +15,7 @@ export function ThemeSwitch() {
   const t = useTranslations("nav");
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<ThemeChoice>("system");
 
@@ -27,6 +28,7 @@ export function ThemeSwitch() {
 
   useEffect(() => {
     if (!open) return;
+    menuRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
@@ -67,6 +69,7 @@ export function ThemeSwitch() {
     const value = THEME_CHOICES[next] ?? "system";
     setChoice(value);
     writeThemeChoice(value);
+    menuRef.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
   }
 
   const Icon = ICONS[choice];
@@ -95,6 +98,7 @@ export function ThemeSwitch() {
           id={menuId}
           role="radiogroup"
           aria-label={t("theme.label")}
+          ref={menuRef}
           className="theme-menu shape-card"
           onKeyDown={onMenuKey}
         >

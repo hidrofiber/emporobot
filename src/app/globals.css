@@ -3,8 +3,8 @@
 @import "../styles/marketplace.css";
 @import "../styles/mockup.css";
 
-/* next/font names the files. Override the family names in tokens.css. */
-html {
+/* next/font names the files. :root matches the specificity in tokens.css. */
+:root {
   --font-display: var(--font-display-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: var(--font-body-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-mono-next), ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -193,11 +193,134 @@ html {
   top: var(--space-3);
 }
 
-.hdr-row > .search.hdr-search {
-  flex: 1 1 auto;
+.hdr-row,
+.hdr-nav,
+.brand,
+.search,
+.search-bar,
+.search input {
   min-width: 0;
-  max-width: 16rem !important;
+}
+
+.hdr-row > .search.hdr-search {
+  flex: 1 1 8rem;
+  min-width: 0;
+  max-width: 14rem !important;
   margin-bottom: 0;
+}
+
+@media (max-width: 767px) {
+  .hdr-row > .search.hdr-search {
+    flex: 1 1 100%;
+    order: 3;
+    max-width: none !important;
+  }
+}
+
+@media (min-width: 1536px) {
+  .hdr-row > .search.hdr-search {
+    max-width: 28rem !important;
+  }
+}
+
+@media (max-width: 1535px) {
+  .hdr .hdr-link,
+  .hdr .btn-ghost.login,
+  .hdr .btn-solid.sell {
+    display: none !important;
+  }
+
+  .hdr .icon-btn.menu {
+    display: inline-flex !important;
+  }
+}
+
+.ftree button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border: 0;
+  background: transparent;
+  padding: 3px 0;
+  font: inherit;
+  color: var(--color-text-secondary);
+  text-align: start;
+  cursor: pointer;
+}
+
+.ftree button .n {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.ftree button.is-on,
+.ftree button.sub {
+  padding-left: 14px;
+}
+
+.ftree button.is-on,
+.ftree button.sub.is-on {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--color-accent-text);
+  padding-left: 12px;
+}
+
+.sheet-head button {
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gal-thumbs button {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  opacity: 0.7;
+  padding: 0;
+  background: var(--color-bg-subtle);
+  cursor: pointer;
+}
+
+.gal-thumbs button.is-on {
+  border-color: var(--color-accent-text);
+  opacity: 1;
+}
+
+.gal-thumbs button svg {
+  width: 100%;
+  height: 100%;
+}
+
+.kv {
+  display: flex;
+  flex-direction: column;
+}
+
+.kv > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+}
+
+.lvl .lvl-n {
+  font-family: var(--font-mono);
+}
+
+.lvl.is-on .lvl-n {
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 1024px) {
+  .kgrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .hdr-row > .search.hdr-search .search-bar {

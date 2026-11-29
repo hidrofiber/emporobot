@@ -255,9 +255,11 @@
 :root {
   /* Typografie (OFL, selbst gehostet über next/font/local)
      Unbounded nur für große Headlines (ab --text-2xl), Manrope für UI und Text, Geist Mono für technische Daten. */
-  --font-display: "Unbounded", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* next/font sets --font-*-next on <html>. :root beats a plain html rule, so the
+     loaded faces must be named here or the woff2 files never apply. */
+  --font-display: var(--font-display-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: var(--font-body-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono-next), ui-monospace, "SFMono-Regular", Menlo, monospace;
   --font-price: var(--font-body);
 
   --text-xs: 0.75rem;

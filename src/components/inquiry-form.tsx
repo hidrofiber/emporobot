@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
@@ -16,6 +16,7 @@ export function InquiryForm({
   price,
   currency,
   place,
+  condition,
 }: {
   locale: Locale;
   slug: string;
@@ -24,20 +25,30 @@ export function InquiryForm({
   price: string;
   currency: string;
   place: string;
+  condition: string;
 }) {
   const [ok, setOk] = useState(false);
-  const [ack, setAck] = useState(true);
+  const [ack, setAck] = useState(false);
+  const [ackError, setAckError] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const errorId = useId();
+
+  useEffect(() => {
+    if (ok) headingRef.current?.focus();
+  }, [ok]);
 
   if (ok) {
     return (
       <div className="flow">
-        <section className="form-card shape-card ok-card">
+        <section className="form-card shape-card ok-card" role="status" aria-live="polite">
           <div className="ok-ico" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M5 12.5 10 17l9-10" />
             </svg>
           </div>
-          <h1 className="form-title">{tx(locale, "Anfrage aufgenommen", "Enquiry received")}</h1>
+          <h1 ref={headingRef} tabIndex={-1} className="form-title">
+            {tx(locale, "Anfrage aufgenommen", "Enquiry received")}
+          </h1>
           <p className="form-lead">
             {tx(
               locale,
@@ -70,7 +81,7 @@ export function InquiryForm({
           <p className="ok-recap">
             <span>{tx(locale, "Deine Anfrage", "Your enquiry")}</span>
             <span className="mono">
-              {price} {currency} · {place}
+              {price} {currency} · {condition} · {place}
             </span>
           </p>
           <div className="form-actions">
@@ -88,6 +99,7 @@ export function InquiryForm({
           </div>
           <div className="sum-body">
             <h3>{title}</h3>
+            <span className="cond shape-badge">{condition}</span>
             <span className="price">
               {price}
               <small>{currency}</small>
@@ -105,7 +117,11 @@ export function InquiryForm({
         className="form-card shape-card"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!ack) return;
+          if (!ack) {
+            setAckError(true);
+            return;
+          }
+          setAckError(false);
           setOk(true);
         }}
       >
@@ -162,10 +178,25 @@ export function InquiryForm({
           </ul>
         </div>
         <label className={ack ? "chk is-on" : "chk"}>
-          <input className="sr" type="checkbox" checked={ack} onChange={(event) => setAck(event.target.checked)} />
+          <input
+            className="sr"
+            type="checkbox"
+            checked={ack}
+            aria-invalid={ackError || undefined}
+            aria-describedby={ackError ? errorId : undefined}
+            onChange={(event) => {
+              setAck(event.target.checked);
+              if (event.target.checked) setAckError(false);
+            }}
+          />
           <span className="box" />
           {tx(locale, "Ich habe verstanden, dass Emporobot nur vermittelt und nicht Vertragspartei wird.", "I understand that Emporobot only introduces the parties and is not a contracting party.")}
         </label>
+        {ackError ? (
+          <p id={errorId} className="parts-note">
+            {tx(locale, "Bitte bestätigen, dass Emporobot nur vermittelt.", "Please confirm that Emporobot only introduces the parties.")}
+          </p>
+        ) : null}
         <div className="form-actions">
           <button className="btn btn-primary shape-ctrl" type="submit">
             {tx(locale, "Kaufanfrage senden", "Send purchase enquiry")}

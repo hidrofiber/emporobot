@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { OfferCard } from "@/components/offer-card";
 import { isLocale, type Locale } from "@/i18n/routing";
+import { conditionMeterOn } from "@/lib/condition-meter";
 import { getHomeCatalog } from "@/lib/sample-catalog";
 import { pageMetadata } from "@/lib/site";
 
@@ -57,7 +58,7 @@ export default async function CardPage({ params }: { params: Promise<{ locale: s
         </div>
         <div>
           <p className="klabel">{tx(locale, "Hover / Fokus", "Hover / focus")}</p>
-          <OfferCard listing={{ ...focus, highlight: false }} locale={locale} />
+          <OfferCard listing={{ ...focus, highlight: false }} locale={locale} emphasized />
         </div>
         <div>
           <p className="klabel">{tx(locale, "Für Teile / defekt", "For parts / defective")}</p>
@@ -98,10 +99,10 @@ export default async function CardPage({ params }: { params: Promise<{ locale: s
       </div>
       <div className="klegend">
         {(["new", "like_new", "good_used", "used_visible_wear", "for_parts"] as const).map((code, index) => (
-          <span key={code} className="cond shape-badge" style={{ ["--cc" as string]: `var(--color-cond-${index + 1})` }}>
+          <span key={code} className="cond shape-badge lg" style={{ ["--cc" as string]: `var(--color-cond-${index + 1})` }}>
             <span className="cond-meter" aria-hidden="true">
               {[1, 2, 3, 4, 5].map((step) => (
-                <i key={step} className={step <= index + 1 ? "on" : undefined} />
+                <i key={step} className={conditionMeterOn(index + 1, step) ? "on" : undefined} />
               ))}
             </span>
             {tx(

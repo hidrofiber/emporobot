@@ -16,11 +16,14 @@ export function SiteHeader() {
   const pathname = usePathname();
   const locale = useLocale();
   const showSearch = pathname !== "/";
-  const activeCategory = pathname.startsWith("/suche")
-    ? "industrial"
-    : pathname.startsWith("/angebot") || pathname.startsWith("/anfrage")
-      ? "service"
-      : "all";
+  const [pageCategory, setPageCategory] = useState<string | null>(null);
+  useEffect(() => {
+    const value = document.querySelector("[data-active-category]")?.getAttribute("data-active-category") ?? null;
+    // The category lives on the page, which commits in the same navigation as this header.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPageCategory(value);
+  }, [pathname]);
+  const activeCategory = pageCategory ?? (pathname === "/" ? "all" : "");
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);

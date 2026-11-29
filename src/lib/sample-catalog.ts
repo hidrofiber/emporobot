@@ -460,13 +460,36 @@ export function publishedSeedListings() {
   return sampleCatalog.listings.filter((row) => row.status === "published");
 }
 
+function sampleNumber(id: string, spread: number, floor: number) {
+  const slice = id.replace(/\D/g, "").slice(-4);
+  return floor + (Number(slice) % spread);
+}
+
 export function seedToListing(row: SeedRow): SampleListing {
   const category = row.categorySlug as CategoryId;
   const condition = row.conditionCode as ConditionCode;
   const hours = Number(row.descriptionDe.match(/:\s*(\d+)/)?.[1]);
-  const specs: Spec[] = Number.isFinite(hours)
-    ? [{ kind: "measure", key: "hours", amount: hours, unit: "h" }]
-    : [];
+  const specs: Spec[] = [];
+  if (category === "industrial" || category === "service" || category === "humanoid") {
+    specs.push({ kind: "measure", key: "payload", amount: sampleNumber(row.id, 16, 3), unit: "kg" });
+  }
+  if (category === "industrial") {
+    specs.push({ kind: "measure", key: "reach", amount: sampleNumber(row.id, 12, 4) * 100, unit: "mm" });
+  }
+  if (category === "humanoid") {
+    specs.push({ kind: "measure", key: "height", amount: 1.2 + (sampleNumber(row.id, 8, 0) / 10), unit: "m", digits: 2 });
+  }
+  if (category === "service" || category === "home") {
+    specs.push({ kind: "measure", key: category === "home" ? "battery" : "runtime", amount: sampleNumber(row.id, 8, 2), unit: "h" });
+  }
+  if (category === "drone") {
+    specs.push({ kind: "measure", key: "flight", amount: sampleNumber(row.id, 30, 12), unit: "min" });
+    specs.push({ kind: "measure", key: "payload", amount: sampleNumber(row.id, 12, 1), unit: "kg" });
+  }
+  if (Number.isFinite(hours) && hours > 0) {
+    specs.push({ kind: "measure", key: "hours", amount: hours, unit: "h" });
+  }
+  specs.splice(3);
   const major = row.priceAmountMinor / 10 ** exponentOf(row.priceCurrency);
   const rate = sampleCatalog.fx.rates.find((item) => item.base === "EUR" && item.quote === row.priceCurrency);
   const approx = row.priceCurrency !== "EUR" && rate ? Math.round(major / Number(rate.rate)) : null;

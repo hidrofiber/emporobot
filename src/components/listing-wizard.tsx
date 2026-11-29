@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Locale } from "@/i18n/routing";
+import { conditionMeterOn } from "@/lib/condition-meter";
 import type { ConditionCode } from "@/lib/sample-catalog";
 
 function tx(locale: Locale, de: string, en: string) {
@@ -111,7 +112,14 @@ export function ListingWizard({ locale, svg }: { locale: Locale; svg: string }) 
                   <span className="radio" />
                   <span className="lvl-main">
                     <span className="lvl-head">
-                      <b>{locale === "de" ? copy.titleDe : copy.titleEn}</b>
+                      <span className="cond shape-badge" style={{ ["--cc" as string]: `var(--color-cond-${item.rank})` }}>
+                        <span className="cond-meter" aria-hidden="true">
+                          {[1, 2, 3, 4, 5].map((step) => (
+                            <i key={step} className={conditionMeterOn(item.rank, step) ? "on" : undefined} />
+                          ))}
+                        </span>
+                        {locale === "de" ? copy.titleDe : copy.titleEn}
+                      </span>
                       <span className="lvl-n">
                         {tx(locale, `Stufe ${item.rank} von 5`, `Grade ${item.rank} of 5`)}
                       </span>
@@ -150,6 +158,31 @@ export function ListingWizard({ locale, svg }: { locale: Locale; svg: string }) 
             />
             <small>{tx(locale, "Pflichtfeld. Bei Stufe „Neu“ bitte „keine bekannten Mängel“ eintragen.", "Required. For “New”, write “no known faults”.")}</small>
           </label>
+          <h3 className="sub-h">{tx(locale, "Fotos", "Photos")}</h3>
+          <div className="photos">
+            {(locale === "de"
+              ? ["Gesamtansicht", "Typenschild", "Steuerung", "Detail / Mängel"]
+              : ["Overview", "Nameplate", "Controller", "Detail / faults"]
+            ).map((label, index) => (
+              <div key={label} className="ph-slot shape-card">
+                <span className="robot-art" dangerouslySetInnerHTML={{ __html: index === 0 ? svg : svg }} />
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="note note--muted">
+            <b>{tx(locale, "Optionale Partner-Inspektion", "Optional partner inspection")}</b>
+            <p>
+              {tx(
+                locale,
+                "Später geplant, hier noch nicht buchbar. Es werden bewusst keine Partnernamen genannt.",
+                "Planned for later, not bookable here. Partner names are deliberately omitted.",
+              )}
+            </p>
+            <button type="button" className="btn btn-ghost shape-ctrl is-disabled" disabled>
+              {tx(locale, "Partner-Inspektion anfragen (demnächst)", "Request a partner inspection (coming soon)")}
+            </button>
+          </div>
           <div className="form-actions form-actions--split">
             <button type="button" className="btn btn-ghost shape-ctrl">
               {tx(locale, "Zurück", "Back")}

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { conditionMeterOn } from "@/lib/condition-meter";
 import {
   conditionRank,
   formatAmount,
@@ -28,7 +29,7 @@ function ConditionBadge({
     >
       <span className="cond-meter" aria-hidden="true">
         {[1, 2, 3, 4, 5].map((step) => (
-          <i key={step} className={step <= rank ? "on" : undefined} />
+          <i key={step} className={conditionMeterOn(rank, step) ? "on" : undefined} />
         ))}
       </span>
       {label}
@@ -36,13 +37,24 @@ function ConditionBadge({
   );
 }
 
-export async function OfferCard({ listing, locale }: { listing: SampleListing; locale: Locale }) {
+export async function OfferCard({
+  listing,
+  locale,
+  emphasized = false,
+}: {
+  listing: SampleListing;
+  locale: Locale;
+  emphasized?: boolean;
+}) {
   const t = await getTranslations({ locale, namespace: "market" });
   const full = t(`conditionFull.${listing.condition}`);
   const price = formatAmount(locale, listing.priceMajor);
 
   return (
-    <article className={listing.forParts ? "card shape-card is-parts" : "card shape-card"} id={`angebot-${listing.id}`}>
+    <article
+      className={["card shape-card", listing.forParts ? "is-parts" : "", emphasized ? "is-hover" : ""].filter(Boolean).join(" ")}
+      id={`angebot-${listing.id}`}
+    >
       <Link className="card-media" href={`/angebot/${listing.id}`} aria-label={listing.title}>
         <RobotArt art={listing.art} idPrefix={listing.id} />
         <span className="ex-tag">{t("exampleImage")}</span>

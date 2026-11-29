@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { conditionMeterOn } from "@/lib/condition-meter";
 import { conditionRank, type ConditionCode } from "@/lib/sample-catalog";
 import type { SearchHit } from "@/lib/search-hits";
 import { SaveButton } from "./save-button";
@@ -13,7 +14,7 @@ function Cond({ code, label, title }: { code: ConditionCode; label: string; titl
     <span className="cond shape-badge" title={title} style={{ ["--cc" as string]: `var(--color-cond-${rank})` }}>
       <span className="cond-meter" aria-hidden="true">
         {[1, 2, 3, 4, 5].map((step) => (
-          <i key={step} className={step <= rank ? "on" : undefined} />
+          <i key={step} className={conditionMeterOn(rank, step) ? "on" : undefined} />
         ))}
       </span>
       {label}
@@ -150,6 +151,52 @@ export function SearchResults({
   const [sheet, setSheet] = useState(false);
   const [category, setCategory] = useState<string>("all");
   const [conditions, setConditions] = useState<string[]>([]);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!sheet) return;
+    const root = sheetRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusable = () =>
+      [...(root?.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea") ?? [])].filter(
+        (element) => !element.hasAttribute("disabled"),
+      );
+    const first = focusable()[0];
+    (first ?? root)?.focus();
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setSheet(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const start = items[0];
+      const end = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === start) {
+        event.preventDefault();
+        end?.focus();
+      } else if (!event.shiftKey && document.activeElement === end) {
+        event.preventDefault();
+        start?.focus();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    const trigger = filterButtonRef.current;
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKey);
+      trigger?.focus();
+    };
+  }, [sheet]);
+
+  function resetFilters() {
+    setCategory("all");
+    setConditions([]);
+  }
   const visible = hits.filter((hit) => {
     if (category !== "all" && hit.category !== category) return false;
     if (conditions.length > 0 && !conditions.includes(hit.condition)) return false;
@@ -176,7 +223,7 @@ export function SearchResults({
           </div>
         </div>
         <div className="res-tools">
-          <button type="button" className="btn btn-ghost filter-btn shape-ctrl" onClick={() => setSheet(true)}>
+          <button ref={filterButtonRef} type="button" className="btn btn-ghost filter-btn shape-ctrl" onClick={() => setSheet(true)}>
             {t("filterButton")}
           </button>
           <div className="field shape-ctrl">
@@ -202,7 +249,7 @@ export function SearchResults({
         <span className="chip">
           {t("chipShip")} <i>×</i>
         </span>
-        <button type="button" className="chip clear">
+        <button type="button" className="chip clear" onClick={resetFilters}>
           {t("reset")}
         </button>
       </div>
@@ -275,12 +322,12 @@ export function SearchResults({
         </div>
       </div>
       <div className="sheet-scrim" onClick={() => setSheet(false)} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={t("filters")}>
+      <div ref={sheetRef} className="sheet" role="dialog" aria-modal="true" aria-label={t("filters")} tabIndex={-1}>
         <div className="sheet-grip" />
         <div className="sheet-head">
-          <b>{t("filters")}</b>
-          <button type="button" onClick={() => setSheet(false)}>
-            {t("close")}
+          <b id="filter-sheet-title">{t("filters")}</b>
+          <button type="button" onClick={resetFilters}>
+            {t("resetFilters")}
           </button>
         </div>
         <div className="sheet-body">
@@ -295,7 +342,7 @@ export function SearchResults({
         </div>
         <div className="sheet-foot">
           <button type="button" className="btn btn-ghost shape-ctrl" onClick={() => setSheet(false)}>
-            {t("reset")}
+            {t("close")}
           </button>
           <button type="button" className="btn btn-primary shape-ctrl" onClick={() => setSheet(false)}>
             {t("showResults")}

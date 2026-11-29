@@ -4,7 +4,7 @@ import { getSiteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-const PATHS = ["", "/impressum", "/datenschutz"] as const;
+const PATHS = [""] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const site = getSiteUrl();

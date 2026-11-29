@@ -104,6 +104,7 @@
     "title": "Join the waitlist",
     "intro": "We will notify you when Emporobot launches. Only the essentials, no extra required fields.",
     "emailLabel": "Email address",
+    "emailPlaceholder": "name@company.com",
     "roleLabel": "Role",
     "rolePlaceholder": "Please choose",
     "roles": {
@@ -131,16 +132,17 @@
     "place": "Emporobot, Bonn",
     "legalNav": "Legal",
     "imprint": "Legal notice",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "terms": "Terms"
   },
   "legal": {
     "imprintTitle": "Legal notice",
     "privacyTitle": "Privacy",
-    "imprintBody": "Placeholder for the legal notice. The binding text will be provided by the management (Hidro Youssef, Bonn). This page exists so the footer link does not lead nowhere.",
-    "privacyBody": "Placeholder for the privacy notice. The binding text will be provided by the management. The waitlist collects email, role and consent — without actually sending them.",
+    "termsTitle": "Terms of use",
     "back": "Back to the homepage",
-    "imprintDescription": "Legal notice for Emporobot. The binding text will follow.",
-    "privacyDescription": "Privacy notice for Emporobot. The binding text will follow."
+    "imprintDescription": "Draft legal notice for Emporobot. Not yet legally reviewed.",
+    "privacyDescription": "Draft privacy policy for Emporobot. Not yet legally reviewed.",
+    "termsDescription": "Draft terms of use for Emporobot. Not yet legally reviewed."
   },
   "notFound": {
     "title": "Page not found",

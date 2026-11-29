@@ -104,6 +104,7 @@
     "title": "In die Warteliste eintragen",
     "intro": "Wir benachrichtigen Sie, wenn Emporobot startet. Keine erzwungenen Angaben, nur das Nötigste.",
     "emailLabel": "E-Mail-Adresse",
+    "emailPlaceholder": "name@firma.de",
     "roleLabel": "Rolle",
     "rolePlaceholder": "Bitte wählen",
     "roles": {
@@ -131,16 +132,17 @@
     "place": "Emporobot, Bonn",
     "legalNav": "Rechtliches",
     "imprint": "Impressum",
-    "privacy": "Datenschutz"
+    "privacy": "Datenschutz",
+    "terms": "AGB"
   },
   "legal": {
     "imprintTitle": "Impressum",
     "privacyTitle": "Datenschutz",
-    "imprintBody": "Platzhalter für das Impressum. Der verbindliche Text folgt durch die Geschäftsführung (Hidro Youssef, Bonn). Diese Seite existiert, damit der Footer-Link nicht ins Leere führt.",
-    "privacyBody": "Platzhalter für die Datenschutzerklärung. Der verbindliche Text folgt durch die Geschäftsführung. Die Warteliste erfasst E-Mail, Rolle und die Einwilligung — ohne echte Übermittlung.",
+    "termsTitle": "Nutzungsbedingungen",
     "back": "Zurück zur Startseite",
-    "imprintDescription": "Impressum von Emporobot. Der verbindliche Text folgt.",
-    "privacyDescription": "Datenschutz von Emporobot. Der verbindliche Text folgt."
+    "imprintDescription": "Entwurf des Impressums von Emporobot. Noch nicht rechtlich geprüft.",
+    "privacyDescription": "Entwurf der Datenschutzerklärung von Emporobot. Noch nicht rechtlich geprüft.",
+    "termsDescription": "Entwurf der Nutzungsbedingungen von Emporobot. Noch nicht rechtlich geprüft."
   },
   "notFound": {
     "title": "Seite nicht gefunden",

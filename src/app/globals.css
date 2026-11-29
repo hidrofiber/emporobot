@@ -266,6 +266,13 @@ body::after {
   opacity: 0.035;
 }
 
+.legal-mark {
+  background-color: var(--color-sand);
+  color: var(--color-sand-ink);
+  border-radius: var(--radius-sm);
+  padding-inline: var(--space-1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

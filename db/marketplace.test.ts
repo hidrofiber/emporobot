@@ -358,3 +358,186 @@ test("public profile fields are on the view, role stays private", async () => {
     await expectRejected(() => db.query("update profiles set role = 'admin' where id = $1", [OTHER]));
   });
 });
+
+test("migrations run as a non-superuser who cannot create in auth", async () => {
+  const owner = await db.query<{ owner: string }>(
+    `select pg_get_userbyid(c.relowner) as owner
+     from pg_class c
+     join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relname = 'listings'`,
+  );
+  expect(owner.rows[0].owner).toBe("emporobot_migrator");
+
+  const role = await db.query<{ rolsuper: boolean; can_create: boolean }>(
+    `select
+       rolsuper,
+       has_schema_privilege('emporobot_migrator', 'auth', 'CREATE') as can_create
+     from pg_roles
+     where rolname = 'emporobot_migrator'`,
+  );
+  expect(role.rows[0]).toEqual({ rolsuper: false, can_create: false });
+
+  const authTables = await db.query<{ tablename: string }>(
+    "select tablename from pg_tables where schemaname = 'auth' order by tablename",
+  );
+  expect(authTables.rows.map((row) => row.tablename)).toEqual(["users"]);
+
+  await db.exec("set role emporobot_migrator");
+  try {
+    await expect(db.exec("create table auth.should_fail (id int)")).rejects.toThrow(/permission denied/i);
+  } finally {
+    await db.exec("reset role");
+  }
+});
+
+test("anon and authenticated have no truncate, the public profile is select only", async () => {
+  const privileges = await db.query<{
+    relname: string;
+    relkind: string;
+    anon_truncate: boolean;
+    auth_truncate: boolean;
+    anon_select: boolean;
+    auth_insert: boolean;
+  }>(
+    `select c.relname, c.relkind,
+       has_table_privilege('anon', c.oid, 'TRUNCATE') as anon_truncate,
+       has_table_privilege('authenticated', c.oid, 'TRUNCATE') as auth_truncate,
+       has_table_privilege('anon', c.oid, 'SELECT') as anon_select,
+       has_table_privilege('authenticated', c.oid, 'INSERT') as auth_insert
+     from pg_class c
+     join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relkind in ('r', 'v')
+     order by c.relname`,
+  );
+  expect(privileges.rows.length).toBeGreaterThan(0);
+  for (const row of privileges.rows) {
+    expect(row.anon_truncate, row.relname).toBe(false);
+    expect(row.auth_truncate, row.relname).toBe(false);
+  }
+  const view = privileges.rows.find((row) => row.relname === "profiles_public");
+  expect(view).toMatchObject({ anon_select: true, auth_insert: false });
+});
+
+test("a signed-in user cannot change their own role", async () => {
+  await scenario(async () => {
+    await insertUser(OTHER, "Cem");
+
+    await db.query("select set_config('request.jwt.claim.sub', $1, true)", [OTHER]);
+    await expectRejected(() => db.query("update profiles set role = 'admin' where id = $1", [OTHER]));
+
+    const unchanged = await db.query<{ role: string }>("select role::text as role from profiles where id = $1", [
+      OTHER,
+    ]);
+    expect(unchanged.rows[0].role).toBe("user");
+
+    await db.query("select set_config('request.jwt.claim.sub', '', true)");
+    await db.query("update profiles set role = 'admin' where id = $1", [OTHER]);
+    const promoted = await db.query<{ role: string }>("select role::text as role from profiles where id = $1", [
+      OTHER,
+    ]);
+    expect(promoted.rows[0].role).toBe("admin");
+  });
+});
+
+test("purchase requests stay pending, on the buyer, and off the seller's own listing", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada", "user", "haendler");
+    await insertUser(BUYER, "Bea");
+    await insertUser(OTHER, "Cem");
+    const listing = await insertListing({ sellerId: SELLER, status: "published" });
+    const listingId = listing.rows[0].id;
+
+    await asRole("authenticated", BUYER);
+    await expectRejected(() =>
+      db.query(
+        `insert into purchase_requests (
+          listing_id, buyer_id, buyer_name, buyer_email, delivery_country, status
+        ) values ($1, $2, 'Bea', 'bea@example.com', 'FR', 'accepted')`,
+        [listingId, BUYER],
+      ),
+    );
+    await expectRejected(() =>
+      db.query(
+        `insert into purchase_requests (
+          listing_id, buyer_id, buyer_name, buyer_email, delivery_country
+        ) values ($1, $2, 'Cem', 'cem@example.com', 'DE')`,
+        [listingId, OTHER],
+      ),
+    );
+
+    await asRole("authenticated", SELLER);
+    await expectRejected(() =>
+      db.query(
+        `insert into purchase_requests (
+          listing_id, buyer_id, buyer_name, buyer_email, delivery_country
+        ) values ($1, $2, 'Ada', 'ada@example.com', 'DE')`,
+        [listingId, SELLER],
+      ),
+    );
+  });
+});
+
+test("the seller cannot set inspection status, republish a hidden listing, or mark exif stripped", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada", "user", "haendler");
+    await insertUser(ADMIN, "Admin", "admin");
+    const listing = await insertListing({ title: "Cobot", status: "draft" });
+    const listingId = listing.rows[0].id;
+
+    await asRole("authenticated", SELLER);
+    const published = await db.query("update listings set status = 'published' where id = $1", [listingId]);
+    expect(published.rowCount).toBe(1);
+    await expectRejected(() =>
+      db.query("update listings set inspection_status = 'coming_soon' where id = $1", [listingId]),
+    );
+    await db.query("update listings set status = 'hidden' where id = $1", [listingId]);
+    await expectRejected(() =>
+      db.query("update listings set status = 'published' where id = $1", [listingId]),
+    );
+
+    const media = await db.query<{ id: string }>(
+      `insert into listing_media (listing_id, storage_path, exif_stripped, sort)
+       values ($1, 'listings/own/1.jpg', false, 0)
+       returning id`,
+      [listingId],
+    );
+    await expectRejected(() =>
+      db.query("update listing_media set exif_stripped = true where id = $1", [media.rows[0].id]),
+    );
+    await expectRejected(() =>
+      db.query(
+        `insert into listing_media (listing_id, storage_path, exif_stripped, sort)
+         values ($1, 'listings/own/2.jpg', true, 1)`,
+        [listingId],
+      ),
+    );
+
+    await asRole("authenticated", ADMIN);
+    const inspected = await db.query(
+      "update listings set inspection_status = 'coming_soon', status = 'published' where id = $1",
+      [listingId],
+    );
+    expect(inspected.rowCount).toBe(1);
+    const stripped = await db.query("update listing_media set exif_stripped = true where id = $1", [
+      media.rows[0].id,
+    ]);
+    expect(stripped.rowCount).toBe(1);
+  });
+});
+
+test("is_admin is security definer with an empty search path", async () => {
+  const fn = await db.query<{ prosecdef: boolean; proconfig: string[] | null }>(
+    `select p.prosecdef, p.proconfig
+     from pg_proc p
+     join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname = 'is_admin'`,
+  );
+  expect(fn.rows[0].prosecdef).toBe(true);
+  expect(fn.rows[0].proconfig?.join(" ")).toMatch(/search_path=/);
+
+  const index = await db.query(
+    `select 1 from pg_indexes
+     where schemaname = 'public' and indexname = 'listings_status_created_at_idx'`,
+  );
+  expect(index.rows).toHaveLength(1);
+});

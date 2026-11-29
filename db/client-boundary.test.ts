@@ -27,6 +27,23 @@ test("the static app does not import database code", async () => {
   expect(hits).toEqual([]);
 });
 
+test("migrations do not create or grant inside schema auth", async () => {
+  const names = (await readdir(repoPath("supabase/migrations"))).filter((name) => name.endsWith(".sql"));
+  const forbidden = [
+    /create\s+schema\s+(if\s+not\s+exists\s+)?auth\b/i,
+    /create\s+table\s+(if\s+not\s+exists\s+)?auth\.users\b/i,
+    /create\s+(or\s+replace\s+)?function\s+auth\./i,
+    /grant\s+[\s\S]*?\bon\s+schema\s+auth\b/i,
+    /grant\s+execute\s+on\s+function\s+auth\.uid\s*\(/i,
+  ];
+  for (const name of names) {
+    const text = await readFile(repoPath("supabase/migrations", name), "utf8");
+    for (const pattern of forbidden) {
+      expect(text, name).not.toMatch(pattern);
+    }
+  }
+});
+
 test("migration filenames are supabase timestamps", async () => {
   const names = (await readdir(repoPath("supabase/migrations")))
     .filter((name) => name.endsWith(".sql"))
@@ -35,6 +52,7 @@ test("migration filenames are supabase timestamps", async () => {
     "20261129203531_marketplace_schema.sql",
     "20261129203600_rls.sql",
     "20261129203700_seed_reference.sql",
+    "20261129205442_listings_status_created_at.sql",
   ]);
   for (const name of names) {
     expect(name).toMatch(/^\d{14}_[a-z0-9_]+\.sql$/);

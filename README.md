@@ -89,7 +89,7 @@ docker run --rm --name emporobot-db \
   postgres:17
 ```
 
-Danach die SQL-Dateien in `supabase/migrations/` in Namensreihenfolge mit `psql` einspielen. Die Migration legt die Rollen `anon` und `authenticated` an, falls sie fehlen, und eine `auth.uid()`, falls die Plattform sie nicht schon mitbringt.
+Danach die SQL-Dateien in `supabase/migrations/` in Namensreihenfolge mit `psql` einspielen. Die Migration legt im Schema `auth` nichts an. `auth.users` und `auth.uid()` bringt Supabase mit. Auf einem nackten Docker-Postgres zuerst `db/pglite-shim.sql` einspielen, danach die Migrationen. Die Rollen `anon` und `authenticated` legt die Migration nur an, wenn sie fehlen.
 
 Die Tests brauchen weder Docker noch Supabase. Sie laufen auf PGlite:
 
@@ -117,6 +117,6 @@ Validierung und Speicher bleiben für den echten Betrieb im Code:
 - Die Einwilligung speichert noch nichts und auch keine Version des Hinweistextes.
 - Die Tokens sind ein Arbeitsstand, bis der Entwurf der UX-Designerin da ist.
 - Der Marktplatz in der Oberfläche (Suche, Inserat, Konto) ist noch nicht gebaut. Das Schema liegt bereit, Auth und Storage sind nicht angebunden.
-- Eine Kaufanfrage kann den Status `pending`, `accepted`, `declined` oder `withdrawn` haben. Verkäufer ändern den Status in dieser Phase noch nicht, das kann nur die Admin-Rolle.
-- Die Rolle eines Profils ändert die API nicht. `role` ist für `authenticated` nicht beschreibbar, ein Admin entsteht über die Service-Rolle.
+- Eine Kaufanfrage startet als `pending`, mit `buyer_id` des angemeldeten Kontos, und nicht auf dem eigenen Inserat. Den Status ändern in dieser Phase nur Admins.
+- Die Profilrolle ändert ein angemeldetes Konto nicht, auch nicht am eigenen Profil. Ein Admin entsteht über die Service-Rolle, ohne Nutzer-JWT.
 - GitHub Pages muss im Repo `hidrofiber/emporobot` einmal als Quelle „GitHub Actions“ erlaubt werden. Der Workflow deployt nur bei einem Push auf `main`.

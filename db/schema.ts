@@ -153,6 +153,7 @@ export const listings = pgTable(
     index("listings_seller_id_idx").on(table.sellerId),
     index("listings_category_id_idx").on(table.categoryId),
     index("listings_status_idx").on(table.status),
+    index("listings_status_created_at_idx").on(table.status, table.createdAt),
   ],
 ).enableRLS();
 

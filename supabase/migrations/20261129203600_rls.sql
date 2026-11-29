@@ -1,15 +1,9 @@
 -- Zugriff für anon und authenticated.
--- Der Tabellenbesitzer (lokal postgres, auf Supabase zusätzlich service_role)
--- umgeht RLS. Deshalb keine FORCE ROW LEVEL SECURITY: die Sicht profiles_public
--- läuft als Besitzer und muss die öffentlichen Felder aller Profile lesen.
--- Nutzerabfragen später über supabase-js oder mit gesetzter Rolle, nicht über
--- eine direkte Drizzle-Verbindung.
-
-create schema if not exists auth;
-
-create table if not exists auth.users (
-  id uuid primary key
-);
+-- Diese Datei legt im Schema auth nichts an. auth.users und auth.uid()
+-- bringt Supabase mit; die PGlite-Tests legen sie in db/pglite-shim.sql an.
+-- Der Tabellenbesitzer umgeht RLS. Deshalb kein FORCE ROW LEVEL SECURITY:
+-- die Sicht profiles_public läuft als Besitzer und zeigt die öffentlichen Felder.
+-- Nutzerabfragen später über supabase-js oder mit gesetzter Rolle.
 
 do $$
 begin
@@ -21,32 +15,6 @@ begin
   end if;
 end
 $$;
-
-do $$
-begin
-  if not exists (
-    select 1
-    from pg_proc p
-    join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'auth'
-      and p.proname = 'uid'
-      and pg_get_function_identity_arguments(p.oid) = ''
-  ) then
-    execute $fn$
-      create function auth.uid()
-      returns uuid
-      language sql
-      stable
-      as $body$
-        select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid;
-      $body$
-    $fn$;
-  end if;
-end
-$$;
-
-grant usage on schema auth to anon, authenticated;
-grant execute on function auth.uid() to anon, authenticated;
 
 alter table public.profiles
   add constraint profiles_id_fkey
@@ -60,6 +28,7 @@ comment on column public.listings.payment_mode is
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.updated_at = now();
@@ -95,25 +64,119 @@ create trigger fx_rates_set_updated_at
   before update on public.fx_rates
   for each row execute function public.set_updated_at();
 
--- security definer, damit die Funktion die Profile-Policies nicht erneut
--- auswertet (sonst Endlosschleife) und ein Admin auch fremde Zeilen erkennt.
+-- security definer, search_path leer, Namen voll qualifiziert.
+-- Sonst liest die Funktion unter RLS die Profile-Policies erneut.
 create or replace function public.is_admin()
 returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = ''
 as $$
   select exists (
     select 1
     from public.profiles
-    where id = auth.uid()
-      and role = 'admin'
+    where public.profiles.id = auth.uid()
+      and public.profiles.role::text = 'admin'
   );
 $$;
 
-revoke all on function public.is_admin() from public;
-grant execute on function public.is_admin() to anon, authenticated;
+-- Ohne JWT (Service-Rolle, Migration) oder als Admin darf die Rolle wechseln.
+-- Ein angemeldeter Nutzer nicht, auch nicht auf dem eigenen Profil.
+create or replace function public.protect_profile_role()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null or public.is_admin() then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    if new.role::text is distinct from 'user' then
+      raise exception 'role cannot be chosen on insert';
+    end if;
+    return new;
+  end if;
+
+  if new.role is distinct from old.role then
+    raise exception 'role is immutable for this user';
+  end if;
+
+  return new;
+end;
+$$;
+
+create trigger profiles_protect_role
+  before insert or update on public.profiles
+  for each row execute function public.protect_profile_role();
+
+-- inspection_status und hidden → published nur für Admin oder Service-Rolle.
+create or replace function public.protect_listing_fields()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  privileged boolean;
+begin
+  privileged := auth.uid() is null or public.is_admin();
+
+  if tg_op = 'INSERT' then
+    if new.inspection_status::text is distinct from 'none' and not privileged then
+      raise exception 'inspection_status cannot be set by the seller';
+    end if;
+    return new;
+  end if;
+
+  if not privileged and new.inspection_status is distinct from old.inspection_status then
+    raise exception 'inspection_status cannot be changed by the seller';
+  end if;
+
+  if not privileged
+     and old.status::text = 'hidden'
+     and new.status::text = 'published' then
+    raise exception 'hidden listings cannot be republished by the seller';
+  end if;
+
+  return new;
+end;
+$$;
+
+create trigger listings_protect_fields
+  before insert or update on public.listings
+  for each row execute function public.protect_listing_fields();
+
+-- exif_stripped setzt die Pipeline, nicht der Verkäufer.
+create or replace function public.protect_listing_media_fields()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  privileged boolean;
+begin
+  privileged := auth.uid() is null or public.is_admin();
+
+  if tg_op = 'INSERT' then
+    if new.exif_stripped and not privileged then
+      raise exception 'exif_stripped cannot be set by the seller';
+    end if;
+    return new;
+  end if;
+
+  if not privileged and new.exif_stripped is distinct from old.exif_stripped then
+    raise exception 'exif_stripped cannot be changed by the seller';
+  end if;
+
+  return new;
+end;
+$$;
+
+create trigger listing_media_protect_fields
+  before insert or update on public.listing_media
+  for each row execute function public.protect_listing_media_fields();
 
 create view public.profiles_public
 with (security_invoker = false) as
@@ -128,11 +191,28 @@ select
 from public.profiles;
 
 comment on view public.profiles_public is
-  'Öffentliche Profilfelder. Die Rolle bleibt auf der Basistabelle und ist nur für das eigene Profil lesbar.';
+  'Öffentliche Profilfelder. Nur SELECT. Die Rolle bleibt auf der Basistabelle.';
 
-revoke all on table public.profiles_public from public;
+-- Erst alles entziehen, auch TRUNCATE, dann nur das Nötige wieder geben.
+-- EXECUTE auf Funktionen liegt sonst über PUBLIC bei anon und authenticated.
+revoke all on all tables in schema public from anon, authenticated;
+revoke all on all functions in schema public from public, anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
+
+alter default privileges in schema public
+  revoke all on tables from anon, authenticated;
+alter default privileges in schema public
+  revoke all on functions from public, anon, authenticated;
+alter default privileges in schema public
+  revoke all on sequences from anon, authenticated;
 
 grant usage on schema public to anon, authenticated;
+
+grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.set_updated_at() to anon, authenticated;
+grant execute on function public.protect_profile_role() to anon, authenticated;
+grant execute on function public.protect_listing_fields() to anon, authenticated;
+grant execute on function public.protect_listing_media_fields() to anon, authenticated;
 
 grant select on public.categories to anon, authenticated;
 grant select on public.condition_levels to anon, authenticated;
@@ -192,7 +272,7 @@ create policy profiles_insert_own
   on public.profiles
   for insert
   to authenticated
-  with check (id = auth.uid() and role = 'user');
+  with check (id = auth.uid() and role::text = 'user');
 
 create policy profiles_update_own
   on public.profiles
@@ -206,7 +286,7 @@ create policy listings_select
   for select
   to anon, authenticated
   using (
-    status = 'published'
+    status::text = 'published'
     or seller_id = auth.uid()
     or public.is_admin()
   );
@@ -238,10 +318,10 @@ create policy listing_media_select
     exists (
       select 1
       from public.listings
-      where listings.id = listing_media.listing_id
+      where public.listings.id = listing_media.listing_id
         and (
-          listings.status = 'published'
-          or listings.seller_id = auth.uid()
+          public.listings.status::text = 'published'
+          or public.listings.seller_id = auth.uid()
           or public.is_admin()
         )
     )
@@ -255,8 +335,8 @@ create policy listing_media_insert
     exists (
       select 1
       from public.listings
-      where listings.id = listing_media.listing_id
-        and (listings.seller_id = auth.uid() or public.is_admin())
+      where public.listings.id = listing_media.listing_id
+        and (public.listings.seller_id = auth.uid() or public.is_admin())
     )
   );
 
@@ -268,16 +348,16 @@ create policy listing_media_update
     exists (
       select 1
       from public.listings
-      where listings.id = listing_media.listing_id
-        and (listings.seller_id = auth.uid() or public.is_admin())
+      where public.listings.id = listing_media.listing_id
+        and (public.listings.seller_id = auth.uid() or public.is_admin())
     )
   )
   with check (
     exists (
       select 1
       from public.listings
-      where listings.id = listing_media.listing_id
-        and (listings.seller_id = auth.uid() or public.is_admin())
+      where public.listings.id = listing_media.listing_id
+        and (public.listings.seller_id = auth.uid() or public.is_admin())
     )
   );
 
@@ -289,8 +369,8 @@ create policy listing_media_delete
     exists (
       select 1
       from public.listings
-      where listings.id = listing_media.listing_id
-        and (listings.seller_id = auth.uid() or public.is_admin())
+      where public.listings.id = listing_media.listing_id
+        and (public.listings.seller_id = auth.uid() or public.is_admin())
     )
   );
 
@@ -304,8 +384,8 @@ create policy purchase_requests_select
     or exists (
       select 1
       from public.listings
-      where listings.id = purchase_requests.listing_id
-        and listings.seller_id = auth.uid()
+      where public.listings.id = purchase_requests.listing_id
+        and public.listings.seller_id = auth.uid()
     )
   );
 
@@ -314,12 +394,14 @@ create policy purchase_requests_insert
   for insert
   to authenticated
   with check (
-    (buyer_id is null or buyer_id = auth.uid())
+    status::text = 'pending'
+    and buyer_id = auth.uid()
     and exists (
       select 1
       from public.listings
-      where listings.id = purchase_requests.listing_id
-        and listings.status = 'published'
+      where public.listings.id = purchase_requests.listing_id
+        and public.listings.status::text = 'published'
+        and public.listings.seller_id is distinct from auth.uid()
     )
   );
 

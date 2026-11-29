@@ -1,0 +1,1 @@
+CREATE INDEX "listings_status_created_at_idx" ON "listings" USING btree ("status","created_at");

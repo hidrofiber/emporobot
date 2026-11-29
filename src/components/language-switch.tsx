@@ -14,25 +14,22 @@ export function LanguageSwitch() {
   const href = languageSwitchHref(pathname, notFound);
 
   return (
-    <div className="inline-flex rounded-full border border-line bg-bg-glass p-0.5" role="group" aria-label={t("language")}>
-      {routing.locales.map((code) => {
+    <div className="lang-switch" role="group" aria-label={t("language")}>
+      {routing.locales.map((code, index) => {
         const active = locale === code;
         return (
-          <Link
-            key={code}
-            href={href}
-            locale={code}
-            hrefLang={code}
-            lang={code}
-            aria-current={active ? "page" : undefined}
-            className={
-              active
-                ? "rounded-full bg-accent px-[0.55rem] py-[0.3rem] text-xs font-semibold tracking-wide text-accent-ink no-underline"
-                : "rounded-full px-[0.55rem] py-[0.3rem] text-xs font-semibold tracking-wide text-ink-tertiary no-underline"
-            }
-          >
-            {code.toUpperCase()}
-          </Link>
+          <span key={code} style={{ display: "contents" }}>
+            {index > 0 ? <span aria-hidden="true">·</span> : null}
+            <Link
+              href={href}
+              locale={code}
+              hrefLang={code}
+              lang={code}
+              aria-current={active ? "page" : undefined}
+            >
+              {code.toUpperCase()}
+            </Link>
+          </span>
         );
       })}
     </div>

@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { CategoryGrid } from "@/components/category-grid";
-import { Hero } from "@/components/hero";
-import { StepList } from "@/components/step-list";
-import { TrustSection } from "@/components/trust-section";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { MarketplaceHome } from "@/components/marketplace-home";
 import { isLocale } from "@/i18n/routing";
 import { getSiteUrl, pageMetadata } from "@/lib/site";
 
@@ -45,12 +41,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <main id="inhalt">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Hero />
-      <hr className="m-0 border-0 border-t border-line-subtle" />
-      <CategoryGrid />
-      <TrustSection />
-      <StepList />
-      <WaitlistForm />
+      <MarketplaceHome locale={locale} />
     </main>
   );
 }

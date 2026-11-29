@@ -47,15 +47,13 @@ export default async function SampleCataloguePage({ params }: { params: Promise<
   const current: Locale = locale;
 
   return (
-    <main id="inhalt" className="py-12 pb-24">
-      <div className="wrap">
-        <SampleCatalogue locale={current} copy={copyFrom((key) => t(key))} imageBase={getBasePath()} />
-        <p className="mt-8">
-          <Link href="/" className="text-accent underline decoration-1 underline-offset-[0.18em] hover:text-accent-hover">
-            {t("back")}
-          </Link>
-        </p>
-      </div>
+    <main id="inhalt" className="wrap" style={{ paddingTop: "var(--space-8)", paddingBottom: "var(--space-16)" }}>
+      <SampleCatalogue locale={current} copy={copyFrom((key) => t(key))} imageBase={getBasePath()} />
+      <p className="mt-8">
+        <Link href="/" className="sec-link">
+          {t("back")}
+        </Link>
+      </p>
     </main>
   );
 }

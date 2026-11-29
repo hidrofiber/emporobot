@@ -3,6 +3,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { ThemeBoot } from "@/components/theme-boot";
+import { ThemeSync } from "@/components/theme-sync";
 import { routing } from "@/i18n/routing";
 import { fontVariables } from "@/lib/fonts";
 import { Link } from "@/i18n/navigation";
@@ -21,23 +23,23 @@ export default async function GlobalNotFound() {
   const nav = await getTranslations("nav");
 
   return (
-    <html lang={locale} data-theme="dark" className={`${fontVariables} dark h-full antialiased`}>
+    <html lang={locale} suppressHydrationWarning className={`${fontVariables} h-full antialiased`}>
       <body className="min-h-full">
+        <ThemeBoot />
+        <ThemeSync />
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <div className="relative z-10 flex min-h-full min-w-0 flex-col">
+          <div className="page-bg flex min-h-full min-w-0 flex-col">
             <a className="skip-link" href="#inhalt">
               {nav("skip")}
             </a>
             <SiteHeader />
             <div className="flex w-full min-w-0 flex-1 flex-col">
-              <main id="inhalt" data-not-found="" className="py-16 pb-24">
+              <main id="inhalt" data-not-found="" className="legal">
                 <div className="wrap">
-                  <h1 className="font-display text-3xl font-semibold tracking-display">{t("title")}</h1>
-                  <p className="mt-4 max-w-narrow text-ink-secondary">{t("text")}</p>
+                  <h1>{t("title")}</h1>
+                  <p>{t("text")}</p>
                   <p className="mt-6">
-                    <Link href="/" className="text-accent underline">
-                      {t("home")}
-                    </Link>
+                    <Link href="/">{t("home")}</Link>
                   </p>
                 </div>
               </main>

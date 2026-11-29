@@ -1,19 +1,25 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
+@import "../styles/marketplace.css";
+@import "../styles/mockup.css";
 
-/* next/font names the files. This beats the family names in tokens.css so the loaded faces are used. */
-html[data-theme] {
+/* next/font names the files. Override the family names in tokens.css. */
+html {
   --font-display: var(--font-display-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: var(--font-body-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono-next), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-price: var(--font-body);
 }
 
 @theme inline {
   --color-bg-base: var(--color-bg-base);
   --color-bg-subtle: var(--color-bg-subtle);
   --color-bg-elevated: var(--color-bg-elevated);
+  --color-bg-raised: var(--color-bg-raised);
   --color-bg-overlay: var(--color-bg-overlay);
   --color-bg-glass: var(--color-bg-glass);
   --color-bg-input: var(--color-bg-input);
+  --color-bg-badge: var(--color-bg-badge);
 
   --color-ink: var(--color-text-primary);
   --color-ink-secondary: var(--color-text-secondary);
@@ -25,6 +31,11 @@ html[data-theme] {
   --color-accent-active: var(--color-accent-active);
   --color-accent-muted: var(--color-accent-muted);
   --color-accent-ink: var(--color-accent-ink);
+  --color-accent-text: var(--color-accent-text);
+  --color-accent-glow: var(--color-accent-glow);
+
+  --color-solid: var(--color-solid);
+  --color-solid-ink: var(--color-solid-ink);
 
   --color-sand: var(--color-sand);
   --color-sand-hover: var(--color-sand-hover);
@@ -43,8 +54,21 @@ html[data-theme] {
   --color-danger: var(--color-danger);
   --color-danger-ink: var(--color-danger-ink);
 
+  --color-cond-1: var(--color-cond-1);
+  --color-cond-1-bg: var(--color-cond-1-bg);
+  --color-cond-2: var(--color-cond-2);
+  --color-cond-2-bg: var(--color-cond-2-bg);
+  --color-cond-3: var(--color-cond-3);
+  --color-cond-3-bg: var(--color-cond-3-bg);
+  --color-cond-4: var(--color-cond-4);
+  --color-cond-4-bg: var(--color-cond-4-bg);
+  --color-cond-5: var(--color-cond-5);
+  --color-cond-5-bg: var(--color-cond-5-bg);
+
   --font-display: var(--font-display-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-sans: var(--font-body-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono-next), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-price: var(--font-body);
 
   --text-xs: var(--text-xs);
   --text-xs--line-height: var(--leading-body);
@@ -64,6 +88,8 @@ html[data-theme] {
   --text-4xl--line-height: var(--leading-tight);
   --text-5xl: var(--text-5xl);
   --text-5xl--line-height: var(--leading-tight);
+  --text-6xl: var(--text-6xl);
+  --text-6xl--line-height: var(--leading-tight);
 
   --leading-none: var(--leading-none);
   --leading-tight: var(--leading-tight);
@@ -92,6 +118,7 @@ html[data-theme] {
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
   --shadow-focus: var(--shadow-focus);
+  --shadow-glow: var(--shadow-glow);
 
   --ease-out: var(--ease-out);
   --ease-inout: var(--ease-in-out);
@@ -109,13 +136,12 @@ html[data-theme] {
 @layer base {
   html {
     scroll-behavior: smooth;
-    color-scheme: dark;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    font-family: var(--font-body-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: var(--font-body);
     font-size: var(--text-md);
     font-weight: 400;
     line-height: var(--leading-body);
@@ -127,49 +153,27 @@ html[data-theme] {
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
-  }
-
-  a:focus-visible,
-  button:focus-visible,
-  input:focus-visible,
-  select:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
+    outline: none;
+    box-shadow: var(--shadow-focus);
   }
 
   ::selection {
     background: var(--color-accent);
     color: var(--color-accent-ink);
   }
-}
 
-.wrap {
-  width: min(100% - 2 * var(--space-5), var(--width-content));
-  margin-inline: auto;
-}
-
-@media (max-width: 639px) {
-  .wrap {
-    width: min(100% - 2 * var(--space-4), var(--width-content));
+  button,
+  input,
+  select {
+    font: inherit;
+    color: inherit;
   }
-}
 
-.logo {
-  color: var(--color-text-primary);
-}
-
-.logo .logo-stroke {
-  stroke: currentColor;
-}
-
-.logo .logo-word {
-  fill: currentColor;
-}
-
-.logo .logo-dot {
-  fill: var(--color-accent);
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
 }
 
 .skip-link {
@@ -182,88 +186,25 @@ html[data-theme] {
   color: var(--color-accent-ink);
   border-radius: var(--radius-sm);
   text-decoration: none;
+  font-weight: 700;
 }
 
 .skip-link:focus {
   top: var(--space-3);
 }
 
-.menu-glyph,
-.menu-glyph::before,
-.menu-glyph::after {
-  display: block;
-  width: 1rem;
-  height: 1.5px;
-  background: var(--color-text-primary);
-  border-radius: 1px;
+.hdr-row > .search.hdr-search {
+  flex: 1;
+  max-width: 42rem;
+  margin-bottom: 0;
 }
 
-.menu-glyph {
-  position: relative;
+.hdr-row > .search.hdr-search .search-bar {
+  height: 3rem;
 }
 
-.menu-glyph::before,
-.menu-glyph::after {
-  content: "";
-  position: absolute;
-  left: 0;
-}
-
-.menu-glyph::before {
-  top: -5px;
-}
-
-.menu-glyph::after {
-  top: 5px;
-}
-
-.hero-panel::before,
-.hero-panel::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.hero-panel::before {
-  right: -6rem;
-  top: -6.5rem;
-  width: 16rem;
-  height: 16rem;
-  border: 1.5px solid var(--color-accent);
-  opacity: 0.28;
-}
-
-.hero-panel::after {
-  right: -4.2rem;
-  top: -4.6rem;
-  width: 12rem;
-  height: 12rem;
-  border: 1px solid var(--color-border-default);
-}
-
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-body::before {
-  background-image:
-    radial-gradient(ellipse 70% 45% at 85% -8%, var(--color-text-primary), transparent 55%),
-    radial-gradient(ellipse 50% 35% at 0% 20%, var(--color-text-primary), transparent 50%);
-  opacity: 0.045;
-}
-
-body::after {
-  background-image:
-    linear-gradient(to right, var(--color-text-primary) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-text-primary) 1px, transparent 1px);
-  background-size: 64px 64px, 64px 64px;
-  opacity: 0.035;
+.price-actions .save {
+  position: static;
 }
 
 .legal-mark {

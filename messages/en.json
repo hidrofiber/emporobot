@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Emporobot — Marketplace for new and used robots",
-    "description": "Emporobot — worldwide marketplace for new and used robots.",
+    "description": "Buy and sell robots. New and used. Worldwide, directly between buyers and sellers.",
     "homeTitle": "Emporobot — Marketplace for new and used robots"
   },
   "nav": {
@@ -15,7 +15,171 @@
     "sell": "Sell",
     "trust": "Trust",
     "samples": "Samples",
-    "waitlist": "Waitlist"
+    "waitlist": "Waitlist",
+    "wishlist": "Saved",
+    "messages": "Messages",
+    "login": "Sign in",
+    "sellCta": "List a robot",
+    "soon": "Coming soon",
+    "currencyValue": "EUR",
+    "theme": {
+      "label": "Appearance",
+      "system": "System",
+      "dark": "Dark",
+      "light": "Light"
+    }
+  },
+  "market": {
+    "sampleLabel": "Sample data",
+    "sampleText": "All offers, makers, prices and images are sample data.",
+    "kicker": "Free at launch · worldwide",
+    "title": "The marketplace for robots.",
+    "titleMuted": "New and used.",
+    "lead": "Find robots, compare them and enquire directly with the seller.",
+    "searchLabel": "Search robots",
+    "searchPlaceholder": "Robot, maker, use",
+    "searchSubmit": "Search",
+    "searchTitle": "Search: robot arm",
+    "searchMeta": "Sample search for robot arms. Filters, condition and prices are sample data.",
+    "filters": "Filters",
+    "filterCategory": "Category",
+    "articulated": "Articulated arms",
+    "makers": "Makers",
+    "example": "Sample",
+    "makerSearch": "Search makers",
+    "moreMakers": "+ 12 more",
+    "conditionHeading": "Condition",
+    "selfReport": "Self-reported",
+    "price": "Price",
+    "from": "from",
+    "to": "to",
+    "shippingFilter": "Shipping or pickup",
+    "shipWorld": "Worldwide shipping",
+    "freight": "Freight",
+    "pickup": "Pickup",
+    "payload": "Payload",
+    "crumbHome": "Home",
+    "resultCount": "128 sample offers in Industrial › articulated arms",
+    "filterButton": "Filters (5)",
+    "sort": "Sort:",
+    "relevance": "Relevance",
+    "chipCondition": "Condition: like new, good used",
+    "chipPrice": "Price €5,000–25,000",
+    "chipPayload": "Payload 5–20 kg",
+    "chipShip": "Worldwide shipping",
+    "reset": "Reset all",
+    "pages": "Pages",
+    "close": "Close",
+    "showResults": "Show 128 offers",
+    "allCategories": "All categories",
+    "partsCategory": "Spare parts",
+    "categoriesLabel": "Categories",
+    "categoryNote": "Worldwide · prices in the seller’s currency",
+    "suggestions": "Suggestions",
+    "suggestGroup": {
+      "categories": "Categories",
+      "makers": "Makers · sample",
+      "queries": "Search terms"
+    },
+    "noSuggestions": "No matching sample suggestions",
+    "allResults": "All results for",
+    "queryQuoted": "“{query}”",
+    "popular": "Popular:",
+    "popularQueries": {
+      "cobot": "Cobot",
+      "service": "Serving robot",
+      "survey": "Survey drone",
+      "humanoid": "Humanoid research"
+    },
+    "categoriesTitle": "Categories",
+    "categoriesSub": "Number of offers: sample data",
+    "categories": {
+      "humanoid": "Humanoids",
+      "industrial": "Industrial",
+      "service": "Service",
+      "home": "Household",
+      "drone": "Drones"
+    },
+    "recommendedTitle": "Recommended offers",
+    "recommendedSub": "Price in the seller’s currency, condition as self-reported",
+    "seeAll": "See all",
+    "freshTitle": "Newly listed",
+    "freshSub": "The latest listings worldwide",
+    "seeFresh": "All new",
+    "exampleImage": "Sample image",
+    "highlight": "Highlight",
+    "save": "Save",
+    "saved": "Saved",
+    "partsNote": "Seller says it is not working",
+    "minutesAgo": "{count} min ago",
+    "conditionTitle": "Condition (self-reported): {label}",
+    "conditionShort": {
+      "new": "New",
+      "like_new": "Like new",
+      "good_used": "Good used",
+      "used_visible_wear": "Visible wear",
+      "for_parts": "For parts"
+    },
+    "conditionFull": {
+      "new": "New",
+      "like_new": "Like new",
+      "good_used": "Good used",
+      "used_visible_wear": "Used with visible wear",
+      "for_parts": "For parts / defective"
+    },
+    "seller": {
+      "haendler": "Dealer",
+      "privat": "Private"
+    },
+    "spec": {
+      "height": "Height",
+      "payload": "Payload",
+      "usefulLoad": "Payload",
+      "hours": "Hours",
+      "reach": "Reach",
+      "flight": "Flight time",
+      "radio": "Radio",
+      "runtime": "Runtime",
+      "battery": "Battery",
+      "sensors": "Sensors",
+      "axes": "Axes"
+    },
+    "shipping": {
+      "eu": "Shipping EU",
+      "pickup_freight": "Pickup + freight",
+      "worldwide": "Worldwide shipping",
+      "pickup": "Pickup only",
+      "both": "Shipping + pickup"
+    },
+    "usp": {
+      "free": {
+        "title": "Free at launch",
+        "text": "Listing and enquiries cost nothing. No hidden fees."
+      },
+      "grades": {
+        "title": "Fixed condition grades",
+        "text": "Five clear grades from new to for parts. The seller states them."
+      },
+      "direct": {
+        "title": "Direct contact",
+        "text": "Emporobot only introduces the parties. You agree price, payment and handover directly, with our safety notes."
+      },
+      "world": {
+        "title": "Worldwide",
+        "text": "Price in the seller’s currency with a conversion, location, shipping or pickup, and customs notes."
+      }
+    },
+    "ctaKicker": "For dealers and private sellers",
+    "ctaTitle": "List a robot",
+    "ctaText": "Free at launch. Five steps to a listing, with photos, technical data and a fixed condition grade.",
+    "ctaTime": "Takes about 5 minutes",
+    "ctaSteps": {
+      "category": "Category",
+      "basics": "Basics",
+      "condition": "Condition",
+      "price": "Price & shipping",
+      "preview": "Preview"
+    }
   },
   "hero": {
     "kicker": "Worldwide marketplace",
@@ -134,7 +298,24 @@
     "legalNav": "Legal",
     "imprint": "Legal notice",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "home": "Emporobot, go to the homepage",
+    "blurb": "The worldwide marketplace for new and used robots. Emporobot only introduces the parties: purchase and payment happen directly between buyer and seller.",
+    "sample": "Sample data",
+    "buy": "Buy",
+    "sell": "Sell",
+    "about": "Emporobot",
+    "allCategories": "All categories",
+    "conditions": "Condition grades explained",
+    "buySafe": "Buy safely",
+    "list": "List a robot",
+    "dealers": "For dealers",
+    "shipping": "Shipping and customs",
+    "aboutUs": "About",
+    "help": "Help",
+    "samples": "Samples",
+    "soon": "Coming soon",
+    "rights": "© 2026 Emporobot"
   },
   "legal": {
     "imprintTitle": "Legal notice",

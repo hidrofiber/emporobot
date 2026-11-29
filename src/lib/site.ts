@@ -20,8 +20,12 @@ export function getSiteUrl() {
   return `${getOrigin()}${getBasePath()}`;
 }
 
-export function getIconHref() {
-  return `${getBasePath()}/logo-wortmarke.svg`;
+export function socialImageUrls() {
+  const site = getSiteUrl();
+  return {
+    openGraph: `${site}/opengraph-image.png`,
+    twitter: `${site}/twitter-image.png`,
+  };
 }
 
 export function pageMetadata(options: {
@@ -33,6 +37,7 @@ export function pageMetadata(options: {
 }): Metadata {
   const path = options.path ?? "";
   const site = getSiteUrl();
+  const images = socialImageUrls();
   const localized = (locale: Locale) => `${site}/${locale}${path}/`;
 
   return {
@@ -55,8 +60,9 @@ export function pageMetadata(options: {
       locale: options.locale === "de" ? "de_DE" : "en_US",
       alternateLocale: options.locale === "de" ? ["en_US"] : ["de_DE"],
       type: "website",
+      images: [{ url: images.openGraph, width: 1200, height: 630, alt: "Emporobot" }],
     },
+    twitter: { card: "summary_large_image", images: [images.twitter] },
     robots: { index: true, follow: true },
-    icons: { icon: getIconHref() },
   };
 }

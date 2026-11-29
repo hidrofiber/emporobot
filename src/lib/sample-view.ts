@@ -15,6 +15,7 @@ export type CatalogueListingView = {
   title: string;
   description: string;
   category: string;
+  categorySlug: string;
   condition: string;
   price: string;
   approx: string | null;
@@ -59,6 +60,7 @@ export function catalogueListings(locale: "de" | "en", copy: CatalogueCopy, imag
       title: listing.title,
       description: locale === "de" ? listing.descriptionDe : listing.descriptionEn,
       category: locale === "de" ? listing.categoryDe : listing.categoryEn,
+      categorySlug: listing.categorySlug,
       condition: locale === "de" ? listing.conditionDe : listing.conditionEn,
       price: formatMoney(listing.priceAmountMinor, listing.priceCurrency, exponent, locale),
       approx,

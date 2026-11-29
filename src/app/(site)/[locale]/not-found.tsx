@@ -5,14 +5,12 @@ export default async function NotFound() {
   const t = await getTranslations("notFound");
 
   return (
-    <main id="inhalt" data-not-found="" className="py-16 pb-24">
+    <main id="inhalt" data-not-found="" className="legal">
       <div className="wrap">
-        <h1 className="font-display text-3xl font-semibold tracking-display">{t("title")}</h1>
-        <p className="mt-4 max-w-narrow text-ink-secondary">{t("text")}</p>
+        <h1>{t("title")}</h1>
+        <p>{t("text")}</p>
         <p className="mt-6">
-          <Link href="/" className="text-accent underline">
-            {t("home")}
-          </Link>
+          <Link href="/">{t("home")}</Link>
         </p>
       </div>
     </main>

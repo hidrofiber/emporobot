@@ -1,5 +1,5 @@
 /**
- * Emporobot Tailwind theme extension v0.2
+ * Emporobot Tailwind theme extension – Neon-Lime Lab v1 (dunkel + hell) (gleiche Keys wie v0.2, ergänzt)
  *
  * All values point at CSS variables from tokens.css.
  * Load tokens.css (and fonts.css, or next/font/local) globally in the app.
@@ -10,6 +10,10 @@
  *
  * Tailwind v4 — map the same variable names in @theme, or import this
  * object if the project still uses a JS config alongside v4.
+ *
+ * corner-shape (Fasen) hat kein Tailwind-Utility: in globals.css z. B.
+ *   .shape-card { border-radius: var(--shape-radius-card); corner-shape: var(--shape-corner);
+ *                 corner-top-left-shape: var(--shape-corner-pin1); }
  *
  * This file is a theme contract, not application code.
  */
@@ -22,9 +26,11 @@ const emporobot = {
           base: "var(--color-bg-base)",
           subtle: "var(--color-bg-subtle)",
           elevated: "var(--color-bg-elevated)",
+          raised: "var(--color-bg-raised)",
           overlay: "var(--color-bg-overlay)",
           glass: "var(--color-bg-glass)",
           input: "var(--color-bg-input)",
+          badge: "var(--color-bg-badge)",
         },
         ink: {
           DEFAULT: "var(--color-text-primary)",
@@ -36,8 +42,10 @@ const emporobot = {
           DEFAULT: "var(--color-accent)",
           hover: "var(--color-accent-hover)",
           active: "var(--color-accent-active)",
+          glow: "var(--color-accent-glow)",
           muted: "var(--color-accent-muted)",
           ink: "var(--color-accent-ink)",
+          text: "var(--color-accent-text)",
         },
         sand: {
           DEFAULT: "var(--color-sand)",
@@ -51,6 +59,24 @@ const emporobot = {
           strong: "var(--color-border-strong)",
         },
         focus: "var(--color-focus)",
+        solid: {
+          DEFAULT: "var(--color-solid)",
+          ink: "var(--color-solid-ink)",
+        },
+        img: {
+          bg1: "var(--img-bg1)",
+          bg2: "var(--img-bg2)",
+          body1: "var(--img-body1)",
+          body2: "var(--img-body2)",
+          rim: "var(--img-rim)",
+        },
+        cond: {
+          1: "var(--color-cond-1)", "1-bg": "var(--color-cond-1-bg)",
+          2: "var(--color-cond-2)", "2-bg": "var(--color-cond-2-bg)",
+          3: "var(--color-cond-3)", "3-bg": "var(--color-cond-3-bg)",
+          4: "var(--color-cond-4)", "4-bg": "var(--color-cond-4-bg)",
+          5: "var(--color-cond-5)", "5-bg": "var(--color-cond-5-bg)",
+        },
         success: {
           DEFAULT: "var(--color-success)",
           ink: "var(--color-success-ink)",
@@ -67,6 +93,8 @@ const emporobot = {
       fontFamily: {
         display: "var(--font-display)",
         sans: "var(--font-body)",
+        mono: "var(--font-mono)",
+        price: "var(--font-price)",
       },
       fontSize: {
         xs: "var(--text-xs)",
@@ -78,6 +106,7 @@ const emporobot = {
         "3xl": "var(--text-3xl)",
         "4xl": "var(--text-4xl)",
         "5xl": "var(--text-5xl)",
+        "6xl": "var(--text-6xl)",
       },
       lineHeight: {
         none: "var(--leading-none)",
@@ -118,12 +147,17 @@ const emporobot = {
         lg: "var(--radius-lg)",
         xl: "var(--radius-xl)",
         full: "var(--radius-full)",
+        card: "var(--shape-radius-card)",
+        ctrl: "var(--shape-radius-ctrl)",
+        badge: "var(--shape-radius-badge)",
+        search: "var(--shape-radius-search)",
       },
       boxShadow: {
         sm: "var(--shadow-sm)",
         md: "var(--shadow-md)",
         lg: "var(--shadow-lg)",
         focus: "var(--shadow-focus)",
+        glow: "var(--shadow-glow)",
       },
       transitionDuration: {
         fast: "var(--duration-fast)",

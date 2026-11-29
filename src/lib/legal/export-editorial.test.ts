@@ -64,7 +64,13 @@ function exportIsCurrent() {
   return built >= sources;
 }
 
-test.skipIf(!exportIsCurrent())("built legal pages omit editorial notes", () => {
+const current = exportIsCurrent();
+const ci = process.env.CI === "true" || Boolean(process.env.GITHUB_ACTIONS);
+
+test.skipIf(!ci && !current)("built legal pages omit editorial notes", () => {
+  if (!current) {
+    throw new Error("out/ is missing or older than the legal sources");
+  }
   for (const file of PAGES) {
     const html = readFileSync(path.join(process.cwd(), file), "utf8");
     for (const phrase of PHRASES) {

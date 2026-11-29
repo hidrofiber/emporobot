@@ -120,15 +120,16 @@ test("privacy and terms use the v2 drafts", () => {
   expect(dePrivacy).toContain("Supabase");
   expect(dePrivacy).toContain("Social Login");
   expect(dePrivacy).toContain("7 Tage");
-  expect(dePrivacy).toContain("Partner");
+  expect(readLegalMarkdown("de", "datenschutz")).toContain("Partner- und Händlerangebote");
+  expect(dePrivacy).not.toContain("Partner- und Händlerangebote");
   expect(dePrivacy).toContain('<mark class="legal-mark">[PROJEKT-REF]</mark>');
   expect(dePrivacy).toContain('tabindex="0"');
   expect(dePrivacy).toContain('role="region"');
   expect(dePrivacy).toContain('aria-label="6. Cookies und Speicherung auf Ihrem Endgerät (§ 25 TDDDG). Tabelle, seitwärts scrollbar"');
-  expect(dePrivacy).toContain('aria-label="18. Speicherdauer im Überblick. Tabelle, seitwärts scrollbar"');
+  expect(dePrivacy).toContain('aria-label="15. Speicherdauer im Überblick. Tabelle, seitwärts scrollbar"');
   expect(dePrivacy).toContain("Seitwärts scrollen");
   expect(enPrivacy).toContain('aria-label="6. Cookies and storage on your device (Section 25 TDDDG). Table, scroll sideways"');
-  expect(enPrivacy).toContain('aria-label="18. Retention overview. Table, scroll sideways"');
+  expect(enPrivacy).toContain('aria-label="15. Retention overview. Table, scroll sideways"');
   expect(enPrivacy).toContain("Scroll sideways");
 
   expect(readLegalMarkdown("en", "datenschutz")).toContain("Draft v2");
@@ -137,9 +138,11 @@ test("privacy and terms use the v2 drafts", () => {
   expect(enPrivacy).toContain("7 days");
   expect(enPrivacy).toContain('<mark class="legal-mark">[PROJECT-REF]</mark>');
 
-  expect(deTerms).toContain(">14a. Partner- und Händlerangebote</h2>");
-  expect(deTerms).toContain("Partnerangebote");
-  expect(enTerms).toContain(">14a. Partner and merchant offers</h2>");
+  expect(readLegalMarkdown("de", "agb")).toContain("## 14a. Partner- und Händlerangebote");
+  expect(deTerms).not.toContain("14a. Partner- und Händlerangebote");
+  expect(deTerms).not.toContain("Partnerangebote");
+  expect(readLegalMarkdown("en", "agb")).toContain("## 14a. Partner and merchant offers");
+  expect(enTerms).not.toContain("14a. Partner and merchant offers");
   expect(enTerms).toContain('href="/datenschutz"');
   expect(enTerms).not.toContain("/en/privacy");
   expect(deTerms).toContain('href="/datenschutz"');

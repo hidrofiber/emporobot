@@ -26,15 +26,15 @@ Emporobot is a worldwide online marketplace for new and used robots. We process 
 
 - We use **no** analytics, tracking or advertising cookies.
 - We embed **no** third-party fonts or scripts such as Google Fonts or Google reCAPTCHA.
-- We count clicks on partner and merchant offers via our own redirect, without cookies and without partner pixels (Section 12).
+<!-- We count clicks on partner and merchant offers via our own redirect, without cookies and without partner pixels (Section 12). -->
 - Our database, login and image storage are located in a data centre in **Frankfurt am Main, Germany**.
 
 ## 3. Legal bases
 
-- **Art. 6(1)(a) GDPR** – consent (e.g. waitlist, any future partner pixels)
+- **Art. 6(1)(a) GDPR** – consent (e.g. waitlist) <!-- any future partner pixels -->
 - **Art. 6(1)(b) GDPR** – contract or pre-contractual steps (e.g. user account, social login, marketplace features)
 - **Art. 6(1)(c) GDPR** – legal obligation (e.g. Digital Services Act, tax and commercial law)
-- **Art. 6(1)(f) GDPR** – legitimate interests (e.g. secure operation, spam and abuse prevention, settlement of partner commissions)
+- **Art. 6(1)(f) GDPR** – legitimate interests (e.g. secure operation, spam and abuse prevention) <!-- settlement of partner commissions -->
 - **Section 25(1) German TDDDG** – consent for non-essential access to your device
 - **Section 25(2) no. 2 TDDDG** – storing information on your device where strictly necessary
 
@@ -97,7 +97,7 @@ We use only cookies that are strictly necessary for the service you have explici
 | `sb-[PROJECT-REF]-auth-token` (split into `.0`, `.1` … for large values) | Keeps you signed in after login (Supabase Auth access and refresh token) | **7 days**, after which you must sign in again; deleted on logout |
 | `sb-[PROJECT-REF]-auth-token-code-verifier` (and variants with `-flow-…`) | Security value for signing in with Google or Apple or via email link (PKCE) | Only during the sign-in process, then deleted; at most 7 days |
 
-We store language and display currency in your user profile or in the address, not in cookies. We do not use analytics, marketing or tracking cookies, so we do not show a consent banner. Should we use services requiring consent in future (e.g. partner pixels, Section 12), we will obtain your consent beforehand and update this policy. <!-- *(⚖️ REVIEW: check the actual cookie list against the built app before go-live.)* -->
+We store language and display currency in your user profile or in the address, not in cookies. We do not use analytics, marketing or tracking cookies, so we do not show a consent banner. Should we use services requiring consent in future, we will obtain your consent beforehand and update this policy. <!-- e.g. partner pixels, Section 12. *(⚖️ REVIEW: check the actual cookie list against the built app before go-live.)* -->
 
 ## 7. Waitlist
 
@@ -141,7 +141,7 @@ A user account is required to post listings and send messages. We process: email
 Login runs on **Supabase Auth** (Section 4.2). Emails for address confirmation and password reset are sent via the same SMTP service as the waitlist ([SMTP PROVIDER]). <!-- with address and server location --> A session remains valid for **7 days**.
 
 - Legal basis: Art. 6(1)(b) GDPR.
-- Retention: until account deletion; thereafter deletion within **30 days** unless statutory retention obligations (e.g. Section 147 German Fiscal Code, Section 257 German Commercial Code) or DSA obligations (Section 13) apply.
+- Retention: until account deletion; thereafter deletion within **30 days** unless statutory retention obligations (e.g. Section 147 German Fiscal Code, Section 257 German Commercial Code) or DSA obligations (Section 12) apply.
 
 ## 11. Sign in with Google or Apple (social login)
 
@@ -182,7 +182,7 @@ In addition to our users' listings, we will show offers from partner shops (affi
 **Merchant feeds:** For merchants supplying offers by feed, we process company data and contact persons' details as well as offer data to perform the contract (Art. 6(1)(b) GDPR) and to comply with Digital Services Act obligations (Art. 6(1)(c) GDPR, Section 13).
 -->
 
-## 13. Digital Services Act obligations and verification of business sellers
+## 12. Digital Services Act obligations and verification of business sellers
 
 **Traceability of traders (Art. 30 DSA):** From traders selling to consumers in the EU via Emporobot we collect name, address, telephone number, email address, a copy of an identity document or other proof of identity, payment account details, trade register and number where applicable, and a self-certification committing to offer only products that comply with EU law. We make reasonable efforts to verify this information, including via freely accessible official databases. Legal basis: Art. 6(1)(c) GDPR in conjunction with Art. 30 DSA; where we do this voluntarily as a small enterprise (Art. 29 DSA), Art. 6(1)(f) GDPR. Retention: for the duration of the contractual relationship and six months thereafter (Art. 30(5) DSA); identity document copies only as long as needed for verification.
 
@@ -192,7 +192,7 @@ In addition to our users' listings, we will show offers from partner shops (affi
 
 <!-- **Tax reporting:** [⚖️ REVIEW: whether Emporobot must report seller data to the German Federal Central Tax Office under the Platform Tax Transparency Act (PStTG, DAC7).] -->
 
-## 14. Listings, messages and intermediation
+## 13. Listings, messages and intermediation
 
 **Listings:** The content of your listings (title, description, photos, condition grade and self-declaration such as operating hours, year of manufacture, firmware, defects, battery condition, price and currency, location at city level, shipping options), your display name and – for business sellers – the mandatory trader identification details are **publicly visible worldwide**. We do not display your exact address unless you are a business seller legally required to provide it.
 
@@ -221,7 +221,7 @@ If you as a seller commission an inspection by a partner inspector, we transmit 
 Payments via Emporobot are processed by [Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Ireland ("Stripe")]. Emporobot does not receive payments itself. Stripe processes payment data and, for sellers, identification data for anti-money-laundering obligations (KYC) as an independent controller. We only receive payment status, amounts and references. Stripe may process data in the USA. Privacy policy: https://stripe.com/privacy. Legal basis: Art. 6(1)(b) and (c) GDPR. Accounting records are retained for up to 8 or 10 years. *(⚖️ REVIEW: allocation of roles between Stripe and Emporobot under Connect.)*
 -->
 
-## 17. Recipients and third-country transfers
+## 14. Recipients and third-country transfers
 
 Recipients of your data are only the service providers named (processors), other users as described, and authorities where legally required. We do not sell personal data.
 
@@ -229,7 +229,7 @@ Transfers outside the EEA take place only on the basis of an adequacy decision (
 
 As Emporobot is a worldwide marketplace, public listings are accessible worldwide and messages may go to users in third countries; this happens at your request for the performance of a contract (Art. 49(1)(b) GDPR). <!-- *(⚖️ REVIEW.)* -->
 
-## 18. Retention overview
+## 15. Retention overview
 
 | Data | Retention |
 | --- | --- |
@@ -244,12 +244,12 @@ As Emporobot is a worldwide marketplace, public listings are accessible worldwid
 | Business seller details (Art. 30 DSA) | contract duration plus 6 months |
 | Listings | until deletion or 12 months after expiry or sale |
 | Messages | until account deletion or 24 months after last exchange |
-| Click data for partner/merchant offers | [CLICK DATA RETENTION] |
+<!-- | Click data for partner/merchant offers | [CLICK DATA RETENTION] | -->
 <!-- | Accounting records (payment/commission phase only) | 6 years (Section 257 HGB) or 8/10 years (Section 147 AO) | -->
 
 Thereafter we delete the data, or restrict processing where statutory retention obligations apply.
 
-## 19. Your rights
+## 16. Your rights
 
 You have the right to access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20), and to withdraw consent with effect for the future (Art. 7(3)).
 
@@ -259,15 +259,15 @@ Contact: [PRIVACY EMAIL].
 
 **Right to lodge a complaint (Art. 77 GDPR):** You may complain to a supervisory authority, in particular in the Member State of your residence, workplace or the alleged infringement. Our competent authority is: Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW), Kavalleriestraße 2–4, 40213 Düsseldorf, Germany, https://www.ldi.nrw.de
 
-## 20. Obligation to provide data, minimum age
+## 17. Obligation to provide data, minimum age
 
 Providing data is necessary to use the account and marketplace; without it you cannot use these functions. Joining the waitlist and using social login are voluntary. Use of the marketplace is permitted only from the age of 18.
 
-## 21. No automated decision-making
+## 18. No automated decision-making
 
 We do not make decisions based solely on automated processing, including profiling, within the meaning of Art. 22 GDPR that produce legal effects concerning you or similarly significantly affect you. The order of search results (ranking) is explained in the Terms of Use, Section 14.
 
-## 22. Data security
+## 19. Data security
 
 We use TLS encryption (HTTPS), store passwords only as hashes, protect the database with row-level access rules, separate test and production data, remove metadata from photos and have backups created in encrypted form (Art. 32 GDPR).
 
@@ -277,6 +277,6 @@ We use TLS encryption (HTTPS), store passwords only as hashes, protect the datab
 [⚖️ REVIEW: As Emporobot is offered worldwide from day one, additional laws may apply, e.g. UK GDPR (possibly a representative under Art. 27 UK GDPR), Swiss FADP, California CCPA/CPRA or Brazil's LGPD.]
 -->
 
-## 24. Changes
+## 20. Changes
 
-We will update this privacy policy when our service or the law changes, in particular on transition from the preview to the marketplace and on introduction of partner and merchant offers and the payment function. The version published here applies.
+We will update this privacy policy when our service or the law changes, in particular on transition from the preview to the marketplace and on introduction of the payment function. <!-- introduction of partner and merchant offers --> The version published here applies.

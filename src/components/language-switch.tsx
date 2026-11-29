@@ -1,14 +1,17 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { languageSwitchHref, pageMarksNotFound } from "@/lib/language-switch-href";
 
 export function LanguageSwitch() {
   const t = useTranslations("nav");
   const locale = useLocale();
   const pathname = usePathname();
-  const href = pathname.includes("_not-found") ? "/" : pathname;
+  const notFound = useSyncExternalStore(subscribeNotFound, pageMarksNotFound, () => false);
+  const href = languageSwitchHref(pathname, notFound);
 
   return (
     <div className="inline-flex rounded-full border border-line bg-bg-glass p-0.5" role="group" aria-label={t("language")}>
@@ -34,4 +37,8 @@ export function LanguageSwitch() {
       })}
     </div>
   );
+}
+
+function subscribeNotFound() {
+  return () => {};
 }

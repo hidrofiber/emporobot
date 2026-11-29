@@ -24,15 +24,15 @@ Emporobot ist ein weltweiter Online-Marktplatz für neue und gebrauchte Roboter.
 
 - Wir setzen **keine** Analyse-, Tracking- oder Werbe-Cookies ein.
 - Wir binden **keine** Schriftarten oder Skripte von Drittanbietern wie Google Fonts oder Google reCAPTCHA ein.
-- Klicks auf Partner- und Händlerangebote zählen wir über eine eigene Weiterleitung, ohne Cookies und ohne Partner-Pixel (Abschnitt 12).
+<!-- Klicks auf Partner- und Händlerangebote zählen wir über eine eigene Weiterleitung, ohne Cookies und ohne Partner-Pixel (Abschnitt 12). -->
 - Unsere Datenbank, die Anmeldung und die Bildspeicherung liegen in einem Rechenzentrum in **Frankfurt am Main**.
 
 ## 3. Rechtsgrundlagen
 
-- **Art. 6 Abs. 1 lit. a DSGVO** – Einwilligung (z. B. Warteliste, künftig etwaige Partner-Pixel)
+- **Art. 6 Abs. 1 lit. a DSGVO** – Einwilligung (z. B. Warteliste) <!-- künftig etwaige Partner-Pixel -->
 - **Art. 6 Abs. 1 lit. b DSGVO** – Vertrag bzw. vorvertragliche Maßnahmen (z. B. Nutzerkonto, Social Login, Marktplatz-Funktionen)
 - **Art. 6 Abs. 1 lit. c DSGVO** – rechtliche Verpflichtung (z. B. Digital Services Act, Steuer- und Handelsrecht)
-- **Art. 6 Abs. 1 lit. f DSGVO** – berechtigte Interessen (z. B. sicherer Betrieb, Spam- und Missbrauchsabwehr, Abrechnung von Partnerprovisionen)
+- **Art. 6 Abs. 1 lit. f DSGVO** – berechtigte Interessen (z. B. sicherer Betrieb, Spam- und Missbrauchsabwehr) <!-- Abrechnung von Partnerprovisionen -->
 - **§ 25 Abs. 1 TDDDG** – Einwilligung für nicht erforderliche Zugriffe auf Ihr Endgerät
 - **§ 25 Abs. 2 Nr. 2 TDDDG** – Speichern von Informationen auf Ihrem Endgerät, soweit unbedingt erforderlich
 
@@ -95,7 +95,7 @@ Wir setzen nur Cookies ein, die für den von Ihnen ausdrücklich gewünschten Di
 | `sb-[PROJEKT-REF]-auth-token` (bei großen Werten aufgeteilt in `.0`, `.1` …) | Hält Sie nach der Anmeldung angemeldet (Zugangs- und Erneuerungs-Token von Supabase Auth) | **7 Tage**, danach erneute Anmeldung nötig; Löschung beim Abmelden |
 | `sb-[PROJEKT-REF]-auth-token-code-verifier` (und Varianten mit `-flow-…`) | Sicherheitswert für die Anmeldung über Google oder Apple bzw. per E-Mail-Link (PKCE-Verfahren) | Nur während des Anmeldevorgangs, danach gelöscht; höchstens 7 Tage |
 
-Wir speichern Sprache und Anzeigewährung in Ihrem Nutzerprofil bzw. in der Adresse, nicht in Cookies. Analyse-, Marketing- oder Tracking-Cookies verwenden wir nicht; deshalb zeigen wir kein Einwilligungsbanner. Sollten wir künftig einwilligungspflichtige Dienste einsetzen (z. B. Partner-Pixel, Abschnitt 12), holen wir vorher Ihre Einwilligung ein und passen diese Erklärung an. <!-- *(⚖️ PRÜFEN: Tatsächliche Cookie-Liste vor Go-live gegen die gebaute App abgleichen.)* -->
+Wir speichern Sprache und Anzeigewährung in Ihrem Nutzerprofil bzw. in der Adresse, nicht in Cookies. Analyse-, Marketing- oder Tracking-Cookies verwenden wir nicht; deshalb zeigen wir kein Einwilligungsbanner. Sollten wir künftig einwilligungspflichtige Dienste einsetzen, holen wir vorher Ihre Einwilligung ein und passen diese Erklärung an. <!-- z. B. Partner-Pixel, Abschnitt 12. *(⚖️ PRÜFEN: Tatsächliche Cookie-Liste vor Go-live gegen die gebaute App abgleichen.)* -->
 
 ## 7. Warteliste
 
@@ -139,7 +139,7 @@ Für das Einstellen von Inseraten und das Senden von Nachrichten ist ein Nutzerk
 Die Anmeldung läuft über **Supabase Auth** (Abschnitt 4.2). E-Mails zur Bestätigung der Adresse und zum Zurücksetzen des Passworts versenden wir über denselben SMTP-Versanddienst wie bei der Warteliste ([SMTP-ANBIETER]). <!-- mit Anschrift und Serverstandort --> Eine Sitzung bleibt **7 Tage** gültig.
 
 - Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
-- Speicherdauer: Bis zur Löschung des Kontos. Danach löschen wir die Daten innerhalb von **30 Tagen**, soweit keine gesetzlichen Aufbewahrungspflichten (z. B. § 147 AO, § 257 HGB) oder DSA-Pflichten (Abschnitt 13) entgegenstehen.
+- Speicherdauer: Bis zur Löschung des Kontos. Danach löschen wir die Daten innerhalb von **30 Tagen**, soweit keine gesetzlichen Aufbewahrungspflichten (z. B. § 147 AO, § 257 HGB) oder DSA-Pflichten (Abschnitt 12) entgegenstehen.
 
 ## 11. Anmeldung mit Google oder Apple (Social Login)
 
@@ -180,7 +180,7 @@ Neben den Inseraten unserer Nutzer zeigen wir künftig Angebote von Partner-Shop
 **Händler-Feeds:** Von Händlern, die Angebote per Feed liefern, verarbeiten wir die Firmen- und Kontaktdaten der Ansprechpartner sowie die Angebotsdaten zur Vertragsdurchführung (Art. 6 Abs. 1 lit. b DSGVO) und zur Erfüllung von Pflichten aus dem Digital Services Act (Art. 6 Abs. 1 lit. c DSGVO, Abschnitt 13).
 -->
 
-## 13. Pflichten nach dem Digital Services Act und Verifizierung gewerblicher Verkäufer
+## 12. Pflichten nach dem Digital Services Act und Verifizierung gewerblicher Verkäufer
 
 **Nachverfolgbarkeit gewerblicher Verkäufer (Art. 30 DSA):** Von Unternehmern, die über Emporobot an Verbraucher in der EU verkaufen, erheben wir Name, Anschrift, Telefonnummer, E-Mail-Adresse, eine Kopie eines Ausweisdokuments oder eines anderen Identitätsnachweises, Zahlungskontodaten, ggf. Handelsregister und -nummer sowie eine Selbstbescheinigung, nur Produkte anzubieten, die dem EU-Recht entsprechen. Wir prüfen diese Angaben in zumutbarem Umfang, auch anhand frei zugänglicher amtlicher Datenbanken. Rechtsgrundlage: Art. 6 Abs. 1 lit. c DSGVO i. V. m. Art. 30 DSA; soweit wir dies als Kleinunternehmen freiwillig tun (Art. 29 DSA), Art. 6 Abs. 1 lit. f DSGVO (sicherer, vertrauenswürdiger Marktplatz). Speicherdauer: für die Dauer der Vertragsbeziehung und sechs Monate danach (Art. 30 Abs. 5 DSA), Ausweiskopien nur so lange wie für die Prüfung erforderlich. <!-- *(⚖️ PRÜFEN: Umfang der Ausweisprüfung, Schwärzung, ob ein externer Identifizierungsdienst eingesetzt wird.)* -->
 
@@ -190,7 +190,7 @@ Neben den Inseraten unserer Nutzer zeigen wir künftig Angebote von Partner-Shop
 
 <!-- **Steuerliche Meldepflichten:** [⚖️ PRÜFEN: Ob Emporobot als Plattformbetreiber im Sinne des Plattformen-Steuertransparenzgesetzes (PStTG, DAC7) Verkäuferdaten an das Bundeszentralamt für Steuern melden muss – spätestens in der Zahlungsphase mit Provision wahrscheinlich. Falls ja: Abschnitt mit Datenkategorien, Rechtsgrundlage Art. 6 Abs. 1 lit. c DSGVO i. V. m. PStTG und Aufbewahrung 10 Jahre ergänzen.] -->
 
-## 14. Inserate, Nachrichten und Vermittlung
+## 13. Inserate, Nachrichten und Vermittlung
 
 **Inserate:** Inhalte Ihrer Inserate (Titel, Beschreibung, Fotos, Zustandsstufe und Selbstauskunft wie Betriebsstunden, Baujahr, Firmware, Mängel, Akkuzustand, Preis und Währung, Standort auf Ortsebene, Versandoptionen) sowie Ihr Anzeigename und – bei gewerblichen Verkäufern – die Pflichtangaben zur Anbieterkennzeichnung sind **öffentlich weltweit sichtbar**. Ihre genaue Adresse zeigen wir nicht an, es sei denn, Sie sind gewerblicher Verkäufer und gesetzlich zur Angabe verpflichtet.
 
@@ -219,7 +219,7 @@ Wenn Sie als Verkäufer eine Inspektion durch einen Partner-Prüfer beauftragen,
 Zahlungen über Emporobot wickelt [Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Irland („Stripe“)] ab. Emporobot nimmt selbst keine Zahlungen entgegen. Stripe verarbeitet Zahlungsdaten sowie bei Verkäufern Identifizierungsdaten zur Erfüllung geldwäscherechtlicher Pflichten (KYC) in eigener Verantwortung. Wir erhalten nur Zahlungsstatus, Beträge und Referenzen. Stripe kann Daten auch in den USA verarbeiten. Datenschutzerklärung: https://stripe.com/de/privacy. Rechtsgrundlage: Art. 6 Abs. 1 lit. b und c DSGVO. Aufbewahrung von Buchungsbelegen: bis zu 8 bzw. 10 Jahre (§ 147 AO, § 257 HGB). *(⚖️ PRÜFEN: Rollenverteilung Stripe/Emporobot bei Connect, gemeinsame Verantwortlichkeit?)*
 -->
 
-## 17. Empfänger und Drittlandübermittlung
+## 14. Empfänger und Drittlandübermittlung
 
 Empfänger Ihrer Daten sind nur die genannten Dienstleister (Auftragsverarbeiter), andere Nutzer im beschriebenen Umfang sowie Behörden, soweit gesetzlich vorgeschrieben. Wir verkaufen keine personenbezogenen Daten.
 
@@ -227,7 +227,7 @@ Eine Übermittlung in Länder außerhalb des EWR erfolgt nur, wenn ein Angemesse
 
 Da Emporobot ein weltweiter Marktplatz ist, sind öffentliche Inserate weltweit abrufbar, und Nachrichten können an Nutzer in Drittländern gehen; dies geschieht auf Ihre Veranlassung zur Vertragserfüllung (Art. 49 Abs. 1 lit. b DSGVO). <!-- *(⚖️ PRÜFEN.)* -->
 
-## 18. Speicherdauer im Überblick
+## 15. Speicherdauer im Überblick
 
 | Daten | Speicherdauer |
 | --- | --- |
@@ -242,12 +242,12 @@ Da Emporobot ein weltweiter Marktplatz ist, sind öffentliche Inserate weltweit 
 | Angaben gewerblicher Verkäufer (Art. 30 DSA) | Vertragsdauer plus 6 Monate |
 | Inserate | bis Löschung bzw. 12 Monate nach Ablauf oder Verkauf |
 | Nachrichten | bis Kontolöschung bzw. 24 Monate nach letztem Austausch |
-| Klickdaten Partner-/Händlerangebote | [FRIST KLICKDATEN] |
+<!-- | Klickdaten Partner-/Händlerangebote | [FRIST KLICKDATEN] | -->
 <!-- | Buchungsbelege (erst Zahlungs-/Provisionsphase) | 6 Jahre (§ 257 HGB) bzw. 8/10 Jahre (§ 147 AO) | -->
 
 Danach löschen wir die Daten oder schränken ihre Verarbeitung ein, wenn gesetzliche Aufbewahrungspflichten entgegenstehen.
 
-## 19. Ihre Rechte
+## 16. Ihre Rechte
 
 Sie haben das Recht auf
 - Auskunft (Art. 15 DSGVO),
@@ -264,15 +264,15 @@ Wenden Sie sich dazu an [DATENSCHUTZ-E-MAIL].
 **Beschwerderecht (Art. 77 DSGVO):** Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren, insbesondere in dem Mitgliedstaat Ihres Aufenthalts, Arbeitsplatzes oder des mutmaßlichen Verstoßes. Für uns zuständig ist:
 Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW), Kavalleriestraße 2–4, 40213 Düsseldorf, https://www.ldi.nrw.de
 
-## 20. Pflicht zur Bereitstellung, Mindestalter
+## 17. Pflicht zur Bereitstellung, Mindestalter
 
 Die Bereitstellung der Daten ist für die Nutzung von Konto und Marktplatz erforderlich; ohne sie können Sie diese Funktionen nicht nutzen. Die Eintragung in die Warteliste und die Nutzung von Social Login sind freiwillig. Die Nutzung des Marktplatzes ist nur ab 18 Jahren gestattet.
 
-## 21. Keine automatisierte Entscheidungsfindung
+## 18. Keine automatisierte Entscheidungsfindung
 
 Wir treffen keine ausschließlich automatisierten Entscheidungen einschließlich Profiling im Sinne von Art. 22 DSGVO, die Ihnen gegenüber rechtliche Wirkung entfalten oder Sie in ähnlicher Weise erheblich beeinträchtigen. Die Reihenfolge von Suchergebnissen (Ranking) erläutern wir in den Nutzungsbedingungen, Abschnitt 14.
 
-## 22. Datensicherheit
+## 19. Datensicherheit
 
 Wir verwenden TLS-Verschlüsselung (HTTPS), speichern Passwörter nur als Hash, schützen die Datenbank durch Zugriffsregeln auf Zeilenebene, trennen Test- und Produktionsdaten, entfernen Metadaten aus Fotos und lassen Datensicherungen verschlüsselt erstellen (Art. 32 DSGVO).
 
@@ -282,6 +282,6 @@ Wir verwenden TLS-Verschlüsselung (HTTPS), speichern Passwörter nur als Hash, 
 [⚖️ PRÜFEN: Da Emporobot weltweit ab dem ersten Tag angeboten wird, können zusätzliche Datenschutzgesetze gelten, z. B. UK GDPR (ggf. Vertreter nach Art. 27 UK GDPR), Schweizer DSG, kalifornisches CCPA/CPRA oder brasilianisches LGPD. Ergänzende Länderhinweise vor einem gezielten Marketing in diesen Märkten aufnehmen.]
 -->
 
-## 24. Änderungen
+## 20. Änderungen
 
-Wir passen diese Datenschutzerklärung an, wenn sich unser Angebot oder die Rechtslage ändert, insbesondere beim Übergang von der Vorschau zum Marktplatz, bei der Einführung von Partner- und Händlerangeboten und der Zahlungsfunktion. Es gilt die jeweils hier veröffentlichte Fassung.
+Wir passen diese Datenschutzerklärung an, wenn sich unser Angebot oder die Rechtslage ändert, insbesondere beim Übergang von der Vorschau zum Marktplatz und bei Einführung der Zahlungsfunktion. <!-- bei der Einführung von Partner- und Händlerangeboten --> Es gilt die jeweils hier veröffentlichte Fassung.

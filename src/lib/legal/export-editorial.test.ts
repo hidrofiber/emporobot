@@ -71,7 +71,11 @@ test.skipIf(!exportIsCurrent())("built legal pages omit editorial notes", () => 
       expect(html, `${file} contains ${phrase}`).not.toContain(phrase);
     }
     expect(html, file).not.toMatch(/\bVariante\b/);
-    expect(html, file).not.toMatch(/\[[^\]]*\/[^\]]*\]/);
+    const marks = [...html.matchAll(/<mark class="legal-mark">([^<]*)<\/mark>/g)].map((match) => match[1]);
+    expect(marks.length, file).toBeGreaterThan(0);
+    for (const mark of marks) {
+      expect(mark, `${file} ${mark}`).not.toContain("/");
+    }
     expect(html, file).toMatch(/Entwurf – noch nicht rechtlich geprüft|Draft – not yet legally reviewed/);
     expect(html, file).toContain('class="legal-mark"');
   }

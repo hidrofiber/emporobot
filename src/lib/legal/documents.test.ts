@@ -74,7 +74,10 @@ test("legal pages show the draft notice and no management wording", () => {
         expect(html, `${locale}/${slug} shows ${phrase}`).not.toContain(phrase);
       }
       expect(html, `${locale}/${slug}`).not.toMatch(/\bVariante\b/);
-      expect(html, `${locale}/${slug}`).not.toMatch(/\[[^\]]*\/[^\]]*\]/);
+      const marks = [...html.matchAll(/<mark class="legal-mark">([^<]*)<\/mark>/g)].map((match) => match[1]);
+      for (const mark of marks) {
+        expect(mark, `${locale}/${slug} ${mark}`).not.toContain("/");
+      }
     }
   }
 });

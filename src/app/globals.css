@@ -838,13 +838,36 @@ button.chip.clear {
   font-weight: 600;
 }
 
+.btn.is-disabled {
+  opacity: 1;
+  color: var(--color-text-tertiary);
+}
+
 .note .btn.is-disabled {
   pointer-events: auto;
   cursor: default;
+  opacity: 1;
+  color: var(--color-text-tertiary);
 }
 
 .cond-scale {
   grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.cond-scale span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.lvl .cond {
+  height: auto;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.25;
+  padding-block: 3px;
 }
 
 .gal-view-2 svg,

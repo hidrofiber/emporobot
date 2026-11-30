@@ -70,6 +70,9 @@ function HeaderSearchForm({
           <span className="ph-short" aria-hidden="true">
             {market("searchPlaceholderShort")}
           </span>
+          <span className="ph-select" aria-hidden="true">
+            {market("searchPlaceholderSelect")}
+          </span>
         </span>
         <button className="btn btn-primary search-go" type="submit" aria-label={market("searchSubmit")}>
           <span className="lbl">{market("searchSubmit")}</span>

@@ -106,10 +106,8 @@ test("placeholders stay visible", () => {
   expect(enImprint).toContain('<mark class="legal-mark">[POSTCODE]</mark> Bonn<br/>');
   expect(deImprint).toContain('<mark class="legal-mark">[STRASSE UND HAUSNUMMER]</mark>');
   expect(deImprint).toContain("E-Mail: support@emporobot.com<br/>");
-  expect(deImprint).toContain("Telefon:");
   expect(enImprint).toContain("Email: support@emporobot.com<br/>");
   expect(enImprint).toContain('<mark class="legal-mark">[STREET AND NUMBER]</mark>');
-  expect(enImprint).toContain("Phone:");
 });
 
 test("privacy and terms use the v3 drafts", () => {
@@ -383,6 +381,6 @@ test("privacy policy does not describe rate limiting, password mail or a waitlis
   expect(readLegalMarkdown("en", "impressum")).not.toContain("[EMAIL ADDRESS]");
   expect(readLegalMarkdown("de", "agb")).not.toContain("[E-MAIL-ADRESSE]");
   expect(readLegalMarkdown("en", "agb")).not.toContain("[EMAIL ADDRESS]");
-  expect(readLegalMarkdown("de", "impressum")).toContain("[TELEFONNUMMER]");
-  expect(readLegalMarkdown("en", "impressum")).toContain("[PHONE NUMBER]");
+  expect(readLegalMarkdown("de", "agb")).not.toContain("[TELEFONNUMMER]");
+  expect(readLegalMarkdown("en", "agb")).not.toContain("[PHONE NUMBER]");
 });

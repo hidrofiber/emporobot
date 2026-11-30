@@ -10,7 +10,7 @@ Last updated: [DATE] · Version [X.Y]
 
 1.1 These Terms of Use govern the use of the online marketplace "Emporobot" at emporobot.com, including all subdomains and apps (together the "Platform").
 
-1.2 The operator and contracting party for use of the Platform is **Hidro Youssef**, sole proprietor, <!-- [OPTIONAL: trading as "Emporobot"] --> [STREET AND NUMBER], [POSTCODE] Bonn, Germany, email: support@emporobot.com, phone: [PHONE NUMBER] ("Emporobot", "we").
+1.2 The operator and contracting party for use of the Platform is **Hidro Youssef**, sole proprietor, <!-- [OPTIONAL: trading as "Emporobot"] --> [STREET AND NUMBER], [POSTCODE] Bonn, Germany, email: support@emporobot.com ("Emporobot", "we").
 
 1.3 The Platform is aimed at consumers and traders worldwide. A consumer is any natural person acting for purposes predominantly outside their trade, business or profession (Section 13 German Civil Code, BGB). A trader is anyone acting in the exercise of their trade, business or profession (Section 14 BGB).
 

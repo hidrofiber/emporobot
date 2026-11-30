@@ -299,11 +299,6 @@ main.wrap {
   .hdr .btn-solid.sell {
     display: inline-flex !important;
   }
-
-  .waitlist .btn.is-disabled {
-    width: max-content;
-    min-width: 11rem;
-  }
 }
 
 .hdr .brand {
@@ -1112,7 +1107,8 @@ button.chip.clear {
     padding: var(--space-12);
   }
 
-  .waitlist .btn {
+  .waitlist .btn,
+  .waitlist .btn.is-disabled {
     width: max-content;
     min-width: 11rem;
   }

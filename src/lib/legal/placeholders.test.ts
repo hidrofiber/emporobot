@@ -59,6 +59,10 @@ test("filled legal values are no longer placeholders and the address still is", 
     "[EMAIL PROVIDER FOR MAILBOXES]",
     "[PARTNER-PRÜFER mit Anschrift]",
     "[PARTNER INSPECTOR with address]",
+    "[PROJEKT-REF]",
+    "[PROJECT-REF]",
+    "[SMTP-ANBIETER]",
+    "[SMTP PROVIDER]",
   ]) {
     expect(tokens.has(gone), gone).toBe(false);
   }
@@ -78,13 +82,8 @@ test("the remaining visible placeholders are exactly this list", () => {
   expect(Object.fromEntries(grouped)).toEqual({
     "agb.en.md": ["[STREET AND NUMBER]", "[POSTCODE]"],
     "agb.md": ["[STRASSE UND HAUSNUMMER]", "[PLZ]"],
-    "datenschutz.en.md": [
-      "[STREET AND NUMBER]",
-      "[POSTCODE]",
-      "[PROJECT-REF]",
-      "[SMTP PROVIDER]",
-    ],
-    "datenschutz.md": ["[STRASSE UND HAUSNUMMER]", "[PLZ]", "[PROJEKT-REF]", "[SMTP-ANBIETER]"],
+    "datenschutz.en.md": ["[STREET AND NUMBER]", "[POSTCODE]"],
+    "datenschutz.md": ["[STRASSE UND HAUSNUMMER]", "[PLZ]"],
     "impressum.en.md": ["[STREET AND NUMBER]", "[POSTCODE]"],
     "impressum.md": ["[STRASSE UND HAUSNUMMER]", "[PLZ]"],
   });

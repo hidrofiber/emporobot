@@ -50,6 +50,13 @@
       "when": 1796075513318,
       "tag": "20261130215153_admin_audit_error",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796076752179,
+      "tag": "20261130221232_admin_analytics",
+      "breakpoints": true
     }
   ]
 }

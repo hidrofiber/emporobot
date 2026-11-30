@@ -323,6 +323,109 @@ export const errorLog = pgTable(
   ],
 ).enableRLS();
 
+// Tages-Salt für den Besucher-Hash. Kein Client-Zugriff, auch nicht für Admins.
+// rotate_analytics_salt() legt den Salt an und löscht ältere Tage.
+export const analyticsSalt = pgTable(
+  "analytics_salt",
+  {
+    day: date("day").primaryKey(),
+    salt: text("salt").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [check("analytics_salt_not_empty", sql`char_length(btrim(${table.salt})) > 0`)],
+).enableRLS();
+
+// Rohereignisse, höchstens 48 Stunden. Keine IP, keine E-Mail.
+// visitor_hash entsteht serverseitig aus Tages-Salt, IP und User-Agent.
+// Kein Client-Zugriff. Schreiben über record_analytics_event().
+export const analyticsEvents = pgTable(
+  "analytics_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    day: date("day").notNull(),
+    ts: timestamp("ts", { withTimezone: true }).notNull().defaultNow(),
+    visitorHash: text("visitor_hash").notNull(),
+    event: text("event").notNull(),
+    path: text("path").notNull(),
+    referrerHost: text("referrer_host"),
+    utmSource: text("utm_source"),
+    utmMedium: text("utm_medium"),
+    utmCampaign: text("utm_campaign"),
+    country: text("country"),
+    device: text("device").notNull(),
+    locale: text("locale"),
+    searchTerm: text("search_term"),
+  },
+  (table) => [
+    check(
+      "analytics_events_event_known",
+      sql`${table.event} in ('pageview', 'search', 'waitlist_view', 'waitlist_submit', 'waitlist_confirmed', 'listing_view', 'listing_create_start', 'listing_published')`,
+    ),
+    check(
+      "analytics_events_visitor_hash_not_empty",
+      sql`char_length(btrim(${table.visitorHash})) > 0`,
+    ),
+    check("analytics_events_path_not_empty", sql`char_length(btrim(${table.path})) > 0`),
+    check(
+      "analytics_events_country_iso2",
+      sql`${table.country} is null or ${table.country} ~ '^[A-Z]{2}$'`,
+    ),
+    check(
+      "analytics_events_device_known",
+      sql`${table.device} in ('mobile', 'tablet', 'desktop', 'unknown')`,
+    ),
+    check(
+      "analytics_events_search_term_length",
+      sql`${table.searchTerm} is null or char_length(${table.searchTerm}) <= 50`,
+    ),
+    index("analytics_events_day_visitor_hash_idx").on(table.day, table.visitorHash),
+    index("analytics_events_day_idx").on(table.day),
+    index("analytics_events_ts_idx").on(table.ts),
+  ],
+).enableRLS();
+
+// Tages-Summen, 24 Monate. Lesen nur is_admin() (aal2). Kein Schreiben für Clients.
+// pageviews zählt event = pageview, bei dimension search_term event = search.
+export const analyticsDaily = pgTable(
+  "analytics_daily",
+  {
+    day: date("day").notNull(),
+    dimension: text("dimension").notNull(),
+    value: text("value").notNull(),
+    pageviews: integer("pageviews").notNull().default(0),
+    visitors: integer("visitors").notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.day, table.dimension, table.value] }),
+    check(
+      "analytics_daily_dimension_known",
+      sql`${table.dimension} in ('total', 'path', 'referrer_host', 'utm_source', 'utm_medium', 'utm_campaign', 'country', 'device', 'locale', 'search_term')`,
+    ),
+    check("analytics_daily_pageviews_nonnegative", sql`${table.pageviews} >= 0`),
+    check("analytics_daily_visitors_nonnegative", sql`${table.visitors} >= 0`),
+  ],
+).enableRLS();
+
+// Tages-Funnels, 24 Monate. Lesen nur is_admin() (aal2). Kein Schreiben für Clients.
+export const analyticsFunnelDaily = pgTable(
+  "analytics_funnel_daily",
+  {
+    day: date("day").notNull(),
+    funnel: text("funnel").notNull(),
+    step: text("step").notNull(),
+    visitors: integer("visitors").notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.day, table.funnel, table.step] }),
+    check("analytics_funnel_daily_funnel_known", sql`${table.funnel} in ('waitlist', 'listing')`),
+    check(
+      "analytics_funnel_daily_step_known",
+      sql`(${table.funnel} = 'waitlist' and ${table.step} in ('waitlist_view', 'waitlist_submit', 'waitlist_confirmed')) or (${table.funnel} = 'listing' and ${table.step} in ('listing_view', 'listing_create_start', 'listing_published'))`,
+    ),
+    check("analytics_funnel_daily_visitors_nonnegative", sql`${table.visitors} >= 0`),
+  ],
+).enableRLS();
+
 export const fxRates = pgTable(
   "fx_rates",
   {

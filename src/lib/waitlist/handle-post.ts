@@ -45,7 +45,6 @@ async function readPayload(request: Request) {
       form: true,
       raw: {
         email: value("email"),
-        role: value("role"),
         consent: value("consent"),
         company_url: value("company_url"),
         locale: value("locale"),
@@ -112,7 +111,6 @@ export async function handleWaitlistPost(request: Request, store: WaitlistStore)
   try {
     const status = await store.add({
       email: result.value.email,
-      role: result.value.role,
       locale: result.value.locale,
       createdAt: new Date().toISOString(),
     });

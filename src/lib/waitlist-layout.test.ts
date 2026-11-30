@@ -73,7 +73,11 @@ test.skipIf(!chrome || !built || !axeSource)(
             expect(measured.note, where).toContain(item.note);
             expect(measured.note, where).not.toMatch(/Kürze|opens soon|Coming soon/i);
             expect(measured.fieldset, where).toBeGreaterThan(measured.form * 0.9);
+            expect(measured.buttonHeight, where).toBeGreaterThanOrEqual(44);
             expect(measured.buttonHeight, where).toBeLessThan(80);
+            expect(measured.checkHidden, where).toBe("none");
+            expect(measured.checkShown, where).toBe("block");
+            expect(measured.checkContrast, where).toBeGreaterThanOrEqual(4.5);
             expect(measured.buttonWidth, where).toBeGreaterThan(120);
             expect(measured.overlap, where).toBe(false);
             expect(measured.opacity, where).toBe(1);
@@ -153,6 +157,15 @@ async function measure(page: Cdp) {
       const button = document.querySelector("#warteliste button[type=submit]");
       const note = document.querySelector("#warteliste [role=status]");
       const primary = document.querySelector(".btn.btn-primary");
+      const consent = document.querySelector(".waitlist-consent");
+      const consentInput = consent ? consent.querySelector("input") : null;
+      const mark = consent ? consent.querySelector("svg") : null;
+      const hidden = mark ? getComputedStyle(mark).display : "missing";
+      if (consentInput) consentInput.checked = true;
+      const shown = mark ? getComputedStyle(mark).display : "missing";
+      const markColor = mark ? getComputedStyle(mark).color : "rgb(0, 0, 0)";
+      const markBg = mark ? getComputedStyle(mark.parentElement).backgroundColor : "rgb(0, 0, 0)";
+      if (consentInput) consentInput.checked = false;
       const box = (node) => node ? node.getBoundingClientRect() : { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 };
       const emailBox = box(email);
       const buttonBox = box(button);
@@ -191,7 +204,10 @@ async function measure(page: Cdp) {
         disabledColor: style ? (style.webkitTextFillColor && style.webkitTextFillColor !== "rgba(0, 0, 0, 0)" ? style.webkitTextFillColor : style.color) : "",
         tertiary,
         note: note ? note.textContent.trim() : "",
-        primaryContrast: primaryStyle ? contrast(primaryStyle.color, primaryStyle.backgroundColor) : 0
+        primaryContrast: primaryStyle ? contrast(primaryStyle.color, primaryStyle.backgroundColor) : 0,
+        checkHidden: hidden,
+        checkShown: shown,
+        checkContrast: contrast(markColor, markBg)
       };
     })()`,
     returnByValue: true,
@@ -209,6 +225,9 @@ async function measure(page: Cdp) {
       tertiary: "",
       note: "",
       primaryContrast: 0,
+      checkHidden: "missing",
+      checkShown: "missing",
+      checkContrast: 0,
     }
   );
 }
@@ -235,4 +254,7 @@ type Measured = {
   tertiary: string;
   note: string;
   primaryContrast: number;
+  checkHidden: string;
+  checkShown: string;
+  checkContrast: number;
 };

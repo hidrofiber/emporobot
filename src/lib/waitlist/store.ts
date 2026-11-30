@@ -1,11 +1,9 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Locale } from "@/i18n/routing";
-import type { WaitlistRole } from "./validate";
 
 export type WaitlistEntry = {
   email: string;
-  role: WaitlistRole | null;
   locale: Locale;
   createdAt: string;
 };

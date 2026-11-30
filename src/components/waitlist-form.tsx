@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { submitWaitlistEntry } from "@/lib/waitlist/submit";
-import { WAITLIST_ROLES, validateWaitlist, type FieldErrors } from "@/lib/waitlist/validate";
+import { validateWaitlist, type FieldErrors } from "@/lib/waitlist/validate";
 
 export function WaitlistForm() {
   const t = useTranslations("waitlist");
@@ -22,7 +22,6 @@ export function WaitlistForm() {
     const data = new FormData(event.currentTarget);
     const result = validateWaitlist({
       email: data.get("email"),
-      role: data.get("role"),
       consent: data.get("consent"),
       company_url: data.get("company_url"),
       locale,
@@ -93,40 +92,6 @@ export function WaitlistForm() {
                   {errors.email ? (
                     <p id="email-error" className="waitlist-error" role="status">
                       {t(`errors.${errors.email}`)}
-                    </p>
-                  ) : null}
-                </div>
-                <div className="waitlist-field">
-                  <label htmlFor="role">{t("roleLabel")}</label>
-                  <div className="relative">
-                    <select
-                      id="role"
-                      name="role"
-                      required
-                      defaultValue=""
-                      aria-invalid={errors.role ? true : undefined}
-                      aria-describedby={errors.role ? "role-error" : undefined}
-                    >
-                      <option value="" disabled>
-                        {t("rolePlaceholder")}
-                      </option>
-                      {WAITLIST_ROLES.map((role) => (
-                        <option key={role} value={role}>
-                          {t(`roles.${role}`)}
-                        </option>
-                      ))}
-                    </select>
-                    <svg
-                      viewBox="0 0 12 8"
-                      className="pointer-events-none absolute top-1/2 right-[0.85rem] w-3 -translate-y-1/2 text-ink-tertiary"
-                      aria-hidden="true"
-                    >
-                      <path d="M1 1.2 6 6l5-4.8" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                    </svg>
-                  </div>
-                  {errors.role ? (
-                    <p id="role-error" className="waitlist-error" role="status">
-                      {t(`errors.${errors.role}`)}
                     </p>
                   ) : null}
                 </div>

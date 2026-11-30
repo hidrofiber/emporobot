@@ -125,7 +125,7 @@ Namen, Städte und Preise sind erfunden. Die Wechselkurse sind feste Beispielwer
 
 ## Warteliste
 
-Das Formular prüft im Browser E-Mail, Rolle (`kaeufer`, `verkaeufer`, `beides`) und die Pflicht-Einwilligung. Ein unsichtbares Feld `company_url` bleibt als Honeypot. Es geht kein Request raus. Die Danke-Meldung sagt das ausdrücklich.
+Das Formular prüft im Browser E-Mail und die Pflicht-Einwilligung. Gespeichert werden nur E-Mail und Sprache. Ein unsichtbares Feld `company_url` bleibt als Honeypot. Es geht kein Request raus. Die Danke-Meldung sagt das ausdrücklich.
 
 Validierung und Speicher bleiben für den echten Betrieb im Code:
 

@@ -302,13 +302,6 @@
     "intro": "Wir benachrichtigen Sie, wenn Emporobot startet. Keine erzwungenen Angaben, nur das Nötigste.",
     "emailLabel": "E-Mail-Adresse",
     "emailPlaceholder": "name@firma.de",
-    "roleLabel": "Rolle",
-    "rolePlaceholder": "Bitte wählen",
-    "roles": {
-      "kaeufer": "Käufer",
-      "verkaeufer": "Verkäufer",
-      "beides": "Beides"
-    },
     "consentBefore": "Ich willige in die Verarbeitung meiner Angaben zur Benachrichtigung über den Start ein. Hinweise in der",
     "privacyLink": "Datenschutzerklärung",
     "submit": "Eintragen",
@@ -321,7 +314,6 @@
     "errors": {
       "invalid_email": "Bitte eine gültige E-Mail-Adresse eintragen.",
       "consent_required": "Bitte stimmen Sie der Verarbeitung zu.",
-      "invalid_role": "Bitte eine Rolle wählen.",
       "invalid_body": "Bitte prüfen Sie Ihre Eingaben.",
       "forbidden": "Die Anfrage wurde abgelehnt.",
       "unavailable": "Das hat nicht geklappt. Bitte später noch einmal versuchen.",

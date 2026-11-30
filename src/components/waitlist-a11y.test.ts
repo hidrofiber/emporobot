@@ -25,6 +25,25 @@ function contrast(foreground: string, background: string) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+test("the waitlist does not ask for a role", () => {
+  const form = source("src/components/waitlist-form.tsx");
+  expect(form).not.toContain("roleLabel");
+  expect(form).not.toContain("WAITLIST_ROLES");
+  expect(de.waitlist).not.toHaveProperty("roles");
+  expect(en.waitlist).not.toHaveProperty("roles");
+  expect(de.waitlist.errors).not.toHaveProperty("invalid_role");
+  expect(en.waitlist.errors).not.toHaveProperty("invalid_role");
+  expect(source("src/lib/waitlist/submit.ts")).not.toContain("role");
+});
+
+test("the consent mark is hidden until the box is checked", () => {
+  const css = source("src/app/globals.css");
+  expect(css).toMatch(/\.waitlist-consent svg\s*\{[^}]*display:\s*none/);
+  expect(css).toMatch(/\.waitlist-consent input:checked \+ span svg\s*\{[^}]*display:\s*block/);
+  expect(css).toMatch(/\.waitlist-consent svg\s*\{[^}]*color:\s*var\(--color-accent-ink\)/);
+  expect(css).toMatch(/\.waitlist \.btn[\s\S]*min-height:\s*2\.75rem/);
+});
+
 test("the closed waitlist says it is not available yet", () => {
   expect(de.waitlist.note).toBe("Die Warteliste ist noch nicht verfügbar. Es werden keine Daten gespeichert.");
   expect(en.waitlist.note).toBe("The waitlist is not available yet. No data is stored.");

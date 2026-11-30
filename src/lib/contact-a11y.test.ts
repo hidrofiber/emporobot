@@ -66,17 +66,33 @@ test.skipIf(!chrome || !ionosPage)(
           await page.send("Runtime.evaluate", {
             expression: `document.documentElement.setAttribute("data-theme", ${JSON.stringify(theme)})`,
           });
-          const measured = await evaluate<{ overflow: boolean; footer: boolean; width: number }>(page, `(() => {
+          const measured = await evaluate<{
+            overflow: boolean;
+            footer: boolean;
+            width: number;
+            underline: boolean;
+            distinct: boolean;
+            wrap: string;
+          }>(page, `(() => {
             const html = document.documentElement;
             const footer = document.querySelector("footer a[href*='kontakt']");
+            const link = document.querySelector("main a[href^='mailto:']");
+            const linkStyle = link ? getComputedStyle(link) : null;
+            const parentStyle = link?.parentElement ? getComputedStyle(link.parentElement) : null;
             return {
               overflow: html.scrollWidth > html.clientWidth + 1,
               footer: Boolean(footer),
-              width: html.clientWidth
+              width: html.clientWidth,
+              underline: Boolean(linkStyle && (linkStyle.textDecorationLine || linkStyle.textDecoration).includes("underline")),
+              distinct: Boolean(linkStyle && parentStyle && linkStyle.color !== parentStyle.color),
+              wrap: linkStyle ? linkStyle.overflowWrap : ""
             };
           })()`);
           expect(measured.overflow, `${route} ${theme} ${measured.width}`).toBe(false);
           expect(measured.footer, `${route} ${theme}`).toBe(true);
+          expect(measured.underline, `${route} ${theme}`).toBe(true);
+          expect(measured.distinct, `${route} ${theme}`).toBe(true);
+          expect(measured.wrap, `${route} ${theme}`).toBe("anywhere");
           await page.send("Runtime.evaluate", { expression: axeSource });
           const violations = await evaluate<unknown[]>(page, `axe.run(document, { resultTypes: ["violations"] }).then((result) => result.violations.map((item) => ({
             id: item.id,
@@ -88,8 +104,56 @@ test.skipIf(!chrome || !ionosPage)(
         }
       }
 
+      await page.send("Emulation.setDeviceMetricsOverride", {
+        width: 1280,
+        height: 900,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
       await page.send("Page.navigate", { url: `http://127.0.0.1:${port}/de/kontakt/` });
       await waitReady(page);
+      const wide = await evaluate<{ width: number }>(page, `new Promise((resolve) => {
+        const tick = () => {
+          const form = document.querySelector("main form");
+          if (document.documentElement.dataset.contactReady === "true" && form) {
+            resolve({ width: Math.round(form.getBoundingClientRect().width) });
+            return;
+          }
+          setTimeout(tick, 50);
+        };
+        tick();
+      })`);
+      expect(wide.width).toBeLessThanOrEqual(42 * 16);
+      await page.send("Emulation.setDeviceMetricsOverride", {
+        width: 375,
+        height: 812,
+        deviceScaleFactor: 1,
+        mobile: true,
+      });
+      await page.send("Page.navigate", { url: `http://127.0.0.1:${port}/de/kontakt/` });
+      await waitReady(page);
+      const invalid = await evaluate<{ name: string | null; status: boolean }>(page, `new Promise((resolve) => {
+        const tick = () => {
+          const form = document.querySelector("main form");
+          if (document.documentElement.dataset.contactReady !== "true" || !form) {
+            setTimeout(tick, 50);
+            return;
+          }
+          form.requestSubmit();
+          const check = () => {
+            const field = form.querySelector("[name=name]");
+            const status = form.querySelector("[role=status]");
+            if (field && field.getAttribute("aria-invalid") === "true" && status) {
+              resolve({ name: field.getAttribute("aria-invalid"), status: true });
+              return;
+            }
+            setTimeout(check, 50);
+          };
+          check();
+        };
+        tick();
+      })`);
+      expect(invalid).toEqual({ name: "true", status: true });
       const mailto = await evaluate<string>(page, `new Promise((resolve) => {
         const started = performance.now();
         const tick = () => {

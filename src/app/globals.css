@@ -583,6 +583,18 @@ main.wrap {
   text-underline-offset: 0.18em;
 }
 
+/* Unlayered, so this beats `a { color: inherit; text-decoration: none }`. */
+.form-card.contact-card {
+  max-width: 42rem;
+}
+
+.form-card a[href^="mailto:"] {
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+
 .btn-primary:focus-visible,
 .btn-solid:focus-visible,
 .ftree button:focus-visible,

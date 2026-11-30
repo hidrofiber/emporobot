@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Locale } from "@/i18n/routing";
 import { CONTACT_EMAIL, contactMailto, contactSubject, contactSubjectLabel } from "@/lib/contact";
 
@@ -17,6 +17,10 @@ export function ContactForm({ locale }: { locale: Locale }) {
   const dsaId = useId();
   const subjectRef = useRef<HTMLSelectElement>(null);
   const dsaRef = useRef<HTMLParagraphElement>(null);
+  const nameErrorId = useId();
+  const emailErrorId = useId();
+  const messageErrorId = useId();
+  const [errors, setErrors] = useState<{ name?: string; email?: string; message?: string }>({});
 
   useEffect(() => {
     const value = contactSubject(new URLSearchParams(window.location.search).get("betreff"));
@@ -35,17 +39,29 @@ export function ContactForm({ locale }: { locale: Locale }) {
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    const name = String(data.get("name") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const message = String(data.get("message") ?? "").trim();
+    const next: { name?: string; email?: string; message?: string } = {};
+    if (!name) next.name = tx(locale, "Bitte einen Namen eintragen.", "Enter a name.");
+    if (!email) next.email = tx(locale, "Bitte eine E-Mail-Adresse eintragen.", "Enter an email address.");
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      next.email = tx(locale, "Bitte eine gültige E-Mail-Adresse eintragen.", "Enter a valid email address.");
+    }
+    if (!message) next.message = tx(locale, "Bitte eine Nachricht eintragen.", "Enter a message.");
+    setErrors(next);
+    if (next.name || next.email || next.message) return;
     window.location.href = contactMailto({
       locale,
-      name: String(data.get("name") ?? ""),
-      email: String(data.get("email") ?? ""),
-      message: String(data.get("message") ?? ""),
+      name,
+      email,
+      message,
       subject: contactSubject(String(data.get("subject") ?? "")),
     });
   }
 
   return (
-    <form className="form-card shape-card min-w-0 w-full max-w-full" onSubmit={onSubmit} aria-describedby={noteId}>
+    <form className="contact-card form-card shape-card min-w-0 w-full max-w-full" noValidate onSubmit={onSubmit} aria-describedby={noteId}>
       <h1 className="form-title">{tx(locale, "Kontakt", "Contact")}</h1>
       <p className="form-lead">
         {tx(
@@ -63,7 +79,14 @@ export function ContactForm({ locale }: { locale: Locale }) {
           type="text"
           autoComplete="name"
           required
+          aria-invalid={errors.name ? true : undefined}
+          aria-describedby={errors.name ? nameErrorId : undefined}
         />
+        {errors.name ? (
+          <p id={nameErrorId} className="parts-note" role="status">
+            {errors.name}
+          </p>
+        ) : null}
       </label>
       <label className="fld" htmlFor={emailId}>
         <span>{tx(locale, "E-Mail-Adresse", "Email address")}</span>
@@ -74,7 +97,14 @@ export function ContactForm({ locale }: { locale: Locale }) {
           type="email"
           autoComplete="email"
           required
+          aria-invalid={errors.email ? true : undefined}
+          aria-describedby={errors.email ? emailErrorId : undefined}
         />
+        {errors.email ? (
+          <p id={emailErrorId} className="parts-note" role="status">
+            {errors.email}
+          </p>
+        ) : null}
       </label>
       <label className="fld min-w-0" htmlFor={subjectId}>
         <span>{tx(locale, "Betreff", "Subject")}</span>
@@ -106,7 +136,14 @@ export function ContactForm({ locale }: { locale: Locale }) {
           name="message"
           required
           rows={6}
+          aria-invalid={errors.message ? true : undefined}
+          aria-describedby={errors.message ? messageErrorId : undefined}
         />
+        {errors.message ? (
+          <p id={messageErrorId} className="parts-note" role="status">
+            {errors.message}
+          </p>
+        ) : null}
       </label>
       <p id={noteId} className="note">
         {tx(
@@ -122,7 +159,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
       </div>
       <p className="break-words text-sm text-ink-secondary">
         {tx(locale, "Oder schreiben Sie direkt an ", "Or email ")}
-        <a className="break-all text-accent-text underline" href={`mailto:${CONTACT_EMAIL}`}>
+        <a href={`mailto:${CONTACT_EMAIL}`}>
           {CONTACT_EMAIL}
         </a>
         .

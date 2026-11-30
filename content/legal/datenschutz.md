@@ -119,9 +119,9 @@ Dafür speichern wir technisch notwendige Anmeldedaten im localStorage des Brows
 
 | Name | Art | Zweck | Speicherdauer |
 | --- | --- | --- | --- |
-| `sb-[PROJEKT-REF]-auth-token` (bei großen Werten aufgeteilt in `.0`, `.1` …) | localStorage, kein Cookie | Sitzungs-Token der Anmeldung (Supabase Auth) | höchstens **7 Tage**, danach Beendigung im Browser; Löschung beim Abmelden |
+| `sb-nnejmawswuyllkzdxnik-auth-token` (bei großen Werten aufgeteilt in `.0`, `.1` …) | localStorage, kein Cookie | Sitzungs-Token der Anmeldung (Supabase Auth) | höchstens **7 Tage**, danach Beendigung im Browser; Löschung beim Abmelden |
 | `emporobot-signed-in-at` | localStorage, kein Cookie | Anmeldezeitpunkt, an dem die Frist von höchstens 7 Tagen beginnt | höchstens **7 Tage**; Löschung beim Abmelden |
-| `sb-[PROJEKT-REF]-auth-token-code-verifier` (und Varianten mit `-flow-…`) | localStorage, kein Cookie | Sicherheitswert nur während der Anmeldung mit Google (PKCE) | nur während des Anmeldevorgangs, danach gelöscht |
+| `sb-nnejmawswuyllkzdxnik-auth-token-code-verifier` (und Varianten mit `-flow-…`) | localStorage, kein Cookie | Sicherheitswert nur während der Anmeldung mit Google (PKCE) | nur während des Anmeldevorgangs, danach gelöscht |
 
 ## 7. Warteliste
 

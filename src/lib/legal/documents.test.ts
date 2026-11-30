@@ -132,7 +132,7 @@ test("privacy and terms use the v3 drafts", () => {
   expect(dePrivacy).toContain("Partner- und Händlerangebote gibt es derzeit noch nicht");
   expect(dePrivacy).toContain("nicht verfügbar");
   expect(dePrivacy).toContain("keine Zahlungen");
-  expect(dePrivacy).toContain('<mark class="legal-mark">[PROJEKT-REF]</mark>');
+  expect(dePrivacy).toContain("sb-nnejmawswuyllkzdxnik-auth-token");
   expect(dePrivacy).toContain('tabindex="0"');
   expect(dePrivacy).toContain('role="region"');
   expect(dePrivacy).toContain('aria-label="6. Cookies und Speicherung auf Ihrem Endgerät (§ 25 TDDDG). Tabelle, seitwärts scrollbar"');
@@ -148,7 +148,7 @@ test("privacy and terms use the v3 drafts", () => {
   expect(enPrivacy).toContain("7 days");
   expect(enPrivacy).toContain("emporobot-theme");
   expect(enPrivacy).toContain("not available");
-  expect(enPrivacy).toContain('<mark class="legal-mark">[PROJECT-REF]</mark>');
+  expect(enPrivacy).toContain("sb-nnejmawswuyllkzdxnik-auth-token-code-verifier");
 
   expect(readLegalMarkdown("de", "agb")).toContain("## 14a. Partner- und Händlerangebote");
   expect(deTerms).toContain("14a. Partner- und Händlerangebote");
@@ -304,6 +304,7 @@ test("privacy drafts describe Google login, Supabase in Frankfurt, the seven-day
     const section = sectionHtml(deHtml, heading);
     expect(section, heading).toContain(DRAFT_NOTICE.de);
     expect(section, heading).toContain('role="note"');
+    expect(section, heading).not.toMatch(/\[[^\]]+\]/);
   }
   for (const heading of [
     "4.2 Database, login and file storage: Supabase (Frankfurt)",
@@ -314,6 +315,7 @@ test("privacy drafts describe Google login, Supabase in Frankfurt, the seven-day
     const section = sectionHtml(enHtml, heading);
     expect(section, heading).toContain(DRAFT_NOTICE.en);
     expect(section, heading).toContain('role="note"');
+    expect(section, heading).not.toMatch(/\[[^\]]+\]/);
   }
 
   expect(sectionHtml(deHtml, "4.2 Datenbank, Anmeldung und Dateispeicher: Supabase (Frankfurt)")).not.toMatch(

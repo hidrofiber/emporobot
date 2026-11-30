@@ -121,9 +121,9 @@ For this we store technically necessary sign-in data in the browser's localStora
 
 | Name | Type | Purpose | Retention |
 | --- | --- | --- | --- |
-| `sb-[PROJECT-REF]-auth-token` (split into `.0`, `.1` … for large values) | localStorage, not a cookie | Session token for sign-in (Supabase Auth) | at most **7 days**, then the browser ends the session; deleted on sign-out |
+| `sb-nnejmawswuyllkzdxnik-auth-token` (split into `.0`, `.1` … for large values) | localStorage, not a cookie | Session token for sign-in (Supabase Auth) | at most **7 days**, then the browser ends the session; deleted on sign-out |
 | `emporobot-signed-in-at` | localStorage, not a cookie | Time of sign-in, from which the period of at most 7 days runs | at most **7 days**; deleted on sign-out |
-| `sb-[PROJECT-REF]-auth-token-code-verifier` (and variants with `-flow-…`) | localStorage, not a cookie | Security value only during sign-in with Google (PKCE) | only during the sign-in process, then deleted |
+| `sb-nnejmawswuyllkzdxnik-auth-token-code-verifier` (and variants with `-flow-…`) | localStorage, not a cookie | Security value only during sign-in with Google (PKCE) | only during the sign-in process, then deleted |
 
 ## 7. Waitlist
 

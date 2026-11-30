@@ -145,7 +145,7 @@ test.skipIf(!chrome || !ionosPage)(
       server.kill("SIGKILL");
     }
   },
-  120_000,
+  180_000,
 );
 
 function freePort() {
@@ -173,26 +173,35 @@ async function waitForHttp(url: string) {
   throw new Error(url);
 }
 
-async function waitForJson(url: string) {
-  let last = url;
-  for (let attempt = 0; attempt < 40; attempt += 1) {
-    try {
-      const response = await fetch(url);
-      if (response.ok) return await response.json();
-      last = `${url} (${response.status})`;
-    } catch (error) {
-      last = error instanceof Error ? error.message : url;
+async function waitForChrome(dataDir: string, fallbackPort: number, exited: () => boolean) {
+  let last = "debugging port not open";
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    if (exited()) throw new Error(`chrome exited before the debugging port opened\n${last}`);
+    let port = fallbackPort;
+    const active = path.join(dataDir, "DevToolsActivePort");
+    if (existsSync(active)) {
+      const line = readFileSync(active, "utf8").split("\n")[0]?.trim();
+      const parsed = Number(line);
+      if (parsed > 0) port = parsed;
     }
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}/json/version`);
+      if (response.ok) return (await response.json()) as { webSocketDebuggerUrl: string };
+      last = `http://127.0.0.1:${port}/json/version (${response.status})`;
+    } catch (error) {
+      last = error instanceof Error ? error.message : last;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
   }
   throw new Error(last);
 }
 
 async function startChrome(binary: string) {
   let detail = "chrome did not open a debugging port";
-  for (let launch = 0; launch < 3; launch += 1) {
+  for (let launch = 0; launch < 2; launch += 1) {
     const port = await freePort();
     const dataDir = mkdtempSync(path.join(tmpdir(), "emporobot-contact-a11y-"));
+    let exited = false;
     const browser = spawn(
       binary,
       [
@@ -208,11 +217,14 @@ async function startChrome(binary: string) {
       { stdio: ["ignore", "ignore", "pipe"] },
     );
     let stderr = "";
+    browser.once("exit", () => {
+      exited = true;
+    });
     browser.stderr?.on("data", (chunk: Buffer) => {
       stderr = (stderr + chunk.toString()).slice(-2000);
     });
     try {
-      const version = (await waitForJson(`http://127.0.0.1:${port}/json/version`)) as { webSocketDebuggerUrl: string };
+      const version = await waitForChrome(dataDir, port, () => exited);
       return { browser, version };
     } catch (error) {
       detail = `${error instanceof Error ? error.message : error}${stderr ? `\n${stderr}` : ""}`;

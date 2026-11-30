@@ -18,7 +18,7 @@ Deutschland
 
 ## Kontakt
 
-E-Mail: [E-MAIL-ADRESSE]<br>
+E-Mail: support@emporobot.com<br>
 Telefon: [TELEFONNUMMER]
 <!-- z. B. kontakt@emporobot.com. Optional zusätzlich ein Kontaktformular; die E-Mail-Adresse ist Pflicht. -->
 

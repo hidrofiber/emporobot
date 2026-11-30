@@ -16,8 +16,12 @@ type Block =
   | { type: "heading"; level: number; inlines: Inline[] }
   | { type: "paragraph"; inlines: Inline[] }
   | { type: "quote"; paragraphs: Inline[][] }
+  | { type: "draft"; text: string }
   | { type: "list"; ordered: boolean; items: Inline[][] }
   | { type: "table"; headers: Inline[][]; rows: Inline[][][]; caption: string };
+
+/** A blockquote whose only text is this sentence renders as a section draft note. */
+const DRAFT_NOTES = new Set(["Entwurf – noch nicht rechtlich geprüft", "Draft – not yet legally reviewed"]);
 
 const MARK = "legal-mark";
 
@@ -198,6 +202,11 @@ function parseBlocks(source: string): Block[] {
         quoted.push(lines[i].startsWith(">") ? lines[i].replace(/^>\s?/, "") : "");
         i += 1;
       }
+      const draftText = quoted.map((quotedLine) => quotedLine.trim()).filter(Boolean).join(" ");
+      if (DRAFT_NOTES.has(draftText)) {
+        blocks.push({ type: "draft", text: draftText });
+        continue;
+      }
       const paragraphs: Inline[][] = [];
       let current: string[] = [];
       const flushQuote = () => {
@@ -354,6 +363,16 @@ export function renderLegalMarkdown(source: string, renderLink: LegalLink, local
         return (
           <p key={key} className="mb-4">
             <InlineView nodes={block.inlines} renderLink={renderLink} />
+          </p>
+        );
+      case "draft":
+        return (
+          <p
+            key={key}
+            role="note"
+            className="legal-draft mb-4 max-w-full break-words rounded-md border border-sand bg-sand-muted px-3 py-2 text-sm font-medium text-ink"
+          >
+            {block.text}
           </p>
         );
       case "quote":

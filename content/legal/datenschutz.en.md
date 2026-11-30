@@ -17,8 +17,7 @@ Sole proprietor<br>
 [STREET AND NUMBER]<br>
 [POSTCODE] Bonn<br>
 Germany<br>
-Email: [PRIVACY EMAIL]<br>
-Phone: [PHONE NUMBER]
+Email: support@emporobot.com
 
 **Data protection officer:** None has currently been appointed, as the requirements of Art. 37 GDPR and Section 38 German Federal Data Protection Act (BDSG) are not met (as a rule, at least 20 persons permanently engaged in automated processing of personal data). <!-- *(⚖️ REVIEW: reassess as the marketplace grows.)* -->
 
@@ -50,20 +49,21 @@ When a GitHub Pages site is visited, **GitHub logs and stores the visitor's IP a
 
 - Legal basis: Art. 6(1)(f) GDPR (legitimate interest in reliable, free provision of the preview).
 - Third-country transfer: GitHub may process this data in the USA. GitHub, Inc. is certified (via Microsoft) under the EU-U.S. Data Privacy Framework (Commission adequacy decision of 10 July 2023, Art. 45 GDPR). <!-- *(⚖️ REVIEW: confirm certification status on dataprivacyframework.gov before publication.)* -->
-- Cookies: GitHub sets no cookies when the preview is accessed (checked on 30 Nov 2026 without a GitHub login). The preview loads no third-party content. Our preview itself sets no cookies; for local storage of the display setting see Section 6.
+- Cookies: GitHub sets no cookies when the preview is accessed (checked on 30 Nov 2026 without a GitHub login). The preview loads no third-party content. Our preview itself sets no cookies; for local storage of the display setting see Section 6, and for the session see Section 6b.
 - GitHub privacy statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
 <!-- *(⚖️ REVIEW: whether a data processing agreement with GitHub covers Pages visitor data for a free public repository, or whether GitHub should be presented as an independent controller.)* -->
 
-The preview contains no user accounts and no database. The offers are sample data. The preview's waitlist form, enquiry form and listing wizard neither store nor send anything; your input stays in your browser and is lost when you leave the page.
+The offers are sample data. The preview's enquiry form and listing wizard neither store nor send anything; your input stays in your browser and is lost when you leave the page. The waitlist stores email address, language and the time of entry at Supabase (Section 7 and Section 4.2). Signing in with Google creates a user account (Section 11); the session is kept in the browser's localStorage, not in cookies (Section 6b).
 
 ### 4.2 Database, login and file storage: Supabase (Frankfurt)
 
-For our database (PostgreSQL), login (Supabase Auth) and file storage (Supabase Storage) we use Supabase. Contracting party and processor is **Supabase Pte. Ltd.**, 65 Chulia Street #38-02/03, OCBC Centre, Singapore 049513 (privacy contact: privacy@supabase.io).
+> Draft – not yet legally reviewed
 
-- **Location:** Our project is located in the **Frankfurt am Main, Germany** region (Amazon Web Services, `eu-central-1`). The database, login data, stored files and backups are kept there; backups are overwritten after at most 7 days.
-- **Data processing agreement:** The data processing agreement under Art. 28 GDPR (Data Processing Addendum) forms part of Supabase's terms of service.
-- **Access from outside the EU:** Supabase does not guarantee that data never leaves the region. In particular, support (including by Supabase, Inc., USA, on a case-by-case basis) and sub-processors such as Amazon Web Services, Inc. and Cloudflare, Inc. (USA) may process data. When stored files (e.g. listing images) are delivered, a worldwide Cloudflare content delivery network may cache copies.
-- **Transfer mechanism:** For Singapore and the USA, Supabase has agreed the **EU Standard Contractual Clauses** with us (Implementing Decision (EU) 2021/914, Art. 46(2)(c) GDPR); they are deemed signed on acceptance of Supabase's terms. There is no EU adequacy decision for Singapore. We are not aware of any certification of Supabase under the EU-U.S. Data Privacy Framework. <!-- *(⚖️ REVIEW: Supabase DPF status unconfirmed; review Supabase's transfer impact assessment and whether SCCs suffice for Singapore and the USA.)* -->
+For authentication (Supabase Auth) and the database (PostgreSQL) we use Supabase as a processor under Art. 28 GDPR. File storage (Supabase Storage) runs with the same provider. The provider is **Supabase Inc.**
+
+- **Location:** The servers are in **Frankfurt am Main** (Amazon Web Services, region `eu-central-1`). The database, login data and stored files are kept there. According to its own information, Supabase creates backups.
+- **Processing:** Supabase processes this data on our behalf (Art. 28 GDPR).
+- **Third-country transfer:** Whether personal data reaches a country outside the EEA, and on what basis that would be lawful, has not yet been reviewed. We do not present a transfer mechanism as agreed. <!-- *(⚖️ REVIEW: Supabase Inc. is based in the USA; basis e.g. standard contractual clauses under Art. 46(2)(c) GDPR – to be reviewed, not stated as fact.)* -->
 - Sub-processor list: https://supabase.com/legal/customer-resources/subprocessor-list
 - Supabase privacy policy: https://supabase.com/privacy
 
@@ -100,12 +100,7 @@ We only store information on your device or read it from there where strictly ne
 
 The language is part of the address (`/de`, `/en`); we set no cookie for it. <!-- *(⚖️ REVIEW: classification of the theme storage as "strictly necessary" for the service requested by the user under Section 25(2) no. 2 TDDDG.)* -->
 
-**Additionally for the marketplace with user account:** <!-- [Phase B] -->
-
-| Name | Purpose | Retention |
-| --- | --- | --- |
-| `sb-[PROJECT-REF]-auth-token` (split into `.0`, `.1` … for large values) | Keeps you signed in after login (Supabase Auth access and refresh token) | **7 days**, after which you must sign in again; deleted on logout |
-| `sb-[PROJECT-REF]-auth-token-code-verifier` (and variants with `-flow-…`) | Security value for signing in with Google or Apple or via email link (PKCE) | Only during the sign-in process, then deleted; at most 7 days |
+We do not store session sign-in data in cookies, but in localStorage (Section 6b).
 
 Language and display currency are stored in your user profile or in the address, not in cookies. Should we use services requiring consent in future (e.g. partner pixels, Section 12), we will obtain your consent beforehand and update this policy. <!-- *(⚖️ REVIEW: check the actual cookie list against the built app before go-live.)* -->
 
@@ -115,32 +110,44 @@ Search terms and filters (e.g. category, condition, maker, price, payload, shipp
 
 If you open a search address directly, reload it, bookmark it or share it, it is part of the request to the server and may appear in its logs (for the preview at GitHub, Section 4.1; later at the app host, Section 4.3). Please therefore do not enter personal data in the search field. Legal basis: Art. 6(1)(f) GDPR (user-friendly, shareable search).
 
+## 6b. Session after sign-in
+
+> Draft – not yet legally reviewed
+
+After sign-in, the app ends the session in your browser after at most 7 days. The page checks this on your device. It is not a lifetime limit at the provider.
+
+For this we store technically necessary sign-in data in the browser's localStorage: the session token and the time of sign-in (Section 25(2) no. 2 TDDDG, strictly necessary). We do not use cookies for this. On sign-out we delete this data.
+
+| Name | Type | Purpose | Retention |
+| --- | --- | --- | --- |
+| `sb-nnejmawswuyllkzdxnik-auth-token` (split into `.0`, `.1` … for large values) | localStorage, not a cookie | Session token for sign-in (Supabase Auth) | at most **7 days**, then the browser ends the session; deleted on sign-out |
+| `emporobot-signed-in-at` | localStorage, not a cookie | Time of sign-in, from which the period of at most 7 days runs | at most **7 days**; deleted on sign-out |
+| `sb-nnejmawswuyllkzdxnik-auth-token-code-verifier` (and variants with `-flow-…`) | localStorage, not a cookie | Security value only during sign-in with Google (PKCE) | only during the sign-in process, then deleted |
+
 ## 7. Waitlist
 
-You can join the waitlist to be notified when Emporobot launches. **The waitlist only stores data once our Supabase database is in operation.** Until then nothing is stored or sent. We do not use an external newsletter service.
+> Draft – not yet legally reviewed
 
-**Data processed:** email address (required); your role (buyer, seller or both; optional); language; time of sign-up and confirmation; IP address as proof of consent.
+You can join the waitlist to be notified when Emporobot launches. We do not use an external newsletter service for this.
 
-**Purpose:** notifying you of the launch and sending a small amount of information about Emporobot tailored to your role.
+**Data processed:** email address and language, and the time of entry.
 
-**Legal basis:** your consent, Art. 6(1)(a) GDPR, Section 7(2) no. 2 German Unfair Competition Act (UWG); proof of consent: Art. 6(1)(c) in conjunction with Art. 7(1) GDPR.
+**Purpose:** notification of the launch of Emporobot.
 
-**Double opt-in:** After signing up you receive an email with a confirmation link. Your address is only added to the waitlist after confirmation. Unconfirmed entries are deleted after **30 days**.
+**Legal basis:** your consent, Art. 6(1)(a) GDPR.
 
-**Sending:** We send the confirmation email via our own SMTP email service [SMTP PROVIDER], acting on our behalf (Art. 28 GDPR). <!-- with address and server location --> <!-- *(⚖️ REVIEW: add a third-country mechanism if the provider is outside the EU.)* -->
+**Withdrawal:** You may withdraw your consent at any time with effect for the future, using the contact details in the legal notice (Impressum) and for the controller (Section 1, email: support@emporobot.com). The lawfulness of processing before withdrawal remains unaffected.
 
-**Withdrawal:** You may withdraw your consent at any time with effect for the future, e.g. via the unsubscribe link in every email or by emailing [PRIVACY EMAIL]. The lawfulness of processing before withdrawal remains unaffected.
+**Deletion:** On withdrawal or at the latest after the marketplace launches, we delete the entry. This does not happen automatically.
 
-**Retention:** until withdrawal or until **12 months** after the marketplace launches if you do not create an account. Proof of consent (email, timestamps, IP address, language, role) is kept for **three years** after processing ends (Art. 5(2), Art. 7(1) GDPR; standard limitation period).
-
-**Location:** Supabase, Frankfurt (Section 4.2).
+**Location:** Supabase (Section 4.2).
 
 ## 8. Spam and abuse protection
 
-We protect forms (waitlist, registration, contact, reports) as follows:
+The waitlist form writes the email address and language directly to Supabase (Section 4.2 and Section 7). We do not store an IP address or a user agent.
 
 - **Honeypot:** a field invisible to humans that automated programs fill in. We discard such entries. No additional data is collected.
-- **Rate limiting:** Our server counts requests per IP address within a short time window and temporarily blocks excessive requests. The IP address is processed only transiently and discarded after 24 hours at the latest. No cookies are set.
+- **Rate limiting:** If we limit requests on our own server in the future, we count them in a short time window and then discard the IP address used for that. This does not run at present: the form writes directly to Supabase.
 <!-- [OPTIONAL, only if enabled] Friendly Captcha: In case of increased abuse we use Friendly Captcha by Friendly Captcha GmbH, Am Anger 3–5, 82237 Wörthsee, Germany. Your browser solves a computational puzzle; your IP address (for abuse detection) and technical browser data are transmitted to the provider. According to the provider, Friendly Captcha uses no cookies and no tracking. We use the EU (Germany) server location. Data processing under Art. 28 GDPR. Privacy information: https://friendlycaptcha.com/privacy/gdpr/ -->
 - We do **not** use Google reCAPTCHA.
 
@@ -152,31 +159,32 @@ If you contact us by email or contact form, we process your details (name, email
 
 ## 10. User account and login
 
-A user account is required to post listings and send messages. We process: email address, password (stored only as a secure hash; not applicable with social login), display name, role (buyer/seller/both), account type (private/business), country and city, language, preferred display currency, time zone, unit system, sign-in method, date of registration and last login.
+A user account is required to post listings and send messages. Sign-in is currently with Google (Section 11). We process: email address, display name, role (buyer/seller/both), account type (private/business), country and city, language, preferred display currency, time zone, unit system, sign-in method, date of registration and last login.
 
-Login runs on **Supabase Auth** (Section 4.2). Emails for address confirmation and password reset are sent via the same SMTP service as the waitlist ([SMTP PROVIDER]). <!-- with address and server location --> A session remains valid for **7 days**.
+If we offer sign-in with email and password in the future, we store the password only as a hash. If we send emails in the future (e.g. confirmations), we will name the provider here and update this section.
+
+Login runs on **Supabase Auth** (Section 4.2). The app ends the session in your browser after at most **7 days** (Section 6b).
 
 - Legal basis: Art. 6(1)(b) GDPR.
 - Retention: until account deletion; thereafter deletion within **30 days** unless statutory retention obligations (e.g. Section 147 German Fiscal Code, Section 257 German Commercial Code) or DSA obligations (Section 13) apply.
 
-## 11. Sign in with Google or Apple (social login)
+## 11. Sign in with Google (Social Login)
 
-Instead of email and password you can register and sign in with your Google or Apple account. This is optional.
+> Draft – not yet legally reviewed
 
-**Providers:**
-- Google: Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland (for users in the EEA and Switzerland); privacy policy: https://policies.google.com/privacy
-- Apple: Apple Distribution International Limited, Hollyhill Industrial Estate, Hollyhill, Cork, Ireland; privacy policy: https://www.apple.com/legal/privacy/
+You can sign in with your Google account and create a user account. Sign-in is voluntary.
 
-**Process and data flows:**
-1. When you click "Sign in with Google" or "Sign in with Apple", we set a short-lived security cookie (PKCE, Section 6) and redirect you to the provider's sign-in page.
-2. There you sign in with the provider and confirm which data is shared with Emporobot. The provider learns that you want to sign in to Emporobot and processes your data as an independent controller under its own terms.
-3. The provider redirects you back to Supabase Auth (Frankfurt) with a single-use code. Supabase exchanges the code for your sign-in data and creates your account or signs you in.
-4. **We receive:** a unique identifier of your provider account, your email address and – if you share it – your name; for Google possibly the address of your profile picture. With Apple you can hide your email address; we then receive an anonymous Apple relay address. Apple only shares your name on first sign-in.
-5. We receive **no** password of your Google or Apple account and no access to other data there. We do not send the providers any data about your activities on Emporobot.
+**Provider:** Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Privacy policy: https://policies.google.com/privacy
 
-- Legal basis: Art. 6(1)(b) GDPR (providing the sign-in method you chose for your user account).
-- Retention: as for the user account (Section 10). You can remove the connection in your Google or Apple account at any time; you can then still sign in with email and password after setting a password.
-- Third-country transfer by the providers: Google LLC and Apple Inc. (USA) may process data in the USA; both are certified under the EU-U.S. Data Privacy Framework. <!-- *(⚖️ REVIEW: confirm certifications; assess possible joint controllership under Art. 26 GDPR for the redirect to the provider.)* -->
+**Data transmitted:** name, email address, profile picture and a technical user identifier.
+
+**Purpose:** sign-in and user account.
+
+**Legal basis:** Art. 6(1)(b) GDPR.
+
+If you choose "Sign in with Google", we redirect you to Google's sign-in page. Google processes your data there as an independent controller. We do not receive the password of your Google account. The session afterwards is kept in localStorage and not in a cookie (Section 6b).
+
+We do not currently offer sign-in with Apple.
 
 ## 12. Partner and merchant offers
 
@@ -246,7 +254,7 @@ Payments via Emporobot are processed by [Stripe Payments Europe, Limited, 1 Gran
 
 Recipients of your data are only the service providers named (processors), other users as described, and authorities where legally required. We do not sell personal data.
 
-Transfers outside the EEA take place only on the basis of an adequacy decision (e.g. EU-U.S. Data Privacy Framework for certified companies) or appropriate safeguards (EU Standard Contractual Clauses, Art. 46 GDPR). This concerns in particular: GitHub (USA<!--, Phase A -->), Supabase Pte. Ltd. (Singapore) with its sub-processors in the USA (SCCs, Section 4.2), and Google and Apple for social login.
+Transfers outside the EEA take place only on the basis of an adequacy decision (e.g. EU-U.S. Data Privacy Framework for certified companies) or appropriate safeguards (EU Standard Contractual Clauses, Art. 46 GDPR). This concerns in particular GitHub (USA<!--, Phase A -->). For Supabase Inc. a third-country transfer is still to be reviewed (Section 4.2). When you sign in with Google, the provider may process data (Section 11).
 
 As Emporobot is a worldwide marketplace, public listings are accessible worldwide and messages may go to users in third countries; this happens at your request for the performance of a contract (Art. 49(1)(b) GDPR). <!-- *(⚖️ REVIEW.)* -->
 
@@ -254,15 +262,14 @@ As Emporobot is a worldwide marketplace, public listings are accessible worldwid
 
 | Data | Retention |
 | --- | --- |
-| Unconfirmed waitlist entries | 30 days |
-| Confirmed waitlist | until withdrawal or 12 months after marketplace launch |
-| Waitlist proof of consent | 3 years after processing ends |
-| Rate limiting (IP counter) | 24 hours |
+| Waitlist (email address, language, time of entry) | we delete on withdrawal or at the latest after the marketplace launches; not automatically |
+| Session in localStorage (session token, time of sign-in) | at most 7 days, ended in the browser; deleted on sign-out |
+| Rate limiting | not in use at present; if we introduce it in the future, only for the duration of the check |
 | Web application server logs | 14 days |
 | GitHub Pages logs | determined by GitHub |
 | Search terms and filters | not stored (only in the address) |
 | Display mode (`emporobot-theme`) | in your browser until you change or delete it |
-| Supabase backups | at most 7 days |
+| Supabase backups | created according to Supabase's own information |
 | User account after deletion | 30 days, subject to statutory or DSA obligations |
 | Business seller details (Art. 30 DSA) | contract duration plus 6 months |
 | Listings | until deletion or 12 months after expiry or sale |
@@ -278,7 +285,7 @@ You have the right to access (Art. 15 GDPR), rectification (Art. 16), erasure (A
 
 **Right to object (Art. 21 GDPR):** Where we process data on the basis of legitimate interests (Art. 6(1)(f) GDPR), you may object at any time on grounds relating to your particular situation. We will then stop processing unless we can demonstrate compelling legitimate grounds or the processing serves the establishment, exercise or defence of legal claims.
 
-Contact: [PRIVACY EMAIL].
+Contact: support@emporobot.com.
 
 **Right to lodge a complaint (Art. 77 GDPR):** You may complain to a supervisory authority, in particular in the Member State of your residence, workplace or the alleged infringement. Our competent authority is: Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW), Kavalleriestraße 2–4, 40213 Düsseldorf, Germany, https://www.ldi.nrw.de
 
@@ -292,7 +299,7 @@ We do not make decisions based solely on automated processing, including profili
 
 ## 22. Data security
 
-We use TLS encryption (HTTPS), store passwords only as hashes, protect the database with row-level access rules, separate test and production data, remove metadata from photos and have backups created in encrypted form (Art. 32 GDPR).
+We use TLS encryption (HTTPS), protect the database with row-level access rules, separate test and production data and remove metadata from photos. If we store passwords in the future, we store them only as a hash. According to its own information, Supabase creates backups (Art. 32 GDPR).
 
 ## 23. Users outside the EU
 
@@ -300,7 +307,7 @@ Emporobot is accessible worldwide. We apply the principles and rights under the 
 
 - **Switzerland:** The Swiss Federal Act on Data Protection (FADP) also applies. You may also complain to the Federal Data Protection and Information Commissioner (FDPIC), https://www.edoeb.admin.ch.
 - **United Kingdom:** The UK GDPR also applies. You may also complain to the Information Commissioner's Office (ICO), https://ico.org.uk.
-- **Other countries (e.g. US states such as California):** We do not sell personal data or share it for cross-context behavioural advertising. You can exercise your rights of access, correction and deletion via [PRIVACY EMAIL].
+- **Other countries (e.g. US states such as California):** We do not sell personal data or share it for cross-context behavioural advertising. You can exercise your rights of access, correction and deletion via support@emporobot.com.
 
 <!-- *(⚖️ REVIEW: whether a representative under Art. 27 UK GDPR or Art. 14 FADP is needed once users in the UK or Switzerland are specifically targeted; whether further mandatory information applies for individual target markets (e.g. CCPA/CPRA, LGPD).)* -->
 

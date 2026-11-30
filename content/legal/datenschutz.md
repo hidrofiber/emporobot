@@ -15,8 +15,7 @@ Einzelunternehmer<br>
 [STRASSE UND HAUSNUMMER]<br>
 [PLZ] Bonn<br>
 Deutschland<br>
-E-Mail: [DATENSCHUTZ-E-MAIL]<br>
-Telefon: [TELEFONNUMMER]
+E-Mail: support@emporobot.com
 
 **Datenschutzbeauftragter:** Ein Datenschutzbeauftragter ist derzeit nicht benannt, da die Voraussetzungen des Art. 37 DSGVO und des § 38 BDSG (in der Regel mindestens 20 Personen, die ständig mit der automatisierten Verarbeitung personenbezogener Daten beschäftigt sind) nicht vorliegen. <!-- *(⚖️ PRÜFEN: Mit wachsendem Marktplatz, insbesondere bei umfangreicher Verifizierung gewerblicher Verkäufer, erneut bewerten.)* -->
 
@@ -48,20 +47,21 @@ Beim Aufruf einer GitHub-Pages-Seite **protokolliert und speichert GitHub die IP
 
 - Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer zuverlässigen, kostenlosen Bereitstellung der Vorschau).
 - Drittlandübermittlung: GitHub kann diese Daten in den USA verarbeiten. GitHub, Inc. ist (über Microsoft) nach dem EU-U.S. Data Privacy Framework zertifiziert (Angemessenheitsbeschluss der EU-Kommission vom 10.07.2023, Art. 45 DSGVO). <!-- *(⚖️ PRÜFEN: Zertifizierungsstatus vor Veröffentlichung auf dataprivacyframework.gov bestätigen.)* -->
-- Cookies: GitHub setzt beim Abruf der Vorschau keine Cookies (geprüft am 30.11.2026 ohne GitHub-Anmeldung). Die Vorschau lädt keine Inhalte von Drittanbietern. Unsere Vorschau selbst setzt keine Cookies; zum lokalen Speicher für die Darstellung siehe Abschnitt 6.
+- Cookies: GitHub setzt beim Abruf der Vorschau keine Cookies (geprüft am 30.11.2026 ohne GitHub-Anmeldung). Die Vorschau lädt keine Inhalte von Drittanbietern. Unsere Vorschau selbst setzt keine Cookies; zum lokalen Speicher für die Darstellung siehe Abschnitt 6, für die Sitzung Abschnitt 6b.
 - Datenschutzhinweise von GitHub: https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement
 <!-- *(⚖️ PRÜFEN: Ob für ein kostenloses, öffentliches Repository ein Auftragsverarbeitungsvertrag mit GitHub zu Pages-Besucherdaten besteht oder GitHub hier als eigener Verantwortlicher darzustellen ist.)* -->
 
-Die Vorschau enthält keine Nutzerkonten und keine Datenbank. Die Angebote sind Beispieldaten. Das Wartelisten-Formular, das Anfrageformular und der Inserat-Assistent der Vorschau speichern und versenden nichts; Ihre Eingaben bleiben in Ihrem Browser und gehen beim Verlassen der Seite verloren.
+Die Angebote sind Beispieldaten. Das Anfrageformular und der Inserat-Assistent der Vorschau speichern und versenden nichts; Ihre Eingaben bleiben in Ihrem Browser und gehen beim Verlassen der Seite verloren. Die Warteliste speichert E-Mail-Adresse, Sprache und den Eintragungszeitpunkt bei Supabase (Abschnitt 7 und Abschnitt 4.2). Die Anmeldung mit Google legt ein Nutzerkonto an (Abschnitt 11); die Sitzung liegt im localStorage des Browsers, nicht in Cookies (Abschnitt 6b).
 
 ### 4.2 Datenbank, Anmeldung und Dateispeicher: Supabase (Frankfurt)
 
-Für unsere Datenbank (PostgreSQL), die Anmeldung (Supabase Auth) und den Dateispeicher (Supabase Storage) nutzen wir Supabase. Vertragspartner und Auftragsverarbeiter ist die **Supabase Pte. Ltd.**, 65 Chulia Street #38-02/03, OCBC Centre, Singapur 049513 (Datenschutz-Kontakt: privacy@supabase.io).
+> Entwurf – noch nicht rechtlich geprüft
 
-- **Speicherort:** Unser Projekt liegt in der Region **Frankfurt am Main, Deutschland** (Amazon Web Services, `eu-central-1`). Dort liegen die Datenbank, die Anmeldedaten, die gespeicherten Dateien und die Datensicherungen; Datensicherungen werden nach höchstens 7 Tagen überschrieben.
-- **Auftragsverarbeitung:** Der Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO (Data Processing Addendum) ist Bestandteil der Nutzungsbedingungen von Supabase.
-- **Zugriffe außerhalb der EU:** Supabase sichert keine ausnahmslose Bindung an die Region zu. Insbesondere können der Support (u. a. durch Supabase, Inc., USA, anlassbezogen) und Unterauftragsverarbeiter wie Amazon Web Services, Inc. und Cloudflare, Inc. (USA) Daten verarbeiten. Bei der Auslieferung gespeicherter Dateien (z. B. Inseratsbilder) kann ein weltweites Content Delivery Network von Cloudflare Kopien zwischenspeichern.
-- **Rechtsgrundlage der Übermittlung:** Für Singapur und die USA hat Supabase mit uns die **EU-Standardvertragsklauseln** (Durchführungsbeschluss (EU) 2021/914, Art. 46 Abs. 2 lit. c DSGVO) vereinbart; sie gelten mit Annahme der Supabase-Bedingungen als unterzeichnet. Für Singapur besteht kein Angemessenheitsbeschluss der EU-Kommission. Eine Zertifizierung von Supabase nach dem EU-U.S. Data Privacy Framework ist uns nicht bekannt. <!-- *(⚖️ PRÜFEN: DPF-Status von Supabase unbestätigt; Transfer Impact Assessment von Supabase prüfen und Ausreichen der SCCs für Singapur und USA bewerten.)* -->
+Für die Authentifizierung (Supabase Auth) und die Datenbank (PostgreSQL) nutzen wir Supabase als Auftragsverarbeiter nach Art. 28 DSGVO. Den Dateispeicher (Supabase Storage) betreiben wir über denselben Anbieter. Anbieter ist **Supabase Inc.**
+
+- **Speicherort:** Die Server stehen in **Frankfurt am Main** (Amazon Web Services, Region `eu-central-1`). Dort liegen die Datenbank, die Anmeldedaten und die gespeicherten Dateien. Supabase erstellt nach eigenen Angaben Datensicherungen.
+- **Auftragsverarbeitung:** Supabase verarbeitet diese Daten in unserem Auftrag (Art. 28 DSGVO).
+- **Drittlandbezug:** Ob personenbezogene Daten in ein Land außerhalb des EWR gelangen und auf welcher Grundlage das zulässig wäre, ist noch nicht geprüft. Eine Übermittlungsgrundlage stellen wir hier nicht als vereinbart dar. <!-- *(⚖️ PRÜFEN: Supabase Inc. sitzt in den USA; Grundlage z. B. Standardvertragsklauseln nach Art. 46 Abs. 2 lit. c DSGVO – zu prüfen, nicht als Tatsache festgestellt.)* -->
 - Liste der Unterauftragsverarbeiter: https://supabase.com/legal/customer-resources/subprocessor-list
 - Datenschutzhinweise von Supabase: https://supabase.com/privacy
 
@@ -98,12 +98,7 @@ Wir speichern nur Informationen auf Ihrem Endgerät oder lesen sie aus, wenn die
 
 Die Sprache steht in der Adresse (`/de`, `/en`); dafür setzen wir kein Cookie. <!-- *(⚖️ PRÜFEN: Einordnung des Theme-Speichers als „unbedingt erforderlich“ für den vom Nutzer gewünschten Dienst nach § 25 Abs. 2 Nr. 2 TDDDG.)* -->
 
-**Zusätzlich beim Marktplatz mit Nutzerkonto:** <!-- [Phase B] -->
-
-| Name | Zweck | Speicherdauer |
-| --- | --- | --- |
-| `sb-[PROJEKT-REF]-auth-token` (bei großen Werten aufgeteilt in `.0`, `.1` …) | Hält Sie nach der Anmeldung angemeldet (Zugangs- und Erneuerungs-Token von Supabase Auth) | **7 Tage**, danach erneute Anmeldung nötig; Löschung beim Abmelden |
-| `sb-[PROJEKT-REF]-auth-token-code-verifier` (und Varianten mit `-flow-…`) | Sicherheitswert für die Anmeldung über Google oder Apple bzw. per E-Mail-Link (PKCE-Verfahren) | Nur während des Anmeldevorgangs, danach gelöscht; höchstens 7 Tage |
+Anmeldedaten der Sitzung speichern wir nicht in Cookies, sondern im localStorage (Abschnitt 6b).
 
 Sprache und Anzeigewährung speichern wir in Ihrem Nutzerprofil bzw. in der Adresse, nicht in Cookies. Sollten wir künftig einwilligungspflichtige Dienste einsetzen (z. B. Partner-Pixel, Abschnitt 12), holen wir vorher Ihre Einwilligung ein und passen diese Erklärung an. <!-- *(⚖️ PRÜFEN: Tatsächliche Cookie-Liste vor Go-live gegen die gebaute App abgleichen.)* -->
 
@@ -113,32 +108,44 @@ Suchbegriffe und Filter (z. B. Kategorie, Zustand, Hersteller, Preis, Traglast, 
 
 Wenn Sie eine Suchadresse direkt aufrufen, neu laden, als Lesezeichen speichern oder teilen, ist sie Teil der Anfrage an den Server und kann dort in den Protokollen erscheinen (in der Vorschau bei GitHub, Abschnitt 4.1; später beim App-Host, Abschnitt 4.3). Geben Sie deshalb bitte keine personenbezogenen Daten in das Suchfeld ein. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (nutzerfreundliche, teilbare Suche).
 
+## 6b. Sitzung nach der Anmeldung
+
+> Entwurf – noch nicht rechtlich geprüft
+
+Nach der Anmeldung beendet die App die Sitzung in Ihrem Browser nach höchstens 7 Tagen. Das prüft die Seite auf Ihrem Gerät. Es ist keine Laufzeitbegrenzung beim Anbieter.
+
+Dafür speichern wir technisch notwendige Anmeldedaten im localStorage des Browsers: das Sitzungs-Token und den Anmeldezeitpunkt (§ 25 Abs. 2 Nr. 2 TDDDG, technisch erforderlich). Cookies setzen wir dafür nicht. Beim Abmelden löschen wir diese Daten.
+
+| Name | Art | Zweck | Speicherdauer |
+| --- | --- | --- | --- |
+| `sb-nnejmawswuyllkzdxnik-auth-token` (bei großen Werten aufgeteilt in `.0`, `.1` …) | localStorage, kein Cookie | Sitzungs-Token der Anmeldung (Supabase Auth) | höchstens **7 Tage**, danach Beendigung im Browser; Löschung beim Abmelden |
+| `emporobot-signed-in-at` | localStorage, kein Cookie | Anmeldezeitpunkt, an dem die Frist von höchstens 7 Tagen beginnt | höchstens **7 Tage**; Löschung beim Abmelden |
+| `sb-nnejmawswuyllkzdxnik-auth-token-code-verifier` (und Varianten mit `-flow-…`) | localStorage, kein Cookie | Sicherheitswert nur während der Anmeldung mit Google (PKCE) | nur während des Anmeldevorgangs, danach gelöscht |
+
 ## 7. Warteliste
 
-Sie können sich in die Warteliste eintragen, um über den Start von Emporobot informiert zu werden. **Die Warteliste speichert Daten erst, sobald unsere Supabase-Datenbank in Betrieb ist.** Bis dahin wird nichts gespeichert oder versendet. Wir nutzen dafür keinen externen Newsletter-Dienst.
+> Entwurf – noch nicht rechtlich geprüft
 
-**Verarbeitete Daten:** E-Mail-Adresse (Pflicht); Ihre Rolle (Käufer, Verkäufer oder beides; freiwillig); Sprache; Zeitpunkt der Eintragung und der Bestätigung; IP-Adresse zum Nachweis der Einwilligung.
+Sie können sich in die Warteliste eintragen, um über den Start von Emporobot informiert zu werden. Wir nutzen dafür keinen externen Newsletter-Dienst.
 
-**Zweck:** Benachrichtigung über den Start und wenige Informationen zu Emporobot, abgestimmt auf Ihre Rolle.
+**Verarbeitete Daten:** E-Mail-Adresse und Sprache sowie der Zeitpunkt der Eintragung.
 
-**Rechtsgrundlage:** Ihre Einwilligung, Art. 6 Abs. 1 lit. a DSGVO, § 7 Abs. 2 Nr. 2 UWG; Einwilligungsnachweis: Art. 6 Abs. 1 lit. c i. V. m. Art. 7 Abs. 1 DSGVO.
+**Zweck:** Benachrichtigung über den Start von Emporobot.
 
-**Double-Opt-in:** Nach der Eintragung erhalten Sie eine E-Mail mit einem Bestätigungslink. Erst nach Bestätigung nehmen wir Ihre Adresse aktiv in die Warteliste auf. Unbestätigte Einträge löschen wir nach **30 Tagen**.
+**Rechtsgrundlage:** Ihre Einwilligung, Art. 6 Abs. 1 lit. a DSGVO.
 
-**Versand:** Die Bestätigungs-E-Mail versenden wir über unseren eigenen SMTP-Versanddienst [SMTP-ANBIETER], der im Auftrag von uns tätig ist (Art. 28 DSGVO). <!-- mit Anschrift und Serverstandort --> <!-- *(⚖️ PRÜFEN: bei einem Anbieter außerhalb der EU Drittlandgrundlage ergänzen.)* -->
+**Widerruf:** Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, über die Kontaktdaten im Impressum und beim Verantwortlichen (Abschnitt 1, E-Mail: support@emporobot.com). Die Rechtmäßigkeit der bis dahin erfolgten Verarbeitung bleibt unberührt.
 
-**Widerruf:** Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, z. B. über den Abmeldelink in jeder E-Mail oder per E-Mail an [DATENSCHUTZ-E-MAIL]. Die Rechtmäßigkeit der bis dahin erfolgten Verarbeitung bleibt unberührt.
+**Löschung:** Bei Widerruf oder spätestens nach dem Start des Marktplatzes löschen wir den Eintrag. Das geschieht nicht automatisch.
 
-**Speicherdauer:** Bis zum Widerruf oder bis **12 Monate** nach dem Start des Marktplatzes, sofern Sie kein Nutzerkonto anlegen. Den Einwilligungsnachweis (E-Mail, Zeitpunkte, IP-Adresse, Sprache, Rolle) bewahren wir **drei Jahre** nach Ende der Verarbeitung auf (Art. 5 Abs. 2, Art. 7 Abs. 1 DSGVO; regelmäßige Verjährungsfrist).
-
-**Speicherort:** Supabase, Frankfurt (Abschnitt 4.2).
+**Speicherort:** Supabase (Abschnitt 4.2).
 
 ## 8. Schutz vor Spam und Missbrauch
 
-Formulare (Warteliste, Registrierung, Kontakt, Meldungen) schützen wir wie folgt:
+Das Wartelisten-Formular schreibt E-Mail-Adresse und Sprache direkt nach Supabase (Abschnitt 4.2 und Abschnitt 7). Dabei speichern wir keine IP-Adresse und keinen User-Agent.
 
 - **Honeypot:** ein für Menschen unsichtbares Feld, das automatisierte Programme ausfüllen. Solche Einträge verwerfen wir. Es werden dabei keine zusätzlichen Daten erhoben.
-- **Ratenbegrenzung:** Unser Server zählt Anfragen pro IP-Adresse in einem kurzen Zeitfenster und blockiert zu viele Anfragen vorübergehend. Die IP-Adresse wird dafür nur flüchtig verarbeitet und spätestens nach 24 Stunden verworfen. Es werden keine Cookies gesetzt.
+- **Ratenbegrenzung:** Sofern wir künftig Anfragen über einen eigenen Server begrenzen, zählen wir sie in einem kurzen Zeitfenster und verwerfen die dafür genutzte IP-Adresse danach wieder. Derzeit läuft das nicht: das Formular schreibt direkt nach Supabase.
 <!-- [OPTIONAL, nur falls aktiviert] Friendly Captcha: Bei erhöhtem Missbrauch setzen wir Friendly Captcha der Friendly Captcha GmbH, Am Anger 3–5, 82237 Wörthsee, Deutschland, ein. Ihr Browser löst dabei eine Rechenaufgabe; dazu werden IP-Adresse (zur Missbrauchserkennung) und technische Browserdaten an den Anbieter übertragen. Friendly Captcha setzt nach Angaben des Anbieters keine Cookies und kein Tracking ein. Wir nutzen den Server-Standort in der EU (Deutschland). Auftragsverarbeitung nach Art. 28 DSGVO. Datenschutzhinweise: https://friendlycaptcha.com/privacy/gdpr/ -->
 - Google reCAPTCHA setzen wir **nicht** ein.
 
@@ -150,31 +157,32 @@ Wenn Sie uns per E-Mail oder Kontaktformular kontaktieren, verarbeiten wir Ihre 
 
 ## 10. Nutzerkonto und Anmeldung
 
-Für das Einstellen von Inseraten und das Senden von Nachrichten ist ein Nutzerkonto erforderlich. Wir verarbeiten: E-Mail-Adresse, Passwort (nur als sicherer Hash gespeichert; entfällt bei Social Login), Anzeigename, Rolle (Käufer/Verkäufer/beides), Kontotyp (privat/gewerblich), Land und Ort, Sprache, bevorzugte Anzeigewährung, Zeitzone, Maßsystem, Anmeldemethode, Zeitpunkt der Registrierung und der letzten Anmeldung.
+Für das Einstellen von Inseraten und das Senden von Nachrichten ist ein Nutzerkonto erforderlich. Derzeit erfolgt die Anmeldung mit Google (Abschnitt 11). Wir verarbeiten: E-Mail-Adresse, Anzeigename, Rolle (Käufer/Verkäufer/beides), Kontotyp (privat/gewerblich), Land und Ort, Sprache, bevorzugte Anzeigewährung, Zeitzone, Maßsystem, Anmeldemethode, Zeitpunkt der Registrierung und der letzten Anmeldung.
 
-Die Anmeldung läuft über **Supabase Auth** (Abschnitt 4.2). E-Mails zur Bestätigung der Adresse und zum Zurücksetzen des Passworts versenden wir über denselben SMTP-Versanddienst wie bei der Warteliste ([SMTP-ANBIETER]). <!-- mit Anschrift und Serverstandort --> Eine Sitzung bleibt **7 Tage** gültig.
+Sofern wir künftig eine Anmeldung mit E-Mail und Passwort anbieten, speichern wir das Passwort nur als Hash. Sofern wir künftig E-Mails versenden (z. B. Bestätigungen), nennen wir den Anbieter hier und ergänzen diesen Abschnitt.
+
+Die Anmeldung läuft über **Supabase Auth** (Abschnitt 4.2). Die App beendet die Sitzung in Ihrem Browser nach höchstens **7 Tagen** (Abschnitt 6b).
 
 - Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
 - Speicherdauer: Bis zur Löschung des Kontos. Danach löschen wir die Daten innerhalb von **30 Tagen**, soweit keine gesetzlichen Aufbewahrungspflichten (z. B. § 147 AO, § 257 HGB) oder DSA-Pflichten (Abschnitt 13) entgegenstehen.
 
-## 11. Anmeldung mit Google oder Apple (Social Login)
+## 11. Anmeldung mit Google (Social Login)
 
-Sie können sich statt mit E-Mail und Passwort auch mit Ihrem Google- oder Apple-Konto registrieren und anmelden. Das ist freiwillig.
+> Entwurf – noch nicht rechtlich geprüft
 
-**Anbieter:**
-- Google: Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland (für Nutzer im EWR und der Schweiz); Datenschutzerklärung: https://policies.google.com/privacy
-- Apple: Apple Distribution International Limited, Hollyhill Industrial Estate, Hollyhill, Cork, Irland; Datenschutzrichtlinie: https://www.apple.com/legal/privacy/
+Sie können sich mit Ihrem Google-Konto anmelden und ein Nutzerkonto anlegen. Die Anmeldung ist freiwillig.
 
-**Ablauf und Datenflüsse:**
-1. Wenn Sie auf „Mit Google anmelden“ bzw. „Mit Apple anmelden“ klicken, legen wir ein kurzlebiges Sicherheits-Cookie (PKCE, Abschnitt 6) an und leiten Sie zur Anmeldeseite des Anbieters weiter.
-2. Dort melden Sie sich beim Anbieter an und bestätigen, welche Daten an Emporobot übermittelt werden. Dabei erfährt der Anbieter, dass Sie sich bei Emporobot anmelden möchten, und verarbeitet Ihre Daten in eigener Verantwortung nach seinen Bestimmungen.
-3. Der Anbieter leitet Sie mit einem einmalig verwendbaren Code an Supabase Auth (Frankfurt) zurück. Supabase tauscht den Code gegen Ihre Anmeldedaten und legt Ihr Konto an bzw. meldet Sie an.
-4. **Wir erhalten:** eine eindeutige Kennung Ihres Kontos beim Anbieter, Ihre E-Mail-Adresse und – soweit Sie es freigeben – Ihren Namen; bei Google ggf. die Adresse Ihres Profilbilds. Bei Apple können Sie Ihre E-Mail-Adresse verbergen; dann erhalten wir eine anonyme Weiterleitungsadresse von Apple. Apple übermittelt den Namen nur bei der ersten Anmeldung.
-5. Wir erhalten **kein** Passwort Ihres Google- oder Apple-Kontos und keinen Zugriff auf weitere Daten dort. Wir übermitteln den Anbietern keine Daten über Ihre Aktivitäten auf Emporobot.
+**Anbieter:** Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Datenschutzerklärung: https://policies.google.com/privacy
 
-- Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der von Ihnen gewählten Anmeldemethode für Ihr Nutzerkonto).
-- Speicherdauer: wie beim Nutzerkonto (Abschnitt 10). Sie können die Verbindung jederzeit in Ihrem Google- bzw. Apple-Konto aufheben; dann ist eine Anmeldung bei uns per E-Mail und Passwort weiter möglich, nachdem Sie ein Passwort gesetzt haben.
-- Drittlandübermittlung durch die Anbieter: Google LLC und Apple Inc. (USA) können Daten in den USA verarbeiten; beide sind nach dem EU-U.S. Data Privacy Framework zertifiziert. <!-- *(⚖️ PRÜFEN: Zertifizierungen bestätigen; Frage einer gemeinsamen Verantwortlichkeit nach Art. 26 DSGVO für die Weiterleitung zum Anbieter bewerten.)* -->
+**Übermittelte Daten:** Name, E-Mail-Adresse, Profilbild sowie eine technische Nutzerkennung.
+
+**Zweck:** Anmeldung und Nutzerkonto.
+
+**Rechtsgrundlage:** Art. 6 Abs. 1 lit. b DSGVO.
+
+Wenn Sie „Mit Google anmelden“ wählen, leiten wir Sie zur Anmeldeseite von Google weiter. Google verarbeitet Ihre Daten dort in eigener Verantwortung. Wir erhalten kein Passwort Ihres Google-Kontos. Die Sitzung danach liegt im localStorage und nicht in einem Cookie (Abschnitt 6b).
+
+Eine Anmeldung mit Apple bieten wir derzeit nicht an.
 
 ## 12. Partner- und Händlerangebote
 
@@ -243,7 +251,7 @@ Zahlungen über Emporobot wickelt [Stripe Payments Europe, Limited, 1 Grand Cana
 
 Empfänger Ihrer Daten sind nur die genannten Dienstleister (Auftragsverarbeiter), andere Nutzer im beschriebenen Umfang sowie Behörden, soweit gesetzlich vorgeschrieben. Wir verkaufen keine personenbezogenen Daten.
 
-Eine Übermittlung in Länder außerhalb des EWR erfolgt nur, wenn ein Angemessenheitsbeschluss (z. B. EU-U.S. Data Privacy Framework für zertifizierte Unternehmen) oder geeignete Garantien (EU-Standardvertragsklauseln, Art. 46 DSGVO) vorliegen. Das betrifft insbesondere: GitHub (USA<!--, Phase A -->), Supabase Pte. Ltd. (Singapur) mit ihren Unterauftragsverarbeitern in den USA (Standardvertragsklauseln, Abschnitt 4.2) sowie Google und Apple beim Social Login.
+Eine Übermittlung in Länder außerhalb des EWR erfolgt nur, wenn ein Angemessenheitsbeschluss (z. B. EU-U.S. Data Privacy Framework für zertifizierte Unternehmen) oder geeignete Garantien (EU-Standardvertragsklauseln, Art. 46 DSGVO) vorliegen. Das betrifft insbesondere GitHub (USA<!--, Phase A -->). Für Supabase Inc. ist ein Drittlandbezug noch zu prüfen (Abschnitt 4.2). Bei der Anmeldung mit Google kann der Anbieter Daten verarbeiten (Abschnitt 11).
 
 Da Emporobot ein weltweiter Marktplatz ist, sind öffentliche Inserate weltweit abrufbar, und Nachrichten können an Nutzer in Drittländern gehen; dies geschieht auf Ihre Veranlassung zur Vertragserfüllung (Art. 49 Abs. 1 lit. b DSGVO). <!-- *(⚖️ PRÜFEN.)* -->
 
@@ -251,15 +259,14 @@ Da Emporobot ein weltweiter Marktplatz ist, sind öffentliche Inserate weltweit 
 
 | Daten | Speicherdauer |
 | --- | --- |
-| Unbestätigte Warteliste-Einträge | 30 Tage |
-| Bestätigte Warteliste | bis Widerruf oder 12 Monate nach Marktplatz-Start |
-| Einwilligungsnachweis Warteliste | 3 Jahre nach Ende der Verarbeitung |
-| Ratenbegrenzung (IP-Zähler) | 24 Stunden |
+| Warteliste (E-Mail-Adresse, Sprache, Eintragungszeitpunkt) | Wir löschen bei Widerruf oder spätestens nach dem Start des Marktplatzes; nicht automatisch |
+| Sitzung im localStorage (Sitzungs-Token, Anmeldezeitpunkt) | höchstens 7 Tage, Beendigung im Browser; Löschung beim Abmelden |
+| Ratenbegrenzung | derzeit nicht im Einsatz; sofern wir sie künftig einsetzen, nur für die Dauer der Prüfung |
 | Server-Logs der Web-Anwendung | 14 Tage |
 | GitHub-Pages-Protokolle | durch GitHub festgelegt |
 | Suchbegriffe und Filter | nicht gespeichert (nur in der Adresse) |
 | Darstellung (`emporobot-theme`) | in Ihrem Browser, bis Sie sie ändern oder löschen |
-| Datensicherungen bei Supabase | höchstens 7 Tage |
+| Datensicherungen bei Supabase | Supabase erstellt sie nach eigenen Angaben |
 | Nutzerkonto nach Löschung | 30 Tage, vorbehaltlich gesetzlicher bzw. DSA-Pflichten |
 | Angaben gewerblicher Verkäufer (Art. 30 DSA) | Vertragsdauer plus 6 Monate |
 | Inserate | bis Löschung bzw. 12 Monate nach Ablauf oder Verkauf |
@@ -281,7 +288,7 @@ Sie haben das Recht auf
 
 **Widerspruchsrecht (Art. 21 DSGVO):** Soweit wir Daten auf Grundlage berechtigter Interessen (Art. 6 Abs. 1 lit. f DSGVO) verarbeiten, können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen. Wir verarbeiten die Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe nachweisen oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.
 
-Wenden Sie sich dazu an [DATENSCHUTZ-E-MAIL].
+Wenden Sie sich dazu an support@emporobot.com.
 
 **Beschwerderecht (Art. 77 DSGVO):** Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren, insbesondere in dem Mitgliedstaat Ihres Aufenthalts, Arbeitsplatzes oder des mutmaßlichen Verstoßes. Für uns zuständig ist:
 Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW), Kavalleriestraße 2–4, 40213 Düsseldorf, https://www.ldi.nrw.de
@@ -296,7 +303,7 @@ Wir treffen keine ausschließlich automatisierten Entscheidungen einschließlich
 
 ## 22. Datensicherheit
 
-Wir verwenden TLS-Verschlüsselung (HTTPS), speichern Passwörter nur als Hash, schützen die Datenbank durch Zugriffsregeln auf Zeilenebene, trennen Test- und Produktionsdaten, entfernen Metadaten aus Fotos und lassen Datensicherungen verschlüsselt erstellen (Art. 32 DSGVO).
+Wir verwenden TLS-Verschlüsselung (HTTPS), schützen die Datenbank durch Zugriffsregeln auf Zeilenebene, trennen Test- und Produktionsdaten und entfernen Metadaten aus Fotos. Sofern wir künftig Passwörter speichern, geschieht das nur als Hash. Supabase erstellt nach eigenen Angaben Datensicherungen (Art. 32 DSGVO).
 
 ## 23. Nutzer außerhalb der EU
 
@@ -304,7 +311,7 @@ Emporobot ist weltweit erreichbar. Wir wenden die in dieser Erklärung beschrieb
 
 - **Schweiz:** Es gilt zusätzlich das Schweizer Datenschutzgesetz (DSG). Sie können sich auch beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB), https://www.edoeb.admin.ch, beschweren.
 - **Vereinigtes Königreich:** Es gilt zusätzlich die UK GDPR. Sie können sich auch beim Information Commissioner's Office (ICO), https://ico.org.uk, beschweren.
-- **Andere Länder (z. B. US-Bundesstaaten wie Kalifornien):** Wir verkaufen keine personenbezogenen Daten und geben sie nicht für kontextübergreifende Werbung weiter. Ihre Rechte auf Auskunft, Berichtigung und Löschung können Sie über [DATENSCHUTZ-E-MAIL] geltend machen.
+- **Andere Länder (z. B. US-Bundesstaaten wie Kalifornien):** Wir verkaufen keine personenbezogenen Daten und geben sie nicht für kontextübergreifende Werbung weiter. Ihre Rechte auf Auskunft, Berichtigung und Löschung können Sie über support@emporobot.com geltend machen.
 
 <!-- *(⚖️ PRÜFEN: Ob ein Vertreter nach Art. 27 UK GDPR bzw. Art. 14 DSG nötig ist, sobald gezielt Nutzer in UK oder der Schweiz angesprochen werden; ob für einzelne Zielmärkte weitere Pflichtangaben (z. B. CCPA/CPRA, LGPD) gelten.)* -->
 

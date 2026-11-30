@@ -16,7 +16,7 @@ Germany
 
 ## Contact
 
-Email: [EMAIL ADDRESS]<br>
+Email: support@emporobot.com<br>
 Phone: [PHONE NUMBER]
 
 ## VAT

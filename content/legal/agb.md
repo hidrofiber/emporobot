@@ -4,7 +4,7 @@
 > **Entwurf v3 (prüfungsreif), Stand 30.11.2026. Nicht ohne anwaltliche Prüfung als endgültig veröffentlichen.** Keine Rechtsberatung. Diese Bedingungen gelten erst mit dem Start des Marktplatzes (Phase B); für die reine Vorschau mit Warteliste sind sie nicht nötig. Platzhalter `[…]` siehe `liste-platzhalter.md`. **⚖️ PRÜFEN** = anwaltlich prüfen lassen. Gesamter Text sollte vor Go-live anwaltlich geprüft werden, insbesondere wegen weltweiter Ausrichtung, Verbraucher- und P2B-Recht.
 -->
 
-Stand: 30.11.2026 · Version [X.Y]
+Stand: 30.11.2026 · Version 1.0
 
 ## 1. Geltungsbereich und Betreiber
 
@@ -110,7 +110,7 @@ Stand: 30.11.2026 · Version [X.Y]
 
 9.1 Die Nutzung der Plattform ist **derzeit kostenlos**. Es werden weder Inserat- noch Verkaufsgebühren erhoben.
 
-9.2 Emporobot kann künftig eine **Provision** auf erfolgreich vermittelte Verkäufe und/oder Entgelte für Zusatzleistungen einführen. Höhe, Bemessungsgrundlage, Schuldner und Fälligkeit werden vorher in einer Preisübersicht festgelegt. Die Einführung oder Änderung von Entgelten teilen wir mindestens **15 Tage** (gegenüber gewerblichen Verkäufern nach Art. 3 Abs. 2 P2B-VO) bzw. [30] Tage im Voraus mit; sie gilt nur für Inserate bzw. Verkäufe ab dem Stichtag. Nutzer können den Nutzungsvertrag bis zum Stichtag kostenfrei kündigen. Entgeltpflichtige Leistungen gegenüber Verbrauchern erfordern deren ausdrückliche Zustimmung. <!-- *(⚖️ PRÜFEN: Widerrufsbelehrung, sobald Verbraucher kostenpflichtige Leistungen buchen; Umsatzsteuer auf Provisionen bei Nutzern im Ausland.)* -->
+9.2 Emporobot kann künftig eine **Provision** auf erfolgreich vermittelte Verkäufe und/oder Entgelte für Zusatzleistungen einführen. Höhe, Bemessungsgrundlage, Schuldner und Fälligkeit werden vorher in einer Preisübersicht festgelegt. Die Einführung oder Änderung von Entgelten teilen wir mindestens **15 Tage** (gegenüber gewerblichen Verkäufern nach Art. 3 Abs. 2 P2B-VO) bzw. 30 Tage im Voraus mit; sie gilt nur für Inserate bzw. Verkäufe ab dem Stichtag. Nutzer können den Nutzungsvertrag bis zum Stichtag kostenfrei kündigen. Entgeltpflichtige Leistungen gegenüber Verbrauchern erfordern deren ausdrückliche Zustimmung. <!-- *(⚖️ PRÜFEN: Widerrufsbelehrung, sobald Verbraucher kostenpflichtige Leistungen buchen; Umsatzsteuer auf Provisionen bei Nutzern im Ausland.)* -->
 
 ## 10. Export-, Dual-Use- und Sanktionskontrollen
 
@@ -192,13 +192,13 @@ Verboten sind insbesondere:
 
 ## 15. Meldung rechtswidriger Inhalte und Moderation (DSA)
 
-15.1 **Melde- und Abhilfeverfahren (Art. 16 DSA):** Jede Person oder Einrichtung kann Inhalte, die sie für rechtswidrig oder für einen Verstoß gegen diese Bedingungen hält, über die Schaltfläche „Melden“ am Inserat/Profil oder über [MELDEFORMULAR-URL] melden. Die Meldung sollte enthalten: eine Begründung, warum der Inhalt rechtswidrig ist; die genaue Fundstelle (URL); Name und E-Mail-Adresse der meldenden Person (außer bei Meldungen zu bestimmten Straftaten wie Kindesmissbrauch); eine Erklärung, dass die Angaben nach bestem Wissen richtig und vollständig sind. Wir bestätigen den Eingang, bearbeiten Meldungen zeitnah, sorgfältig, frei von Willkür und objektiv und teilen das Ergebnis mit. Soweit wir automatisierte Mittel einsetzen, weisen wir darauf hin.
+15.1 **Melde- und Abhilfeverfahren (Art. 16 DSA):** Jede Person oder Einrichtung kann Inhalte, die sie für rechtswidrig oder für einen Verstoß gegen diese Bedingungen hält, über die Schaltfläche „Melden“ am Inserat/Profil oder über https://emporobot.com/de/kontakt/?betreff=dsa oder per E-Mail an support@emporobot.com melden. Die Meldung sollte enthalten: eine Begründung, warum der Inhalt rechtswidrig ist; die genaue Fundstelle (URL); Name und E-Mail-Adresse der meldenden Person (außer bei Meldungen zu bestimmten Straftaten wie Kindesmissbrauch); eine Erklärung, dass die Angaben nach bestem Wissen richtig und vollständig sind. Wir bestätigen den Eingang, bearbeiten Meldungen zeitnah, sorgfältig, frei von Willkür und objektiv und teilen das Ergebnis mit. Soweit wir automatisierte Mittel einsetzen, weisen wir darauf hin.
 
 15.2 **Begründung (Art. 17 DSA):** Schränken wir Inhalte oder Konten ein (z. B. Entfernen, Sperren, Herabstufen eines Inserats, Aussetzen eines Kontos oder von Zahlungen), teilen wir dem betroffenen Nutzer die Gründe klar und spezifisch mit, einschließlich der Tatsachen, der Rechts- oder Vertragsgrundlage, des Einsatzes automatisierter Mittel und der Rechtsbehelfe.
 
 15.3 **Straftaten (Art. 18 DSA):** Bei Verdacht auf Straftaten, die eine Gefahr für Leben oder Sicherheit von Personen darstellen, informieren wir die zuständigen Strafverfolgungsbehörden.
 
-15.4 **Beschwerde gegen Moderationsentscheidungen:** Betroffene Nutzer und meldende Personen können innerhalb von sechs Monaten nach einer Entscheidung kostenlos elektronisch Beschwerde einlegen über [BESCHWERDE-KANAL]. Wir prüfen die Beschwerde durch eine Person und nicht ausschließlich automatisiert und teilen das Ergebnis mit. <!-- *(Als Kleinunternehmen sind wir zu Art. 20 DSA und Art. 11 P2B-VO derzeit nicht verpflichtet, bieten das Verfahren aber freiwillig an. ⚖️ PRÜFEN.)* -->
+15.4 **Beschwerde gegen Moderationsentscheidungen:** Betroffene Nutzer und meldende Personen können innerhalb von sechs Monaten nach einer Entscheidung kostenlos elektronisch Beschwerde einlegen über support@emporobot.com. Wir prüfen die Beschwerde durch eine Person und nicht ausschließlich automatisiert und teilen das Ergebnis mit. <!-- *(Als Kleinunternehmen sind wir zu Art. 20 DSA und Art. 11 P2B-VO derzeit nicht verpflichtet, bieten das Verfahren aber freiwillig an. ⚖️ PRÜFEN.)* -->
 
 15.5 **Außergerichtliche Streitbeilegung (Art. 21 DSA):** Nutzer können sich zu Moderationsentscheidungen an eine nach Art. 21 DSA zertifizierte außergerichtliche Streitbeilegungsstelle wenden. Eine Liste veröffentlicht die EU-Kommission. <!-- [⚖️ PRÜFEN: Pflicht zur Teilnahme/Kostentragung entfällt für Kleinunternehmen nach Art. 19 DSA; ob und wie freiwillig angeboten wird, festlegen. Mediatoren nach Art. 12 P2B-VO entfällt für Kleinunternehmen.] -->
 

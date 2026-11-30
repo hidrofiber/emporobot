@@ -38,13 +38,13 @@ Not registered in the commercial register.
 ## Single points of contact under the Digital Services Act (Art. 11 and 12 Regulation (EU) 2022/2065)
 
 - **For Member State authorities, the European Commission and the European Board for Digital Services (Art. 11 DSA):** support@emporobot.com
-- **For users (Art. 12 DSA):** support@emporobot.com or [CONTACT FORM URL]. Communication is possible quickly, directly and not solely by automated means.
+- **For users (Art. 12 DSA):** support@emporobot.com or https://emporobot.com/en/kontakt/. Communication is possible quickly, directly and not solely by automated means.
 - **Languages:** German and English.
-- **Reporting illegal content:** via the "Report" function on every listing or profile, or via [REPORTING FORM URL] (Art. 16 DSA; details in the Terms of Use, Section 15).
+- **Reporting illegal content:** via the "Report" function on every listing or profile, or via https://emporobot.com/en/kontakt/?betreff=dsa or by email to support@emporobot.com (Art. 16 DSA; details in the Terms of Use, Section 15).
 
 ## Product safety – single point of contact (Art. 22 Regulation (EU) 2023/988, GPSR)
 
-For market surveillance authorities and consumers regarding product safety: [PRODUCT SAFETY CONTACT].
+For market surveillance authorities and consumers regarding product safety: support@emporobot.com.
 
 ## Consumer dispute resolution
 

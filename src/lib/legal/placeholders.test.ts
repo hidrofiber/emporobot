@@ -45,6 +45,20 @@ test("filled legal values are no longer placeholders and the address still is", 
     "[DATE]",
     "[APP-HOST mit Anschrift und Serverstandort, z. B. IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Server in Deutschland]",
     "[APP HOST with address and server location]",
+    "[KONTAKTFORMULAR-URL]",
+    "[CONTACT FORM URL]",
+    "[PRODUKTSICHERHEITS-KONTAKT]",
+    "[PRODUCT SAFETY CONTACT]",
+    "[BESCHWERDE-KANAL]",
+    "[COMPLAINTS CHANNEL]",
+    "[X.Y]",
+    "[30]",
+    "[MELDEFORMULAR-URL]",
+    "[REPORTING FORM URL]",
+    "[E-MAIL-ANBIETER FÜR POSTFÄCHER]",
+    "[EMAIL PROVIDER FOR MAILBOXES]",
+    "[PARTNER-PRÜFER mit Anschrift]",
+    "[PARTNER INSPECTOR with address]",
   ]) {
     expect(tokens.has(gone), gone).toBe(false);
   }
@@ -62,27 +76,16 @@ test("the remaining visible placeholders are exactly this list", () => {
     grouped.set(hit.file, list);
   }
   expect(Object.fromEntries(grouped)).toEqual({
-    "agb.en.md": ["[X.Y]", "[STREET AND NUMBER]", "[POSTCODE]", "[30]", "[REPORTING FORM URL]", "[COMPLAINTS CHANNEL]"],
-    "agb.md": ["[X.Y]", "[STRASSE UND HAUSNUMMER]", "[PLZ]", "[30]", "[MELDEFORMULAR-URL]", "[BESCHWERDE-KANAL]"],
+    "agb.en.md": ["[STREET AND NUMBER]", "[POSTCODE]"],
+    "agb.md": ["[STRASSE UND HAUSNUMMER]", "[PLZ]"],
     "datenschutz.en.md": [
       "[STREET AND NUMBER]",
       "[POSTCODE]",
       "[PROJECT-REF]",
       "[SMTP PROVIDER]",
-      "[EMAIL PROVIDER FOR MAILBOXES]",
-      "[PARTNER INSPECTOR with address]",
-      '[Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Ireland ("Stripe")]',
     ],
-    "datenschutz.md": [
-      "[STRASSE UND HAUSNUMMER]",
-      "[PLZ]",
-      "[PROJEKT-REF]",
-      "[SMTP-ANBIETER]",
-      "[E-MAIL-ANBIETER FÜR POSTFÄCHER]",
-      "[PARTNER-PRÜFER mit Anschrift]",
-      "[Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Irland („Stripe“)]",
-    ],
-    "impressum.en.md": ["[STREET AND NUMBER]", "[POSTCODE]", "[CONTACT FORM URL]", "[REPORTING FORM URL]", "[PRODUCT SAFETY CONTACT]"],
-    "impressum.md": ["[STRASSE UND HAUSNUMMER]", "[PLZ]", "[KONTAKTFORMULAR-URL]", "[MELDEFORMULAR-URL]", "[PRODUKTSICHERHEITS-KONTAKT]"],
+    "datenschutz.md": ["[STRASSE UND HAUSNUMMER]", "[PLZ]", "[PROJEKT-REF]", "[SMTP-ANBIETER]"],
+    "impressum.en.md": ["[STREET AND NUMBER]", "[POSTCODE]"],
+    "impressum.md": ["[STRASSE UND HAUSNUMMER]", "[PLZ]"],
   });
 });

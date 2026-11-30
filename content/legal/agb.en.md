@@ -4,7 +4,7 @@
 > **Draft v3 (ready for legal review), as of 30 Nov 2026. Do not publish as final without legal review.** Not legal advice. These terms apply only once the marketplace launches (Phase B); they are not needed for the preview with waitlist. Placeholders `[…]`: see `liste-platzhalter.md`. **⚖️ REVIEW** = have a lawyer check. Full text should be reviewed by a lawyer before go-live.
 -->
 
-Last updated: 30 November 2026 · Version [X.Y]
+Last updated: 30 November 2026 · Version 1.0
 
 ## 1. Scope and operator
 
@@ -110,7 +110,7 @@ Last updated: 30 November 2026 · Version [X.Y]
 
 9.1 Use of the Platform is **currently free of charge**. No listing or sales fees are charged.
 
-9.2 Emporobot may in future introduce a **commission** on successfully intermediated sales and/or fees for additional services. Amount, basis, payer and due date will be set out beforehand in a price list. We will announce the introduction or change of fees at least **15 days** (towards business sellers under Art. 3(2) P2B Regulation) or [30] days in advance; they apply only to listings or sales from the effective date. Users may terminate the contract free of charge until the effective date. Paid services for consumers require their express consent.
+9.2 Emporobot may in future introduce a **commission** on successfully intermediated sales and/or fees for additional services. Amount, basis, payer and due date will be set out beforehand in a price list. We will announce the introduction or change of fees at least **15 days** (towards business sellers under Art. 3(2) P2B Regulation) or 30 days in advance; they apply only to listings or sales from the effective date. Users may terminate the contract free of charge until the effective date. Paid services for consumers require their express consent.
 
 ## 10. Export, dual-use and sanctions controls
 
@@ -191,13 +191,13 @@ Prohibited in particular are:
 
 ## 15. Reporting illegal content and moderation (DSA)
 
-15.1 **Notice and action (Art. 16 DSA):** Any person or entity may report content they consider illegal or in breach of these terms via the "Report" button on the listing/profile or via [REPORTING FORM URL]. The notice should contain: an explanation of why the content is illegal; the exact location (URL); name and email address of the notifier (except for notices concerning certain offences such as child sexual abuse); a statement that the information is accurate and complete to the best of their knowledge. We confirm receipt, process notices in a timely, diligent, non-arbitrary and objective manner and communicate the outcome. Where we use automated means, we say so.
+15.1 **Notice and action (Art. 16 DSA):** Any person or entity may report content they consider illegal or in breach of these terms via the "Report" button on the listing/profile or via https://emporobot.com/en/kontakt/?betreff=dsa or by email to support@emporobot.com. The notice should contain: an explanation of why the content is illegal; the exact location (URL); name and email address of the notifier (except for notices concerning certain offences such as child sexual abuse); a statement that the information is accurate and complete to the best of their knowledge. We confirm receipt, process notices in a timely, diligent, non-arbitrary and objective manner and communicate the outcome. Where we use automated means, we say so.
 
 15.2 **Statement of reasons (Art. 17 DSA):** If we restrict content or accounts (e.g. removal, blocking, demotion of a listing, suspension of an account or of payments), we inform the affected user of the reasons clearly and specifically, including the facts, the legal or contractual ground, the use of automated means and available redress.
 
 15.3 **Criminal offences (Art. 18 DSA):** Where we suspect criminal offences involving a threat to the life or safety of persons, we inform the competent law enforcement authorities.
 
-15.4 **Complaints against moderation decisions:** Affected users and notifiers may lodge a complaint electronically and free of charge within six months of a decision via [COMPLAINTS CHANNEL]. Complaints are reviewed by a person and not solely by automated means, and the outcome is communicated.
+15.4 **Complaints against moderation decisions:** Affected users and notifiers may lodge a complaint electronically and free of charge within six months of a decision via support@emporobot.com. Complaints are reviewed by a person and not solely by automated means, and the outcome is communicated.
 
 15.5 **Out-of-court dispute settlement (Art. 21 DSA):** Users may refer moderation decisions to an out-of-court dispute settlement body certified under Art. 21 DSA. The European Commission publishes a list of such bodies.
 

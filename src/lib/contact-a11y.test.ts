@@ -1,5 +1,7 @@
-import { spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { spawn, type ChildProcess } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
 
@@ -11,35 +13,27 @@ const pageFile = path.join(root, "out/de/kontakt/index.html");
 const ionosPage = existsSync(pageFile) && !readFileSync(pageFile, "utf8").includes("/emporobot/_next");
 const axeSource = readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8");
 
-const PAGES = ["/de/kontakt/", "/en/kontakt/"] as const;
+const PAGES = ["/de/kontakt/", "/en/kontakt/", "/de/kontakt/?betreff=dsa", "/en/kontakt/?betreff=dsa"] as const;
 
 test.skipIf(!chrome || !ionosPage)(
   "the contact page has no overflow at 375px and no axe violations",
   async () => {
-    const port = 4371;
+    const port = await freePort();
     const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", path.join(root, "out")], {
       stdio: "ignore",
     });
-    const browser = spawn(
-      chrome!,
-      [
-        "--headless=new",
-        "--disable-gpu",
-        "--no-sandbox",
-        "--remote-debugging-port=9337",
-        `--user-data-dir=/tmp/emporobot-contact-a11y-${process.pid}`,
-        "about:blank",
-      ],
-      { stdio: "ignore" },
-    );
+    let browser: ChildProcess | undefined;
     try {
       await waitForHttp(`http://127.0.0.1:${port}/de/kontakt/`);
-      const version = await waitForJson("http://127.0.0.1:9337/json/version");
-      const browserWs = new WebSocket(version.webSocketDebuggerUrl as string);
+      const started = await startChrome(chrome!);
+      browser = started.browser;
+      const version = started.version;
+      const browserWs = new WebSocket(version.webSocketDebuggerUrl);
       await opened(browserWs);
       const browserCdp = new Cdp(browserWs);
       const created = (await browserCdp.send("Target.createTarget", { url: "about:blank" })) as { targetId: string };
-      const list = (await (await fetch("http://127.0.0.1:9337/json/list")).json()) as {
+      const browserHttp = version.webSocketDebuggerUrl.replace(/^ws:/, "http:").replace(/\/devtools\/browser\/.*$/, "");
+      const list = (await (await fetch(`${browserHttp}/json/list`)).json()) as {
         id: string;
         webSocketDebuggerUrl: string;
       }[];
@@ -59,6 +53,16 @@ test.skipIf(!chrome || !ionosPage)(
         for (const theme of ["light", "dark"] as const) {
           await page.send("Page.navigate", { url: `http://127.0.0.1:${port}${route}` });
           await waitReady(page);
+          await evaluate(page, `new Promise((resolve) => {
+            const tick = () => {
+              const ready = document.documentElement.dataset.contactReady === "true";
+              const select = document.querySelector("main form select[name=subject]");
+              const wantDsa = location.search.includes("betreff=dsa");
+              if (ready && select && (!wantDsa || select.value === "dsa")) resolve(true);
+              else setTimeout(tick, 50);
+            };
+            tick();
+          })`);
           await page.send("Runtime.evaluate", {
             expression: `document.documentElement.setAttribute("data-theme", ${JSON.stringify(theme)})`,
           });
@@ -109,18 +113,55 @@ test.skipIf(!chrome || !ionosPage)(
         .filter((url) => url.startsWith("mailto:"));
       const href = noticed[0] || String(mailto);
       expect(href, JSON.stringify(page.events.slice(-8))).toMatch(/^mailto:support@emporobot\.com\?/);
+      expect(decodeURIComponent(href)).toContain("Kontakt über emporobot.com");
       expect(decodeURIComponent(href)).toContain("Ada Beispiel");
       expect(decodeURIComponent(href)).toContain("Hallo");
+
+      page.events.length = 0;
+      await page.send("Page.navigate", { url: `http://127.0.0.1:${port}/de/kontakt/?betreff=dsa` });
+      await waitReady(page);
+      const dsaMailto = await evaluate<string>(page, `new Promise((resolve) => {
+        const tick = () => {
+          const select = document.querySelector("main form select[name=subject]");
+          if (document.documentElement.dataset.contactReady === "true" && select && select.value === "dsa") {
+            const form = document.querySelector("main form");
+            form.querySelector("[name=name]").value = "Ada Beispiel";
+            form.querySelector("[name=email]").value = "ada@example.com";
+            form.querySelector("[name=message]").value = "https://emporobot.com/de/angebot/beispiel/";
+            form.requestSubmit();
+            resolve("submitted");
+            return;
+          }
+          setTimeout(tick, 50);
+        };
+        tick();
+      })`);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const dsaHref = page.events.map((event) => event.params?.url || "").find((url) => url.startsWith("mailto:")) || String(dsaMailto);
+      expect(decodeURIComponent(dsaHref)).toContain("Rechtswidrige Inhalte melden (DSA)");
+      expect(decodeURIComponent(dsaHref)).toContain("Ada Beispiel");
     } finally {
-      browser.kill("SIGKILL");
+      browser?.kill("SIGKILL");
       server.kill("SIGKILL");
     }
   },
-  90_000,
+  120_000,
 );
 
+function freePort() {
+  return new Promise<number>((resolve, reject) => {
+    const server = createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      const port = typeof address === "object" && address ? address.port : 0;
+      server.close((error) => (error ? reject(error) : resolve(port)));
+    });
+  });
+}
+
 async function waitForHttp(url: string) {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
     try {
       const response = await fetch(url);
       if (response.ok) return;
@@ -133,14 +174,53 @@ async function waitForHttp(url: string) {
 }
 
 async function waitForJson(url: string) {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
+  let last = url;
+  for (let attempt = 0; attempt < 40; attempt += 1) {
     try {
-      return await (await fetch(url)).json();
-    } catch {
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      const response = await fetch(url);
+      if (response.ok) return await response.json();
+      last = `${url} (${response.status})`;
+    } catch (error) {
+      last = error instanceof Error ? error.message : url;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error(last);
+}
+
+async function startChrome(binary: string) {
+  let detail = "chrome did not open a debugging port";
+  for (let launch = 0; launch < 3; launch += 1) {
+    const port = await freePort();
+    const dataDir = mkdtempSync(path.join(tmpdir(), "emporobot-contact-a11y-"));
+    const browser = spawn(
+      binary,
+      [
+        "--headless=new",
+        "--disable-gpu",
+        "--no-sandbox",
+        "--disable-dev-shm-usage",
+        "--remote-debugging-address=127.0.0.1",
+        `--remote-debugging-port=${port}`,
+        `--user-data-dir=${dataDir}`,
+        "about:blank",
+      ],
+      { stdio: ["ignore", "ignore", "pipe"] },
+    );
+    let stderr = "";
+    browser.stderr?.on("data", (chunk: Buffer) => {
+      stderr = (stderr + chunk.toString()).slice(-2000);
+    });
+    try {
+      const version = (await waitForJson(`http://127.0.0.1:${port}/json/version`)) as { webSocketDebuggerUrl: string };
+      return { browser, version };
+    } catch (error) {
+      detail = `${error instanceof Error ? error.message : error}${stderr ? `\n${stderr}` : ""}`;
+      browser.kill("SIGKILL");
+      await new Promise((resolve) => setTimeout(resolve, 250));
     }
   }
-  throw new Error(url);
+  throw new Error(detail);
 }
 
 function opened(socket: WebSocket) {

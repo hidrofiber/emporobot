@@ -41,13 +41,13 @@ Keine Eintragung im Handelsregister. <!-- *(⚖️ PRÜFEN: Bei Eintragung als �
 ## Zentrale Kontaktstellen nach dem Digital Services Act (Art. 11 und 12 Verordnung (EU) 2022/2065)
 
 - **Für Behörden der Mitgliedstaaten, die EU-Kommission und das Gremium für digitale Dienste (Art. 11 DSA):** support@emporobot.com<!-- z. B. dsa@emporobot.com -->
-- **Für Nutzerinnen und Nutzer (Art. 12 DSA):** support@emporobot.com oder [KONTAKTFORMULAR-URL]. Die Kommunikation ist schnell, direkt und nicht ausschließlich automatisiert möglich.
+- **Für Nutzerinnen und Nutzer (Art. 12 DSA):** support@emporobot.com oder https://emporobot.com/de/kontakt/. Die Kommunikation ist schnell, direkt und nicht ausschließlich automatisiert möglich.
 - **Sprachen:** Deutsch und Englisch.
-- **Rechtswidrige Inhalte melden:** Über die Funktion „Melden“ an jedem Inserat bzw. Profil oder über [MELDEFORMULAR-URL] (Art. 16 DSA, Einzelheiten in den Nutzungsbedingungen, Abschnitt 15).
+- **Rechtswidrige Inhalte melden:** Über die Funktion „Melden“ an jedem Inserat bzw. Profil oder über https://emporobot.com/de/kontakt/?betreff=dsa oder per E-Mail an support@emporobot.com (Art. 16 DSA, Einzelheiten in den Nutzungsbedingungen, Abschnitt 15).
 
 ## Produktsicherheit – zentrale Kontaktstelle (Art. 22 Verordnung (EU) 2023/988, GPSR)
 
-Für Marktüberwachungsbehörden und für Verbraucherinnen und Verbraucher zu Fragen der Produktsicherheit: [PRODUKTSICHERHEITS-KONTAKT].
+Für Marktüberwachungsbehörden und für Verbraucherinnen und Verbraucher zu Fragen der Produktsicherheit: support@emporobot.com.
 <!-- kann identisch mit der DSA-Kontaktstelle sein -->
 <!-- *(⚖️ PRÜFEN: Registrierung von Emporobot als Online-Marktplatz im Safety-Gate-Portal vor Go-live.)* -->
 

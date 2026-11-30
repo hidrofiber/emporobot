@@ -1640,7 +1640,10 @@
 
 .ftr-base nav {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ftr-base nav a {

@@ -50,6 +50,16 @@ test("the unavailable button uses full-opacity tertiary text above AA", () => {
   }
 });
 
+test("the disabled waitlist button stays content-sized from 1024px", () => {
+  const css = readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8");
+  const rule = ".waitlist .btn.is-disabled {\n    width: max-content;\n    min-width: 11rem;\n  }";
+  const at = css.indexOf(rule);
+  expect(at).toBeGreaterThan(css.indexOf(".waitlist .btn.is-disabled,\n.waitlist .btn:disabled {\n  width: 100%;"));
+  const media = css.lastIndexOf("@media (min-width: 1024px)", at);
+  expect(media).toBeGreaterThan(-1);
+  expect(css.slice(media, at)).not.toContain("max-width:");
+});
+
 test("condition scale words can break inside their cell", () => {
   const css = readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8");
   expect(css).toMatch(/\.cond-scale span\s*\{[^}]*min-width:\s*0/);

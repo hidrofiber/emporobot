@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { MarketplaceHome } from "@/components/marketplace-home";
 import { isLocale } from "@/i18n/routing";
-import { getSiteUrl, pageMetadata } from "@/lib/site";
+import { canonicalUrl, pageMetadata } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -27,13 +27,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const meta = await getTranslations({ locale, namespace: "meta" });
-  const site = getSiteUrl();
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Emporobot",
-    url: `${site}/${locale}/`,
+    url: canonicalUrl(locale),
     description: meta("description"),
     inLanguage: locale,
   };

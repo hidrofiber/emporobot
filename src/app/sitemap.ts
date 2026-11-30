@@ -1,27 +1,32 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
-import { getSiteUrl } from "@/lib/site";
+import { isDraftLegalPath } from "@/lib/legal/content";
+import { CANONICAL_ORIGIN } from "@/lib/site";
 
 export const dynamic = "force-static";
 
 /**
  * Every marketplace and sample page is noindex. A sitemap must not advertise
  * pages that ask not to be indexed, so this list stays empty until a page is
- * actually indexable.
+ * actually indexable. Draft legal pages stay out even after that.
  */
-const PATHS = [] as const;
+const CANDIDATES = [] as const;
+
+export function publicSitemapPaths(candidates: readonly string[]) {
+  return candidates.filter((path) => !isDraftLegalPath(path));
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const site = getSiteUrl();
+  const paths = publicSitemapPaths(CANDIDATES);
 
   return routing.locales.flatMap((locale) =>
-    PATHS.map((path) => ({
-      url: `${site}/${locale}${path}/`,
+    paths.map((path) => ({
+      url: `${CANONICAL_ORIGIN}/${locale}${path}/`,
       alternates: {
         languages: {
-          de: `${site}/de${path}/`,
-          en: `${site}/en${path}/`,
-          "x-default": `${site}/de${path}/`,
+          de: `${CANONICAL_ORIGIN}/de${path}/`,
+          en: `${CANONICAL_ORIGIN}/en${path}/`,
+          "x-default": `${CANONICAL_ORIGIN}/de${path}/`,
         },
       },
     })),

@@ -1,0 +1,48 @@
+# Deploy auf IONOS (emporobot.com)
+
+Statischer Export für die Domain. GitHub Pages bleibt unverändert und läuft weiter über `.github/workflows/pages.yml` mit dem Pfad `/emporobot`. Diese Anleitung enthält keine Zugangsdaten, keine Hostnamen und keine Passwörter.
+
+## Bauen
+
+```bash
+npm ci
+```
+
+Straße, Hausnummer und Postleitzahl in `content/legal/` eintragen. Die Stadt steht in den Texten bereits als Bonn. `npm run build:ionos` prüft danach den sichtbaren Text von `content/legal/*.md` und bricht ab, solange dort noch Platzhalter in eckigen Klammern stehen. HTML-Kommentare zählen nicht. Die Liste steht in der Ausgabe von:
+
+```bash
+npm run check:legal-placeholders
+```
+
+Wenn die Liste leer ist:
+
+```bash
+npm run build:ionos
+```
+
+Das schreibt den Export nach `out/`, mit leerem `basePath`, Site-URL `https://emporobot.com`, der Prüfung der gebauten Rechtsseiten und der Datei `.htaccess`. Ein Probe-Export, der die Platzhalter-Prüfung auslässt:
+
+```bash
+CHECK_LEGAL_PLACEHOLDERS=0 npm run build:ionos
+```
+
+Für die Veröffentlichung die Prüfung anlassen.
+
+## Hochladen
+
+1. Im Webspace-Verzeichnis der Domain die alten Dateien entfernen.
+2. Den **Inhalt** von `out/` per SFTP hochladen, einschließlich der versteckten Datei `.htaccess`. Nicht den Ordner `out` selbst als zusätzliches Verzeichnis ablegen.
+3. Nichts aus diesem Repo an Zugangsdaten ins Webspace-Verzeichnis legen.
+
+## Prüfliste
+
+Gegen die eigene Domain, nach dem Upload:
+
+- `http://` leitet auf `https://` (301).
+- `www.emporobot.com` leitet auf `https://emporobot.com` (301).
+- `/` leitet nach `Accept-Language` auf `/de/` oder `/en/` (302). Englisch nur, wenn der Browser Englisch vor Deutsch nennt, sonst Deutsch.
+- `/de/` und `/en/` laden.
+- `/de/agb` wird zu `/de/agb/`.
+- Eine unbekannte Adresse zeigt die eigene 404-Seite.
+- `/de/impressum/`, `/de/datenschutz/`, `/de/agb/` und die englischen Fassungen sind erreichbar und tragen `noindex`.
+- `/de/kontakt/` und `/en/kontakt/` öffnen das Formular. Absenden startet nur das eigene E-Mail-Programm an `support@emporobot.com`.

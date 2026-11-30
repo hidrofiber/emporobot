@@ -4,7 +4,7 @@
 > **Entwurf v3 (prüfungsreif), Stand 30.11.2026. Nicht ohne anwaltliche Prüfung als endgültig veröffentlichen.** Keine Rechtsberatung. Grundlage: Hidros Entscheidungen vom 29.11.2026, Felix' `technik-vorschlag-datenschutz.md` und `supabase-pruefung.md`, QA zu PR #7 und der Live-Stand nach PR #10 (Commit f8e1557, 30.11.2026). Abschnitte sind markiert: **[Phase A]** = Vorschau auf GitHub Pages, **[Phase B]** = Marktplatz mit Supabase (Frankfurt), **[Später]** = geplante Funktionen. Vor jeder Veröffentlichung nur die tatsächlich aktiven Verarbeitungen stehen lassen. Platzhalter `[…]` siehe `liste-platzhalter.md`. **⚖️ PRÜFEN** = anwaltlich prüfen lassen.
 -->
 
-Stand: [DATUM DER VERÖFFENTLICHUNG]
+Stand: 30.11.2026
 
 ## 1. Verantwortlicher
 
@@ -70,7 +70,7 @@ Für die Authentifizierung (Supabase Auth) und die Datenbank (PostgreSQL) nutzen
 <!-- [Phase B, Platzhalter] -->
 <!-- [NOCH OFFEN – erst einsetzen, wenn der Host für die Server-Teile der Web-Anwendung feststeht.] -->
 
-Die Web-Anwendung (Seitenauslieferung, Anmelde-Rückleitung, Bild-Upload, Weiterleitungen zu künftigen Partnerangeboten) läuft bei [APP-HOST mit Anschrift und Serverstandort, z. B. IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Server in Deutschland]. Auftragsverarbeitung nach Art. 28 DSGVO. Dabei werden Server-Logdateien erstellt: IP-Adresse, Datum und Uhrzeit, angeforderte URL, HTTP-Statuscode, übertragene Datenmenge, Referrer, Browser und Betriebssystem.
+Die Web-Anwendung (Seitenauslieferung, Anmelde-Rückleitung, Bild-Upload, Weiterleitungen zu künftigen Partnerangeboten) läuft bei IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Deutschland. Auftragsverarbeitung nach Art. 28 DSGVO. Dabei werden Server-Logdateien erstellt: IP-Adresse, Datum und Uhrzeit, angeforderte URL, HTTP-Statuscode, übertragene Datenmenge, Referrer, Browser und Betriebssystem.
 
 - Zweck: Auslieferung der Website, Fehleranalyse, Abwehr von Angriffen.
 - Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.
@@ -153,7 +153,7 @@ Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Abweh
 
 ## 9. Kontaktaufnahme
 
-Wenn Sie uns per E-Mail oder Kontaktformular kontaktieren, verarbeiten wir Ihre Angaben (Name, E-Mail-Adresse, Inhalt der Nachricht) zur Bearbeitung Ihrer Anfrage. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit die Anfrage mit einem Vertrag zusammenhängt, sonst Art. 6 Abs. 1 lit. f DSGVO. Wir löschen die Daten, wenn die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen. E-Mails werden über [E-MAIL-ANBIETER FÜR POSTFÄCHER] verarbeitet.
+Wenn Sie uns per E-Mail oder Kontaktformular kontaktieren, verarbeiten wir Ihre Angaben (Name, E-Mail-Adresse, Inhalt der Nachricht) zur Bearbeitung Ihrer Anfrage. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit die Anfrage mit einem Vertrag zusammenhängt, sonst Art. 6 Abs. 1 lit. f DSGVO. Wir löschen die Daten, wenn die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen. E-Mails werden über IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Deutschland, verarbeitet.
 
 ## 10. Nutzerkonto und Anmeldung
 
@@ -237,7 +237,7 @@ Neben den Inseraten unserer Nutzer zeigen wir künftig Angebote von Partner-Shop
 
 Eine Partner-Inspektion ist derzeit **nicht verfügbar**. Ob und wann sie eingeführt wird, steht noch nicht fest. Bis dahin übermitteln wir keine Daten an Prüfer. Die folgende Beschreibung gilt erst ab der Einführung:
 
-Wenn Sie als Verkäufer eine Inspektion durch einen Partner-Prüfer beauftragen, übermitteln wir die nötigen Angaben (Name, Kontaktdaten, Inserat, Standort des Geräts) an den von Ihnen gewählten Prüfer: [PARTNER-PRÜFER mit Anschrift]. Der Prüfer ist für seine Verarbeitung selbst verantwortlich. Der Prüfbericht wird mit Ihrem Inserat veröffentlicht, wenn Sie das wünschen. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
+Sofern wir künftig eine Inspektion durch einen Partner-Prüfer anbieten, übermitteln wir die nötigen Angaben (Name, Kontaktdaten, Inserat, Standort des Geräts) an den von Ihnen gewählten Prüfer. Derzeit gibt es keinen Partner-Prüfer. Der Prüfer wäre für seine Verarbeitung selbst verantwortlich. Der Prüfbericht würde mit Ihrem Inserat veröffentlicht, wenn Sie das wünschen. Rechtsgrundlage wäre dann Art. 6 Abs. 1 lit. b DSGVO.
 
 ## 16. Zahlungen über einen Zahlungsdienstleister
 
@@ -245,7 +245,7 @@ Wenn Sie als Verkäufer eine Inspektion durch einen Partner-Prüfer beauftragen,
 
 Emporobot wickelt derzeit **keine Zahlungen** ab; Käufer und Verkäufer vereinbaren die Zahlung direkt miteinander (Abschnitt 14). Ob und wann eine Zahlungsfunktion eingeführt wird, steht noch nicht fest. Die folgende Beschreibung gilt erst ab der Einführung:
 
-Zahlungen über Emporobot wickelt [Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Irland („Stripe“)] ab. Emporobot nimmt selbst keine Zahlungen entgegen. Stripe verarbeitet Zahlungsdaten sowie bei Verkäufern Identifizierungsdaten zur Erfüllung geldwäscherechtlicher Pflichten (KYC) in eigener Verantwortung. Wir erhalten nur Zahlungsstatus, Beträge und Referenzen. Stripe kann Daten auch in den USA verarbeiten. Datenschutzerklärung: https://stripe.com/de/privacy. Rechtsgrundlage: Art. 6 Abs. 1 lit. b und c DSGVO. Aufbewahrung von Buchungsbelegen: bis zu 8 bzw. 10 Jahre (§ 147 AO, § 257 HGB). <!-- *(⚖️ PRÜFEN: Rollenverteilung Stripe/Emporobot bei Connect, gemeinsame Verantwortlichkeit?)* -->
+Sofern wir künftig Zahlungen über Emporobot abwickeln, geschieht das über einen Zahlungsdienstleister, der noch nicht gewählt ist. Derzeit laufen Zahlungen nicht über Emporobot; Käufer und Verkäufer wickeln sie direkt ab. Rechtsgrundlage wäre dann Art. 6 Abs. 1 lit. b und c DSGVO. Aufbewahrung von Buchungsbelegen: bis zu 8 bzw. 10 Jahre (§ 147 AO, § 257 HGB). <!-- *(⚖️ PRÜFEN: Rollenverteilung, sobald ein Zahlungsdienstleister gewählt ist.)* -->
 
 ## 17. Empfänger und Drittlandübermittlung
 

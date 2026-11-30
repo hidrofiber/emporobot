@@ -1,0 +1,73 @@
+# Apache für den statischen Export auf emporobot.com (IONOS).
+# Liegt nur im IONOS-Export (npm run build:ionos kopiert diese Datei nach out/).
+# GitHub Pages ignoriert .htaccess; der Pages-Build enthält sie nicht.
+#
+# trailingSlash ist true: jede Route liegt als Verzeichnis mit index.html vor,
+# also /de/agb/ → /de/agb/index.html.
+
+<IfModule mod_negotiation.c>
+  Options -MultiViews
+</IfModule>
+
+<IfModule mod_dir.c>
+  DirectoryIndex index.html
+</IfModule>
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # www.emporobot.com → https://emporobot.com (auch von http)
+  RewriteCond %{HTTP_HOST} ^www\.emporobot\.com$ [NC]
+  RewriteRule ^ https://emporobot.com%{REQUEST_URI} [R=301,L]
+
+  # https erzwingen. X-Forwarded-Proto verhindert eine Schleife, wenn TLS vor Apache endet.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # /de/agb → /de/agb/, wenn der Export das Verzeichnis bzw. index.html hat.
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
+
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}/index.html -f
+  RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
+
+  # / → /en/, wenn der Browser Englisch vor Deutsch nennt, sonst /de/. 302, weil die Wahl vom Header abhängt.
+  RewriteCond %{REQUEST_URI} ^/$
+  RewriteCond %{HTTP:Accept-Language} (^|[,\s])en(-[A-Za-z0-9]+)?(;q=[0-9.]+)?($|[,\s]) [NC]
+  RewriteCond %{HTTP:Accept-Language} !(^|[,\s])de(-[A-Za-z0-9]+)?(;q=[0-9.]+)?.*(^|[,\s])en(-[A-Za-z0-9]+)? [NC]
+  RewriteRule ^$ /en/ [R=302,L]
+
+  RewriteCond %{REQUEST_URI} ^/$
+  RewriteRule ^$ /de/ [R=302,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Nur die Sprachwahl an /. Der Redirect hängt von Accept-Language ab.
+  <If "%{REQUEST_URI} == '/'">
+    Header always set Vary "Accept-Language"
+  </If>
+
+  <FilesMatch "\.html$">
+    Header always set Cache-Control "no-cache"
+  </FilesMatch>
+
+  <If "%{REQUEST_URI} =~ m#^/_next/static/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+
+  # HSTS ist absichtlich auskommentiert.
+  # Kein includeSubDomains und kein preload, solange HTTPS auf emporobot.com
+  # nicht dauerhaft geprüft ist. Nicht in eine Preload-Liste eintragen.
+  # Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>

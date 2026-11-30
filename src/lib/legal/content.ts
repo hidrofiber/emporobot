@@ -11,7 +11,15 @@ export const DRAFT_NOTICE: Record<Locale, string> = {
   en: "Draft – not yet legally reviewed",
 };
 
-export const LEGAL_ROBOTS = "noindex";
+/** Rechtsseiten bleiben Entwurf, bis das auf false gesetzt wird. */
+export const LEGAL_DRAFT = true;
+
+export const LEGAL_ROBOTS = LEGAL_DRAFT ? "noindex" : "index, follow";
+
+export function isDraftLegalPath(path: string) {
+  const normalized = path.replace(/\/$/, "") || "/";
+  return LEGAL_DRAFT && LEGAL_SLUGS.some((slug) => normalized === `/${slug}`);
+}
 
 const FILES: Record<Locale, Record<LegalSlug, string>> = {
   de: {

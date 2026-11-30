@@ -6,7 +6,7 @@
 In case of discrepancies, the German version prevails.
 <!-- Legal review: whether this precedence clause is effective towards consumers. -->
 
-Last updated: [DATE OF PUBLICATION]
+Last updated: 30 November 2026
 
 ## 1. Controller
 
@@ -72,7 +72,7 @@ For authentication (Supabase Auth) and the database (PostgreSQL) we use Supabase
 <!-- [Phase B, placeholder] -->
 <!-- [NOT YET DECIDED – insert once the host for the server parts of the web application has been chosen.] -->
 
-The web application (page delivery, login callback, image upload, redirects to partner offers in the future) runs at [APP HOST with address and server location, e.g. IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, servers in Germany]. Data processing under Art. 28 GDPR. Server log files are created: IP address, date and time, requested URL, HTTP status code, amount of data transferred, referrer, browser and operating system.
+The web application (page delivery, login callback, image upload, redirects to partner offers in the future) runs at IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Germany. Data processing under Art. 28 GDPR. Server log files are created: IP address, date and time, requested URL, HTTP status code, amount of data transferred, referrer, browser and operating system.
 
 - Purpose: delivering the website, error analysis, defending against attacks.
 - Legal basis: Art. 6(1)(f) GDPR.
@@ -155,7 +155,7 @@ Legal basis: Art. 6(1)(f) GDPR (legitimate interest in preventing spam, abuse an
 
 ## 9. Contacting us
 
-If you contact us by email or contact form, we process your details (name, email address, message content) to handle your enquiry. Legal basis: Art. 6(1)(b) GDPR where the enquiry relates to a contract, otherwise Art. 6(1)(f) GDPR. We delete the data once the enquiry is resolved unless statutory retention obligations apply. Emails are processed by [EMAIL PROVIDER FOR MAILBOXES].
+If you contact us by email or contact form, we process your details (name, email address, message content) to handle your enquiry. Legal basis: Art. 6(1)(b) GDPR where the enquiry relates to a contract, otherwise Art. 6(1)(f) GDPR. We delete the data once the enquiry is resolved unless statutory retention obligations apply. Emails are processed by IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Germany.
 
 ## 10. User account and login
 
@@ -239,7 +239,7 @@ In addition to our users' listings, we will show offers from partner shops in th
 
 Partner inspection is currently **not available**. Whether and when it will be introduced has not been decided. Until then we transmit no data to inspectors. The following description applies only from its introduction:
 
-If you as a seller commission an inspection by a partner inspector, we transmit the necessary details (name, contact details, listing, location of the device) to the inspector you selected: [PARTNER INSPECTOR with address]. The inspector is an independent controller. The inspection report is published with your listing if you wish. Legal basis: Art. 6(1)(b) GDPR.
+If we offer an inspection by a partner inspector in the future, we would transmit the necessary details (name, contact details, listing, location of the device) to the inspector you selected. There is currently no partner inspector. The inspector would be an independent controller. The inspection report would be published with your listing if you wish. The legal basis would then be Art. 6(1)(b) GDPR.
 
 ## 16. Payments via a payment service provider
 
@@ -248,7 +248,7 @@ If you as a seller commission an inspection by a partner inspector, we transmit 
 
 Emporobot currently processes **no payments**; buyers and sellers agree payment directly with each other (Section 14). Whether and when a payment function will be introduced has not been decided. The following description applies only from its introduction:
 
-Payments via Emporobot are processed by [Stripe Payments Europe, Limited, 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Ireland ("Stripe")]. Emporobot does not receive payments itself. Stripe processes payment data and, for sellers, identification data for anti-money-laundering obligations (KYC) as an independent controller. We only receive payment status, amounts and references. Stripe may process data in the USA. Privacy policy: https://stripe.com/privacy. Legal basis: Art. 6(1)(b) and (c) GDPR. Accounting records are retained for up to 8 or 10 years. <!-- *(⚖️ REVIEW: allocation of roles between Stripe and Emporobot under Connect.)* -->
+If we process payments via Emporobot in the future, that would be done by a payment service provider that has not yet been chosen. Payments do not currently go through Emporobot; buyers and sellers settle them directly. The legal basis would then be Art. 6(1)(b) and (c) GDPR. Accounting records would be retained for up to 8 or 10 years. <!-- *(⚖️ REVIEW: allocation of roles once a payment service provider is chosen.)* -->
 
 ## 17. Recipients and third-country transfers
 

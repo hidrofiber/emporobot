@@ -33,6 +33,8 @@ npm run build
 
 Dieselben Variablen setzt der Workflow. Leer oder weggelassen bleibt der Präfix leer, dann passen die Pfade zur lokalen Entwicklung. `NEXT_PUBLIC_ASSET_PREFIX` fällt auf den Base-Path zurück, wenn es fehlt. Details stehen in `.env.example`. Es sind keine Geheimnisse nötig.
 
+Für die Domain ohne Pfadpräfix: `npm run build:ionos`. Die Anleitung steht in `docs/deploy-ionos.md`. Kanonische Links zeigen in beiden Builds auf `https://emporobot.com`. GitHub Pages bleibt der Workflow oben.
+
 ## Struktur
 
 ```text

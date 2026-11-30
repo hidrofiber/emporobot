@@ -833,12 +833,12 @@ button.chip.clear {
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1151px) {
-  .hdr-search input:placeholder-shown::placeholder {
+@media (max-width: 1151px) {
+  .hdr-search .search-input input:placeholder-shown::placeholder {
     color: transparent;
   }
 
-  .hdr-search input:placeholder-shown + .ph-short {
+  .hdr-search .search-input input:placeholder-shown + .ph-short {
     position: absolute;
     inset: 0 auto 0 0;
     display: flex;
@@ -947,9 +947,137 @@ button.chip.clear {
   font-weight: 600;
 }
 
+.btn.btn-primary {
+  color: var(--color-accent-ink);
+}
+
 .btn.is-disabled {
   opacity: 1;
   color: var(--color-text-tertiary);
+}
+
+.mobile-panel .btn:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.waitlist-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  min-width: 0;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-glass);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-md);
+}
+
+.waitlist-copy h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-2xl), 3vw, var(--text-3xl));
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+}
+
+.waitlist-copy p,
+.waitlist-status {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.waitlist-form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.waitlist-set {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 100%;
+}
+
+.waitlist-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.waitlist-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.waitlist-field label,
+.waitlist-consent {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.waitlist-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.waitlist-field input,
+.waitlist-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-input);
+  padding: 0.6rem 0.85rem;
+  font-size: 1rem;
+  color: var(--color-text-primary);
+}
+
+.waitlist-field select {
+  appearance: none;
+  padding-right: 2.5rem;
+}
+
+.waitlist-error {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+}
+
+.waitlist .btn {
+  width: 100%;
+}
+
+.waitlist .btn.is-disabled,
+.waitlist .btn:disabled {
+  opacity: 1;
+  color: var(--color-text-tertiary);
+  -webkit-text-fill-color: var(--color-text-tertiary);
+}
+
+@media (min-width: 1024px) {
+  .waitlist-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-12);
+    padding: var(--space-12);
+  }
+
+  .waitlist .btn {
+    width: max-content;
+    min-width: 11rem;
+  }
 }
 
 .note .btn.is-disabled {

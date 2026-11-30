@@ -22,7 +22,7 @@ export function AuthControls({ variant }: { variant: "header" | "menu" }) {
         <span className="hdr-email" title={auth.email}>
           {auth.email}
         </span>
-        <button type="button" className={variant === "header" ? "btn btn-ghost" : undefined} onClick={() => void auth.signOut()}>
+        <button type="button" className="btn btn-ghost" onClick={() => void auth.signOut()}>
           {t("logout")}
         </button>
       </span>
@@ -32,7 +32,7 @@ export function AuthControls({ variant }: { variant: "header" | "menu" }) {
   return (
     <button
       type="button"
-      className={variant === "header" ? "btn btn-ghost login" : undefined}
+      className={variant === "header" ? "btn btn-ghost login" : "btn btn-ghost"}
       onClick={() => void auth.signInWithGoogle(locale)}
     >
       {t("loginGoogle")}

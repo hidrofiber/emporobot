@@ -273,6 +273,27 @@ export function parseSearchParams(input: URLSearchParams | string, knownMakers: 
   };
 }
 
+/** Query string for a search form. An empty term omits `q`; "all" omits `kategorie`. */
+export function buildSearchQuery(q: string, category?: string | null) {
+  const params = new URLSearchParams();
+  const text = q.trim();
+  if (text) params.set("q", text);
+  if (category && category !== "all") params.set("kategorie", category);
+  return params.toString();
+}
+
+/** Clamps `seite` onto the real result pages. Invalid or too-small pages are already 1. */
+export function correctedSearchState(state: SearchState, total: number): SearchState {
+  const pages = total > 0 ? Math.ceil(total / SEARCH_PAGE_SIZE) : 1;
+  const page = Math.min(Math.max(1, state.page), pages);
+  if (page === state.page) return state;
+  return { ...state, page };
+}
+
+export function canonicalSearchQuery(raw: string, total: number, knownMakers: readonly string[] = []) {
+  return serializeSearch(correctedSearchState(parseSearchParams(raw, knownMakers), total)).toString();
+}
+
 export function serializeSearch(state: SearchState) {
   const params = new URLSearchParams();
   if (state.q.trim()) params.set("q", state.q.trim());

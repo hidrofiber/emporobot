@@ -56,7 +56,8 @@ export async function OfferCard({
       className={["card shape-card", listing.forParts ? "is-parts" : "", emphasized ? "is-hover" : ""].filter(Boolean).join(" ")}
       id={`angebot-${listing.id}`}
     >
-      <Link className="card-media" href={`/angebot/${listing.id}`} aria-label={cardImageLabel(listing.title, t("exampleImage"))}>
+      <Link className="card-media" href={`/angebot/${listing.id}`}>
+        <span className="sr">{cardImageLabel(listing.title, t("exampleImage"))}</span>
         <RobotArt art={listing.art} idPrefix={listing.id} />
         <span className="ex-tag">{t("exampleImage")}</span>
         {listing.highlight ? <span className="hl-tag">{t("highlight")}</span> : null}

@@ -3,7 +3,10 @@
 import { ChevronDown, Search } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { CATEGORY_ORDER, type CategoryId } from "@/lib/catalog";
+import { buildSearchQuery } from "@/lib/search-query";
+import { getBasePath } from "@/lib/site";
 import { getHomeCatalog, suggestionsFor, type SampleSuggestion, type SuggestionGroupId } from "@/lib/sample-catalog";
 
 const GROUPS: SuggestionGroupId[] = ["categories", "makers", "queries"];
@@ -31,6 +34,7 @@ export function SearchBox({
 }) {
   const t = useTranslations("market");
   const locale = useLocale();
+  const router = useRouter();
   const listId = useId();
   const rootRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -64,10 +68,11 @@ export function SearchBox({
     return locale === "de" ? item.pathDe : item.pathEn;
   }
 
-  function goToOffers() {
+  function goToSearch(nextQuery = query) {
     setOpen(false);
     setCategoryOpen(false);
-    document.getElementById("angebote")?.focus();
+    const qs = buildSearchQuery(nextQuery, category);
+    router.push(qs ? { pathname: "/suche", query: qs } : "/suche");
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -88,7 +93,7 @@ export function SearchBox({
       setActive((value) => (value - 1 + hits.length + 1) % (hits.length + 1));
     } else if (event.key === "Enter") {
       event.preventDefault();
-      goToOffers();
+      goToSearch();
     }
   }
 
@@ -98,12 +103,15 @@ export function SearchBox({
     <form
       ref={rootRef}
       role="search"
+      method="get"
+      action={`${getBasePath()}/${locale}/suche/`}
       className={showSuggest || categoryOpen ? "search search--xl is-open" : "search search--xl"}
       onSubmit={(event) => {
         event.preventDefault();
-        goToOffers();
+        goToSearch();
       }}
     >
+      {category !== "all" ? <input type="hidden" name="kategorie" value={category} /> : null}
       <div className="search-bar">
         <button
           type="button"
@@ -124,6 +132,7 @@ export function SearchBox({
         <input
           ref={inputRef}
           type="search"
+          name="q"
           role="combobox"
           value={query}
           aria-label={t("searchLabel")}
@@ -196,7 +205,7 @@ export function SearchBox({
                           className="sg-item"
                           aria-selected={active === index}
                           onMouseEnter={() => setActive(index)}
-                          onClick={goToOffers}
+                          onClick={() => goToSearch(labelOf(item))}
                         >
                           <span>
                             {emphasize(labelOf(item), query)}{" "}
@@ -213,7 +222,7 @@ export function SearchBox({
           ) : (
             <p className="sg-h">{t("noSuggestions")}</p>
           )}
-          <button type="button" className="sg-foot" onClick={goToOffers}>
+          <button type="button" className="sg-foot" onClick={() => goToSearch()}>
             <span>
               {t("allResults")} <b>{t("queryQuoted", { query: query.trim() })}</b>
             </span>

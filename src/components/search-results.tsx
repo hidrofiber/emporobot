@@ -12,6 +12,7 @@ import {
   EMPTY_SEARCH,
   activeFilters,
   applySearch,
+  canonicalSearchQuery,
   countActiveFilters,
   formatSearchNumber,
   pageWindow,
@@ -336,10 +337,17 @@ export function SearchResults({ hits }: { hits: SearchCard[] }) {
   const result = useMemo(() => applySearch(hits, state), [hits, state]);
   const filters = activeFilters(state);
   const filterCount = countActiveFilters(state);
+  const canonical = useMemo(() => canonicalSearchQuery(query, result.total, makers), [query, result.total, makers]);
+
+  useEffect(() => {
+    if (canonical === query) return;
+    router.replace(canonical ? { pathname: "/suche", query: canonical } : "/suche", { scroll: false });
+  }, [canonical, query, router]);
 
   function commit(next: SearchState) {
     const qs = serializeSearch(next).toString();
-    router.replace(qs ? { pathname: "/suche", query: qs } : "/suche", { scroll: false });
+    if (qs === query) return;
+    router.push(qs ? { pathname: "/suche", query: qs } : "/suche", { scroll: false });
   }
 
   function update(patch: Partial<SearchState>, keepPage = false) {

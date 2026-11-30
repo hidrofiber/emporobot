@@ -23,7 +23,7 @@ function HeaderSearchForm({
   const market = useTranslations("market");
   const locale = useLocale();
   return (
-    <form className="search hdr-search" role="search" action={`${getBasePath()}/${locale}/suche/`} onSubmit={onSubmit}>
+    <form className="search hdr-search" role="search" method="get" action={`${getBasePath()}/${locale}/suche/`} onSubmit={onSubmit}>
       <div className="search-bar">
         <button className="search-cat" type="button">
           {market("allCategories")}

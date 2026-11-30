@@ -5,7 +5,10 @@ import {
   SEARCH_PAGE_SIZE,
   activeFilters,
   applySearch,
+  buildSearchQuery,
+  canonicalSearchQuery,
   countActiveFilters,
+  correctedSearchState,
   formatSearchNumber,
   pageWindow,
   parseSearchParams,
@@ -176,6 +179,23 @@ test("url parsing drops invalid values and round-trips the rest", () => {
   expect(cleared.priceMax).toBeNull();
   expect(cleared.page).toBe(1);
   expect(countActiveFilters(cleared)).toBe(5);
+});
+
+test("search links keep q and category, and drop an empty term", () => {
+  expect(buildSearchQuery(" Drohne ", "drone")).toBe("q=Drohne&kategorie=drone");
+  expect(buildSearchQuery("arm", "all")).toBe("q=arm");
+  expect(buildSearchQuery("   ", null)).toBe("");
+  expect(buildSearchQuery("", "industrial")).toBe("kategorie=industrial");
+});
+
+test("out-of-range pages and invalid filters are rewritten to a canonical query", () => {
+  expect(canonicalSearchQuery("seite=9999", 24)).toBe("seite=2");
+  expect(canonicalSearchQuery("seite=0&kategorie=nope&zustand=mint", 24)).toBe("");
+  expect(canonicalSearchQuery("seite=-4", 24)).toBe("");
+  expect(canonicalSearchQuery("seite=foo&q=Drohne", 24)).toBe("q=Drohne");
+  expect(canonicalSearchQuery("q=Drohne&seite=9999&kategorie=drone", 3)).toBe("q=Drohne&kategorie=drone");
+  expect(canonicalSearchQuery("seite=2&q=Drohne", 24)).toBe("q=Drohne&seite=2");
+  expect(correctedSearchState(parseSearchParams("seite=2"), 24).page).toBe(2);
 });
 
 test("search numbers follow the locale", () => {

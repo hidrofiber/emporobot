@@ -166,7 +166,7 @@ test("a user reads only their own role rows unless they are admin at aal2", asyn
     expect(moderatorRows.rows.map((row) => row.role)).toEqual(["moderator"]);
 
     await asRole("authenticated", OWNER, "aal1");
-    expect(await hasRole("owner")).toBe(true);
+    expect(await hasRole("owner")).toBe(false);
     expect(await isAdmin()).toBe(false);
     const ownAtAal1 = await db.query<{ role: string }>("select role from user_roles order by role");
     expect(ownAtAal1.rows.map((row) => row.role)).toEqual(["owner"]);
@@ -175,6 +175,31 @@ test("a user reads only their own role rows unless they are admin at aal2", asyn
     expect(await isAdmin()).toBe(true);
     const all = await db.query<{ role: string }>("select role from user_roles order by role");
     expect(all.rows.map((row) => row.role)).toEqual(["moderator", "owner", "support"]);
+  });
+});
+
+test("has_role is false without aal2, the own user_roles row stays readable at aal1", async () => {
+  await scenario(async () => {
+    await insertUser(OWNER, "Owner");
+    await insertUser(MODERATOR, "Mod");
+    await grantRole(OWNER, "owner");
+    await grantRole(MODERATOR, "moderator");
+
+    for (const [userId, role] of [
+      [OWNER, "owner"],
+      [MODERATOR, "moderator"],
+    ] as const) {
+      await asRole("authenticated", userId);
+      expect(await hasRole(role)).toBe(false);
+
+      await asRole("authenticated", userId, "aal1");
+      expect(await hasRole(role)).toBe(false);
+      const own = await db.query<{ role: string }>("select role from user_roles order by role");
+      expect(own.rows.map((row) => row.role)).toEqual([role]);
+
+      await asRole("authenticated", userId, "aal2");
+      expect(await hasRole(role)).toBe(true);
+    }
   });
 });
 

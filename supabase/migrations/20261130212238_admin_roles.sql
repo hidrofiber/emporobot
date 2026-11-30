@@ -47,6 +47,9 @@ comment on table public.user_roles is
   'Rollen einer Person. Clients dürfen nur lesen. Schreiben nur die Service-Rolle.';
 --> statement-breakpoint
 -- security definer und leerer search_path: liest user_roles am RLS vorbei.
+-- Alle Katalogrollen sind Team-Rollen. has_role gilt nur bei aal2, damit
+-- spätere Policies nie ohne 2FA greifen. Vor dem 2FA-Schritt liest die Person
+-- die eigene Zeile in user_roles (Policy user_id = auth.uid() or is_admin()).
 create or replace function public.has_role(requested_role text)
 returns boolean
 language sql
@@ -54,11 +57,15 @@ stable
 security definer
 set search_path = ''
 as $$
-  select exists (
-    select 1
-    from public.user_roles
-    where public.user_roles.user_id = auth.uid()
-      and public.user_roles.role = requested_role
+  select coalesce(
+    auth.jwt()->>'aal' = 'aal2'
+    and exists (
+      select 1
+      from public.user_roles
+      where public.user_roles.user_id = auth.uid()
+        and public.user_roles.role = requested_role
+    ),
+    false
   );
 $$;
 --> statement-breakpoint
@@ -89,7 +96,7 @@ as $$
 $$;
 --> statement-breakpoint
 comment on function public.has_role(text) is
-  'Wahr, wenn auth.uid() die genannte Rolle in user_roles hat. Prüft aal nicht.';
+  'Wahr nur bei aal2, wenn auth.uid() die Rolle in user_roles hat. Vor 2FA die eigene Zeile in user_roles lesen.';
 comment on function public.is_admin() is
   'Wahr nur bei aal2 und Rolle owner oder admin, oder übergangsweise profiles.role = admin.';
 --> statement-breakpoint

@@ -10,7 +10,7 @@ Dieser Schritt legt den Rollenkatalog und die Zuordnung an. Es gibt keine Oberfl
 
 ## Funktionen
 
-`has_role(text)` ist `security definer`, `stable`, `search_path` leer. Sie ist wahr, wenn `auth.uid()` die genannte Rolle in `user_roles` hat. Sie prüft `aal` nicht.
+`has_role(text)` ist `security definer`, `stable`, `search_path` leer. Sie ist wahr, wenn `auth.jwt()->>'aal'` genau `aal2` ist und `auth.uid()` die genannte Rolle in `user_roles` hat. Jede Rolle im Katalog ist eine interne Team-Rolle. Künftige Policies für `moderator`, `support`, `analyst` und `merchant_ops` sollen darüber nie ohne 2FA greifen. Wer vor dem 2FA-Schritt prüfen will, ob er eine Rolle hat, liest die eigene Zeile in `user_roles`. Die SELECT-Policy bleibt `user_id = auth.uid() or public.is_admin()` und verlangt dafür kein `aal2`.
 
 `is_admin()` behält die Signatur `is_admin() returns boolean`. Sie ist wahr, wenn `auth.jwt()->>'aal'` genau `aal2` ist und mindestens eines gilt:
 

@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { formatAmount, getHomeCatalog } from "@/lib/sample-catalog";
 import { Link } from "@/i18n/navigation";
 import { FreshCard, OfferCard } from "./offer-card";
+import { WaitlistForm } from "./waitlist-form";
 import { RobotArt } from "./robot-art";
 import { SearchBox } from "./search-box";
 
@@ -122,6 +123,7 @@ export async function MarketplaceHome({ locale }: { locale: Locale }) {
           </div>
         </section>
       </div>
+      <WaitlistForm />
     </>
   );
 }

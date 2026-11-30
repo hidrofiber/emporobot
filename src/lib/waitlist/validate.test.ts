@@ -3,7 +3,6 @@ import { validateWaitlist } from "./validate";
 
 const valid = {
   email: "Ada@Emporobot.com",
-  role: "kaeufer",
   consent: true,
   locale: "en",
 };
@@ -14,20 +13,8 @@ describe("validateWaitlist", () => {
     expect(result).toEqual({
       ok: true,
       spam: false,
-      value: { email: "ada@emporobot.com", role: "kaeufer", locale: "en", consent: true },
+      value: { email: "ada@emporobot.com", locale: "en", consent: true },
     });
-  });
-
-  test("accepts buyer, seller and both", () => {
-    for (const role of ["kaeufer", "verkaeufer", "beides"] as const) {
-      const result = validateWaitlist({ ...valid, role });
-      expect(result.ok && !result.spam && result.value.role).toBe(role);
-    }
-  });
-
-  test("requires a role", () => {
-    const result = validateWaitlist({ ...valid, role: "" });
-    expect(result).toMatchObject({ ok: false, errors: { role: "invalid_role" } });
   });
 
   test("rejects a missing or invalid email", () => {
@@ -47,11 +34,6 @@ describe("validateWaitlist", () => {
     }
   });
 
-  test("rejects an unknown role", () => {
-    const result = validateWaitlist({ ...valid, role: "admin" });
-    expect(result).toMatchObject({ ok: false, errors: { role: "invalid_role" } });
-  });
-
   test("flags a filled honeypot as spam without field errors", () => {
     expect(validateWaitlist({ ...valid, company_url: "https://spam.example" })).toEqual({
       ok: true,
@@ -65,7 +47,7 @@ describe("validateWaitlist", () => {
   });
 
   test("falls back to German when the locale is missing or unknown", () => {
-    const missing = validateWaitlist({ email: "ada@emporobot.com", role: "beides", consent: true });
+    const missing = validateWaitlist({ email: "ada@emporobot.com", consent: true });
     const unknown = validateWaitlist({ ...valid, locale: "fr" });
     expect(missing.ok && !missing.spam && missing.value.locale).toBe("de");
     expect(unknown.ok && !unknown.spam && unknown.value.locale).toBe("de");

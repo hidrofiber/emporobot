@@ -72,7 +72,7 @@ For authentication (Supabase Auth) and the database (PostgreSQL) we use Supabase
 <!-- [Phase B, placeholder] -->
 <!-- [NOT YET DECIDED – insert once the host for the server parts of the web application has been chosen.] -->
 
-The web application (page delivery, login callback, image upload, redirects to partner offers in the future) runs at [APP HOST with address and server location]. Data processing under Art. 28 GDPR. Server log files are created: IP address, date and time, requested URL, HTTP status code, amount of data transferred, referrer, browser and operating system.
+The web application (page delivery, login callback, image upload, redirects to partner offers in the future) runs at [APP HOST with address and server location, e.g. IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, servers in Germany]. Data processing under Art. 28 GDPR. Server log files are created: IP address, date and time, requested URL, HTTP status code, amount of data transferred, referrer, browser and operating system.
 
 - Purpose: delivering the website, error analysis, defending against attacks.
 - Legal basis: Art. 6(1)(f) GDPR.
@@ -192,9 +192,9 @@ We do not currently offer sign-in with Apple.
 
 Partner and merchant offers do not exist yet. This section applies from their introduction.
 
-In addition to our users' listings, we will show offers from partner shops (affiliate programmes) and from merchants who provide their offers as a data feed. These offers are labelled **"Advertisement"** ("Werbung"/"Anzeige"). The purchase takes place exclusively on the website of the respective shop or merchant.
+In addition to our users' listings, we will show offers from partner shops in the future (affiliate programmes) and from merchants who provide their offers as a data feed. These offers are labelled **"Advertisement"** ("Werbung"/"Anzeige"). The purchase takes place exclusively on the website of the respective shop or merchant.
 
-**Click counting via our own redirect:** When you click such an offer, the link first passes through a redirect address on our own server and from there to the shop. We store: offer, partner or merchant, time, the page you came from. We do **not** store your IP address. We set **no cookies** and read no information from your device. We pass only a non-personal click or campaign identifier to the shop so that any commission can be attributed to us.
+**Click counting via our own redirect:** When you click such an offer, the link first passes through a redirect address on our own server and from there to the shop. In the future we store: offer, partner or merchant, time, the page you came from. We do **not** store your IP address. We set **no cookies** and read no information from your device. We pass only a non-personal click or campaign identifier to the shop so that any commission can be attributed to us.
 
 - Purpose: settlement of commissions, detection of click fraud, statistics on use of offers.
 - Legal basis: Art. 6(1)(f) GDPR (legitimate interest in financing the platform and in correct settlement). Section 25 TDDDG does not apply because nothing is stored on or read from your device. <!-- *(⚖️ REVIEW)* -->
@@ -204,7 +204,7 @@ In addition to our users' listings, we will show offers from partner shops (affi
 
 **No partner pixels without consent:** We do **not** embed tracking pixels or scripts of partners or networks on Emporobot. Should we wish to do so in future, this will only happen with your prior consent (Art. 6(1)(a) GDPR, Section 25(1) TDDDG), which you may withdraw at any time.
 
-**Merchant feeds:** For merchants supplying offers by feed, we process company data and contact persons' details as well as offer data to perform the contract (Art. 6(1)(b) GDPR) and to comply with Digital Services Act obligations (Art. 6(1)(c) GDPR, Section 13).
+**Merchant feeds:** For merchants supplying offers by feed in the future, we process company data and contact persons' details as well as offer data to perform the contract (Art. 6(1)(b) GDPR) and to comply with Digital Services Act obligations (Art. 6(1)(c) GDPR, Section 13).
 
 ## 13. Digital Services Act obligations and verification of business sellers
 

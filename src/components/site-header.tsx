@@ -8,6 +8,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { CATEGORY_ORDER, type CategoryId } from "@/lib/catalog";
 import { partsSearchQuery } from "@/lib/search-query";
 import { getBasePath } from "@/lib/site";
+import { AuthControls } from "./auth-controls";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
 import { ThemeSwitch } from "./theme-switch";
@@ -23,7 +24,7 @@ function HeaderSearchForm({
   onChange,
   onCategory,
   onSubmit,
-  compactAll = false,
+  compactAll = true,
 }: {
   value: string;
   category?: string;
@@ -90,13 +91,15 @@ function onSearchPage(pathname: string) {
 }
 
 function useCompactCategoryLabel() {
-  const [compact, setCompact] = useState(false);
+  // „Alle“ steht schon im HTML. matchMedia tauscht erst ab 1280 px auf die lange Form,
+  // damit der Select beim Laden keine Ellipse zeigt.
+  const [compact, setCompact] = useState(true);
   useEffect(() => {
-    const query = window.matchMedia("(min-width: 1152px) and (max-width: 1279px)");
-    const apply = () => setCompact(query.matches);
+    const wide = window.matchMedia("(min-width: 1280px)");
+    const apply = () => setCompact(!wide.matches);
     apply();
-    query.addEventListener("change", apply);
-    return () => query.removeEventListener("change", apply);
+    wide.addEventListener("change", apply);
+    return () => wide.removeEventListener("change", apply);
   }, []);
   return compact;
 }
@@ -245,7 +248,7 @@ export function SiteHeader() {
             <span aria-hidden="true">·</span>
             <span>{t("currencyValue")}</span>
           </span>
-          <UnavailableNote className="hdr-soon" label={t("login")} soon={t("soon")} />
+          <AuthControls variant="header" />
           <Link className="btn btn-solid sell shape-ctrl" href="/inserat">
             {t("sellCta")}
           </Link>
@@ -289,7 +292,7 @@ export function SiteHeader() {
         </Link>
         <UnavailableNote label={t("wishlist")} soon={t("soon")} />
         <UnavailableNote label={t("messages")} soon={t("soon")} />
-        <UnavailableNote label={t("login")} soon={t("soon")} />
+        <AuthControls variant="menu" />
         <Link href="/inserat" onClick={() => setOpen(false)}>
           {t("sellCta")}
         </Link>

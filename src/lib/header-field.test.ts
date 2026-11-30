@@ -66,6 +66,8 @@ test.skipIf(!chrome || !built)(
           all: "All",
           full: "All categories",
         },
+        { path: "/emporobot/de/auth/callback/", short: "Roboter suchen", long: "Roboter, Hersteller, Einsatz", all: "Alle", full: "Alle Kategorien" },
+        { path: "/emporobot/en/auth/callback/", short: "Search robots", long: "Robot, maker, use", all: "All", full: "All categories" },
       ];
       for (const width of [1152, 1200, 1279, 1280, 1440]) {
         await cdp.send("Browser.setWindowBounds", {
@@ -106,6 +108,7 @@ test.skipIf(!chrome || !built)(
         await waitReady(page);
         const measured = await evaluate(page);
         expect(measured.overflow, `overflow ${width}`).toBe(false);
+        if (width <= 375) expect(measured.placeholder, `placeholder ${width}`).toBe("Suchen");
       }
     } finally {
       browser.kill("SIGKILL");
@@ -170,17 +173,26 @@ async function evaluate(page: Cdp) {
       const input = document.querySelector("header .hdr-search input[name=q]");
       const html = document.documentElement;
       const label = document.querySelector("header .hdr-search .search-go .lbl");
+      const short = document.querySelector("header .hdr-search .ph-short");
       const overlay = document.querySelector("header .hdr-search .ph-select");
+      const shortShown = short ? getComputedStyle(short).display !== "none" : false;
       const overlayShown = overlay ? getComputedStyle(overlay).display !== "none" : false;
       const nativeColor = input ? getComputedStyle(input, "::placeholder").color : "";
       const nativeShown = nativeColor !== "" && nativeColor !== "transparent" && !/rgba\\(\\s*0,\\s*0,\\s*0,\\s*0\\s*\\)/.test(nativeColor);
       const select = document.querySelector("header select[name=kategorie]");
+      const placeholder = shortShown
+        ? (short.textContent || "").trim()
+        : overlayShown
+          ? (overlay.textContent || "").trim()
+          : nativeShown
+            ? input.getAttribute("placeholder")
+            : "";
       return {
         field: input ? Math.round(input.getBoundingClientRect().width) : 0,
         overflow: html.scrollWidth > html.clientWidth + 1,
         labelHidden: label ? getComputedStyle(label).display === "none" : false,
-        visible: (overlayShown ? 1 : 0) + (nativeShown ? 1 : 0),
-        placeholder: overlayShown ? (overlay.textContent || "").trim() : nativeShown ? input.getAttribute("placeholder") : "",
+        visible: (shortShown ? 1 : 0) + (overlayShown ? 1 : 0) + (nativeShown ? 1 : 0),
+        placeholder,
         selected: select?.selectedOptions?.[0]?.textContent?.trim() ?? ""
       };
     })()`,

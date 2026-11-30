@@ -164,25 +164,42 @@ test("privacy and terms use the v3 drafts", () => {
   expect(deTerms).toContain('href="/datenschutz"');
 });
 
-// Partner- und Händlerangebote dürfen in content/legal nicht als laufendes Angebot im Präsens stehen.
-// content/legal ist die Master-Fassung. Jeder Satz, der „Partner“ oder „Händler“ zusammen mit
-// „angebot“ bzw. „offer“ enthält, braucht eine Einschränkung: sofern, künftig, derzeit nicht,
-// keine, if, in the future, currently, no oder not. Überschriften benennen nur den Abschnitt.
-// HTML-Kommentare sind nicht der veröffentlichte Text. Sätze nach einem klaren „derzeit nicht“
-// im selben Abschnitt beschreiben die spätere Regelung und gelten nicht als aktuelle Zusage.
-const OFFER_LIMIT = ["sofern", "künftig", "derzeit nicht", "keine", "if", "in the future", "currently", "no", "not"];
+// Partner-, Händler-, Merchant-, Dealer- und Affiliate-Angebote dürfen nicht als laufendes
+// Angebot im Präsens stehen. Eine Einschränkung gilt nur in dem Satz, der sie enthält.
+// Ein „derzeit nicht“ im selben Abschnitt gibt spätere Sätze nicht frei. HTML-Kommentare
+// und Überschriften sind nicht der veröffentlichte Satz.
+const OFFER_TOPIC = /partner|händler|merchant|dealer|affiliate/;
+const OFFER_NOUN = /angebot|offer/;
+const OFFER_LIMIT = [
+  "sofern",
+  "künftig",
+  "derzeit nicht",
+  "gibt es derzeit noch nicht",
+  "keine",
+  "if",
+  "in the future",
+  "currently",
+  "no",
+  "not",
+  "not currently",
+  "currently not",
+  "do not exist",
+];
 
-function offerSentences(markdown: string) {
+function sentenceLimited(text: string) {
+  const lower = text.toLowerCase();
+  return OFFER_LIMIT.some((word) =>
+    word.includes(" ") || word === "künftig" ? lower.includes(word) : new RegExp(`\\b${word}\\b`, "i").test(text),
+  );
+}
+
+/** Sätze, die ein solches Angebot nennen und im selben Satz keine Einschränkung haben. */
+function unrestrictedOfferSentences(markdown: string) {
   const lines = stripEditorial(markdown).split("\n");
-  const found: { text: string; excused: boolean }[] = [];
-  let excused = false;
+  const found: string[] = [];
   for (const raw of lines) {
     const line = raw.trim();
-    if (!line || /^\|?\s*:?-{3,}/.test(line)) continue;
-    if (/^#{1,6}\s/.test(line)) {
-      excused = false;
-      continue;
-    }
+    if (!line || /^\|?\s*:?-{3,}/.test(line) || /^#{1,6}\s/.test(line)) continue;
     const parts = line
       .replace(/\b(bzw|Art|Abs|Nr|No|Dr|Inc|eg|ie)\./gi, (match) => match.replace(".", "§"))
       .replace(/z\. B\./g, "z§ B§")
@@ -191,20 +208,8 @@ function offerSentences(markdown: string) {
       .filter(Boolean);
     for (const text of parts) {
       const lower = text.toLowerCase();
-      const aboutOffers = /partner|händler/.test(lower) && /angebot|offer/.test(lower);
-      const limited = OFFER_LIMIT.some((word) =>
-        word.includes(" ") || word === "künftig"
-          ? lower.includes(word)
-          : new RegExp(`\\b${word}\\b`, "i").test(text),
-      );
-      const disclaimer =
-        lower.includes("derzeit nicht") ||
-        lower.includes("gibt es derzeit noch nicht") ||
-        lower.includes("not currently") ||
-        lower.includes("currently not") ||
-        lower.includes("do not exist");
-      if (aboutOffers) found.push({ text, excused: excused || limited || disclaimer });
-      if (disclaimer) excused = true;
+      if (!OFFER_TOPIC.test(lower) || !OFFER_NOUN.test(lower)) continue;
+      if (!sentenceLimited(text)) found.push(text);
     }
   }
   return found;
@@ -213,8 +218,7 @@ function offerSentences(markdown: string) {
 test("partner and merchant offers are not described as a current service", () => {
   for (const locale of routing.locales) {
     for (const slug of LEGAL_SLUGS) {
-      const failures = offerSentences(readLegalMarkdown(locale, slug)).filter((sentence) => !sentence.excused);
-      expect(failures.map((sentence) => sentence.text), `${locale}/${slug}`).toEqual([]);
+      expect(unrestrictedOfferSentences(readLegalMarkdown(locale, slug)), `${locale}/${slug}`).toEqual([]);
     }
   }
   const dePrivacy = readLegalMarkdown("de", "datenschutz");
@@ -231,12 +235,35 @@ test("partner and merchant offers are not described as a current service", () =>
     "Sofern Emporobot künftig Partner- oder Händlerangebote anzeigt, werden diese als solche gekennzeichnet",
   );
   expect(readLegalMarkdown("en", "agb")).toContain(
-    "If Emporobot displays partner or dealer offers in the future, they will be labelled as such",
+    "If Emporobot displays partner or merchant offers in the future, they will be labelled as such",
   );
   expect(renderPage("de", "datenschutz").html).toContain("Sofern künftig Partnerangebote angezeigt werden");
   expect(renderPage("en", "datenschutz").html).toContain("If partner offers are displayed in the future");
   expect(renderPage("de", "agb").html).toContain("Sofern Emporobot künftig Partner- oder Händlerangebote anzeigt");
-  expect(renderPage("en", "agb").html).toContain("If Emporobot displays partner or dealer offers in the future");
+  expect(renderPage("en", "agb").html).toContain("If Emporobot displays partner or merchant offers in the future");
+  expect(readLegalMarkdown("en", "datenschutz")).toContain("IONOS SE");
+});
+
+test("offer-claim bypasses stay visible when the limiter is not in the same sentence", () => {
+  const bypasses = [
+    "## Angebote",
+    "Derzeit nicht verfügbar. Partner and merchant offers are not currently displayed.",
+    "Merchant offers are listed on the homepage.",
+    "Affiliate-Angebote sind im Katalog sichtbar.",
+    "Dealer offers are available now.",
+    "Händlerangebote stehen online.",
+    "Partnerangebote werden im Shop gezeigt.",
+    "Sofern künftig Partnerangebote erscheinen, kennzeichnen wir sie.",
+    "If partner offers are displayed in the future, they are labelled.",
+  ].join("\n");
+  const claims = unrestrictedOfferSentences(bypasses);
+  expect(claims).toEqual([
+    "Merchant offers are listed on the homepage.",
+    "Affiliate-Angebote sind im Katalog sichtbar.",
+    "Dealer offers are available now.",
+    "Händlerangebote stehen online.",
+    "Partnerangebote werden im Shop gezeigt.",
+  ]);
 });
 
 test("rendered headings and tables match the drafts", () => {

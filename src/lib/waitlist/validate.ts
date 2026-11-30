@@ -1,21 +1,15 @@
 import { isLocale, type Locale } from "@/i18n/routing";
 
-export const WAITLIST_ROLES = ["kaeufer", "verkaeufer", "beides"] as const;
-
-export type WaitlistRole = (typeof WAITLIST_ROLES)[number];
-
 export type WaitlistInput = {
   email: string;
-  role: WaitlistRole | null;
   locale: Locale;
   consent: true;
 };
 
-export type FieldName = "email" | "role" | "consent" | "form";
+export type FieldName = "email" | "consent" | "form";
 
 export type FieldErrorCode =
   | "invalid_email"
-  | "invalid_role"
   | "consent_required"
   | "invalid_body"
   | "forbidden"
@@ -39,10 +33,6 @@ function isConsent(value: unknown) {
   return value === true || value === "true" || value === "on" || value === "1";
 }
 
-function isRole(value: string): value is WaitlistRole {
-  return (WAITLIST_ROLES as readonly string[]).includes(value);
-}
-
 export function validateWaitlist(raw: unknown): ValidationResult {
   if (!raw || typeof raw !== "object") {
     return { ok: false, errors: { form: "invalid_body" } };
@@ -58,13 +48,6 @@ export function validateWaitlist(raw: unknown): ValidationResult {
   const email = typeof body.email === "string" ? body.email.trim() : "";
   if (!isEmail(email)) {
     errors.email = "invalid_email";
-  }
-
-  let role: WaitlistRole | null = null;
-  if (typeof body.role === "string" && isRole(body.role)) {
-    role = body.role;
-  } else {
-    errors.role = "invalid_role";
   }
 
   if (!isConsent(body.consent)) {
@@ -83,7 +66,6 @@ export function validateWaitlist(raw: unknown): ValidationResult {
     spam: false,
     value: {
       email: email.toLowerCase(),
-      role,
       locale,
       consent: true,
     },

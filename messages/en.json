@@ -19,6 +19,10 @@
     "wishlist": "Saved",
     "messages": "Messages",
     "login": "Sign in",
+    "loginUnavailable": "Sign-in not yet available",
+    "loginGoogle": "Sign in with Google",
+    "logout": "Sign out",
+    "account": "Account",
     "sellCta": "List a robot",
     "soon": "Not available yet",
     "currencyValue": "EUR",
@@ -287,28 +291,29 @@
       }
     }
   },
+  "auth": {
+    "callbackTitle": "Sign-in",
+    "callbackBody": "Completing sign-in.",
+    "callbackFailed": "Sign-in did not work. Please try again.",
+    "callbackUnavailable": "Sign-in not yet available"
+  },
   "waitlist": {
     "title": "Join the waitlist",
     "intro": "We will notify you when Emporobot launches. Only the essentials, no extra required fields.",
     "emailLabel": "Email address",
     "emailPlaceholder": "name@company.com",
-    "roleLabel": "Role",
-    "rolePlaceholder": "Please choose",
-    "roles": {
-      "kaeufer": "Buyer",
-      "verkaeufer": "Seller",
-      "beides": "Both"
-    },
     "consentBefore": "I consent to the processing of my details so I can be notified about the launch. Details are in the",
     "privacyLink": "privacy policy",
     "submit": "Join",
-    "note": "The waitlist opens soon. No data is stored yet.",
+    "note": "The waitlist is not available yet. No data is stored.",
+    "noteOpen": "We store your email and language so we can tell you when Emporobot launches.",
     "thanks": "Nothing has been registered yet. No data is stored.",
+    "thanksStored": "You are on the list. We will write when Emporobot launches.",
+    "already": "This address is already on the list.",
     "honeypot": "Website",
     "errors": {
       "invalid_email": "Enter a valid email address.",
       "consent_required": "Please consent to the processing.",
-      "invalid_role": "Please choose a role.",
       "invalid_body": "Please check your entries.",
       "forbidden": "The request was rejected.",
       "unavailable": "That did not work. Please try again later.",

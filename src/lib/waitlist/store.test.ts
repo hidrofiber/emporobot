@@ -6,7 +6,6 @@ import { createFileStore, createMemoryStore, type WaitlistEntry } from "./store"
 
 const entry: WaitlistEntry = {
   email: "ada@emporobot.com",
-  role: "beides",
   locale: "de",
   createdAt: "2026-11-29T00:00:00.000Z",
 };
@@ -20,7 +19,7 @@ afterEach(async () => {
 test("memory store deduplicates by email", async () => {
   const store = createMemoryStore();
   expect(await store.add(entry)).toBe("created");
-  expect(await store.add({ ...entry, email: "ADA@emporobot.com", role: "kaeufer" })).toBe("duplicate");
+  expect(await store.add({ ...entry, email: "ADA@emporobot.com" })).toBe("duplicate");
 });
 
 test("file store persists across instances and deduplicates", async () => {

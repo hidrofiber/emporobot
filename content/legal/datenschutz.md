@@ -192,7 +192,7 @@ Partner- und Händlerangebote gibt es derzeit noch nicht. Dieser Abschnitt gilt 
 
 Neben den Inseraten unserer Nutzer zeigen wir künftig Angebote von Partner-Shops (Affiliate-Programme) und von Händlern, die uns ihre Angebote als Datenfeed bereitstellen. Diese Angebote sind als **„Werbung“** bzw. **„Anzeige“** gekennzeichnet. Der Kauf findet ausschließlich auf der Website des jeweiligen Shops bzw. Händlers statt.
 
-**Klickzählung über eine eigene Weiterleitung:** Wenn Sie ein solches Angebot anklicken, führt der Link zunächst über eine Weiterleitungsadresse auf unserem eigenen Server und von dort zum Shop. Dabei speichern wir: Angebot, Partner bzw. Händler, Zeitpunkt, Seite, von der Sie kamen. Ihre IP-Adresse speichern wir dabei **nicht**. Wir setzen dabei **keine Cookies** und lesen keine Informationen von Ihrem Endgerät aus. An den Shop übergeben wir lediglich eine nicht personenbezogene Klick- bzw. Kampagnenkennung, damit eine etwaige Provision uns zugeordnet werden kann.
+**Klickzählung über eine eigene Weiterleitung:** Wenn Sie ein solches Angebot anklicken, führt der Link zunächst über eine Weiterleitungsadresse auf unserem eigenen Server und von dort zum Shop. Dabei speichern wir künftig: Angebot, Partner bzw. Händler, Zeitpunkt, Seite, von der Sie kamen. Ihre IP-Adresse speichern wir dabei **nicht**. Wir setzen dabei **keine Cookies** und lesen keine Informationen von Ihrem Endgerät aus. An den Shop übergeben wir lediglich eine nicht personenbezogene Klick- bzw. Kampagnenkennung, damit eine etwaige Provision uns zugeordnet werden kann.
 
 - Zweck: Abrechnung von Provisionen, Erkennung von Klickbetrug, Statistik über die Nutzung der Angebote.
 - Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Finanzierung der Plattform und an korrekter Abrechnung). § 25 TDDDG ist nicht betroffen, weil nichts auf Ihrem Endgerät gespeichert oder ausgelesen wird. <!-- *(⚖️ PRÜFEN)* -->
@@ -202,7 +202,7 @@ Neben den Inseraten unserer Nutzer zeigen wir künftig Angebote von Partner-Shop
 
 **Keine Partner-Pixel ohne Einwilligung:** Tracking-Pixel oder Skripte von Partnern oder Netzwerken binden wir auf Emporobot **nicht** ein. Sollten wir dies künftig tun wollen, geschieht das nur nach Ihrer vorherigen Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG), die Sie jederzeit widerrufen können.
 
-**Händler-Feeds:** Von Händlern, die Angebote per Feed liefern, verarbeiten wir die Firmen- und Kontaktdaten der Ansprechpartner sowie die Angebotsdaten zur Vertragsdurchführung (Art. 6 Abs. 1 lit. b DSGVO) und zur Erfüllung von Pflichten aus dem Digital Services Act (Art. 6 Abs. 1 lit. c DSGVO, Abschnitt 13).
+**Händler-Feeds:** Von Händlern, die künftig Angebote per Feed liefern, verarbeiten wir die Firmen- und Kontaktdaten der Ansprechpartner sowie die Angebotsdaten zur Vertragsdurchführung (Art. 6 Abs. 1 lit. b DSGVO) und zur Erfüllung von Pflichten aus dem Digital Services Act (Art. 6 Abs. 1 lit. c DSGVO, Abschnitt 13).
 
 ## 13. Pflichten nach dem Digital Services Act und Verifizierung gewerblicher Verkäufer
 

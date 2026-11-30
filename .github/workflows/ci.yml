@@ -57,8 +57,6 @@ jobs:
         run: npx vitest run src/lib/contact-link.test.ts
 
       - name: Build IONOS static export
-        env:
-          CHECK_LEGAL_PLACEHOLDERS: "0"
         run: npm run build:ionos
 
       - name: Check IONOS export paths

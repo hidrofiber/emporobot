@@ -10,8 +10,8 @@
 **Hidro Youssef**<!-- [OPTIONAL: trading name "Emporobot" – only as an addition to the full name, e.g. "Emporobot – owner Hidro Youssef"] --><br>
 Sole proprietor (Einzelunternehmer)
 
-[STREET AND NUMBER]<br>
-[POSTCODE] Bonn<br>
+Waldburgstr. 32<br>
+53177 Bonn<br>
 Germany
 
 ## Contact
@@ -22,14 +22,6 @@ Email: support@emporobot.com<br>
 ## VAT
 
 Small business owner within the meaning of Section 19 of the German VAT Act (UStG); therefore no VAT is charged. There is no VAT identification number.
-
-<!--
-*Choose the applicable option:*
-
-- **Option A:** VAT identification number pursuant to Section 27a German VAT Act: [VAT ID DE…]
-- **Option B:** Business identification number pursuant to Section 139c German Fiscal Code: [W-IdNr., if issued]
-- **Small business (if applicable):** No VAT is charged pursuant to Section 19 German VAT Act (small business scheme).
--->
 
 ## Register
 

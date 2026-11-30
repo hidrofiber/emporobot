@@ -10,7 +10,7 @@ Stand: [DATUM] · Version [X.Y]
 
 1.1 Diese Nutzungsbedingungen regeln die Nutzung des Online-Marktplatzes „Emporobot“ unter emporobot.com einschließlich aller Subdomains und Apps (zusammen „Plattform“).
 
-1.2 Betreiber und Vertragspartner für die Nutzung der Plattform ist **Hidro Youssef**, Einzelunternehmer, <!-- [OPTIONAL: handelnd unter der Geschäftsbezeichnung „Emporobot“] --> [STRASSE UND HAUSNUMMER], [PLZ] Bonn, Deutschland, E-Mail: [E-MAIL-ADRESSE], Telefon: [TELEFONNUMMER] („Emporobot“, „wir“).
+1.2 Betreiber und Vertragspartner für die Nutzung der Plattform ist **Hidro Youssef**, Einzelunternehmer, <!-- [OPTIONAL: handelnd unter der Geschäftsbezeichnung „Emporobot“] --> [STRASSE UND HAUSNUMMER], [PLZ] Bonn, Deutschland, E-Mail: support@emporobot.com, Telefon: [TELEFONNUMMER] („Emporobot“, „wir“).
 
 1.3 Die Plattform richtet sich an Verbraucher und Unternehmer weltweit. Verbraucher ist jede natürliche Person, die ein Rechtsgeschäft zu Zwecken abschließt, die überwiegend weder ihrer gewerblichen noch ihrer selbständigen beruflichen Tätigkeit zugerechnet werden können (§ 13 BGB). Unternehmer ist, wer in Ausübung seiner gewerblichen oder selbständigen beruflichen Tätigkeit handelt (§ 14 BGB).
 

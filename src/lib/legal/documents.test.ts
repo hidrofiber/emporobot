@@ -105,11 +105,11 @@ test("placeholders stay visible", () => {
   expect(enImprint).toContain('<mark class="legal-mark">[STREET AND NUMBER]</mark><br/>');
   expect(enImprint).toContain('<mark class="legal-mark">[POSTCODE]</mark> Bonn<br/>');
   expect(deImprint).toContain('<mark class="legal-mark">[STRASSE UND HAUSNUMMER]</mark>');
-  expect(deImprint).toContain('<mark class="legal-mark">[E-MAIL-ADRESSE]</mark><br/>');
+  expect(deImprint).toContain("E-Mail: support@emporobot.com<br/>");
   expect(deImprint).toContain("Telefon:");
-  expect(enImprint).toContain('<mark class="legal-mark">[EMAIL ADDRESS]</mark><br/>');
+  expect(enImprint).toContain("Email: support@emporobot.com<br/>");
   expect(enImprint).toContain('<mark class="legal-mark">[STREET AND NUMBER]</mark>');
-  expect(enImprint).toContain('<mark class="legal-mark">[EMAIL ADDRESS]</mark>');
+  expect(enImprint).toContain("Phone:");
 });
 
 test("privacy and terms use the v3 drafts", () => {
@@ -121,9 +121,13 @@ test("privacy and terms use the v3 drafts", () => {
   expect(readLegalMarkdown("de", "datenschutz")).toContain("Entwurf v3");
   expect(dePrivacy).not.toContain("Entwurf v3");
   expect(dePrivacy).toContain("Hidro Youssef<br/>Einzelunternehmer<br/>");
-  expect(dePrivacy).toContain("E-Mail: support@emporobot.com<br/>");
+  expect(dePrivacy).toContain("E-Mail: support@emporobot.com");
+  expect(dePrivacy).not.toContain("Telefon:");
+  expect(dePrivacy).not.toContain("[TELEFONNUMMER]");
   expect(enPrivacy).toContain("Hidro Youssef<br/>Sole proprietor<br/>");
-  expect(enPrivacy).toContain("Email: support@emporobot.com<br/>");
+  expect(enPrivacy).toContain("Email: support@emporobot.com");
+  expect(enPrivacy).not.toContain("Phone:");
+  expect(enPrivacy).not.toContain("[PHONE NUMBER]");
   expect(dePrivacy).toContain("Supabase");
   expect(dePrivacy).toContain("Social Login");
   expect(dePrivacy).toContain("7 Tage");
@@ -324,4 +328,61 @@ test("privacy drafts describe Google login, Supabase in Frankfurt, the seven-day
   expect(sectionHtml(enHtml, "4.2 Database, login and file storage: Supabase (Frankfurt)")).not.toMatch(
     TRANSFER_PROMISE,
   );
+});
+
+const NOT_CURRENT = [
+  "sofern",
+  "künftig",
+  "derzeit nicht",
+  "derzeit läuft das nicht",
+  "nicht im einsatz",
+  "if we",
+  "in the future",
+  "does not run",
+  "not in use",
+  "at present",
+];
+
+function legalSentences(markdown: string) {
+  return stripEditorial(markdown)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !/^\|?\s*:?-{3,}/.test(line) && !/^#{1,6}\s/.test(line))
+    .flatMap((line) =>
+      line
+        .replace(/\b(bzw|Art|Abs|Nr|No|Dr|Inc|eg|ie)\./gi, (match) => match.replace(".", "§"))
+        .replace(/z\. B\./g, "z§ B§")
+        .split(/(?<=[.!?])\s+/)
+        .map((part) => part.replace(/§/g, ".").replace(/\s+/g, " ").trim())
+        .filter(Boolean),
+    );
+}
+
+function markdownSection(markdown: string, start: string, end: string) {
+  const from = markdown.indexOf(start);
+  const to = markdown.indexOf(end, from + start.length);
+  return markdown.slice(from, to === -1 ? undefined : to);
+}
+
+test("privacy policy does not describe rate limiting, password mail or a waitlist role as current", () => {
+  const rateOrMail = /ratenbegrenz|begrenzen anfragen|limit requests|rate limit|\bsmtp\b|passwort nur als hash|store the password|smtp-anbieter|smtp provider/i;
+  for (const locale of routing.locales) {
+    const markdown = readLegalMarkdown(locale, "datenschutz");
+    const present = legalSentences(markdown).filter((sentence) => {
+      if (!rateOrMail.test(sentence)) return false;
+      const lower = sentence.toLowerCase();
+      return !NOT_CURRENT.some((word) => lower.includes(word));
+    });
+    expect(present, locale).toEqual([]);
+  }
+  expect(markdownSection(readLegalMarkdown("de", "datenschutz"), "## 7. Warteliste", "## 8.")).not.toMatch(/\bRolle\b/);
+  expect(markdownSection(readLegalMarkdown("en", "datenschutz"), "## 7. Waitlist", "## 8.")).not.toMatch(/\brole\b/i);
+  expect(renderPage("de", "agb").html).toContain("support@emporobot.com");
+  expect(renderPage("en", "agb").html).toContain("support@emporobot.com");
+  expect(readLegalMarkdown("de", "impressum")).not.toContain("[E-MAIL-ADRESSE]");
+  expect(readLegalMarkdown("en", "impressum")).not.toContain("[EMAIL ADDRESS]");
+  expect(readLegalMarkdown("de", "agb")).not.toContain("[E-MAIL-ADRESSE]");
+  expect(readLegalMarkdown("en", "agb")).not.toContain("[EMAIL ADDRESS]");
+  expect(readLegalMarkdown("de", "impressum")).toContain("[TELEFONNUMMER]");
+  expect(readLegalMarkdown("en", "impressum")).toContain("[PHONE NUMBER]");
 });

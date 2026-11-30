@@ -15,8 +15,7 @@ Einzelunternehmer<br>
 [STRASSE UND HAUSNUMMER]<br>
 [PLZ] Bonn<br>
 Deutschland<br>
-E-Mail: support@emporobot.com<br>
-Telefon: [TELEFONNUMMER]
+E-Mail: support@emporobot.com
 
 **Datenschutzbeauftragter:** Ein Datenschutzbeauftragter ist derzeit nicht benannt, da die Voraussetzungen des Art. 37 DSGVO und des § 38 BDSG (in der Regel mindestens 20 Personen, die ständig mit der automatisierten Verarbeitung personenbezogener Daten beschäftigt sind) nicht vorliegen. <!-- *(⚖️ PRÜFEN: Mit wachsendem Marktplatz, insbesondere bei umfangreicher Verifizierung gewerblicher Verkäufer, erneut bewerten.)* -->
 
@@ -60,7 +59,7 @@ Die Angebote sind Beispieldaten. Das Anfrageformular und der Inserat-Assistent d
 
 Für die Authentifizierung (Supabase Auth) und die Datenbank (PostgreSQL) nutzen wir Supabase als Auftragsverarbeiter nach Art. 28 DSGVO. Den Dateispeicher (Supabase Storage) betreiben wir über denselben Anbieter. Anbieter ist **Supabase Inc.**
 
-- **Speicherort:** Die Server stehen in **Frankfurt am Main** (Amazon Web Services, Region `eu-central-1`). Dort liegen die Datenbank, die Anmeldedaten und die gespeicherten Dateien. Verschlüsselte Datensicherungen und ihre Aufbewahrung sind eine Zusage des Anbieters, keine automatische Umsetzung durch uns.
+- **Speicherort:** Die Server stehen in **Frankfurt am Main** (Amazon Web Services, Region `eu-central-1`). Dort liegen die Datenbank, die Anmeldedaten und die gespeicherten Dateien. Supabase erstellt nach eigenen Angaben Datensicherungen.
 - **Auftragsverarbeitung:** Supabase verarbeitet diese Daten in unserem Auftrag (Art. 28 DSGVO).
 - **Drittlandbezug:** Ob personenbezogene Daten in ein Land außerhalb des EWR gelangen und auf welcher Grundlage das zulässig wäre, ist noch nicht geprüft. Eine Übermittlungsgrundlage stellen wir hier nicht als vereinbart dar. <!-- *(⚖️ PRÜFEN: Supabase Inc. sitzt in den USA; Grundlage z. B. Standardvertragsklauseln nach Art. 46 Abs. 2 lit. c DSGVO – zu prüfen, nicht als Tatsache festgestellt.)* -->
 - Liste der Unterauftragsverarbeiter: https://supabase.com/legal/customer-resources/subprocessor-list
@@ -137,7 +136,7 @@ Sie können sich in die Warteliste eintragen, um über den Start von Emporobot i
 
 **Widerruf:** Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, über die Kontaktdaten im Impressum und beim Verantwortlichen (Abschnitt 1, E-Mail: support@emporobot.com). Die Rechtmäßigkeit der bis dahin erfolgten Verarbeitung bleibt unberührt.
 
-**Löschung:** Bei Widerruf oder spätestens nach dem Start des Marktplatzes löschen wir den Eintrag. Das ist unsere Zusage; ein automatischer Löschlauf ist nicht eingerichtet.
+**Löschung:** Bei Widerruf oder spätestens nach dem Start des Marktplatzes löschen wir den Eintrag. Das geschieht nicht automatisch.
 
 **Speicherort:** Supabase (Abschnitt 4.2).
 
@@ -260,14 +259,14 @@ Da Emporobot ein weltweiter Marktplatz ist, sind öffentliche Inserate weltweit 
 
 | Daten | Speicherdauer |
 | --- | --- |
-| Warteliste (E-Mail-Adresse, Sprache, Eintragungszeitpunkt) | Zusage: Löschung bei Widerruf oder spätestens nach dem Start des Marktplatzes; kein automatischer Löschlauf |
+| Warteliste (E-Mail-Adresse, Sprache, Eintragungszeitpunkt) | Wir löschen bei Widerruf oder spätestens nach dem Start des Marktplatzes; nicht automatisch |
 | Sitzung im localStorage (Sitzungs-Token, Anmeldezeitpunkt) | höchstens 7 Tage, Beendigung im Browser; Löschung beim Abmelden |
 | Ratenbegrenzung | derzeit nicht im Einsatz; sofern wir sie künftig einsetzen, nur für die Dauer der Prüfung |
 | Server-Logs der Web-Anwendung | 14 Tage |
 | GitHub-Pages-Protokolle | durch GitHub festgelegt |
 | Suchbegriffe und Filter | nicht gespeichert (nur in der Adresse) |
 | Darstellung (`emporobot-theme`) | in Ihrem Browser, bis Sie sie ändern oder löschen |
-| Datensicherungen bei Supabase | Zusage des Anbieters, keine automatische Löschung durch uns |
+| Datensicherungen bei Supabase | Supabase erstellt sie nach eigenen Angaben |
 | Nutzerkonto nach Löschung | 30 Tage, vorbehaltlich gesetzlicher bzw. DSA-Pflichten |
 | Angaben gewerblicher Verkäufer (Art. 30 DSA) | Vertragsdauer plus 6 Monate |
 | Inserate | bis Löschung bzw. 12 Monate nach Ablauf oder Verkauf |
@@ -304,7 +303,7 @@ Wir treffen keine ausschließlich automatisierten Entscheidungen einschließlich
 
 ## 22. Datensicherheit
 
-Wir verwenden TLS-Verschlüsselung (HTTPS), schützen die Datenbank durch Zugriffsregeln auf Zeilenebene, trennen Test- und Produktionsdaten und entfernen Metadaten aus Fotos. Sofern wir künftig Passwörter speichern, geschieht das nur als Hash. Verschlüsselte Datensicherungen sind eine Zusage des Anbieters, keine automatische Umsetzung durch uns (Art. 32 DSGVO).
+Wir verwenden TLS-Verschlüsselung (HTTPS), schützen die Datenbank durch Zugriffsregeln auf Zeilenebene, trennen Test- und Produktionsdaten und entfernen Metadaten aus Fotos. Sofern wir künftig Passwörter speichern, geschieht das nur als Hash. Supabase erstellt nach eigenen Angaben Datensicherungen (Art. 32 DSGVO).
 
 ## 23. Nutzer außerhalb der EU
 

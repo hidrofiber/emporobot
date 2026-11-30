@@ -17,8 +17,7 @@ Sole proprietor<br>
 [STREET AND NUMBER]<br>
 [POSTCODE] Bonn<br>
 Germany<br>
-Email: support@emporobot.com<br>
-Phone: [PHONE NUMBER]
+Email: support@emporobot.com
 
 **Data protection officer:** None has currently been appointed, as the requirements of Art. 37 GDPR and Section 38 German Federal Data Protection Act (BDSG) are not met (as a rule, at least 20 persons permanently engaged in automated processing of personal data). <!-- *(⚖️ REVIEW: reassess as the marketplace grows.)* -->
 
@@ -62,7 +61,7 @@ The offers are sample data. The preview's enquiry form and listing wizard neithe
 
 For authentication (Supabase Auth) and the database (PostgreSQL) we use Supabase as a processor under Art. 28 GDPR. File storage (Supabase Storage) runs with the same provider. The provider is **Supabase Inc.**
 
-- **Location:** The servers are in **Frankfurt am Main** (Amazon Web Services, region `eu-central-1`). The database, login data and stored files are kept there. Encrypted backups and how long they are kept are a commitment of the provider, not an automatic process run by us.
+- **Location:** The servers are in **Frankfurt am Main** (Amazon Web Services, region `eu-central-1`). The database, login data and stored files are kept there. According to its own information, Supabase creates backups.
 - **Processing:** Supabase processes this data on our behalf (Art. 28 GDPR).
 - **Third-country transfer:** Whether personal data reaches a country outside the EEA, and on what basis that would be lawful, has not yet been reviewed. We do not present a transfer mechanism as agreed. <!-- *(⚖️ REVIEW: Supabase Inc. is based in the USA; basis e.g. standard contractual clauses under Art. 46(2)(c) GDPR – to be reviewed, not stated as fact.)* -->
 - Sub-processor list: https://supabase.com/legal/customer-resources/subprocessor-list
@@ -139,7 +138,7 @@ You can join the waitlist to be notified when Emporobot launches. We do not use 
 
 **Withdrawal:** You may withdraw your consent at any time with effect for the future, using the contact details in the legal notice (Impressum) and for the controller (Section 1, email: support@emporobot.com). The lawfulness of processing before withdrawal remains unaffected.
 
-**Deletion:** On withdrawal or at the latest after the marketplace launches, we delete the entry. That is our commitment; no automatic deletion job is in place.
+**Deletion:** On withdrawal or at the latest after the marketplace launches, we delete the entry. This does not happen automatically.
 
 **Location:** Supabase (Section 4.2).
 
@@ -263,14 +262,14 @@ As Emporobot is a worldwide marketplace, public listings are accessible worldwid
 
 | Data | Retention |
 | --- | --- |
-| Waitlist (email address, language, time of entry) | commitment: deletion on withdrawal or at the latest after the marketplace launches; no automatic deletion job |
+| Waitlist (email address, language, time of entry) | we delete on withdrawal or at the latest after the marketplace launches; not automatically |
 | Session in localStorage (session token, time of sign-in) | at most 7 days, ended in the browser; deleted on sign-out |
 | Rate limiting | not in use at present; if we introduce it in the future, only for the duration of the check |
 | Web application server logs | 14 days |
 | GitHub Pages logs | determined by GitHub |
 | Search terms and filters | not stored (only in the address) |
 | Display mode (`emporobot-theme`) | in your browser until you change or delete it |
-| Supabase backups | commitment of the provider, not automatic deletion by us |
+| Supabase backups | created according to Supabase's own information |
 | User account after deletion | 30 days, subject to statutory or DSA obligations |
 | Business seller details (Art. 30 DSA) | contract duration plus 6 months |
 | Listings | until deletion or 12 months after expiry or sale |
@@ -300,7 +299,7 @@ We do not make decisions based solely on automated processing, including profili
 
 ## 22. Data security
 
-We use TLS encryption (HTTPS), protect the database with row-level access rules, separate test and production data and remove metadata from photos. If we store passwords in the future, we store them only as a hash. Encrypted backups are a commitment of the provider, not an automatic process run by us (Art. 32 GDPR).
+We use TLS encryption (HTTPS), protect the database with row-level access rules, separate test and production data and remove metadata from photos. If we store passwords in the future, we store them only as a hash. According to its own information, Supabase creates backups (Art. 32 GDPR).
 
 ## 23. Users outside the EU
 

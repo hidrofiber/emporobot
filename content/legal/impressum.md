@@ -1,7 +1,7 @@
 # Impressum
 
 <!--
-> **Entwurf, Stand 29.11.2026. Nicht veröffentlichen.** Keine Rechtsberatung. Eckige Klammern `[…]` sind Platzhalter, die Hidro Youssef ausfüllen muss (siehe `liste-platzhalter.md`). Stellen mit **⚖️ PRÜFEN** sollte eine Anwältin oder ein Anwalt ansehen.
+> **Entwurf v3 (prüfungsreif), Stand 30.11.2026. Nicht ohne anwaltliche Prüfung als endgültig veröffentlichen.** Keine Rechtsberatung. Eckige Klammern `[…]` sind Platzhalter, die Hidro Youssef ausfüllen muss (siehe `liste-platzhalter.md`). Stellen mit **⚖️ PRÜFEN** sollte eine Anwältin oder ein Anwalt ansehen.
 > Platzierung: Von jeder Seite aus mit höchstens zwei Klicks erreichbar, Link „Impressum“ im Footer (§ 5 DDG: „leicht erkennbar, unmittelbar erreichbar, ständig verfügbar“).
 -->
 

@@ -1,7 +1,7 @@
 # Terms of Use for the Emporobot Marketplace
 
 <!--
-> **Draft, as of 29 Nov 2026. Do not publish.** Not legal advice. These terms apply only once the marketplace launches (Phase B); they are not needed for the preview with waitlist. Placeholders `[…]`: see `liste-platzhalter.md`. **⚖️ REVIEW** = have a lawyer check. Full text should be reviewed by a lawyer before go-live.
+> **Draft v3 (ready for legal review), as of 30 Nov 2026. Do not publish as final without legal review.** Not legal advice. These terms apply only once the marketplace launches (Phase B); they are not needed for the preview with waitlist. Placeholders `[…]`: see `liste-platzhalter.md`. **⚖️ REVIEW** = have a lawyer check. Full text should be reviewed by a lawyer before go-live.
 -->
 
 Last updated: [DATE] · Version [X.Y]
@@ -90,6 +90,8 @@ Last updated: [DATE] · Version [X.Y]
 
 ## 7. Optional partner inspection
 
+7.0 **Currently not available.** Partner inspection is not currently offered. Whether and when it will be introduced has not been decided; there is no entitlement to its introduction. Sections 7.1 to 7.3 apply only once it is activated on the Platform, of which we will inform you under Section 22.
+
 7.1 Sellers may voluntarily have their device examined by an independent partner inspector named on the Platform. Inspection is **not mandatory**; listings can be published without inspection.
 
 7.2 The inspection contract is concluded exclusively between seller and partner inspector; the inspector's terms and fees apply. The inspector is liable for its report under the terms agreed with it.
@@ -100,9 +102,9 @@ Last updated: [DATE] · Version [X.Y]
 
 8.1 **Current phase – intermediation only:** Buyer and seller agree price, payment, handover, shipping, insurance, customs and taxes directly with each other (e.g. via the messaging function). **Emporobot does not accept payments, hold funds or trigger payouts.** The Platform may merely record a status for the deal (e.g. requested, agreed, completed, cancelled).
 
-8.2 **Safety tips:** For high-value devices we recommend inspecting the device before payment or using an independent escrow service or partner inspection, not paying in advance via money transfer or gift card services, and keeping communication on the Platform. Emporobot never asks users by email or message to pay Emporobot.
+8.2 **Safety tips:** For high-value devices we recommend inspecting the device before payment or using an independent escrow service or an independent assessment (e.g. by an expert), not paying in advance via money transfer or gift card services, and keeping communication on the Platform. Emporobot never asks users by email or message to pay Emporobot.
 
-<!-- 8.3 **Later phase – payment via a payment service provider:** Emporobot may in future offer a payment function via an appointed payment service provider (e.g. Stripe Connect), under which the purchase price is held by the payment service provider until handover is confirmed and only then paid out to the seller. Funds are then held by the payment service provider, not by Emporobot. The payment service provider's terms, including identity verification (KYC) of sellers, apply additionally. We will announce its introduction at least 15 days in advance under Section 22. -->
+8.3 **Possible future payment function:** Emporobot currently provides no payment processing; until any introduction, Section 8.1 applies exclusively. There is no entitlement to its introduction. Emporobot may in future offer a payment function via an appointed payment service provider (e.g. Stripe Connect), under which the purchase price is held by the payment service provider until handover is confirmed and only then paid out to the seller. Funds are then held by the payment service provider, not by Emporobot. The payment service provider's terms, including identity verification (KYC) of sellers, apply additionally. We will announce its introduction at least 15 days in advance under Section 22.
 
 ## 9. Fees
 
@@ -163,29 +165,29 @@ Prohibited in particular are:
 - **User-selectable sorting:** newest first, price ascending/descending (based on converted approximations). <!-- distance [if available] -->
 - Filters (e.g. condition grade, country, price, operating hours, year of manufacture) narrow results but do not weight them.
 
-14.2 Emporobot currently accepts **no payment for better placement** of user listings and offers no goods of its own. <!-- Partner and merchant offers (Section 14a), for which Emporobot may receive a commission or remuneration, are labelled "Advertisement" ("Werbung"/"Anzeige"), can be separated from user listings by a filter, and are shown [PARTNER OFFER ORDER]. The amount of any commission affects the order [COMMISSION EFFECT]. previously: sorted by the same relevance criteria as user listings / displayed in separate, labelled areas; order [not] --> Should paid promotions be introduced, they will also be labelled and this description updated beforehand. <!-- *(⚖️ REVIEW: Section 5b(2) and 5a(4) UWG, Art. 5 P2B Regulation, no. 11a Annex UWG – disclosure of whether and how remuneration affects ranking.)* -->
+14.2 Emporobot currently accepts **no payment for better placement** of user listings and offers no goods of its own. Partner and merchant offers (Section 14a), for which Emporobot may receive a commission or remuneration, are labelled "Advertisement" ("Werbung"/"Anzeige"), can be separated from user listings by a filter, and are sorted by the same relevance criteria as user listings. Whether and how much commission Emporobot receives does not affect the order. Should paid promotions be introduced, they will also be labelled and this description updated beforehand. <!-- *(⚖️ REVIEW: Section 5b(2) and 5a(4) UWG, Art. 5 P2B Regulation, no. 11a Annex UWG – disclosure of whether and how remuneration affects ranking.)* -->
 
 14.3 We currently use no personalised recommendations based on profiling.
 
-<!--
 ## 14a. Partner and merchant offers
+
+14a.0 **Currently not available.** Partner and merchant offers are not currently displayed. This section applies from their introduction, of which we will inform you under Section 22.
 
 14a.1 **Types of offers.** In addition to user listings, the Platform may display: (a) **partner offers** from online shops connected to Emporobot via affiliate programmes, and (b) **merchant offers** that merchants with a merchant account provide via data feed. For both types the purchase takes place exclusively on the website of the respective shop or merchant. Emporobot does not operate its own checkout for these.
 
-14a.2 **Labelling.** Partner and merchant offers are clearly labelled **"Advertisement"** ("Werbung"/"Anzeige") and name the shop or merchant. Links to them are marked as sponsored. Emporobot may receive a commission or remuneration for clicks or purchases; we point this out on the offer or via a notice linked there. This causes no extra cost for buyers.  *(⚖️ REVIEW: Section 5a(4) UWG, Section 6(1) no. 1 DDG, Art. 26 DSA – currently exempt as a small enterprise under Art. 19 DSA, but labelling is required under UWG anyway.)* 
+14a.2 **Labelling.** Partner and merchant offers are clearly labelled **"Advertisement"** ("Werbung"/"Anzeige") and name the shop or merchant. Links to them are marked as sponsored. Emporobot may receive a commission or remuneration for clicks or purchases; we point this out on the offer or via a notice linked there. This causes no extra cost for buyers. <!-- *(⚖️ REVIEW: Section 5a(4) UWG, Section 6(1) no. 1 DDG, Art. 26 DSA – currently exempt as a small enterprise under Art. 19 DSA, but labelling is required under UWG anyway.)* --> 
 
 14a.3 **Contracting party.** Purchase contracts are concluded exclusively between the buyer and the shop or merchant; their terms, withdrawal policy and privacy policy apply. Emporobot is not a party to the contract, not the seller and is not liable for performance, delivery, defects or reversal. Section 3 applies accordingly.
 
-14a.4 **Price information.** Towards consumers, prices of partner and merchant offers are shown as the **total price including VAT and other price components** (Section 3 German Price Indication Ordinance, PAngV), together with an indication of whether delivery and shipping costs apply in addition and – where required – the unit price. Source and time of last update are also shown. The price on the shop's or merchant's website at the time of ordering is decisive. For prices in other currencies, Section 6.5 applies.  *(⚖️ REVIEW: Emporobot's responsibility for third-party price information, display for feeds without tax information, price information for consumers outside Germany.)* 
+14a.4 **Price information.** Towards consumers, prices of partner and merchant offers are shown as the **total price including VAT and other price components** (Section 3 German Price Indication Ordinance, PAngV), together with an indication of whether delivery and shipping costs apply in addition and – where required – the unit price. Source and time of last update are also shown. The price on the shop's or merchant's website at the time of ordering is decisive. For prices in other currencies, Section 6.5 applies. <!-- *(⚖️ REVIEW: Emporobot's responsibility for third-party price information, display for feeds without tax information, price information for consumers outside Germany.)* --> 
 
-14a.5 **Obligations of merchants with a data feed.** Merchants supplying offers by feed are traders and must provide the information under Section 5.1 (traceability, Art. 30 DSA) before activation. They warrant that their feed contains only permitted goods (Sections 10–12); states prices correctly, currently and completely as total prices including VAT and other price components, as well as shipping costs; contains availability, condition (mapped to the condition grades under Section 6.3), product identifiers and the mandatory product safety information (Section 5.2); and links to a page where the merchant provides all legally required information. Emporobot may technically check feeds, deactivate erroneous or outdated offers and suspend feeds entirely. Whether and how merchants pay remuneration to Emporobot is governed by a separate agreement or price list (Section 9).  *(⚖️ REVIEW: applicability of Art. 30–32 DSA where the contract is concluded only outside the Platform; classification of merchants as business users under the P2B Regulation.)* 
+14a.5 **Obligations of merchants with a data feed.** Merchants supplying offers by feed are traders and must provide the information under Section 5.1 (traceability, Art. 30 DSA) before activation. They warrant that their feed contains only permitted goods (Sections 10–12); states prices correctly, currently and completely as total prices including VAT and other price components, as well as shipping costs; contains availability, condition (mapped to the condition grades under Section 6.3), product identifiers and the mandatory product safety information (Section 5.2); and links to a page where the merchant provides all legally required information. Emporobot may technically check feeds, deactivate erroneous or outdated offers and suspend feeds entirely. Whether and how merchants pay remuneration to Emporobot is governed by a separate agreement or price list (Section 9). <!-- *(⚖️ REVIEW: applicability of Art. 30–32 DSA where the contract is concluded only outside the Platform; classification of merchants as business users under the P2B Regulation.)* --> 
 
 14a.6 **Partner shops (affiliate).** Sections 14a.2 to 14a.4 apply to partner offers. Emporobot takes offer data from the affiliate programmes' data sources and is not responsible for its accuracy, but removes offers that are recognisably false, illegal or prohibited under Section 12.
 
 14a.7 **Reports.** Partner and merchant offers can be reported like any content under Section 15.
 
 14a.8 **Data protection.** We count clicks on partner and merchant offers via our own redirect without cookies and without partner pixels; details in the Privacy Policy, Section 12.
--->
 
 ## 15. Reporting illegal content and moderation (DSA)
 
@@ -227,9 +229,13 @@ Prohibited in particular are:
 
 Users indemnify Emporobot against third-party claims asserted due to a culpable infringement of third-party rights or legal obligations by the user's content or actions, including reasonable legal defence costs. Further claims remain unaffected.
 
-## 19. Preview and test phase
+## 19. Preview and test phase, announced features
 
-During a preview or beta phase, functions may be limited, change or be discontinued. We indicate this on the Platform.
+19.1 During a preview or beta phase, functions may be limited, change or be discontinued. We indicate this on the Platform.
+
+19.2 **Announced features are not a commitment.** Notices on the Platform about planned features (e.g. "not yet available", "planned"), in particular regarding partner inspection (Section 7), a payment function (Section 8.3) and partner and merchant offers (Section 14a), merely describe plans. They create no entitlement to introduction, to a specific date or to a specific scope. Only what is actually activated on the Platform is decisive. <!-- *(⚖️ REVIEW: compatibility of visible notices about future services with Section 5 UWG.)* -->
+
+19.3 **Sample data.** Offers shown in the preview are sample data and not binding offers.
 
 ## 20. Data protection
 

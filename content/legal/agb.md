@@ -1,7 +1,7 @@
 # Nutzungsbedingungen (AGB) für den Marktplatz Emporobot
 
 <!--
-> **Entwurf, Stand 29.11.2026. Nicht veröffentlichen.** Keine Rechtsberatung. Diese Bedingungen gelten erst mit dem Start des Marktplatzes (Phase B); für die reine Vorschau mit Warteliste sind sie nicht nötig. Platzhalter `[…]` siehe `liste-platzhalter.md`. **⚖️ PRÜFEN** = anwaltlich prüfen lassen. Gesamter Text sollte vor Go-live anwaltlich geprüft werden, insbesondere wegen weltweiter Ausrichtung, Verbraucher- und P2B-Recht.
+> **Entwurf v3 (prüfungsreif), Stand 30.11.2026. Nicht ohne anwaltliche Prüfung als endgültig veröffentlichen.** Keine Rechtsberatung. Diese Bedingungen gelten erst mit dem Start des Marktplatzes (Phase B); für die reine Vorschau mit Warteliste sind sie nicht nötig. Platzhalter `[…]` siehe `liste-platzhalter.md`. **⚖️ PRÜFEN** = anwaltlich prüfen lassen. Gesamter Text sollte vor Go-live anwaltlich geprüft werden, insbesondere wegen weltweiter Ausrichtung, Verbraucher- und P2B-Recht.
 -->
 
 Stand: [DATUM] · Version [X.Y]
@@ -90,6 +90,8 @@ Stand: [DATUM] · Version [X.Y]
 
 ## 7. Optionale Partner-Inspektion
 
+7.0 **Derzeit nicht verfügbar.** Die Partner-Inspektion wird derzeit nicht angeboten. Ob und wann sie eingeführt wird, steht nicht fest; ein Anspruch auf ihre Einführung besteht nicht. Die Abschnitte 7.1 bis 7.3 gelten erst ab der Freischaltung auf der Plattform, über die wir nach Abschnitt 22 informieren.
+
 7.1 Verkäufer können ihr Gerät freiwillig von einem auf der Plattform genannten unabhängigen Partner-Prüfer untersuchen lassen. Die Inspektion ist **keine Pflicht**; Inserate können ohne Inspektion veröffentlicht werden.
 
 7.2 Der Vertrag über die Inspektion kommt ausschließlich zwischen Verkäufer und Partner-Prüfer zustande; dessen Bedingungen und Entgelte gelten. Der Prüfer haftet für seinen Prüfbericht nach den mit ihm vereinbarten Bedingungen.
@@ -100,9 +102,9 @@ Stand: [DATUM] · Version [X.Y]
 
 8.1 **Derzeitige Phase – nur Vermittlung:** Käufer und Verkäufer vereinbaren Preis, Zahlung, Übergabe, Versand, Versicherung, Zoll und Steuern direkt miteinander (z. B. über die Nachrichtenfunktion). **Emporobot nimmt keine Zahlungen entgegen, verwahrt kein Geld und löst keine Auszahlungen aus.** Die Plattform kann den Vorgang lediglich mit einem Status dokumentieren (z. B. angefragt, vereinbart, erledigt, abgebrochen).
 
-8.2 **Sicherheitshinweise:** Wir empfehlen, bei hochwertigen Geräten das Gerät vor Zahlung zu besichtigen oder einen unabhängigen Treuhanddienst bzw. eine Partner-Inspektion zu nutzen, keine Vorauszahlung per Bargeldtransfer- oder Geschenkkartendienst zu leisten und Kommunikation auf der Plattform zu führen. Emporobot fordert Nutzer niemals per E-Mail oder Nachricht zur Zahlung an Emporobot auf.
+8.2 **Sicherheitshinweise:** Wir empfehlen, bei hochwertigen Geräten das Gerät vor Zahlung zu besichtigen oder einen unabhängigen Treuhanddienst oder eine unabhängige Begutachtung (z. B. durch einen Sachverständigen) zu nutzen, keine Vorauszahlung per Bargeldtransfer- oder Geschenkkartendienst zu leisten und Kommunikation auf der Plattform zu führen. Emporobot fordert Nutzer niemals per E-Mail oder Nachricht zur Zahlung an Emporobot auf.
 
-<!-- 8.3 **Spätere Phase – Zahlung über Zahlungsdienstleister:** Emporobot kann künftig eine Zahlungsfunktion über einen beauftragten Zahlungsdienstleister (z. B. Stripe Connect) anbieten, bei der der Kaufpreis bis zur Bestätigung der Übergabe beim Zahlungsdienstleister zurückgehalten und erst dann an den Verkäufer ausgezahlt wird. Die Gelder liegen dann beim Zahlungsdienstleister, nicht bei Emporobot. Für die Nutzung gelten zusätzlich die Bedingungen des Zahlungsdienstleisters, einschließlich dessen Identitätsprüfung (KYC) bei Verkäufern. Wir informieren über die Einführung mindestens 15 Tage vorher nach Abschnitt 22. *(⚖️ PRÜFEN vor Aktivierung: Erlaubnispflicht nach ZAG ausgeschlossen? Handelsvertreterausnahme, Einordnung als „Treuhand“-Begriff, Streitfallregeln.)* -->
+8.3 **Mögliche spätere Zahlungsfunktion:** Eine Zahlungsabwicklung über Emporobot gibt es derzeit nicht; bis zu einer etwaigen Einführung gilt ausschließlich Abschnitt 8.1. Ein Anspruch auf Einführung besteht nicht. Emporobot kann künftig eine Zahlungsfunktion über einen beauftragten Zahlungsdienstleister (z. B. Stripe Connect) anbieten, bei der der Kaufpreis bis zur Bestätigung der Übergabe beim Zahlungsdienstleister zurückgehalten und erst dann an den Verkäufer ausgezahlt wird. Die Gelder liegen dann beim Zahlungsdienstleister, nicht bei Emporobot. Für die Nutzung gelten zusätzlich die Bedingungen des Zahlungsdienstleisters, einschließlich dessen Identitätsprüfung (KYC) bei Verkäufern. Wir informieren über die Einführung mindestens 15 Tage vorher nach Abschnitt 22. <!-- *(⚖️ PRÜFEN vor Aktivierung: Erlaubnispflicht nach ZAG ausgeschlossen? Handelsvertreterausnahme, Einordnung als „Treuhand“-Begriff, Streitfallregeln.)* -->
 
 ## 9. Entgelte
 
@@ -164,29 +166,29 @@ Verboten sind insbesondere:
 - **Vom Nutzer wählbare Sortierungen:** Neueste zuerst, Preis aufsteigend/absteigend (auf Basis der umgerechneten Näherungswerte). <!-- Entfernung [falls vorhanden] -->
 - Die Filter (z. B. Zustandsstufe, Land, Preis, Betriebsstunden, Baujahr) begrenzen die Ergebnisse, gewichten sie aber nicht.
 
-14.2 Derzeit nimmt Emporobot **keine Zahlungen für eine bessere Platzierung** von Nutzer-Inseraten entgegen und bietet keine eigenen Waren an. <!-- Partner- und Händlerangebote (Abschnitt 14a), für die Emporobot eine Provision oder Vergütung erhalten kann, sind als „Werbung“ bzw. „Anzeige“ gekennzeichnet, lassen sich über einen Filter von Nutzer-Inseraten trennen und werden [SORTIERUNG DER PARTNERANGEBOTE] angezeigt. Die Höhe einer Provision beeinflusst die Reihenfolge [EINFLUSS DER PROVISION]. vorher: nach denselben Relevanzkriterien wie Nutzer-Inserate sortiert / in eigenen, gekennzeichneten Bereichen angezeigt; Reihenfolge [nicht] --> Sollten künftig bezahlte Hervorhebungen eingeführt werden, werden sie ebenfalls gekennzeichnet und diese Beschreibung wird vorher angepasst. <!-- *(⚖️ PRÜFEN: § 5b Abs. 2 und § 5a Abs. 4 UWG, Art. 5 P2B-VO, Nr. 11a Anhang UWG – Darstellung, ob und wie Vergütungen das Ranking beeinflussen.)* -->
+14.2 Derzeit nimmt Emporobot **keine Zahlungen für eine bessere Platzierung** von Nutzer-Inseraten entgegen und bietet keine eigenen Waren an. Partner- und Händlerangebote (Abschnitt 14a), für die Emporobot eine Provision oder Vergütung erhalten kann, sind als „Werbung“ bzw. „Anzeige“ gekennzeichnet, lassen sich über einen Filter von Nutzer-Inseraten trennen und werden nach denselben Relevanzkriterien wie Nutzer-Inserate sortiert. Ob und in welcher Höhe Emporobot eine Provision erhält, beeinflusst die Reihenfolge nicht. Sollten künftig bezahlte Hervorhebungen eingeführt werden, werden sie ebenfalls gekennzeichnet und diese Beschreibung wird vorher angepasst. <!-- *(⚖️ PRÜFEN: § 5b Abs. 2 und § 5a Abs. 4 UWG, Art. 5 P2B-VO, Nr. 11a Anhang UWG – Darstellung, ob und wie Vergütungen das Ranking beeinflussen.)* -->
 
 14.3 Personalisierte Empfehlungen auf Basis von Profiling setzen wir derzeit nicht ein.
 
-<!--
 ## 14a. Partner- und Händlerangebote
+
+14a.0 **Derzeit nicht verfügbar.** Partner- und Händlerangebote werden derzeit nicht angezeigt. Dieser Abschnitt gilt ab ihrer Einführung, über die wir nach Abschnitt 22 informieren.
 
 14a.1 **Arten von Angeboten.** Neben Inseraten von Nutzern kann die Plattform anzeigen: (a) **Partnerangebote** von Online-Shops, die über Affiliate-Programme mit Emporobot verbunden sind, und (b) **Händlerangebote**, die Händler mit einem Händlerkonto per Datenfeed bereitstellen. Bei beiden Arten erfolgt der Kauf ausschließlich auf der Website des jeweiligen Shops bzw. Händlers. Emporobot betreibt hierfür keinen eigenen Checkout.
 
-14a.2 **Kennzeichnung.** Partner- und Händlerangebote sind deutlich als **„Werbung“** bzw. **„Anzeige“** gekennzeichnet und nennen den Shop bzw. Händler. Links zu ihnen sind als gesponsert ausgezeichnet. Emporobot kann für Klicks oder Käufe eine Provision bzw. Vergütung erhalten; darauf weisen wir am Angebot bzw. über einen dort verlinkten Hinweis hin. Für Käufer entstehen dadurch keine Mehrkosten.  *(⚖️ PRÜFEN: § 5a Abs. 4 UWG, § 6 Abs. 1 Nr. 1 DDG, Art. 26 DSA – als Kleinunternehmen nach Art. 19 DSA derzeit ausgenommen, Kennzeichnung trotzdem nach UWG nötig.)* 
+14a.2 **Kennzeichnung.** Partner- und Händlerangebote sind deutlich als **„Werbung“** bzw. **„Anzeige“** gekennzeichnet und nennen den Shop bzw. Händler. Links zu ihnen sind als gesponsert ausgezeichnet. Emporobot kann für Klicks oder Käufe eine Provision bzw. Vergütung erhalten; darauf weisen wir am Angebot bzw. über einen dort verlinkten Hinweis hin. Für Käufer entstehen dadurch keine Mehrkosten. <!-- *(⚖️ PRÜFEN: § 5a Abs. 4 UWG, § 6 Abs. 1 Nr. 1 DDG, Art. 26 DSA – als Kleinunternehmen nach Art. 19 DSA derzeit ausgenommen, Kennzeichnung trotzdem nach UWG nötig.)* --> 
 
 14a.3 **Vertragspartner.** Kaufverträge kommen ausschließlich zwischen dem Käufer und dem Shop bzw. Händler zustande; es gelten dessen Bedingungen, Widerrufsbelehrung und Datenschutzerklärung. Emporobot ist nicht Vertragspartei, nicht Verkäufer und haftet nicht für Erfüllung, Lieferung, Mängel oder Rückabwicklung. Abschnitt 3 gilt entsprechend.
 
-14a.4 **Preisangaben.** Preise von Partner- und Händlerangeboten werden gegenüber Verbrauchern als **Gesamtpreis einschließlich Umsatzsteuer und sonstiger Preisbestandteile** angezeigt (§ 3 Preisangabenverordnung), zusammen mit dem Hinweis, ob zusätzlich Liefer- und Versandkosten anfallen, und – soweit vorgeschrieben – dem Grundpreis. Angezeigt werden außerdem Quelle und Zeitpunkt der letzten Aktualisierung. Maßgeblich ist der Preis auf der Website des Shops bzw. Händlers im Zeitpunkt der Bestellung. Bei Preisen in anderen Währungen gilt Abschnitt 6.5.  *(⚖️ PRÜFEN: Verantwortlichkeit von Emporobot für fremde Preisangaben, Darstellung bei Feeds ohne Steuerangabe, Preisangaben gegenüber Verbrauchern außerhalb Deutschlands.)* 
+14a.4 **Preisangaben.** Preise von Partner- und Händlerangeboten werden gegenüber Verbrauchern als **Gesamtpreis einschließlich Umsatzsteuer und sonstiger Preisbestandteile** angezeigt (§ 3 Preisangabenverordnung), zusammen mit dem Hinweis, ob zusätzlich Liefer- und Versandkosten anfallen, und – soweit vorgeschrieben – dem Grundpreis. Angezeigt werden außerdem Quelle und Zeitpunkt der letzten Aktualisierung. Maßgeblich ist der Preis auf der Website des Shops bzw. Händlers im Zeitpunkt der Bestellung. Bei Preisen in anderen Währungen gilt Abschnitt 6.5. <!-- *(⚖️ PRÜFEN: Verantwortlichkeit von Emporobot für fremde Preisangaben, Darstellung bei Feeds ohne Steuerangabe, Preisangaben gegenüber Verbrauchern außerhalb Deutschlands.)* --> 
 
-14a.5 **Pflichten von Händlern mit Datenfeed.** Händler, die Angebote per Feed liefern, sind Unternehmer und müssen vor der Freischaltung die Angaben nach Abschnitt 5.1 (Nachverfolgbarkeit, Art. 30 DSA) machen. Sie gewährleisten, dass ihr Feed nur zulässige Waren (Abschnitte 10–12) enthält, Preise als Gesamtpreise inklusive Umsatzsteuer und sonstiger Preisbestandteile sowie Versandkosten korrekt, aktuell und vollständig angibt, Verfügbarkeit, Zustand (Zuordnung zu den Zustandsstufen nach Abschnitt 6.3), Produktkennungen und die Pflichtangaben zur Produktsicherheit (Abschnitt 5.2) enthält und auf eine Seite verweist, auf der der Händler alle gesetzlichen Pflichtinformationen bereitstellt. Emporobot darf Feeds technisch prüfen, fehlerhafte oder veraltete Angebote deaktivieren und Feeds ganz aussetzen. Ob und wie Händler eine Vergütung an Emporobot zahlen, regelt eine gesonderte Vereinbarung bzw. Preisübersicht (Abschnitt 9).  *(⚖️ PRÜFEN: Anwendbarkeit von Art. 30–32 DSA, wenn der Vertrag nur außerhalb der Plattform geschlossen wird; Einordnung von Händlern als gewerbliche Nutzer nach P2B-VO.)* 
+14a.5 **Pflichten von Händlern mit Datenfeed.** Händler, die Angebote per Feed liefern, sind Unternehmer und müssen vor der Freischaltung die Angaben nach Abschnitt 5.1 (Nachverfolgbarkeit, Art. 30 DSA) machen. Sie gewährleisten, dass ihr Feed nur zulässige Waren (Abschnitte 10–12) enthält, Preise als Gesamtpreise inklusive Umsatzsteuer und sonstiger Preisbestandteile sowie Versandkosten korrekt, aktuell und vollständig angibt, Verfügbarkeit, Zustand (Zuordnung zu den Zustandsstufen nach Abschnitt 6.3), Produktkennungen und die Pflichtangaben zur Produktsicherheit (Abschnitt 5.2) enthält und auf eine Seite verweist, auf der der Händler alle gesetzlichen Pflichtinformationen bereitstellt. Emporobot darf Feeds technisch prüfen, fehlerhafte oder veraltete Angebote deaktivieren und Feeds ganz aussetzen. Ob und wie Händler eine Vergütung an Emporobot zahlen, regelt eine gesonderte Vereinbarung bzw. Preisübersicht (Abschnitt 9). <!-- *(⚖️ PRÜFEN: Anwendbarkeit von Art. 30–32 DSA, wenn der Vertrag nur außerhalb der Plattform geschlossen wird; Einordnung von Händlern als gewerbliche Nutzer nach P2B-VO.)* --> 
 
 14a.6 **Partner-Shops (Affiliate).** Für Partnerangebote gelten Abschnitt 14a.2 bis 14a.4. Emporobot übernimmt Angebotsdaten aus den Datenquellen der Affiliate-Programme und ist für deren Richtigkeit nicht verantwortlich, entfernt aber Angebote, die erkennbar falsch, rechtswidrig oder nach Abschnitt 12 verboten sind.
 
 14a.7 **Meldungen.** Partner- und Händlerangebote können wie alle Inhalte nach Abschnitt 15 gemeldet werden.
 
 14a.8 **Datenschutz.** Klicks auf Partner- und Händlerangebote zählen wir über eine eigene Weiterleitung ohne Cookies und ohne Partner-Pixel; Einzelheiten in der Datenschutzerklärung, Abschnitt 12.
--->
 
 ## 15. Meldung rechtswidriger Inhalte und Moderation (DSA)
 
@@ -228,9 +230,13 @@ Verboten sind insbesondere:
 
 Nutzer stellen Emporobot von Ansprüchen Dritter frei, die diese wegen einer schuldhaften Verletzung von Rechten Dritter oder gesetzlicher Pflichten durch Inhalte oder Handlungen des Nutzers geltend machen, einschließlich angemessener Kosten der Rechtsverteidigung. Weitergehende Ansprüche bleiben unberührt. <!-- *(⚖️ PRÜFEN: Wirksamkeit gegenüber Verbrauchern.)* -->
 
-## 19. Vorschau- und Testphase
+## 19. Vorschau- und Testphase, angekündigte Funktionen
 
-Während einer Vorschau- oder Beta-Phase können Funktionen eingeschränkt sein, sich ändern oder entfallen. Darauf weisen wir auf der Plattform hin.
+19.1 Während einer Vorschau- oder Beta-Phase können Funktionen eingeschränkt sein, sich ändern oder entfallen. Darauf weisen wir auf der Plattform hin.
+
+19.2 **Angekündigte Funktionen sind keine Zusage.** Hinweise auf der Plattform zu geplanten Funktionen (z. B. „noch nicht verfügbar“, „geplant“), insbesondere zur Partner-Inspektion (Abschnitt 7), zu einer Zahlungsfunktion (Abschnitt 8.3) und zu Partner- und Händlerangeboten (Abschnitt 14a), beschreiben lediglich Vorhaben. Sie begründen keinen Anspruch auf Einführung, auf einen bestimmten Zeitpunkt oder einen bestimmten Umfang. Maßgeblich ist allein, was auf der Plattform tatsächlich freigeschaltet ist. <!-- *(⚖️ PRÜFEN: Vereinbarkeit sichtbarer Hinweise auf künftige Leistungen mit § 5 UWG.)* -->
+
+19.3 **Beispieldaten.** In der Vorschau angezeigte Angebote sind Beispieldaten und keine verbindlichen Angebote.
 
 ## 20. Datenschutz
 

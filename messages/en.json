@@ -309,7 +309,6 @@
     "noteOpen": "We store your email, language and consent, then send a confirmation link. The signup counts only after that.",
     "thanks": "Nothing has been registered yet. No data is stored.",
     "thanksStored": "If the address can be added, a confirmation link is in your inbox.",
-    "already": "This address is already on the list.",
     "honeypot": "Website",
     "errors": {
       "invalid_email": "Enter a valid email address.",

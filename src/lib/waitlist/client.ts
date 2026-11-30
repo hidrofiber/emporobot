@@ -2,8 +2,14 @@ import { getBasePath } from "@/lib/site";
 
 export type PublicEnv = Record<string, string | undefined>;
 
-export function isWaitlistDoiEnabled(env: PublicEnv = process.env): boolean {
-  return env.NEXT_PUBLIC_WAITLIST_DOI_ENABLED === "1" && Boolean(env.NEXT_PUBLIC_SUPABASE_URL?.trim());
+/**
+ * Ohne Override liest der Client die Werte als literale `process.env.NEXT_PUBLIC_*`.
+ * Next ersetzt nur diese Schreibweise im Bundle. Ein gesammeltes process.env-Objekt bleibt im Browser leer.
+ */
+export function isWaitlistDoiEnabled(env?: PublicEnv): boolean {
+  const flag = env ? env.NEXT_PUBLIC_WAITLIST_DOI_ENABLED : process.env.NEXT_PUBLIC_WAITLIST_DOI_ENABLED;
+  const url = env ? env.NEXT_PUBLIC_SUPABASE_URL : process.env.NEXT_PUBLIC_SUPABASE_URL;
+  return flag === "1" && Boolean(url?.trim());
 }
 
 /** Startseite mit basePath. Pages: `/emporobot/de/`, IONOS: `/de/`. */
@@ -33,9 +39,9 @@ export async function postWaitlistSignup(
   payload: SignupPayload,
   options: CallOptions = {},
 ): Promise<"ok" | "unavailable"> {
-  const env = options.env ?? process.env;
-  if (!isWaitlistDoiEnabled(env)) return "unavailable";
-  return call(functionUrl(env.NEXT_PUBLIC_SUPABASE_URL ?? "", "waitlist-signup"), payload, env, options);
+  if (!isWaitlistDoiEnabled(options.env)) return "unavailable";
+  const supabaseUrl = options.env ? options.env.NEXT_PUBLIC_SUPABASE_URL : process.env.NEXT_PUBLIC_SUPABASE_URL;
+  return call(functionUrl(supabaseUrl ?? "", "waitlist-signup"), payload, options);
 }
 
 export async function postWaitlistToken(
@@ -43,20 +49,14 @@ export async function postWaitlistToken(
   token: string,
   options: CallOptions = {},
 ): Promise<"ok" | "failed" | "unconfigured"> {
-  const env = options.env ?? process.env;
-  const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
-  if (!supabaseUrl) return "unconfigured";
+  const supabaseUrl = options.env ? options.env.NEXT_PUBLIC_SUPABASE_URL : process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!supabaseUrl?.trim()) return "unconfigured";
   const name = kind === "confirm" ? "waitlist-confirm" : "waitlist-unsubscribe";
-  const outcome = await call(functionUrl(supabaseUrl, name), { token }, env, options);
+  const outcome = await call(functionUrl(supabaseUrl, name), { token }, options);
   return outcome === "ok" ? "ok" : "failed";
 }
 
-async function call(
-  url: string,
-  payload: unknown,
-  env: PublicEnv,
-  options: CallOptions,
-): Promise<"ok" | "unavailable"> {
+async function call(url: string, payload: unknown, options: CallOptions): Promise<"ok" | "unavailable"> {
   try {
     const response = await (options.fetchImpl ?? fetch)(url, {
       method: "POST",
@@ -65,7 +65,7 @@ async function call(
       cache: "no-store",
       credentials: "omit",
       mode: "cors",
-      headers: requestHeaders(env),
+      headers: requestHeaders(options.env),
     });
     if (!response.ok) return "unavailable";
     const body = (await response.json()) as { ok?: unknown };
@@ -79,9 +79,9 @@ function functionUrl(supabaseUrl: string, name: string) {
   return `${supabaseUrl.replace(/\/$/, "")}/functions/v1/${name}`;
 }
 
-function requestHeaders(env: PublicEnv): HeadersInit {
+function requestHeaders(env: PublicEnv | undefined): HeadersInit {
   const headers: Record<string, string> = { "content-type": "application/json" };
-  const anon = env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? "";
+  const anon = (env ? env.NEXT_PUBLIC_SUPABASE_ANON_KEY : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)?.trim() ?? "";
   if (anon) {
     headers.apikey = anon;
     headers.authorization = `Bearer ${anon}`;

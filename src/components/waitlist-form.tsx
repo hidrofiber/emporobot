@@ -12,7 +12,7 @@ export function WaitlistForm() {
   const locale = useLocale();
   const open = isWaitlistDoiEnabled();
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [done, setDone] = useState<"created" | "duplicate" | null>(null);
+  const [done, setDone] = useState<"created" | null>(null);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -58,7 +58,7 @@ export function WaitlistForm() {
     setDone("created");
   }
 
-  const status = done === "duplicate" ? t("already") : done === "created" ? t("thanksStored") : open ? t("noteOpen") : t("note");
+  const status = done === "created" ? t("thanksStored") : open ? t("noteOpen") : t("note");
 
   return (
     <section id="warteliste" className="waitlist scroll-mt-header pt-12 pb-16 sm:pt-16 sm:pb-24 lg:pt-[3.2rem] lg:pb-[4.8rem]">

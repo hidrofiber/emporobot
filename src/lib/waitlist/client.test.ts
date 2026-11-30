@@ -2,6 +2,11 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { isWaitlistDoiEnabled, localeHome, postWaitlistSignup, postWaitlistToken, type SignupPayload } from "./client";
 
+function restore(name: string, value: string | undefined) {
+  if (value === undefined) delete process.env[name];
+  else process.env[name] = value;
+}
+
 const payload: SignupPayload = {
   email: "ada@example.com",
   locale: "de",
@@ -11,6 +16,19 @@ const payload: SignupPayload = {
   company_url: "",
   source: "web",
 };
+
+test("the no-arg path reads the literal public env", () => {
+  const flag = process.env.NEXT_PUBLIC_WAITLIST_DOI_ENABLED;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  process.env.NEXT_PUBLIC_WAITLIST_DOI_ENABLED = "1";
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+  try {
+    expect(isWaitlistDoiEnabled()).toBe(true);
+  } finally {
+    restore("NEXT_PUBLIC_WAITLIST_DOI_ENABLED", flag);
+    restore("NEXT_PUBLIC_SUPABASE_URL", url);
+  }
+});
 
 test("the public flag stays off unless it is exactly 1 and a URL is set", () => {
   expect(isWaitlistDoiEnabled({})).toBe(false);
@@ -73,6 +91,29 @@ test("token pages stay quiet without a Supabase URL and post when one is set", a
     "https://example.supabase.co/functions/v1/waitlist-confirm",
     "https://example.supabase.co/functions/v1/waitlist-unsubscribe",
   ]);
+});
+
+test("waitlist client code reads NEXT_PUBLIC values as literals", () => {
+  const files = [
+    "src/lib/waitlist/client.ts",
+    "src/components/waitlist-form.tsx",
+    "src/components/waitlist-action.tsx",
+  ];
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    expect(source, file).not.toContain("?? process.env");
+    expect(source, file).not.toMatch(/=\s*process\.env\b/);
+    for (const line of source.split("\n")) {
+      if (!line.includes("NEXT_PUBLIC_")) continue;
+      expect(line, `${file}: ${line.trim()}`).toContain("process.env.NEXT_PUBLIC_");
+    }
+  }
+  const client = readFileSync("src/lib/waitlist/client.ts", "utf8");
+  expect(client).toContain(
+    "env ? env.NEXT_PUBLIC_WAITLIST_DOI_ENABLED : process.env.NEXT_PUBLIC_WAITLIST_DOI_ENABLED",
+  );
+  expect(client).toContain("env ? env.NEXT_PUBLIC_SUPABASE_URL : process.env.NEXT_PUBLIC_SUPABASE_URL");
+  expect(client).toContain("env ? env.NEXT_PUBLIC_SUPABASE_ANON_KEY : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY");
 });
 
 test("browser code does not embed a service key or an SMTP password", () => {

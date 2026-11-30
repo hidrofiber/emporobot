@@ -583,6 +583,13 @@ main.wrap {
   max-width: 42rem;
 }
 
+.form-card a:not(.btn),
+.waitlist-consent a {
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 .form-card a[href^="mailto:"] {
   color: var(--color-accent-text);
   text-decoration: underline;
@@ -1097,6 +1104,8 @@ button.chip.clear {
   opacity: 1;
   color: var(--color-text-tertiary);
   -webkit-text-fill-color: var(--color-text-tertiary);
+  background: var(--color-bg-input);
+  border-color: var(--color-border-strong);
 }
 
 @media (min-width: 1024px) {

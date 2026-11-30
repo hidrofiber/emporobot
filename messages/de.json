@@ -309,7 +309,6 @@
     "noteOpen": "Wir speichern E-Mail, Sprache und die Einwilligung und schicken einen Bestätigungslink. Erst danach gilt die Anmeldung.",
     "thanks": "Noch wurde nichts eingetragen. Es werden keine Daten gespeichert.",
     "thanksStored": "Wenn die Adresse aufgenommen werden kann, liegt eine E-Mail mit Bestätigungslink im Postfach.",
-    "already": "Diese Adresse steht schon auf der Liste.",
     "honeypot": "Website",
     "errors": {
       "invalid_email": "Bitte eine gültige E-Mail-Adresse eintragen.",

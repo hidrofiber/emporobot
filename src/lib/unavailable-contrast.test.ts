@@ -50,6 +50,20 @@ test("the unavailable button uses full-opacity tertiary text above AA", () => {
   }
 });
 
+test("form and consent links stay accent underlines and the disabled waitlist button keeps a surface", () => {
+  const css = readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8");
+  expect(css).toContain(".form-card a:not(.btn),\n.waitlist-consent a {");
+  expect(css).toMatch(/\.form-card a:not\(\.btn\),\s*\.waitlist-consent a\s*\{[^}]*color:\s*var\(--color-accent-text\)/);
+  expect(css).toMatch(/\.form-card a:not\(\.btn\),\s*\.waitlist-consent a\s*\{[^}]*text-decoration:\s*underline/);
+  expect(css).toMatch(/\.form-card a\[href\^="mailto:"\]\s*\{[^}]*overflow-wrap:\s*anywhere/);
+  expect(css).toMatch(
+    /\.waitlist \.btn\.is-disabled,\s*\.waitlist \.btn:disabled\s*\{[^}]*background:\s*var\(--color-bg-input\)/,
+  );
+  expect(css).toMatch(
+    /\.waitlist \.btn\.is-disabled,\s*\.waitlist \.btn:disabled\s*\{[^}]*border-color:\s*var\(--color-border-strong\)/,
+  );
+});
+
 test("the disabled waitlist button stays content-sized from 1024px", () => {
   const css = readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8");
   const rule = ".waitlist .btn.is-disabled {\n    width: max-content;\n    min-width: 11rem;\n  }";

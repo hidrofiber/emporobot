@@ -9,6 +9,8 @@ function optionalPath(value: string | undefined) {
 
 const basePath = optionalPath(process.env.NEXT_PUBLIC_BASE_PATH);
 const assetPrefix = optionalPath(process.env.NEXT_PUBLIC_ASSET_PREFIX) || basePath;
+const analyticsEnabled =
+  process.env.NEXT_PUBLIC_ANALYTICS_ENABLED === "1" && Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim());
 
 const nextConfig: NextConfig = {
   output: "export",
@@ -26,6 +28,8 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+    // Ohne Flag darf der Beacon nicht im Export liegen. Der Alias gilt nur für diesen Build.
+    ...(analyticsEnabled ? {} : { resolveAlias: { "@/components/analytics-gate": "./src/components/analytics-gate-off.tsx" } }),
   },
 };
 

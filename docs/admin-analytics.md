@@ -58,4 +58,4 @@ Alle vier Funktionen sind `security definer` mit leerem `search_path`. Ausführe
 
 ## Noch nicht in diesem Schritt
 
-Der Tracker, der den Hash bildet und `record_analytics_event` aufruft, kommt später. Ein Cron-Job, der Salt, Aggregation und Purge nachts aufruft, ebenfalls. `pg_cron` liegt nicht in dieser Migration. Die Oberfläche liest die Summen noch nicht.
+Der Beacon, der den Hash bildet und `record_analytics_event` aufruft, steht in `docs/admin-tracking.md`. Er ist standardmäßig aus. Ein Cron-Job, der Salt, Aggregation und Purge nachts aufruft, kommt später. `pg_cron` liegt nicht in dieser Migration. Die Oberfläche liest die Summen noch nicht.

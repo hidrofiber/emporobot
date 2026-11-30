@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { OfferCard } from "@/components/offer-card";
+import { SaveButton } from "@/components/save-button";
 import { isLocale, type Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
 import { formatAmount, getHomeCatalog } from "@/lib/sample-catalog";
@@ -89,6 +90,7 @@ export default async function CardPage({ params }: { params: Promise<{ locale: s
               </span>
               {tx(locale, "Neu", "New")}
             </span>
+            <SaveButton label={tx(locale, "Merken", "Save")} savedLabel={tx(locale, "Gemerkt", "Saved")} />
             <div className="card-body">
               <div className="card-meta">
                 <span>{tx(locale, "Haushalt", "Household")}</span>

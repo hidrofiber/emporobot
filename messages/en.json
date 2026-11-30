@@ -20,7 +20,7 @@
     "messages": "Messages",
     "login": "Sign in",
     "sellCta": "List a robot",
-    "soon": "Coming soon",
+    "soon": "Not available yet",
     "currencyValue": "EUR",
     "theme": {
       "label": "Appearance",
@@ -204,7 +204,7 @@
   "hero": {
     "kicker": "Worldwide marketplace",
     "title": "New and used robots. With a clear condition.",
-    "lead": "Industrial, service, household, humanoid and drone robots — find, compare and list. Trust comes from inspection, not from promises.",
+    "lead": "Industrial, service, household, humanoid and drone robots — find, compare and list. Trust comes from clear information: fixed condition grades and self-declaration.",
     "find": "Find robots",
     "list": "List a robot",
     "panelLabel": "Trust principles",
@@ -259,7 +259,7 @@
       },
       "report": {
         "title": "Seller disclosure",
-        "text": "Operating hours, completeness and visible faults, stated by the seller against fixed criteria. Optional partner inspection later."
+        "text": "Operating hours, completeness and visible faults, stated by the seller against fixed criteria. An optional partner inspection is planned but not yet available."
       },
       "sellers": {
         "title": "Seller profiles",
@@ -276,7 +276,7 @@
         "text": "By type, use case, or filters such as maker, condition, year, operating hours, payload, reach, location and price."
       },
       "read": {
-        "title": "Read condition and inspection",
+        "title": "Read condition and self-declaration",
         "text": "Grades, reports and seller status appear in the list and on the detail page — not only after an enquiry."
       },
       "act": {
@@ -334,7 +334,7 @@
     "aboutUs": "About",
     "help": "Help",
     "samples": "Samples",
-    "soon": "Coming soon",
+    "soon": "Not available yet",
     "rights": "© 2026 Emporobot"
   },
   "legal": {

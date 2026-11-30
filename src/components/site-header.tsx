@@ -11,6 +11,7 @@ import { getBasePath } from "@/lib/site";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
 import { ThemeSwitch } from "./theme-switch";
+import { UnavailableNote } from "./unavailable-note";
 
 function isCategoryId(value: string): value is CategoryId {
   return (CATEGORY_ORDER as readonly string[]).includes(value);
@@ -154,15 +155,6 @@ function PartsCategoryLink() {
   return <PartsAnchor active={active} />;
 }
 
-function SoonItem({ label, soon, className }: { label: string; soon: string; className?: string }) {
-  return (
-    <span className={className ? `${className} is-soon` : "is-soon"}>
-      {label}
-      <span className="soon-tag">{soon}</span>
-    </span>
-  );
-}
-
 export function SiteHeader() {
   const t = useTranslations("nav");
   const market = useTranslations("market");
@@ -226,15 +218,15 @@ export function SiteHeader() {
           <Link href="/beispiele" className="hdr-link">
             {t("samples")}
           </Link>
-          <SoonItem className="hdr-link" label={t("wishlist")} soon={t("soon")} />
-          <SoonItem className="hdr-link" label={t("messages")} soon={t("soon")} />
+          <UnavailableNote className="hdr-soon" label={t("wishlist")} soon={t("soon")} />
+          <UnavailableNote className="hdr-soon" label={t("messages")} soon={t("soon")} />
           <ThemeSwitch />
           <span className="hdr-locale shape-badge">
             <LanguageSwitch />
             <span aria-hidden="true">·</span>
             <span>{t("currencyValue")}</span>
           </span>
-          <SoonItem className="btn btn-ghost login shape-ctrl" label={t("login")} soon={t("soon")} />
+          <UnavailableNote className="hdr-soon" label={t("login")} soon={t("soon")} />
           <Link className="btn btn-solid sell shape-ctrl" href="/inserat">
             {t("sellCta")}
           </Link>
@@ -276,9 +268,9 @@ export function SiteHeader() {
         <Link href="/beispiele" onClick={() => setOpen(false)}>
           {t("samples")}
         </Link>
-        <SoonItem label={t("wishlist")} soon={t("soon")} />
-        <SoonItem label={t("messages")} soon={t("soon")} />
-        <SoonItem label={t("login")} soon={t("soon")} />
+        <UnavailableNote label={t("wishlist")} soon={t("soon")} />
+        <UnavailableNote label={t("messages")} soon={t("soon")} />
+        <UnavailableNote label={t("login")} soon={t("soon")} />
         <Link href="/inserat" onClick={() => setOpen(false)}>
           {t("sellCta")}
         </Link>

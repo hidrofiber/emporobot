@@ -20,7 +20,7 @@
     "messages": "Nachrichten",
     "login": "Anmelden",
     "sellCta": "Roboter inserieren",
-    "soon": "Demnächst",
+    "soon": "Noch nicht verfügbar",
     "currencyValue": "EUR",
     "theme": {
       "label": "Darstellung",
@@ -204,7 +204,7 @@
   "hero": {
     "kicker": "Weltweiter Marktplatz",
     "title": "Neue und gebrauchte Roboter. Mit klarem Zustand.",
-    "lead": "Industrie, Service, Haushalt, Humanoide und Drohnen — finden, vergleichen und inserieren. Vertrauen entsteht durch Prüfung, nicht durch Versprechen.",
+    "lead": "Industrie, Service, Haushalt, Humanoide und Drohnen — finden, vergleichen und inserieren. Vertrauen entsteht durch klare Angaben: feste Zustandsstufen und Selbstauskunft.",
     "find": "Roboter finden",
     "list": "Roboter inserieren",
     "panelLabel": "Vertrauensprinzipien",
@@ -259,7 +259,7 @@
       },
       "report": {
         "title": "Selbstauskunft",
-        "text": "Betriebsstunden, Vollständigkeit und sichtbare Mängel, vom Verkäufer nach festen Kriterien angegeben. Optional später mit Partner-Inspektion."
+        "text": "Betriebsstunden, Vollständigkeit und sichtbare Mängel, vom Verkäufer nach festen Kriterien angegeben. Eine optionale Partner-Inspektion ist geplant, aber noch nicht verfügbar."
       },
       "sellers": {
         "title": "Verkäuferprofile",
@@ -276,7 +276,7 @@
         "text": "Über Typ, Einsatz oder Filter wie Hersteller, Zustand, Baujahr, Betriebsstunden, Traglast, Reichweite, Standort und Preis."
       },
       "read": {
-        "title": "Zustand und Prüfung lesen",
+        "title": "Zustand und Selbstauskunft lesen",
         "text": "Stufen, Bericht und Verkäuferstatus stehen in der Liste und auf der Detailseite — nicht erst nach einer Anfrage."
       },
       "act": {
@@ -334,7 +334,7 @@
     "aboutUs": "Über uns",
     "help": "Hilfe",
     "samples": "Beispiele",
-    "soon": "Demnächst",
+    "soon": "Noch nicht verfügbar",
     "rights": "© 2026 Emporobot"
   },
   "legal": {

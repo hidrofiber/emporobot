@@ -174,7 +174,7 @@ export function InquiryForm({
           <ul>
             <li>{tx(locale, "Emporobot leitet die Anfrage nur weiter und nimmt kein Geld entgegen.", "Emporobot only forwards the enquiry and does not take money.")}</li>
             <li>{tx(locale, "Kauf, Zahlung und Versand vereinbarst du direkt mit dem Verkäufer.", "You agree purchase, payment and shipping directly with the seller.")}</li>
-            <li>{tx(locale, "Prüfe das Gerät, bevor du zahlst. Eine Treuhandlösung kommt später.", "Inspect the machine before you pay. Escrow comes later.")}</li>
+            <li>{tx(locale, "Prüfe das Gerät, bevor du zahlst. Emporobot wickelt keine Zahlungen ab und bietet derzeit keinen Käuferschutz.", "Inspect the machine before you pay. Emporobot does not process payments and currently offers no buyer protection.")}</li>
           </ul>
         </div>
         <label className={ack ? "chk is-on" : "chk"}>

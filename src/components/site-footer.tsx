@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
+import { UnavailableNote } from "./unavailable-note";
 
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "footer" });
@@ -38,16 +39,10 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                 <Link href="/inserat">{t("list")}</Link>
               </li>
               <li>
-                <span className="is-soon">
-                  {t("dealers")}
-                  <span className="soon-tag">{t("soon")}</span>
-                </span>
+                <UnavailableNote label={t("dealers")} soon={t("soon")} />
               </li>
               <li>
-                <span className="is-soon">
-                  {t("shipping")}
-                  <span className="soon-tag">{t("soon")}</span>
-                </span>
+                <UnavailableNote label={t("shipping")} soon={t("soon")} />
               </li>
             </ul>
           </div>
@@ -55,16 +50,10 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             <h2>{t("about")}</h2>
             <ul>
               <li>
-                <span className="is-soon">
-                  {t("aboutUs")}
-                  <span className="soon-tag">{t("soon")}</span>
-                </span>
+                <UnavailableNote label={t("aboutUs")} soon={t("soon")} />
               </li>
               <li>
-                <span className="is-soon">
-                  {t("help")}
-                  <span className="soon-tag">{t("soon")}</span>
-                </span>
+                <UnavailableNote label={t("help")} soon={t("soon")} />
               </li>
               <li>
                 <Link href="/beispiele">{t("samples")}</Link>

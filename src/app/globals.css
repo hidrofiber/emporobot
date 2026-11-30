@@ -798,43 +798,80 @@ button.chip.clear {
 .hdr .is-soon,
 .mobile-panel .is-soon,
 .ftr .is-soon {
-  color: var(--color-text-tertiary);
-  cursor: default;
-}
-
-.soon-tag {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-text-tertiary);
-}
-
-.hdr-link.is-soon,
-.hdr .login.is-soon {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0;
-  height: auto;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-.mobile-panel .is-soon {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
+  max-width: 100%;
+  color: var(--color-text-secondary);
+  cursor: default;
+  line-height: 1.3;
+}
+
+.is-soon-label {
+  color: inherit;
+}
+
+.soon-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-text-tertiary);
+  line-height: 1.35;
+}
+
+.hdr .hdr-soon {
+  display: none;
+}
+
+@media (min-width: 1536px) {
+  .hdr .hdr-soon {
+    display: flex;
+    max-width: 9.5rem;
+  }
+}
+
+.mobile-panel .is-soon {
   padding: var(--space-3);
   font-size: var(--text-sm);
   font-weight: 600;
 }
 
-.ftr .is-soon {
-  display: inline-flex;
-  gap: 0.4rem;
-  align-items: baseline;
+.note .btn.is-disabled {
+  pointer-events: auto;
+  cursor: default;
+}
+
+.cond-scale {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.gal-view-2 svg,
+.gal-thumbs button:nth-child(2) svg {
+  transform: scale(1.8) translate(-12%, 4%);
+}
+
+.gal-view-3 svg,
+.gal-thumbs button:nth-child(3) svg {
+  transform: scaleX(-1);
+}
+
+.gal-view-4 svg,
+.gal-thumbs button:nth-child(4) svg {
+  transform: scale(2.2) translate(14%, 6%);
+}
+
+.gal-view-5 svg,
+.gal-thumbs button:nth-child(5) svg {
+  transform: scale(1.5) translate(0, -8%);
+  filter: brightness(0.8);
+}
+
+.gal-thumbs button:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+  opacity: 1;
 }
 
 .cond-box-head {

@@ -66,6 +66,8 @@ test.skipIf(!chrome || !built)(
           all: "All",
           full: "All categories",
         },
+        { path: "/emporobot/de/auth/callback/", short: "Roboter suchen", long: "Roboter, Hersteller, Einsatz", all: "Alle", full: "Alle Kategorien" },
+        { path: "/emporobot/en/auth/callback/", short: "Search robots", long: "Robot, maker, use", all: "All", full: "All categories" },
       ];
       for (const width of [1152, 1200, 1279, 1280, 1440]) {
         await cdp.send("Browser.setWindowBounds", {

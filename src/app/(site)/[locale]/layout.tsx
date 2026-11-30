@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { AuthProvider } from "@/components/auth-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeBoot } from "@/components/theme-boot";
@@ -75,6 +76,7 @@ export default async function LocaleLayout({
         <ThemeSync />
         <div className="bg-noise" aria-hidden="true" />
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <AuthProvider>
           <div className="page-bg flex min-h-full flex-col">
             <a className="skip-link" href="#inhalt">
               {t("skip")}
@@ -90,6 +92,7 @@ export default async function LocaleLayout({
             <div className="flex w-full min-w-0 flex-1 flex-col">{children}</div>
             <SiteFooter locale={locale} />
           </div>
+          </AuthProvider>
         </NextIntlClientProvider>
       </body>
     </html>

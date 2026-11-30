@@ -30,6 +30,12 @@ test("the header category select is visible from 1152px and hidden below", () =>
   }
 });
 
+test("the short category label is in the markup before matchMedia runs", () => {
+  expect(header).toContain("compactAll = true");
+  expect(header).toContain("useState(true)");
+  expect(header).toContain('market("allCategoriesShort")');
+});
+
 test("the header category select keeps its name and submits kategorie", () => {
   expect(header).toContain('name="kategorie"');
   expect(header).toContain('className="search-cat"');

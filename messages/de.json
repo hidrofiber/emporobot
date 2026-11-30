@@ -19,6 +19,10 @@
     "wishlist": "Merkliste",
     "messages": "Nachrichten",
     "login": "Anmelden",
+    "loginUnavailable": "Anmeldung noch nicht verfügbar",
+    "loginGoogle": "Mit Google anmelden",
+    "logout": "Abmelden",
+    "account": "Konto",
     "sellCta": "Roboter inserieren",
     "soon": "Noch nicht verfügbar",
     "currencyValue": "EUR",
@@ -287,6 +291,12 @@
       }
     }
   },
+  "auth": {
+    "callbackTitle": "Anmeldung",
+    "callbackBody": "Die Anmeldung wird übernommen.",
+    "callbackFailed": "Die Anmeldung hat nicht geklappt. Bitte erneut versuchen.",
+    "callbackUnavailable": "Anmeldung noch nicht verfügbar"
+  },
   "waitlist": {
     "title": "In die Warteliste eintragen",
     "intro": "Wir benachrichtigen Sie, wenn Emporobot startet. Keine erzwungenen Angaben, nur das Nötigste.",
@@ -303,7 +313,10 @@
     "privacyLink": "Datenschutzerklärung",
     "submit": "Eintragen",
     "note": "Die Warteliste öffnet in Kürze. Noch werden keine Daten gespeichert.",
+    "noteOpen": "Wir speichern E-Mail und Sprache, um Sie zum Start zu benachrichtigen.",
     "thanks": "Noch wurde nichts eingetragen. Es werden keine Daten gespeichert.",
+    "thanksStored": "Sie stehen auf der Liste. Wir melden uns, wenn Emporobot startet.",
+    "already": "Diese Adresse steht schon auf der Liste.",
     "honeypot": "Website",
     "errors": {
       "invalid_email": "Bitte eine gültige E-Mail-Adresse eintragen.",

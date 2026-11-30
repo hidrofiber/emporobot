@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { AuthProvider } from "@/components/auth-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeBoot } from "@/components/theme-boot";
@@ -30,6 +31,7 @@ export default async function GlobalNotFound() {
       <body className="min-h-full">
         <ThemeSync />
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <AuthProvider>
           <div className="page-bg flex min-h-full min-w-0 flex-col">
             <a className="skip-link" href="#inhalt">
               {nav("skip")}
@@ -48,6 +50,7 @@ export default async function GlobalNotFound() {
             </div>
             <SiteFooter locale={locale} />
           </div>
+          </AuthProvider>
         </NextIntlClientProvider>
       </body>
     </html>

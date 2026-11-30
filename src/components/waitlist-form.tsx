@@ -3,16 +3,22 @@
 import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { submitWaitlistEntry } from "@/lib/waitlist/submit";
 import { WAITLIST_ROLES, validateWaitlist, type FieldErrors } from "@/lib/waitlist/validate";
 
 export function WaitlistForm() {
   const t = useTranslations("waitlist");
   const locale = useLocale();
+  const open = isSupabaseConfigured();
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<"created" | "duplicate" | null>(null);
+  const [pending, setPending] = useState(false);
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!open || pending) return;
     const data = new FormData(event.currentTarget);
     const result = validateWaitlist({
       email: data.get("email"),
@@ -23,13 +29,35 @@ export function WaitlistForm() {
     });
 
     if (!result.ok) {
-      setDone(false);
+      setDone(null);
       setErrors(result.errors);
       return;
     }
 
+    if (result.spam) {
+      setErrors({});
+      setDone("created");
+      return;
+    }
+
+    setPending(true);
+    const status = await submitWaitlistEntry(
+      async (row) => {
+        const supabase = getSupabaseBrowserClient();
+        if (!supabase) return { error: { code: "unavailable" } };
+        const response = await supabase.from("waitlist").insert(row);
+        return { error: response.error ? { code: response.error.code } : null };
+      },
+      { email: result.value.email, locale: result.value.locale },
+    );
+    setPending(false);
+    if (status === "unavailable") {
+      setDone(null);
+      setErrors({ form: "unavailable" });
+      return;
+    }
     setErrors({});
-    setDone(true);
+    setDone(status);
   }
 
   return (
@@ -47,6 +75,8 @@ export function WaitlistForm() {
               <label htmlFor="company_url">{t("honeypot")}</label>
               <input id="company_url" name="company_url" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
             </div>
+            <fieldset disabled={!open || pending} className="m-0 grid min-w-0 gap-4 border-0 p-0">
+            <legend className="sr">{t("title")}</legend>
             <div className="grid gap-2">
               <label htmlFor="email" className="text-sm font-medium">
                 {t("emailLabel")}
@@ -142,14 +172,15 @@ export function WaitlistForm() {
             ) : null}
             <button
               type="submit"
-              disabled={done}
               className="inline-flex min-h-11 w-full items-center justify-center justify-self-start rounded-full bg-accent px-[1.15rem] py-[0.65rem] font-display text-sm font-medium tracking-[0.01em] text-accent-ink transition-colors duration-fast ease-out hover:bg-accent-hover active:bg-accent-active disabled:cursor-not-allowed disabled:opacity-60 lg:w-max lg:min-w-44"
             >
               {t("submit")}
             </button>
+            </fieldset>
             <p className="text-[0.875rem] leading-body text-ink-tertiary" role="status">
-              {done ? t("thanks") : t("note")}
+              {done === "duplicate" ? t("already") : done === "created" ? t("thanksStored") : open ? t("noteOpen") : t("note")}
             </p>
+            {errors.form ? <p className="text-sm text-danger">{t(`errors.${errors.form}`)}</p> : null}
           </form>
         </div>
       </div>

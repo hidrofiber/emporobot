@@ -216,6 +216,24 @@ export const purchaseRequests = pgTable(
   ],
 ).enableRLS();
 
+export const waitlist = pgTable(
+  "waitlist",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    locale: text("locale").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("waitlist_email_unique").on(table.email),
+    check(
+      "waitlist_email_shape",
+      sql`${table.email} = lower(${table.email}) and char_length(${table.email}) between 3 and 254 and ${table.email} ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'`,
+    ),
+    check("waitlist_locale_known", sql`${table.locale} in ('de', 'en')`),
+  ],
+).enableRLS();
+
 export const fxRates = pgTable(
   "fx_rates",
   {

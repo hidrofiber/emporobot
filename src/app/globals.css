@@ -894,13 +894,49 @@ button.chip.clear {
   line-height: 1.35;
 }
 
-.hdr .hdr-soon {
+.hdr .hdr-soon,
+.hdr .hdr-account {
   display: none;
 }
 
+.hdr-account,
+.auth-row {
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 16rem;
+}
+
+.hdr-account {
+  display: none;
+}
+
+.auth-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+  padding: var(--space-3);
+}
+
+.hdr-email {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
 @media (min-width: 1536px) {
-  .hdr .hdr-soon {
+  .hdr .hdr-soon,
+  .hdr .hdr-account {
     display: flex;
+    max-width: 14rem;
+  }
+
+  .hdr .hdr-soon {
     max-width: 9.5rem;
   }
 }

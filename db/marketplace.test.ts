@@ -106,6 +106,7 @@ test("row level security is enabled and the policy set is complete", async () =>
     "listings",
     "profiles",
     "purchase_requests",
+    "waitlist",
   ]);
   expect(tables.rows.every((row) => row.relrowsecurity)).toBe(true);
 
@@ -130,6 +131,7 @@ test("row level security is enabled and the policy set is complete", async () =>
     "purchase_requests_admin_all",
     "purchase_requests_insert",
     "purchase_requests_select",
+    "waitlist_insert",
   ]);
 });
 

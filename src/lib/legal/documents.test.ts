@@ -256,3 +256,24 @@ test("english waitlist placeholder uses a company domain", () => {
   expect(JSON.stringify(de)).not.toMatch(/Geschäftsführ/);
   expect(JSON.stringify(en)).not.toMatch(/management/i);
 });
+
+test("privacy drafts describe Google login, Supabase in Frankfurt, the seven-day session and the waitlist", () => {
+  const dePrivacy = readLegalMarkdown("de", "datenschutz");
+  const enPrivacy = readLegalMarkdown("en", "datenschutz");
+
+  expect(dePrivacy).toContain("## 11. Anmeldung mit Google (Social Login)");
+  expect(dePrivacy).toContain("Google Ireland Limited");
+  expect(dePrivacy).toContain("Supabase Inc.");
+  expect(dePrivacy).toContain("Frankfurt am Main");
+  expect(dePrivacy).toContain("eu-central-1");
+  expect(dePrivacy).toContain("höchstens 7 Tage");
+  expect(dePrivacy).toContain("## 7. Warteliste");
+
+  expect(enPrivacy).toContain("## 11. Sign in with Google (Social Login)");
+  expect(enPrivacy).toContain("Google Ireland Limited");
+  expect(enPrivacy).toContain("Supabase Inc.");
+  expect(enPrivacy).toContain("Frankfurt am Main");
+  expect(enPrivacy).toContain("eu-central-1");
+  expect(enPrivacy).toContain("at most 7 days");
+  expect(enPrivacy).toContain("## 7. Waitlist");
+});

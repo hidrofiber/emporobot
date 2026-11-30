@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, type FormEvent } from "react";
 import type { Locale } from "@/i18n/routing";
-import { CONTACT_EMAIL, contactMailto, contactSubject, contactSubjectLabel, type ContactSubject } from "@/lib/contact";
+import { CONTACT_EMAIL, contactMailto, contactSubject, contactSubjectLabel } from "@/lib/contact";
 
 function tx(locale: Locale, de: string, en: string) {
   return locale === "de" ? de : en;
@@ -15,15 +15,22 @@ export function ContactForm({ locale }: { locale: Locale }) {
   const subjectId = useId();
   const noteId = useId();
   const dsaId = useId();
-  const [subject, setSubject] = useState<ContactSubject>("general");
+  const subjectRef = useRef<HTMLSelectElement>(null);
+  const dsaRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    setSubject(contactSubject(new URLSearchParams(window.location.search).get("betreff")));
+    const value = contactSubject(new URLSearchParams(window.location.search).get("betreff"));
+    if (subjectRef.current) subjectRef.current.value = value;
+    if (dsaRef.current) dsaRef.current.hidden = value !== "dsa";
     document.documentElement.dataset.contactReady = "true";
     return () => {
       delete document.documentElement.dataset.contactReady;
     };
   }, []);
+
+  function onSubjectChange(event: FormEvent<HTMLSelectElement>) {
+    if (dsaRef.current) dsaRef.current.hidden = contactSubject(event.currentTarget.value) !== "dsa";
+  }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,7 +40,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
       name: String(data.get("name") ?? ""),
       email: String(data.get("email") ?? ""),
       message: String(data.get("message") ?? ""),
-      subject,
+      subject: contactSubject(String(data.get("subject") ?? "")),
     });
   }
 
@@ -72,26 +79,25 @@ export function ContactForm({ locale }: { locale: Locale }) {
       <label className="fld min-w-0" htmlFor={subjectId}>
         <span>{tx(locale, "Betreff", "Subject")}</span>
         <select
+          ref={subjectRef}
           id={subjectId}
           name="subject"
           className="input shape-ctrl w-full min-w-0 max-w-full"
-          value={subject}
-          aria-describedby={subject === "dsa" ? dsaId : undefined}
-          onChange={(event) => setSubject(contactSubject(event.target.value))}
+          defaultValue="general"
+          aria-describedby={dsaId}
+          onChange={onSubjectChange}
         >
           <option value="general">{contactSubjectLabel(locale, "general")}</option>
           <option value="dsa">{contactSubjectLabel(locale, "dsa")}</option>
         </select>
       </label>
-      {subject === "dsa" ? (
-        <p id={dsaId} className="note">
-          {tx(
-            locale,
-            "Für eine Meldung nach Art. 16 DSA nennen Sie bitte die genaue URL des Inhalts, eine Begründung, Ihren Namen und Ihre E-Mail-Adresse und bestätigen, dass Ihre Angaben nach bestem Wissen richtig sind.",
-            "For a notice under Art. 16 DSA, please give the exact URL of the content, a statement of reasons, your name and email address, and confirm that the information is accurate to the best of your knowledge.",
-          )}
-        </p>
-      ) : null}
+      <p id={dsaId} ref={dsaRef} className="note" hidden>
+        {tx(
+          locale,
+          "Für eine Meldung nach Art. 16 DSA nennen Sie bitte die genaue URL des Inhalts, eine Begründung, Ihren Namen und Ihre E-Mail-Adresse und bestätigen, dass Ihre Angaben nach bestem Wissen richtig sind.",
+          "For a notice under Art. 16 DSA, please give the exact URL of the content, a statement of reasons, your name and email address, and confirm that the information is accurate to the best of your knowledge.",
+        )}
+      </p>
       <label className="fld" htmlFor={messageId}>
         <span>{tx(locale, "Nachricht", "Message")}</span>
         <textarea

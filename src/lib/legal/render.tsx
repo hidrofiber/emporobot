@@ -60,7 +60,7 @@ function closingBracket(input: string, from: number) {
   return -1;
 }
 
-function parseInline(input: string): Inline[] {
+function parseInline(input: string, autolink = true): Inline[] {
   const out: Inline[] = [];
   let text = "";
   let i = 0;
@@ -121,7 +121,7 @@ function parseInline(input: string): Inline[] {
             out.push({
               type: "link",
               href: normalizeLegalHref(input.slice(close + 2, urlEnd).trim()),
-              children: parseInline(label),
+              children: parseInline(label, false),
             });
             i = urlEnd + 1;
             continue;
@@ -135,13 +135,28 @@ function parseInline(input: string): Inline[] {
       }
     }
 
-    const url = /^https?:\/\/[^\s<>\]]+/.exec(rest);
-    if (url) {
-      const href = url[0].replace(/[.,;:)]+$/, "");
-      flush();
-      out.push({ type: "link", href, children: [{ type: "text", text: href }] });
-      i += href.length;
-      continue;
+    if (autolink) {
+      const url = /^https?:\/\/[^\s<>\]]+/.exec(rest);
+      if (url) {
+        const href = url[0].replace(/[.,;:)]+$/, "");
+        flush();
+        out.push({ type: "link", href, children: [{ type: "text", text: href }] });
+        i += href.length;
+        continue;
+      }
+
+      const email = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.exec(rest);
+      if (email) {
+        const address = email[0].replace(/[.,;:)]+$/, "");
+        flush();
+        out.push({
+          type: "link",
+          href: `mailto:${address}`,
+          children: [{ type: "text", text: address }],
+        });
+        i += address.length;
+        continue;
+      }
     }
 
     text += input[i];

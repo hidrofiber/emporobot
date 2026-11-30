@@ -105,7 +105,7 @@ test("placeholders stay visible", () => {
   expect(enImprint).toContain('<mark class="legal-mark">[STREET AND NUMBER]</mark><br/>');
   expect(enImprint).toContain('<mark class="legal-mark">[POSTCODE]</mark> Bonn<br/>');
   expect(deImprint).toContain('<mark class="legal-mark">[STRASSE UND HAUSNUMMER]</mark>');
-  expect(deImprint).toContain("support@emporobot.com<br/>");
+  expect(deImprint).toContain('href="mailto:support@emporobot.com">support@emporobot.com</a><br/>');
   expect(deImprint).toContain('href="/kontakt">Kontaktformular</a>');
   expect(deImprint).not.toContain("Telefon:");
   expect(deImprint).not.toContain("[E-MAIL-ADRESSE]");
@@ -113,7 +113,7 @@ test("placeholders stay visible", () => {
   expect(deImprint).toContain(
     "Kleinunternehmer gemäß § 19 UStG, daher wird keine Umsatzsteuer ausgewiesen. Eine Umsatzsteuer-Identifikationsnummer ist nicht vorhanden.",
   );
-  expect(enImprint).toContain("support@emporobot.com<br/>");
+  expect(enImprint).toContain('href="mailto:support@emporobot.com">support@emporobot.com</a><br/>');
   expect(enImprint).toContain('href="/kontakt">Contact form</a>');
   expect(enImprint).not.toContain("Phone:");
   expect(enImprint).not.toContain("[EMAIL ADDRESS]");
@@ -133,14 +133,14 @@ test("privacy and terms use the v3 drafts", () => {
   expect(readLegalMarkdown("de", "datenschutz")).toContain("Entwurf v3");
   expect(dePrivacy).not.toContain("Entwurf v3");
   expect(dePrivacy).toContain("Hidro Youssef<br/>Einzelunternehmer<br/>");
-  expect(dePrivacy).toContain("E-Mail: support@emporobot.com");
+  expect(dePrivacy).toContain('E-Mail: <a href="mailto:support@emporobot.com">support@emporobot.com</a>');
   expect(dePrivacy).not.toContain("Telefon:");
   expect(dePrivacy).not.toContain("[TELEFONNUMMER]");
   expect(dePrivacy).not.toContain("[DATENSCHUTZ-E-MAIL]");
   expect(dePrivacy).toContain("Stand: 30.11.2026");
   expect(dePrivacy).toContain("IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Deutschland");
   expect(enPrivacy).toContain("Hidro Youssef<br/>Sole proprietor<br/>");
-  expect(enPrivacy).toContain("Email: support@emporobot.com");
+  expect(enPrivacy).toContain('Email: <a href="mailto:support@emporobot.com">support@emporobot.com</a>');
   expect(enPrivacy).not.toContain("Phone:");
   expect(enPrivacy).not.toContain("[PHONE NUMBER]");
   expect(enPrivacy).not.toContain("[PRIVACY EMAIL]");

@@ -81,7 +81,7 @@ export function SiteHeader() {
                 placeholder={market("searchPlaceholder")}
                 defaultValue=""
               />
-              <button className="btn btn-primary search-go" type="submit">
+              <button className="btn btn-primary search-go" type="submit" aria-label={market("searchSubmit")}>
                 <span className="lbl">{market("searchSubmit")}</span>
                 <Search aria-hidden="true" />
               </button>

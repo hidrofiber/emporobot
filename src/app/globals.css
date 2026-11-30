@@ -220,7 +220,6 @@ main.wrap {
   min-width: 0;
   max-width: none !important;
   margin-bottom: 0;
-  overflow: hidden;
 }
 
 .hdr-nav {
@@ -230,7 +229,6 @@ main.wrap {
 .hdr-row > .search.hdr-search .search-bar {
   width: 100%;
   min-width: 0;
-  overflow: hidden;
 }
 
 @media (max-width: 1151px) {
@@ -538,6 +536,21 @@ main.wrap {
   color: var(--color-sand-ink);
   border-radius: var(--radius-sm);
   padding-inline: var(--space-1);
+}
+
+.legal a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.btn-primary:focus-visible,
+.btn-solid:focus-visible,
+.ftree button:focus-visible,
+[data-theme="light"] .btn-primary:focus-visible,
+:root:not([data-theme="dark"]) .btn-primary:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 3px;
+  box-shadow: var(--shadow-focus);
 }
 
 @media (prefers-reduced-motion: reduce) {

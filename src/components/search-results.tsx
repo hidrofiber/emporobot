@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { conditionMeterOn } from "@/lib/condition-meter";
+import { cardImageLabel, categoryPressed } from "@/lib/search-a11y";
 import { conditionRank, type ConditionCode } from "@/lib/sample-catalog";
 import type { SearchHit } from "@/lib/search-hits";
 import { SaveButton } from "./save-button";
@@ -44,7 +45,7 @@ function Filters({
       <div className="fgroup">
         <h3>{t("filterCategory")}</h3>
         <div className="ftree">
-          <button type="button" className={category === "all" ? "is-on" : undefined} onClick={() => setCategory("all")}>
+          <button type="button" className={category === "all" ? "is-on" : undefined} aria-pressed={categoryPressed(category, "all")} onClick={() => setCategory("all")}>
             {t("allCategories")}
           </button>
           {categories.map((id) => (
@@ -52,6 +53,7 @@ function Filters({
               key={id}
               type="button"
               className={category === id ? "sub is-on" : "sub"}
+              aria-pressed={categoryPressed(category, id)}
               onClick={() => setCategory(id)}
             >
               {t(`categories.${id}`)} <span className="n">{hits.filter((hit) => hit.category === id).length}</span>
@@ -267,7 +269,7 @@ export function SearchResults({
           <div className="grid grid--3">
             {visible.map((hit) => (
               <article key={hit.slug} className="card shape-card">
-                <Link className="card-media" href={`/angebot/${hit.slug}`} aria-label={hit.title}>
+                <Link className="card-media" href={`/angebot/${hit.slug}`} aria-label={cardImageLabel(hit.title, t("exampleImage"))}>
                   <span className="robot-art" dangerouslySetInnerHTML={{ __html: hit.svg }} />
                   <span className="ex-tag">{t("exampleImage")}</span>
                 </Link>

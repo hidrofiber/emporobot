@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
+import { cardImageLabel } from "@/lib/search-a11y";
 import {
   conditionRank,
   formatAmount,
@@ -55,7 +56,7 @@ export async function OfferCard({
       className={["card shape-card", listing.forParts ? "is-parts" : "", emphasized ? "is-hover" : ""].filter(Boolean).join(" ")}
       id={`angebot-${listing.id}`}
     >
-      <Link className="card-media" href={`/angebot/${listing.id}`} aria-label={listing.title}>
+      <Link className="card-media" href={`/angebot/${listing.id}`} aria-label={cardImageLabel(listing.title, t("exampleImage"))}>
         <RobotArt art={listing.art} idPrefix={listing.id} />
         <span className="ex-tag">{t("exampleImage")}</span>
         {listing.highlight ? <span className="hl-tag">{t("highlight")}</span> : null}

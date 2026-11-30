@@ -140,7 +140,7 @@ export function SearchBox({
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
         />
-        <button className="btn btn-primary search-go shape-ctrl" type="submit">
+        <button className="btn btn-primary search-go shape-ctrl" type="submit" aria-label={t("searchSubmit")}>
           <span className="lbl">{t("searchSubmit")}</span>
           <Search aria-hidden="true" />
         </button>

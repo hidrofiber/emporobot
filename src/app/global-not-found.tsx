@@ -8,13 +8,12 @@ import { ThemeSync } from "@/components/theme-sync";
 import { routing } from "@/i18n/routing";
 import { fontVariables } from "@/lib/fonts";
 import { Link } from "@/i18n/navigation";
+import { notFoundMetadata } from "@/lib/site";
 import "./globals.css";
 
 const locale = routing.defaultLocale;
 
-export const metadata: Metadata = {
-  title: "Seite nicht gefunden",
-};
+export const metadata: Metadata = notFoundMetadata();
 
 export default async function GlobalNotFound() {
   setRequestLocale(locale);
@@ -24,6 +23,9 @@ export default async function GlobalNotFound() {
 
   return (
     <html lang={locale} suppressHydrationWarning className={`${fontVariables} h-full antialiased`}>
+      <head>
+        <meta name="theme-color" content="" />
+      </head>
       <body className="min-h-full">
         <ThemeBoot />
         <ThemeSync />

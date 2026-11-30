@@ -20,6 +20,18 @@ export function getSiteUrl() {
   return `${getOrigin()}${getBasePath()}`;
 }
 
+export function notFoundMetadata() {
+  const images = socialImageUrls();
+  return {
+    metadataBase: new URL(getOrigin()),
+    title: "Seite nicht gefunden",
+    openGraph: {
+      images: [{ url: images.openGraph, width: 1200, height: 630, alt: "Emporobot" }],
+    },
+    twitter: { card: "summary_large_image" as const, images: [images.twitter] },
+  };
+}
+
 export function socialImageUrls() {
   const site = getSiteUrl();
   return {
@@ -63,6 +75,6 @@ export function pageMetadata(options: {
       images: [{ url: images.openGraph, width: 1200, height: 630, alt: "Emporobot" }],
     },
     twitter: { card: "summary_large_image", images: [images.twitter] },
-    robots: { index: true, follow: true },
+    robots: { index: false, follow: false },
   };
 }

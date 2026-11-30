@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
-import type { ConditionCode } from "@/lib/sample-catalog";
+import { formatAmount, type ConditionCode } from "@/lib/sample-catalog";
 
 function tx(locale: Locale, de: string, en: string) {
   return locale === "de" ? de : en;
@@ -172,15 +172,21 @@ export function ListingWizard({ locale, svg }: { locale: Locale; svg: string }) 
           </div>
           <div className="note note--muted">
             <b>{tx(locale, "Optionale Partner-Inspektion", "Optional partner inspection")}</b>
-            <p>
+            <p id="partner-inspection-note">
               {tx(
                 locale,
-                "Später geplant, hier noch nicht buchbar. Es werden bewusst keine Partnernamen genannt.",
-                "Planned for later, not bookable here. Partner names are deliberately omitted.",
+                "Eine optionale Partner-Inspektion ist geplant, aber noch nicht verfügbar. Ob und wann sie kommt, steht noch nicht fest.",
+                "An optional partner inspection is planned but not yet available. Whether and when it will come has not been decided.",
               )}
             </p>
-            <button type="button" className="btn btn-ghost shape-ctrl is-disabled" disabled>
-              {tx(locale, "Partner-Inspektion anfragen (demnächst)", "Request a partner inspection (coming soon)")}
+            <button
+              type="button"
+              className="btn btn-ghost shape-ctrl is-disabled"
+              aria-disabled="true"
+              aria-describedby="partner-inspection-note"
+              onClick={(event) => event.preventDefault()}
+            >
+              {tx(locale, "Partner-Inspektion anfragen (noch nicht verfügbar)", "Request a partner inspection (not yet available)")}
             </button>
           </div>
           <div className="form-actions form-actions--split">
@@ -202,7 +208,8 @@ export function ListingWizard({ locale, svg }: { locale: Locale; svg: string }) 
               <span className="overline">{tx(locale, "Live-Vorschau deiner Karte", "Live preview of your card")}</span>
               <h3>Kairo H1 Forschungsplattform</h3>
               <span className="price">
-                12.400<small>EUR</small>
+                {formatAmount(locale, 12400)}
+                <small>EUR</small>
               </span>
               <p className="sum-meta">{tx(locale, "DE · Köln · Versand weltweit", "DE · Cologne · worldwide shipping")}</p>
             </div>

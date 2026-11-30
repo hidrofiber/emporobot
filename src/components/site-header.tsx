@@ -5,42 +5,77 @@ import { Suspense, useEffect, useId, useRef, useState, type FormEvent } from "re
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { CATEGORY_ORDER } from "@/lib/catalog";
+import { CATEGORY_ORDER, type CategoryId } from "@/lib/catalog";
+import { partsSearchQuery } from "@/lib/search-query";
 import { getBasePath } from "@/lib/site";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
 import { ThemeSwitch } from "./theme-switch";
+import { UnavailableNote } from "./unavailable-note";
+
+function isCategoryId(value: string): value is CategoryId {
+  return (CATEGORY_ORDER as readonly string[]).includes(value);
+}
 
 function HeaderSearchForm({
   value,
+  category = "",
   onChange,
+  onCategory,
   onSubmit,
+  compactAll = false,
 }: {
   value: string;
+  category?: string;
   onChange?: (value: string) => void;
+  onCategory?: (value: string) => void;
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+  compactAll?: boolean;
 }) {
   const market = useTranslations("market");
   const locale = useLocale();
+  const controlled = Boolean(onChange);
+  const selected = isCategoryId(category) ? category : "";
   return (
     <form className="search hdr-search" role="search" method="get" action={`${getBasePath()}/${locale}/suche/`} onSubmit={onSubmit}>
       <div className="search-bar">
-        <button className="search-cat" type="button">
-          {market("allCategories")}
+        <label className="search-cat">
+          <span className="sr">{market("filterCategory")}</span>
+          <select
+            name="kategorie"
+            value={controlled ? selected : undefined}
+            defaultValue={controlled ? undefined : ""}
+            onChange={onCategory ? (event) => onCategory(event.target.value) : undefined}
+          >
+            <option value="">{compactAll ? market("allCategoriesShort") : market("allCategories")}</option>
+            {CATEGORY_ORDER.map((id) => (
+              <option key={id} value={id}>
+                {market(`categories.${id}`)}
+              </option>
+            ))}
+          </select>
           <ChevronDown aria-hidden="true" />
-        </button>
+        </label>
         <span className="search-ico" aria-hidden="true">
           <Search />
         </span>
-        <input
-          type="search"
-          name="q"
-          aria-label={market("searchLabel")}
-          placeholder={market("searchPlaceholder")}
-          value={onChange ? value : undefined}
-          defaultValue={onChange ? undefined : value}
-          onChange={onChange ? (event) => onChange(event.target.value) : undefined}
-        />
+        <span className="search-input">
+          <input
+            type="search"
+            name="q"
+            aria-label={market("searchLabel")}
+            placeholder={market("searchPlaceholder")}
+            value={controlled ? value : undefined}
+            defaultValue={controlled ? undefined : value}
+            onChange={onChange ? (event) => onChange(event.target.value) : undefined}
+          />
+          <span className="ph-short" aria-hidden="true">
+            {market("searchPlaceholderShort")}
+          </span>
+          <span className="ph-select" aria-hidden="true">
+            {market("searchPlaceholderSelect")}
+          </span>
+        </span>
         <button className="btn btn-primary search-go" type="submit" aria-label={market("searchSubmit")}>
           <span className="lbl">{market("searchSubmit")}</span>
           <Search aria-hidden="true" />
@@ -54,30 +89,89 @@ function onSearchPage(pathname: string) {
   return pathname.replace(/\/$/, "") === "/suche";
 }
 
+function useCompactCategoryLabel() {
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1152px) and (max-width: 1279px)");
+    const apply = () => setCompact(query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+  return compact;
+}
+
 function HeaderSearch() {
+  const compactAll = useCompactCategoryLabel();
   const pathname = usePathname();
   const params = useSearchParams();
   const router = useRouter();
   const paramQ = onSearchPage(pathname) ? (params.get("q") ?? "") : "";
+  const rawCategory = onSearchPage(pathname) ? (params.get("kategorie") ?? "") : "";
+  const paramCategory = isCategoryId(rawCategory) ? rawCategory : "";
   const [value, setValue] = useState(paramQ);
   const [synced, setSynced] = useState(paramQ);
+  const [category, setCategory] = useState(paramCategory);
+  const [syncedCategory, setSyncedCategory] = useState(paramCategory);
   if (synced !== paramQ) {
     setSynced(paramQ);
     setValue(paramQ);
   }
+  if (syncedCategory !== paramCategory) {
+    setSyncedCategory(paramCategory);
+    setCategory(paramCategory);
+  }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function publish(nextQuery: string, nextCategory: string) {
     const next = new URLSearchParams(onSearchPage(pathname) ? params.toString() : "");
-    const query = value.trim();
+    const query = nextQuery.trim();
     if (query) next.set("q", query);
     else next.delete("q");
+    if (isCategoryId(nextCategory)) next.set("kategorie", nextCategory);
+    else next.delete("kategorie");
     next.delete("seite");
     const qs = next.toString();
     router.push(qs ? { pathname: "/suche", query: qs } : "/suche");
   }
 
-  return <HeaderSearchForm value={value} onChange={setValue} onSubmit={onSubmit} />;
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const picked = String(data.get("kategorie") ?? category);
+    publish(value, picked);
+  }
+
+  return (
+    <HeaderSearchForm
+      value={value}
+      category={category}
+      onChange={setValue}
+      onCategory={(next) => {
+        setCategory(next);
+        publish(value, next);
+      }}
+      onSubmit={onSubmit}
+      compactAll={compactAll}
+    />
+  );
+}
+
+function PartsAnchor({ active = false }: { active?: boolean }) {
+  const market = useTranslations("market");
+  const locale = useLocale();
+  return (
+    <a href={`${getBasePath()}/${locale}/suche/?${partsSearchQuery()}`} aria-current={active ? "page" : undefined}>
+      {market("partsCategory")}
+      <span className="sr">. {market("partsFilterHint")}</span>
+    </a>
+  );
+}
+
+function PartsCategoryLink() {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const active = onSearchPage(pathname) && params.toString() === partsSearchQuery();
+  return <PartsAnchor active={active} />;
 }
 
 export function SiteHeader() {
@@ -143,24 +237,15 @@ export function SiteHeader() {
           <Link href="/beispiele" className="hdr-link">
             {t("samples")}
           </Link>
-          <button type="button" className="hdr-link">
-            {t("wishlist")}
-            <span className="sr">, {t("soon")}</span>
-          </button>
-          <button type="button" className="hdr-link">
-            {t("messages")}
-            <span className="sr">, {t("soon")}</span>
-          </button>
+          <UnavailableNote className="hdr-soon" label={t("wishlist")} soon={t("soon")} />
+          <UnavailableNote className="hdr-soon" label={t("messages")} soon={t("soon")} />
           <ThemeSwitch />
           <span className="hdr-locale shape-badge">
             <LanguageSwitch />
             <span aria-hidden="true">·</span>
             <span>{t("currencyValue")}</span>
           </span>
-          <button type="button" className="btn btn-ghost login shape-ctrl">
-            {t("login")}
-            <span className="sr">, {t("soon")}</span>
-          </button>
+          <UnavailableNote className="hdr-soon" label={t("login")} soon={t("soon")} />
           <Link className="btn btn-solid sell shape-ctrl" href="/inserat">
             {t("sellCta")}
           </Link>
@@ -193,25 +278,18 @@ export function SiteHeader() {
             {market(`categories.${id}`)}
           </a>
         ))}
-        <a href={`${getBasePath()}/${locale}/suche/`}>{market("partsCategory")}</a>
+        <Suspense fallback={<PartsAnchor />}>
+          <PartsCategoryLink />
+        </Suspense>
         <span className="catnav-note">{market("categoryNote")}</span>
       </nav>
       <nav id={panelId} ref={panelRef} hidden={!open} aria-label={t("mobile")} className="mobile-panel shape-card">
         <Link href="/beispiele" onClick={() => setOpen(false)}>
           {t("samples")}
         </Link>
-        <button type="button" onClick={() => setOpen(false)}>
-          {t("wishlist")}
-          <span className="sr">, {t("soon")}</span>
-        </button>
-        <button type="button" onClick={() => setOpen(false)}>
-          {t("messages")}
-          <span className="sr">, {t("soon")}</span>
-        </button>
-        <button type="button" onClick={() => setOpen(false)}>
-          {t("login")}
-          <span className="sr">, {t("soon")}</span>
-        </button>
+        <UnavailableNote label={t("wishlist")} soon={t("soon")} />
+        <UnavailableNote label={t("messages")} soon={t("soon")} />
+        <UnavailableNote label={t("login")} soon={t("soon")} />
         <Link href="/inserat" onClick={() => setOpen(false)}>
           {t("sellCta")}
         </Link>

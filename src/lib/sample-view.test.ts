@@ -30,6 +30,9 @@ test("the german catalogue html shows the sample banner and only published listi
   expect(html).toContain("Nebelwerk Gelenkarm");
   expect(html).toContain("Humanoide");
   expect(html).toContain("cond-meter");
+  expect(html).toContain('aria-label="Merken"');
+  expect(html).toContain("Nebelwerk Gelenkarm, Beispielbild, Highlight");
+  expect(html).toContain('preserveAspectRatio="xMidYMid meet"');
   expect(html).not.toContain(">humanoid<");
   expect(html).not.toContain("Graupelzange Ersatz");
   expect(html).not.toContain("Nebeldock Prototyp");
@@ -47,6 +50,8 @@ test("the english catalogue html shows the sample data banner", () => {
   expect(html).toContain("Not ECB rates");
   expect(html).toContain("Nebelwerk Gelenkarm");
   expect(html).toContain("Humanoids");
+  expect(html).toContain('aria-label="Save"');
+  expect(html).toContain("Nebelwerk Gelenkarm, Sample image, Highlight");
   expect(html).not.toContain("Graupelzange Ersatz");
   expect(html).not.toContain("Rauhspindel Stillstand");
 });

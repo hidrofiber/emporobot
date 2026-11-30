@@ -51,6 +51,7 @@ function BoundInput({
   describedBy,
   inputMode,
   parse,
+  format,
   onCommit,
 }: {
   label: string;
@@ -59,9 +60,10 @@ function BoundInput({
   describedBy?: string;
   inputMode: "numeric" | "decimal";
   parse: (value: string) => number | null;
+  format?: (value: number) => string;
   onCommit: (value: number | null) => void;
 }) {
-  const text = value == null ? "" : String(value);
+  const text = value == null ? "" : format ? format(value) : String(value);
   const [draft, setDraft] = useState(text);
 
   function commitDraft() {
@@ -74,6 +76,7 @@ function BoundInput({
       setDraft(text);
       return;
     }
+    setDraft(format ? format(parsed) : String(parsed));
     onCommit(parsed);
   }
 
@@ -214,7 +217,8 @@ function Filters({
           value={state.priceMin}
           describedBy={priceNoteId}
           inputMode="numeric"
-          parse={(value) => parsePriceParam(value)}
+          parse={(value) => parsePriceParam(value, locale)}
+          format={(amount) => formatSearchNumber(locale, amount)}
           onCommit={(priceMin) => onPrice({ priceMin })}
         />
         <BoundInput
@@ -223,7 +227,8 @@ function Filters({
           value={state.priceMax}
           describedBy={priceNoteId}
           inputMode="numeric"
-          parse={(value) => parsePriceParam(value)}
+          parse={(value) => parsePriceParam(value, locale)}
+          format={(amount) => formatSearchNumber(locale, amount)}
           onCommit={(priceMax) => onPrice({ priceMax })}
         />
       </div>
@@ -524,7 +529,8 @@ export function SearchResults({ hits }: { hits: SearchCard[] }) {
             <div className="grid grid--3">
               {result.items.map((hit) => (
                 <article key={hit.id} className="card shape-card">
-                  <Link className="card-media" href={`/angebot/${hit.id}`} aria-label={cardImageLabel(hit.title, t("exampleImage"))}>
+                  <Link className="card-media" href={`/angebot/${hit.id}`}>
+                    <span className="sr">{cardImageLabel(hit.title, t("exampleImage"))}</span>
                     <span className="robot-art" dangerouslySetInnerHTML={{ __html: hit.svg }} />
                     <span className="ex-tag">{t("exampleImage")}</span>
                   </Link>

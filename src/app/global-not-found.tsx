@@ -25,9 +25,9 @@ export default async function GlobalNotFound() {
     <html lang={locale} suppressHydrationWarning className={`${fontVariables} h-full antialiased`}>
       <head>
         <meta name="theme-color" content="" />
+        <ThemeBoot />
       </head>
       <body className="min-h-full">
-        <ThemeBoot />
         <ThemeSync />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <div className="page-bg flex min-h-full min-w-0 flex-col">

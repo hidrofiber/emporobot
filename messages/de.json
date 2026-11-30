@@ -20,7 +20,7 @@
     "messages": "Nachrichten",
     "login": "Anmelden",
     "sellCta": "Roboter inserieren",
-    "soon": "Demnächst",
+    "soon": "Noch nicht verfügbar",
     "currencyValue": "EUR",
     "theme": {
       "label": "Darstellung",
@@ -38,11 +38,14 @@
     "lead": "Roboter finden, vergleichen und direkt beim Verkäufer anfragen.",
     "searchLabel": "Roboter suchen",
     "searchPlaceholder": "Roboter, Hersteller, Einsatz",
+    "searchPlaceholderShort": "Suchen",
+    "searchPlaceholderSelect": "Roboter suchen",
     "searchSubmit": "Suchen",
     "searchTitle": "Suche",
     "searchMeta": "Beispielangebote durchsuchen. Filter, Zustand und Preise sind Beispieldaten.",
     "resultsHeading": "Suche",
     "loadingResults": "Angebote werden geladen",
+    "staticResults": "Alle Beispielangebote. Filter, Sortierung und der Suchbegriff gelten, sobald die Seite interaktiv ist.",
     "filters": "Filter",
     "filterCategory": "Kategorie",
     "makers": "Hersteller",
@@ -89,7 +92,9 @@
     "close": "Schließen",
     "showResults": "{count, plural, one {# Angebot zeigen} other {# Angebote zeigen}}",
     "allCategories": "Alle Kategorien",
+    "allCategoriesShort": "Alle",
     "partsCategory": "Ersatzteile",
+    "partsFilterHint": "Keine eigene Kategorie, filtert den Zustand Für Teile.",
     "categoriesLabel": "Kategorien",
     "categoryNote": "Weltweit · Preise in Verkäuferwährung",
     "suggestions": "Vorschläge",
@@ -201,7 +206,7 @@
   "hero": {
     "kicker": "Weltweiter Marktplatz",
     "title": "Neue und gebrauchte Roboter. Mit klarem Zustand.",
-    "lead": "Industrie, Service, Haushalt, Humanoide und Drohnen — finden, vergleichen und inserieren. Vertrauen entsteht durch Prüfung, nicht durch Versprechen.",
+    "lead": "Industrie, Service, Haushalt, Humanoide und Drohnen — finden, vergleichen und inserieren. Vertrauen entsteht durch klare Angaben: feste Zustandsstufen und Selbstauskunft.",
     "find": "Roboter finden",
     "list": "Roboter inserieren",
     "panelLabel": "Vertrauensprinzipien",
@@ -256,7 +261,7 @@
       },
       "report": {
         "title": "Selbstauskunft",
-        "text": "Betriebsstunden, Vollständigkeit und sichtbare Mängel, vom Verkäufer nach festen Kriterien angegeben. Optional später mit Partner-Inspektion."
+        "text": "Betriebsstunden, Vollständigkeit und sichtbare Mängel, vom Verkäufer nach festen Kriterien angegeben. Eine optionale Partner-Inspektion ist geplant, aber noch nicht verfügbar."
       },
       "sellers": {
         "title": "Verkäuferprofile",
@@ -273,7 +278,7 @@
         "text": "Über Typ, Einsatz oder Filter wie Hersteller, Zustand, Baujahr, Betriebsstunden, Traglast, Reichweite, Standort und Preis."
       },
       "read": {
-        "title": "Zustand und Prüfung lesen",
+        "title": "Zustand und Selbstauskunft lesen",
         "text": "Stufen, Bericht und Verkäuferstatus stehen in der Liste und auf der Detailseite — nicht erst nach einer Anfrage."
       },
       "act": {
@@ -331,7 +336,7 @@
     "aboutUs": "Über uns",
     "help": "Hilfe",
     "samples": "Beispiele",
-    "soon": "Demnächst",
+    "soon": "Noch nicht verfügbar",
     "rights": "© 2026 Emporobot"
   },
   "legal": {

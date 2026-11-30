@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
+import { UnavailableNote } from "./unavailable-note";
 
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "footer" });
@@ -38,16 +39,10 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                 <Link href="/inserat">{t("list")}</Link>
               </li>
               <li>
-                <button type="button" className="linkish">
-                  {t("dealers")}
-                  <span className="sr">, {t("soon")}</span>
-                </button>
+                <UnavailableNote label={t("dealers")} soon={t("soon")} />
               </li>
               <li>
-                <button type="button" className="linkish">
-                  {t("shipping")}
-                  <span className="sr">, {t("soon")}</span>
-                </button>
+                <UnavailableNote label={t("shipping")} soon={t("soon")} />
               </li>
             </ul>
           </div>
@@ -55,16 +50,10 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             <h2>{t("about")}</h2>
             <ul>
               <li>
-                <button type="button" className="linkish">
-                  {t("aboutUs")}
-                  <span className="sr">, {t("soon")}</span>
-                </button>
+                <UnavailableNote label={t("aboutUs")} soon={t("soon")} />
               </li>
               <li>
-                <button type="button" className="linkish">
-                  {t("help")}
-                  <span className="sr">, {t("soon")}</span>
-                </button>
+                <UnavailableNote label={t("help")} soon={t("soon")} />
               </li>
               <li>
                 <Link href="/beispiele">{t("samples")}</Link>

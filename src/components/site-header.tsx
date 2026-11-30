@@ -1,14 +1,84 @@
 "use client";
 
 import { ChevronDown, Search } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { CATEGORY_ORDER } from "@/lib/catalog";
 import { getBasePath } from "@/lib/site";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
 import { ThemeSwitch } from "./theme-switch";
+
+function HeaderSearchForm({
+  value,
+  onChange,
+  onSubmit,
+}: {
+  value: string;
+  onChange?: (value: string) => void;
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+}) {
+  const market = useTranslations("market");
+  const locale = useLocale();
+  return (
+    <form className="search hdr-search" role="search" method="get" action={`${getBasePath()}/${locale}/suche/`} onSubmit={onSubmit}>
+      <div className="search-bar">
+        <button className="search-cat" type="button">
+          {market("allCategories")}
+          <ChevronDown aria-hidden="true" />
+        </button>
+        <span className="search-ico" aria-hidden="true">
+          <Search />
+        </span>
+        <input
+          type="search"
+          name="q"
+          aria-label={market("searchLabel")}
+          placeholder={market("searchPlaceholder")}
+          value={onChange ? value : undefined}
+          defaultValue={onChange ? undefined : value}
+          onChange={onChange ? (event) => onChange(event.target.value) : undefined}
+        />
+        <button className="btn btn-primary search-go" type="submit" aria-label={market("searchSubmit")}>
+          <span className="lbl">{market("searchSubmit")}</span>
+          <Search aria-hidden="true" />
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function onSearchPage(pathname: string) {
+  return pathname.replace(/\/$/, "") === "/suche";
+}
+
+function HeaderSearch() {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const router = useRouter();
+  const paramQ = onSearchPage(pathname) ? (params.get("q") ?? "") : "";
+  const [value, setValue] = useState(paramQ);
+  const [synced, setSynced] = useState(paramQ);
+  if (synced !== paramQ) {
+    setSynced(paramQ);
+    setValue(paramQ);
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const next = new URLSearchParams(onSearchPage(pathname) ? params.toString() : "");
+    const query = value.trim();
+    if (query) next.set("q", query);
+    else next.delete("q");
+    next.delete("seite");
+    const qs = next.toString();
+    router.push(qs ? { pathname: "/suche", query: qs } : "/suche");
+  }
+
+  return <HeaderSearchForm value={value} onChange={setValue} onSubmit={onSubmit} />;
+}
 
 export function SiteHeader() {
   const t = useTranslations("nav");
@@ -65,28 +135,9 @@ export function SiteHeader() {
           <Logo priority />
         </Link>
         {showSearch ? (
-          <form className="search hdr-search" role="search" action={`${getBasePath()}/${locale}/suche/`}>
-            <div className="search-bar">
-              <button className="search-cat" type="button">
-                {market("allCategories")}
-                <ChevronDown aria-hidden="true" />
-              </button>
-              <span className="search-ico" aria-hidden="true">
-                <Search />
-              </span>
-              <input
-                type="search"
-                name="q"
-                aria-label={market("searchLabel")}
-                placeholder={market("searchPlaceholder")}
-                defaultValue=""
-              />
-              <button className="btn btn-primary search-go" type="submit" aria-label={market("searchSubmit")}>
-                <span className="lbl">{market("searchSubmit")}</span>
-                <Search aria-hidden="true" />
-              </button>
-            </div>
-          </form>
+          <Suspense fallback={<HeaderSearchForm value="" />}>
+            <HeaderSearch />
+          </Suspense>
         ) : null}
         <nav className="hdr-nav" aria-label={t("primary")}>
           <Link href="/beispiele" className="hdr-link">
@@ -134,7 +185,11 @@ export function SiteHeader() {
           {market("allCategories")}
         </a>
         {CATEGORY_ORDER.map((id) => (
-          <a key={id} href={`${getBasePath()}/${locale}/suche/`} aria-current={activeCategory === id ? "page" : undefined}>
+          <a
+            key={id}
+            href={`${getBasePath()}/${locale}/suche/?kategorie=${id}`}
+            aria-current={activeCategory === id ? "page" : undefined}
+          >
             {market(`categories.${id}`)}
           </a>
         ))}

@@ -1,12 +1,33 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
+import type { CategoryId } from "@/lib/catalog";
 import { conditionMeterOn } from "@/lib/condition-meter";
 import { cardImageLabel, categoryPressed } from "@/lib/search-a11y";
-import { conditionRank, type ConditionCode } from "@/lib/sample-catalog";
-import type { SearchHit } from "@/lib/search-hits";
+import type { SearchCard } from "@/lib/search-hits";
+import {
+  EMPTY_SEARCH,
+  activeFilters,
+  applySearch,
+  canonicalSearchQuery,
+  countActiveFilters,
+  formatSearchNumber,
+  pageWindow,
+  parsePayloadParam,
+  parsePriceParam,
+  parseSearchParams,
+  serializeSearch,
+  textMatches,
+  withoutFilter,
+  type ActiveFilter,
+  type SearchResult,
+  type SearchState,
+  type ShippingFilter,
+} from "@/lib/search-query";
+import { conditionRank, formatAmount, formatSpec, type ConditionCode } from "@/lib/sample-catalog";
 import { SaveButton } from "./save-button";
 
 function Cond({ code, label, title }: { code: ConditionCode; label: string; title: string }) {
@@ -23,138 +44,331 @@ function Cond({ code, label, title }: { code: ConditionCode; label: string; titl
   );
 }
 
+function BoundInput({
+  label,
+  unit,
+  value,
+  describedBy,
+  inputMode,
+  parse,
+  onCommit,
+}: {
+  label: string;
+  unit?: string;
+  value: number | null;
+  describedBy?: string;
+  inputMode: "numeric" | "decimal";
+  parse: (value: string) => number | null;
+  onCommit: (value: number | null) => void;
+}) {
+  const text = value == null ? "" : String(value);
+  const [draft, setDraft] = useState(text);
+
+  function commitDraft() {
+    if (draft.trim() === "") {
+      onCommit(null);
+      return;
+    }
+    const parsed = parse(draft);
+    if (parsed == null) {
+      setDraft(text);
+      return;
+    }
+    onCommit(parsed);
+  }
+
+  return (
+    <label className="field shape-ctrl">
+      <span className="ph">{label}</span>
+      {unit ? <span className="sr">{unit}</span> : null}
+      <input
+        inputMode={inputMode}
+        autoComplete="off"
+        aria-describedby={describedBy}
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commitDraft}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter") return;
+          event.preventDefault();
+          commitDraft();
+        }}
+      />
+    </label>
+  );
+}
+
 function Filters({
   sheet = false,
-  hits,
-  category,
-  setCategory,
-  conditions,
-  toggleCondition,
+  state,
+  facets,
+  onCategory,
+  onToggleCondition,
+  onToggleMaker,
+  onPrice,
+  onPayload,
+  onShipping,
 }: {
   sheet?: boolean;
-  hits: (SearchHit & { svg: string })[];
-  category: string;
-  setCategory: (value: string) => void;
-  conditions: string[];
-  toggleCondition: (code: string) => void;
+  state: SearchState;
+  facets: SearchResult<SearchCard>["facets"];
+  onCategory: (category: CategoryId | null) => void;
+  onToggleCondition: (code: ConditionCode) => void;
+  onToggleMaker: (name: string) => void;
+  onPrice: (patch: { priceMin?: number | null; priceMax?: number | null }) => void;
+  onPayload: (patch: { payloadMin?: number | null; payloadMax?: number | null }) => void;
+  onShipping: (value: ShippingFilter | null) => void;
 }) {
   const t = useTranslations("market");
+  const locale = useLocale();
+  const priceNoteId = useId();
+  const [makerQuery, setMakerQuery] = useState("");
   const categories = ["humanoid", "industrial", "service", "home", "drone"] as const;
-  return (
-    <div className={sheet ? undefined : "filters"} aria-label={t("filters")}>
-      <div className="fgroup">
+  const conditions = ["new", "like_new", "good_used", "used_visible_wear", "for_parts"] as const;
+  const makers = facets.makers.filter((item) => makerQuery.trim() === "" || textMatches(item.name, makerQuery));
+
+  const categoryGroup = (
+    <div className="fgroup" key="category">
         <h3>{t("filterCategory")}</h3>
         <div className="ftree">
-          <button type="button" className={category === "all" ? "is-on" : undefined} aria-pressed={categoryPressed(category, "all")} onClick={() => setCategory("all")}>
+          <button type="button" className={state.category == null ? "is-on" : undefined} aria-pressed={categoryPressed(state.category ?? "all", "all")} onClick={() => onCategory(null)}>
             {t("allCategories")}
           </button>
           {categories.map((id) => (
             <button
               key={id}
               type="button"
-              className={category === id ? "sub is-on" : "sub"}
-              aria-pressed={categoryPressed(category, id)}
-              onClick={() => setCategory(id)}
+              className={state.category === id ? "sub is-on" : "sub"}
+              aria-pressed={categoryPressed(state.category ?? "all", id)}
+              onClick={() => onCategory(id)}
             >
-              {t(`categories.${id}`)} <span className="n">{hits.filter((hit) => hit.category === id).length}</span>
+              {t(`categories.${id}`)} <span className="n">{formatSearchNumber(locale, facets.categories[id])}</span>
             </button>
           ))}
         </div>
       </div>
-      <div className="fgroup">
+  );
+
+  const makerGroup = (
+    <div className="fgroup" key="makers">
         <h3>
           {t("makers")} <small>{t("example")}</small>
         </h3>
-        <div className="field shape-ctrl" style={{ marginBottom: 6 }}>
-          <span className="ph">{t("makerSearch")}</span>
-        </div>
-        <label className="chk is-on">
-          <span className="box" />
-          Nordarm<span className="n">46</span>
+        <label className="field shape-ctrl maker-query">
+          <span className="sr">{t("makerSearch")}</span>
+          <input
+            type="search"
+            value={makerQuery}
+            placeholder={t("makerSearch")}
+            onChange={(event) => setMakerQuery(event.target.value)}
+          />
         </label>
-        <label className="chk">
-          <span className="box" />
-          Arca Robotics<span className="n">38</span>
-        </label>
-        <label className="chk">
-          <span className="box" />
-          Taktor<span className="n">17</span>
-        </label>
-        <button type="button" className="fmore">
-          {t("moreMakers")}
-        </button>
-      </div>
-      <div className="fgroup">
-        <h3>
-          {t("conditionHeading")} <small>{t("selfReport")}</small>
-        </h3>
-        {(["new", "like_new", "good_used", "used_visible_wear", "for_parts"] as const).map((code) => (
-          <label key={code} className={conditions.includes(code) ? "chk is-on" : "chk"}>
-            <input className="sr" type="checkbox" checked={conditions.includes(code)} onChange={() => toggleCondition(code)} />
+        {makers.length === 0 ? <p className="scale-note">{t("noMakers")}</p> : null}
+        {makers.map((maker) => {
+          const checked = state.makers.some((name) => name === maker.name);
+          return (
+            <label key={maker.name} className={checked ? "chk is-on" : "chk"}>
+              <input className="sr" type="checkbox" checked={checked} onChange={() => onToggleMaker(maker.name)} />
+              <span className="box" />
+              {maker.name}
+              <span className="n">{formatSearchNumber(locale, maker.count)}</span>
+            </label>
+          );
+        })}
+    </div>
+  );
+
+  const conditionGroup = (
+    <div className="fgroup" key="condition">
+      <h3>
+        {t("conditionHeading")} <small>{t("selfReport")}</small>
+      </h3>
+      {conditions.map((code) => {
+        const checked = state.conditions.includes(code);
+        return (
+          <label key={code} className={checked ? "chk is-on" : "chk"}>
+            <input className="sr" type="checkbox" checked={checked} onChange={() => onToggleCondition(code)} />
             <span className="box" />
             <Cond
               code={code}
               label={t(`conditionShort.${code}`)}
               title={t("conditionTitle", { label: t(`conditionFull.${code}`) })}
             />
-            <span className="n">{hits.filter((hit) => hit.condition === code).length}</span>
+            <span className="n">{formatSearchNumber(locale, facets.conditions[code])}</span>
           </label>
-        ))}
-      </div>
-      <div className="fgroup">
-        <h3>{t("price")}</h3>
-        <div className="frow">
-          <div className="field shape-ctrl">
-            <span className="ph">{t("from")}</span>
-            <span className="mono">5.000</span>
-          </div>
-          <div className="field shape-ctrl">
-            <span className="ph">{t("to")}</span>
-            <span className="mono">25.000</span>
-          </div>
-        </div>
-      </div>
-      <div className="fgroup">
-        <h3>{t("shippingFilter")}</h3>
-        <div className="seg">
-          <span className="is-on">{t("shipWorld")}</span>
-          <span>{t("shipping.eu")}</span>
-          <span>{t("freight")}</span>
-          <span>{t("pickup")}</span>
-        </div>
-      </div>
-      <div className="fgroup">
-        <h3>
-          {t("payload")} <small>kg</small>
-        </h3>
-        <div className="range" aria-hidden="true">
-          <div className="track" />
-          <div className="fill" style={{ left: "10%", right: "55%" }} />
-          <span className="th" style={{ left: "10%" }} />
-          <span className="th" style={{ left: "45%" }} />
-        </div>
-        <div className="range-vals">
-          <span>5 kg</span>
-          <span>20 kg</span>
-        </div>
+        );
+      })}
+    </div>
+  );
+
+  const priceGroup = (
+    <div className="fgroup" key="price">
+      <h3>{t("price")}</h3>
+      <p id={priceNoteId} className="scale-note">
+        {t("priceNote")}
+      </p>
+      <div className="frow">
+        <BoundInput
+          key={`price-min-${state.priceMin ?? ""}`}
+          label={t("from")}
+          value={state.priceMin}
+          describedBy={priceNoteId}
+          inputMode="numeric"
+          parse={(value) => parsePriceParam(value)}
+          onCommit={(priceMin) => onPrice({ priceMin })}
+        />
+        <BoundInput
+          key={`price-max-${state.priceMax ?? ""}`}
+          label={t("to")}
+          value={state.priceMax}
+          describedBy={priceNoteId}
+          inputMode="numeric"
+          parse={(value) => parsePriceParam(value)}
+          onCommit={(priceMax) => onPrice({ priceMax })}
+        />
       </div>
     </div>
   );
+
+  const shippingGroup =
+    facets.shipping.length === 0 ? null : (
+      <div className="fgroup" key="shipping">
+        <h3>{t("shippingFilter")}</h3>
+        <div className="seg">
+          {facets.shipping.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              className={state.shipping === item.value ? "is-on" : undefined}
+              aria-pressed={state.shipping === item.value}
+              onClick={() => onShipping(state.shipping === item.value ? null : item.value)}
+            >
+              {t(`shipping.${item.value}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+
+  const payloadGroup = (
+    <div className="fgroup" key="payload">
+        <h3>
+          {t("payload")} <small>kg</small>
+        </h3>
+        <div className="frow">
+          <BoundInput
+            key={`payload-min-${state.payloadMin ?? ""}`}
+            label={t("from")}
+            unit={t("payloadUnit")}
+            value={state.payloadMin}
+            inputMode="decimal"
+            parse={(value) => parsePayloadParam(value)}
+            onCommit={(payloadMin) => onPayload({ payloadMin })}
+          />
+          <BoundInput
+            key={`payload-max-${state.payloadMax ?? ""}`}
+            label={t("to")}
+            unit={t("payloadUnit")}
+            value={state.payloadMax}
+            inputMode="decimal"
+            parse={(value) => parsePayloadParam(value)}
+            onCommit={(payloadMax) => onPayload({ payloadMax })}
+          />
+        </div>
+    </div>
+  );
+
+  const groups = sheet
+    ? [categoryGroup, priceGroup, conditionGroup, shippingGroup, payloadGroup, makerGroup]
+    : [categoryGroup, makerGroup, conditionGroup, priceGroup, shippingGroup, payloadGroup];
+
+  return <div className={sheet ? undefined : "filters"}>{groups}</div>;
 }
 
-export function SearchResults({
-  hits,
-}: {
-  hits: (SearchHit & { svg: string })[];
-}) {
+function filterKey(filter: ActiveFilter) {
+  if (filter.kind === "category") return `category:${filter.id}`;
+  if (filter.kind === "condition") return `condition:${filter.code}`;
+  if (filter.kind === "maker") return `maker:${filter.name}`;
+  if (filter.kind === "shipping") return `shipping:${filter.value}`;
+  return filter.kind;
+}
+
+function chipLabel(
+  filter: ActiveFilter,
+  state: SearchState,
+  locale: string,
+  t: ReturnType<typeof useTranslations<"market">>,
+) {
+  if (filter.kind === "category") return t(`categories.${filter.id}`);
+  if (filter.kind === "condition") return t(`conditionShort.${filter.code}`);
+  if (filter.kind === "maker") return filter.name;
+  if (filter.kind === "shipping") return t(`shipping.${filter.value}`);
+  if (filter.kind === "price") {
+    const min = state.priceMin == null ? null : formatSearchNumber(locale, state.priceMin);
+    const max = state.priceMax == null ? null : formatSearchNumber(locale, state.priceMax);
+    if (min && max) return t("chipPriceRange", { min, max });
+    if (min) return t("chipPriceFrom", { min });
+    return t("chipPriceTo", { max: max ?? "" });
+  }
+  const min = state.payloadMin == null ? null : formatSearchNumber(locale, state.payloadMin);
+  const max = state.payloadMax == null ? null : formatSearchNumber(locale, state.payloadMax);
+  if (min && max) return t("chipPayloadRange", { min, max });
+  if (min) return t("chipPayloadFrom", { min });
+  return t("chipPayloadTo", { max: max ?? "" });
+}
+
+export function SearchResults({ hits }: { hits: SearchCard[] }) {
   const t = useTranslations("market");
   const locale = useLocale();
-  const de = locale === "de";
-  const [sheet, setSheet] = useState(false);
-  const [category, setCategory] = useState<string>("all");
-  const [conditions, setConditions] = useState<string[]>([]);
+  const router = useRouter();
+  const params = useSearchParams();
+  const sortId = useId();
+  const sheetId = useId();
+  const sheetTitleId = useId();
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
+  const pendingPage = useRef<number | null>(null);
+  const [sheet, setSheet] = useState(false);
+
+  const makers = useMemo(() => [...new Set(hits.map((hit) => hit.maker))], [hits]);
+  const query = params.toString();
+  const state = useMemo(() => parseSearchParams(query, makers), [query, makers]);
+  const result = useMemo(() => applySearch(hits, state), [hits, state]);
+  const filters = activeFilters(state);
+  const filterCount = countActiveFilters(state);
+  const canonical = useMemo(() => canonicalSearchQuery(query, result.total, makers), [query, result.total, makers]);
+
+  useEffect(() => {
+    if (canonical === query) return;
+    router.replace(canonical ? { pathname: "/suche", query: canonical } : "/suche", { scroll: false });
+  }, [canonical, query, router]);
+
+  function commit(next: SearchState) {
+    const qs = serializeSearch(next).toString();
+    if (qs === query) return;
+    router.push(qs ? { pathname: "/suche", query: qs } : "/suche", { scroll: false });
+  }
+
+  function update(patch: Partial<SearchState>, keepPage = false) {
+    commit({ ...state, ...patch, page: keepPage ? (patch.page ?? state.page) : 1 });
+  }
+
+  function openPage(page: number) {
+    if (page === state.page) return;
+    pendingPage.current = page;
+    update({ page }, true);
+  }
+
+  useEffect(() => {
+    if (pendingPage.current == null) return;
+    const target = result.pages === 0 ? 1 : Math.min(pendingPage.current, result.pages);
+    if (result.page !== target) return;
+    pendingPage.current = null;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    headingRef.current?.focus({ preventScroll: true });
+  }, [result.page, result.pages]);
 
   useEffect(() => {
     if (!sheet) return;
@@ -195,159 +409,219 @@ export function SearchResults({
     };
   }, [sheet]);
 
-  function resetFilters() {
-    setCategory("all");
-    setConditions([]);
-  }
-  const visible = hits.filter((hit) => {
-    if (category !== "all" && hit.category !== category) return false;
-    if (conditions.length > 0 && !conditions.includes(hit.condition)) return false;
-    return true;
-  });
-  function toggleCondition(code: string) {
-    setConditions((current) => (current.includes(code) ? current.filter((item) => item !== code) : [...current, code]));
-  }
+  const filterProps = {
+    state,
+    facets: result.facets,
+    onCategory: (category: CategoryId | null) => update({ category }),
+    onToggleCondition: (code: ConditionCode) =>
+      update({
+        conditions: state.conditions.includes(code)
+          ? state.conditions.filter((item) => item !== code)
+          : [...state.conditions, code],
+      }),
+    onToggleMaker: (name: string) =>
+      update({
+        makers: state.makers.includes(name) ? state.makers.filter((item) => item !== name) : [...state.makers, name],
+      }),
+    onPrice: (patch: { priceMin?: number | null; priceMax?: number | null }) => update(patch),
+    onPayload: (patch: { payloadMin?: number | null; payloadMax?: number | null }) => update(patch),
+    onShipping: (shipping: ShippingFilter | null) => update({ shipping }),
+  };
+
+  const pages = pageWindow(result.page, result.pages);
 
   return (
     <div className={sheet ? "show-sheet" : undefined}>
-      <div className="crumbs">
+      <nav className="crumbs" aria-label={t("breadcrumb")}>
         <Link href="/">{t("crumbHome")}</Link>
-        <span>›</span>
-        <span>{t("categories.industrial")}</span>
-        <span>›</span>
-        <b>{t("articulated")}</b>
-      </div>
+        <span aria-hidden="true">›</span>
+        {state.category ? (
+          <>
+            <Link href="/suche">{t("crumbSearch")}</Link>
+            <span aria-hidden="true">›</span>
+            <b>{t(`categories.${state.category}`)}</b>
+          </>
+        ) : (
+          <b>{t("crumbSearch")}</b>
+        )}
+      </nav>
       <div className="res-head">
         <div>
-          <h1>{de ? "Beispielkatalog" : "Sample catalogue"}</h1>
-          <div className="cnt">
-            {visible.length} {de ? "veröffentlichte Beispielangebote" : "published sample offers"}
+          <h1 ref={headingRef} tabIndex={-1}>
+            {t("resultsHeading")}
+          </h1>
+          <div className="cnt" role="status" aria-live="polite">
+            {t("resultCount", { count: result.total })}
           </div>
         </div>
         <div className="res-tools">
-          <button ref={filterButtonRef} type="button" className="btn btn-ghost filter-btn shape-ctrl" onClick={() => setSheet(true)}>
-            {t("filterButton")}
+          <button
+            ref={filterButtonRef}
+            type="button"
+            className="btn btn-ghost filter-btn shape-ctrl"
+            aria-expanded={sheet}
+            aria-controls={sheetId}
+            onClick={() => setSheet(true)}
+          >
+            {filterCount > 0 ? t("filterButton", { count: filterCount }) : t("filterButtonEmpty")}
           </button>
-          <div className="field shape-ctrl">
-            <span>
-              <span className="ph">{t("sort")}</span> {t("relevance")}
-            </span>
-          </div>
+          <label className="field shape-ctrl" htmlFor={sortId}>
+            <span className="ph">{t("sort")}</span>
+            <select
+              id={sortId}
+              value={state.sort}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (value === "relevance" || value === "price_asc" || value === "price_desc" || value === "newest") {
+                  update({ sort: value });
+                }
+              }}
+            >
+              <option value="relevance">{t("sortRelevance")}</option>
+              <option value="price_asc">{t("sortPriceAsc")}</option>
+              <option value="price_desc">{t("sortPriceDesc")}</option>
+              <option value="newest">{t("sortNewest")}</option>
+            </select>
+          </label>
         </div>
       </div>
-      <div className="chips">
-        <span className="chip">
-          Nordarm <i>×</i>
-        </span>
-        <span className="chip">
-          {t("chipCondition")} <i>×</i>
-        </span>
-        <span className="chip">
-          {t("chipPrice")} <i>×</i>
-        </span>
-        <span className="chip">
-          {t("chipPayload")} <i>×</i>
-        </span>
-        <span className="chip">
-          {t("chipShip")} <i>×</i>
-        </span>
-        <button type="button" className="chip clear" onClick={resetFilters}>
-          {t("reset")}
-        </button>
-      </div>
+      {filters.length > 0 ? (
+        <div className="chips">
+          {filters.map((filter) => {
+            const label = chipLabel(filter, state, locale, t);
+            return (
+              <button
+                key={filterKey(filter)}
+                type="button"
+                className="chip"
+                onClick={() => commit(withoutFilter(state, filter))}
+              >
+                {label}
+                <span aria-hidden="true">×</span>
+                <span className="sr">{t("removeFilter", { label })}</span>
+              </button>
+            );
+          })}
+          <button type="button" className="chip clear" onClick={() => commit(EMPTY_SEARCH)}>
+            {t("reset")}
+          </button>
+        </div>
+      ) : null}
       <div className="res-layout">
-        <aside>
-          <Filters
-            hits={hits}
-            category={category}
-            setCategory={setCategory}
-            conditions={conditions}
-            toggleCondition={toggleCondition}
-          />
+        <aside aria-label={t("filters")}>
+          <Filters {...filterProps} />
         </aside>
         <div>
-          <div className="grid grid--3">
-            {visible.map((hit) => (
-              <article key={hit.slug} className="card shape-card">
-                <Link className="card-media" href={`/angebot/${hit.slug}`} aria-label={cardImageLabel(hit.title, t("exampleImage"))}>
-                  <span className="robot-art" dangerouslySetInnerHTML={{ __html: hit.svg }} />
-                  <span className="ex-tag">{t("exampleImage")}</span>
-                </Link>
-                <Cond
-                  code={hit.condition}
-                  label={t(`conditionShort.${hit.condition}`)}
-                  title={t("conditionTitle", { label: t(`conditionFull.${hit.condition}`) })}
-                />
-                <SaveButton initiallySaved={hit.saved} label={t("save")} savedLabel={t("saved")} />
-                <div className="card-body">
-                  <div className="card-meta">
-                    <span>{t(`categories.${hit.category}`)}</span>
-                    <span className="stype">{de ? hit.sellerDe : hit.sellerEn}</span>
+          {result.total === 0 ? (
+            <div className="panel shape-card res-empty">
+              <h2>{t("emptyTitle")}</h2>
+              <p>{t("emptyText")}</p>
+              <button type="button" className="btn btn-ghost shape-ctrl" onClick={() => commit(EMPTY_SEARCH)}>
+                {t("emptyReset")}
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid--3">
+              {result.items.map((hit) => (
+                <article key={hit.id} className="card shape-card">
+                  <Link className="card-media" href={`/angebot/${hit.id}`} aria-label={cardImageLabel(hit.title, t("exampleImage"))}>
+                    <span className="robot-art" dangerouslySetInnerHTML={{ __html: hit.svg }} />
+                    <span className="ex-tag">{t("exampleImage")}</span>
+                  </Link>
+                  <Cond
+                    code={hit.condition}
+                    label={t(`conditionShort.${hit.condition}`)}
+                    title={t("conditionTitle", { label: t(`conditionFull.${hit.condition}`) })}
+                  />
+                  <SaveButton initiallySaved={hit.saved} label={t("save")} savedLabel={t("saved")} />
+                  <div className="card-body">
+                    <div className="card-meta">
+                      <span>{t(`categories.${hit.category}`)}</span>
+                      <span className="stype">{t(`seller.${hit.sellerType}`)}</span>
+                    </div>
+                    <h3 className="card-title">
+                      <Link href={`/angebot/${hit.id}`}>{hit.title}</Link>
+                    </h3>
+                    <dl className="specs">
+                      {hit.specs.map((spec) => (
+                        <div key={spec.key}>
+                          <dt>{t(`spec.${spec.key}`)}</dt>
+                          <dd>{formatSpec(spec, locale)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="price-row">
+                      <span className="price">
+                        {formatAmount(locale, hit.priceMajor)}
+                        <small>{hit.priceCurrency}</small>
+                      </span>
+                      {hit.approxEur != null ? (
+                        <span className="conv">≈ {formatAmount(locale, hit.approxEur)} €</span>
+                      ) : null}
+                    </div>
+                    <div className="loc">
+                      <span>
+                        <span className="cc">{hit.country}</span>
+                        {hit.city}
+                      </span>
+                      <span className="ship">{t(`shipping.${hit.shipping}`)}</span>
+                    </div>
                   </div>
-                  <h3 className="card-title">
-                    <Link href={`/angebot/${hit.slug}`}>{hit.title}</Link>
-                  </h3>
-                  <dl className="specs">
-                    {hit.specs.map((spec) => (
-                      <div key={spec.de}>
-                        <dt>{de ? spec.de : spec.en}</dt>
-                        <dd>{spec.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <div className="price-row">
-                    <span className="price">
-                      {hit.price}
-                      <small>{hit.currency}</small>
-                    </span>
-                    {hit.approx ? <span className="conv">{hit.approx}</span> : null}
-                  </div>
-                  <div className="loc">
-                    <span>
-                      <span className="cc">{hit.country}</span>
-                      {hit.city}
-                    </span>
-                    <span className="ship">{de ? hit.shippingDe : hit.shippingEn}</span>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-          <div className="pager" aria-label={t("pages")}>
-            <span className="is-on">1</span>
-            <span>2</span>
-            <span>3</span>
-            <span>…</span>
-            <span>15</span>
-          </div>
+                </article>
+              ))}
+            </div>
+          )}
+          {pages.length > 0 ? (
+            <nav className="pager" aria-label={t("pages")}>
+              {pages.map((item, index) =>
+                item === "gap" ? (
+                  <span key={`gap-${index}`} aria-hidden="true">
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={item}
+                    type="button"
+                    className={item === result.page ? "is-on" : undefined}
+                    aria-current={item === result.page ? "page" : undefined}
+                    aria-label={t("pageNumber", { page: item })}
+                    onClick={() => openPage(item)}
+                  >
+                    {formatSearchNumber(locale, item)}
+                  </button>
+                ),
+              )}
+            </nav>
+          ) : null}
           <p className="res-note">{t("sampleText")}</p>
         </div>
       </div>
       <div className="sheet-scrim" onClick={() => setSheet(false)} />
-      <div ref={sheetRef} className="sheet" role="dialog" aria-modal="true" aria-label={t("filters")} tabIndex={-1}>
+      <div
+        id={sheetId}
+        ref={sheetRef}
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={sheetTitleId}
+        tabIndex={-1}
+      >
         <div className="sheet-grip" />
         <div className="sheet-head">
-          <b id="filter-sheet-title">{t("filters")}</b>
-          <button type="button" onClick={resetFilters}>
+          <b id={sheetTitleId}>{t("filters")}</b>
+          <button type="button" onClick={() => commit(EMPTY_SEARCH)}>
             {t("resetFilters")}
           </button>
         </div>
         <div className="sheet-body">
-          <Filters
-            sheet
-            hits={hits}
-            category={category}
-            setCategory={setCategory}
-            conditions={conditions}
-            toggleCondition={toggleCondition}
-          />
+          <Filters sheet {...filterProps} />
         </div>
         <div className="sheet-foot">
           <button type="button" className="btn btn-ghost shape-ctrl" onClick={() => setSheet(false)}>
             {t("close")}
           </button>
           <button type="button" className="btn btn-primary shape-ctrl" onClick={() => setSheet(false)}>
-            {t("showResults")}
+            {t("showResults", { count: result.total })}
           </button>
         </div>
       </div>

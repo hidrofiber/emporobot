@@ -46,6 +46,8 @@ src/components/ui/         UI-Bausteine (shadcn)
 src/i18n/                  Locales und next-intl, ohne Middleware
 src/lib/locale-preference.ts   Sprachwahl für die Wurzel
 src/lib/waitlist/          Validierung und Speicher-Adapter für später
+src/lib/analytics/         Beacon und Fehler-Meldung, standardmäßig aus
+supabase/functions/        Edge Functions track und log-error
 src/styles/tokens.css      Design-Tokens
 src/fonts/                 Selbst gehostete Schriften (OFL)
 db/                        Drizzle-Schema, außerhalb des Next-Exports
@@ -107,7 +109,7 @@ npm run db:test
 
 `npm test` führt sie mit aus. PGlite bekommt vorher den Shim `db/pglite-shim.sql`: Schema `auth`, Tabelle `auth.users`, `auth.uid()` aus `request.jwt.claim.sub` und ersatzweise `sub` in `request.jwt.claims`, `auth.jwt()` aus `request.jwt.claims` (darin auch `aal`, falls der Test es setzt), dazu die Rollen `anon` und `authenticated`.
 
-Tabellen: `profiles`, `categories`, `condition_levels`, `listings`, `listing_media`, `purchase_requests`, `fx_rates`, `app_roles`, `user_roles`, `admin_audit_log`, `error_log`, `analytics_salt`, `analytics_events`, `analytics_daily`, `analytics_funnel_daily`. Nachrichten kommen später. Die Migration legt die fünf Kategorien der Startseite und die fünf Zustandsstufen an. `fee_bps` ist in dieser Phase fest 0, `payment_mode` nur `off_platform`. Rollen und `is_admin()` mit `aal2` stehen in `docs/admin-roles.md`. Audit-Log und Fehler-Log stehen in `docs/admin-audit-error.md`. Besucher-Analyse steht in `docs/admin-analytics.md`.
+Tabellen: `profiles`, `categories`, `condition_levels`, `listings`, `listing_media`, `purchase_requests`, `fx_rates`, `app_roles`, `user_roles`, `admin_audit_log`, `error_log`, `analytics_salt`, `analytics_events`, `analytics_daily`, `analytics_funnel_daily`. Nachrichten kommen später. Die Migration legt die fünf Kategorien der Startseite und die fünf Zustandsstufen an. `fee_bps` ist in dieser Phase fest 0, `payment_mode` nur `off_platform`. Rollen und `is_admin()` mit `aal2` stehen in `docs/admin-roles.md`. Audit-Log und Fehler-Log stehen in `docs/admin-audit-error.md`. Besucher-Analyse steht in `docs/admin-analytics.md`. Beacon und Fehler-Meldung stehen in `docs/admin-tracking.md` und bleiben aus, bis `NEXT_PUBLIC_ANALYTICS_ENABLED=1` beim Build gesetzt ist.
 
 ## Beispielkatalog
 

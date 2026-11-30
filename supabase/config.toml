@@ -37,3 +37,11 @@ enable_signup = true
 [storage]
 enabled = true
 file_size_limit = "50MiB"
+
+# sendBeacon setzt keine Authorization. Die Funktionen bleiben ohne JWT-Prüfung.
+# Schlüssel stehen nicht in dieser Datei.
+[functions.track]
+verify_jwt = false
+
+[functions.log-error]
+verify_jwt = false

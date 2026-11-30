@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "src/lib/analytics/geo/dbip-country-data.ts",
   ]),
 ]);
 

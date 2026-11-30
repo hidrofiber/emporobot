@@ -1,0 +1,12 @@
+Emporobot
+
+IP Geolocation by DB-IP (https://db-ip.com)
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+The IPv4 ranges in src/lib/analytics/geo/dbip-country-data.ts are derived from
+DB-IP Country Lite. The edge function matches them in memory only.
+IP addresses are not stored and are not written to logs.
+
+Timezone names come from the IANA Time Zone Database (public domain).
+When a zone spans more than one country, the primary country from zone1970.tab is used.

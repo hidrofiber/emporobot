@@ -92,6 +92,7 @@
     "close": "Schließen",
     "showResults": "{count, plural, one {# Angebot zeigen} other {# Angebote zeigen}}",
     "allCategories": "Alle Kategorien",
+    "allCategoriesShort": "Alle",
     "partsCategory": "Ersatzteile",
     "partsFilterHint": "Keine eigene Kategorie, filtert den Zustand Für Teile.",
     "categoriesLabel": "Kategorien",

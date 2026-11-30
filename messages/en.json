@@ -92,6 +92,7 @@
     "close": "Close",
     "showResults": "{count, plural, one {Show # offer} other {Show # offers}}",
     "allCategories": "All categories",
+    "allCategoriesShort": "All",
     "partsCategory": "Spare parts",
     "partsFilterHint": "Not a separate category. Filters the For parts condition.",
     "categoriesLabel": "Categories",

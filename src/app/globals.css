@@ -828,7 +828,7 @@ button.chip.clear {
     color: var(--color-text-tertiary);
   }
 
-  .hdr-search .search-input .ph-select {
+  .hdr-search .search-input input:placeholder-shown ~ .ph-select {
     display: none;
   }
 }

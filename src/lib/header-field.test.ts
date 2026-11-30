@@ -27,7 +27,7 @@ test.skipIf(!chrome || !built)(
         "--disable-gpu",
         "--no-sandbox",
         `--remote-debugging-port=9244`,
-        "--user-data-dir=/tmp/emporobot-header-field-test",
+        `--user-data-dir=/tmp/emporobot-header-field-${process.pid}`,
         "about:blank",
       ],
       { stdio: "ignore" },
@@ -49,7 +49,55 @@ test.skipIf(!chrome || !built)(
       await opened(pageWs);
       const page = new Cdp(pageWs);
       await page.send("Page.enable");
-      for (const width of [1152, 1200, 1280, 1440]) {
+      const pages = [
+        { path: "/emporobot/de/suche/", short: "Roboter suchen", long: "Roboter, Hersteller, Einsatz", all: "Alle", full: "Alle Kategorien" },
+        { path: "/emporobot/en/suche/", short: "Search robots", long: "Robot, maker, use", all: "All", full: "All categories" },
+        {
+          path: "/emporobot/de/angebot/d1000000-0000-4000-8000-000000000002/",
+          short: "Roboter suchen",
+          long: "Roboter, Hersteller, Einsatz",
+          all: "Alle",
+          full: "Alle Kategorien",
+        },
+        {
+          path: "/emporobot/en/angebot/d1000000-0000-4000-8000-000000000002/",
+          short: "Search robots",
+          long: "Robot, maker, use",
+          all: "All",
+          full: "All categories",
+        },
+      ];
+      for (const width of [1152, 1200, 1279, 1280, 1440]) {
+        await cdp.send("Browser.setWindowBounds", {
+          windowId: window.windowId,
+          bounds: { width, height: 900, windowState: "normal" },
+        });
+        for (const item of pages) {
+          await page.send("Page.navigate", { url: `http://127.0.0.1:${port}${item.path}` });
+          await waitReady(page);
+          const wanted = width <= 1279 ? item.all : item.full;
+          for (let attempt = 0; attempt < 20; attempt += 1) {
+            const probe = await evaluate(page);
+            if (probe.selected === wanted) break;
+            await new Promise((resolve) => setTimeout(resolve, 50));
+          }
+          for (const theme of ["light", "dark"]) {
+            await page.send("Runtime.evaluate", {
+              expression: `document.documentElement.setAttribute("data-theme", ${JSON.stringify(theme)})`,
+            });
+            const measured = await evaluate(page);
+            const where = `${item.path} ${width} ${theme}`;
+            expect(measured.visible, where).toBe(1);
+            expect(measured.field, where).toBeGreaterThanOrEqual(180);
+            expect(measured.overflow, where).toBe(false);
+            const expected = measured.field >= 300 ? item.long : item.short;
+            expect(measured.placeholder, `${where} ${measured.field}`).toBe(expected);
+            if (width <= 1279) expect(measured.selected, where).toBe(item.all);
+            else expect(measured.selected, where).toBe(item.full);
+          }
+        }
+      }
+      for (const width of [320, 375, 1024, 1232]) {
         await cdp.send("Browser.setWindowBounds", {
           windowId: window.windowId,
           bounds: { width, height: 900, windowState: "normal" },
@@ -57,18 +105,14 @@ test.skipIf(!chrome || !built)(
         await page.send("Page.navigate", { url: `http://127.0.0.1:${port}/emporobot/de/suche/` });
         await waitReady(page);
         const measured = await evaluate(page);
-        expect(measured.field, `${width} field`).toBeGreaterThanOrEqual(180);
-        expect(measured.overflow, `${width} overflow`).toBe(false);
-        expect(measured.labelHidden, `${width} button label`).toBe(width <= 1279);
-        const expected = measured.field >= 300 ? "Roboter, Hersteller, Einsatz" : "Roboter suchen";
-        expect(measured.placeholder, `${width} ${measured.field}`).toBe(expected);
+        expect(measured.overflow, `overflow ${width}`).toBe(false);
       }
     } finally {
       browser.kill("SIGKILL");
       server.kill("SIGKILL");
     }
   },
-  30_000,
+  60_000,
 );
 
 async function waitFor(url: string) {
@@ -128,15 +172,25 @@ async function evaluate(page: Cdp) {
       const label = document.querySelector("header .hdr-search .search-go .lbl");
       const overlay = document.querySelector("header .hdr-search .ph-select");
       const overlayShown = overlay ? getComputedStyle(overlay).display !== "none" : false;
-      const nativeShown = input ? getComputedStyle(input, "::placeholder").color !== "rgba(0, 0, 0, 0)" && getComputedStyle(input, "::placeholder").color !== "transparent" : false;
+      const nativeColor = input ? getComputedStyle(input, "::placeholder").color : "";
+      const nativeShown = nativeColor !== "" && nativeColor !== "transparent" && !/rgba\\(\\s*0,\\s*0,\\s*0,\\s*0\\s*\\)/.test(nativeColor);
+      const select = document.querySelector("header select[name=kategorie]");
       return {
         field: input ? Math.round(input.getBoundingClientRect().width) : 0,
         overflow: html.scrollWidth > html.clientWidth + 1,
         labelHidden: label ? getComputedStyle(label).display === "none" : false,
-        placeholder: overlayShown ? overlay.textContent.trim() : nativeShown ? input.getAttribute("placeholder") : ""
+        visible: (overlayShown ? 1 : 0) + (nativeShown ? 1 : 0),
+        placeholder: overlayShown ? (overlay.textContent || "").trim() : nativeShown ? input.getAttribute("placeholder") : "",
+        selected: select?.selectedOptions?.[0]?.textContent?.trim() ?? ""
       };
     })()`,
     returnByValue: true,
-  })) as { result?: { value?: { field: number; overflow: boolean; labelHidden: boolean; placeholder: string } } };
-  return result.result?.value ?? { field: 0, overflow: true, labelHidden: false, placeholder: "" };
+  })) as {
+    result?: {
+      value?: { field: number; overflow: boolean; labelHidden: boolean; visible: number; placeholder: string; selected: string };
+    };
+  };
+  return (
+    result.result?.value ?? { field: 0, overflow: true, labelHidden: false, visible: 0, placeholder: "", selected: "" }
+  );
 }

@@ -45,7 +45,9 @@ test("the header field keeps 180px and swaps the placeholder at 300px", () => {
   expect(header).toContain('market("searchPlaceholderSelect")');
   expect(globals).toContain("container-name: hdr-field");
   expect(globals).toContain("min-width: 180px");
-  expect(globals).toMatch(/@container hdr-field \(min-width: 300px\)[\s\S]*display: none;/);
+  expect(globals).toMatch(
+    /@container hdr-field \(min-width: 300px\)[\s\S]*input:placeholder-shown ~ \.ph-select \{\s*display: none;/,
+  );
   expect(globals).toMatch(
     /@media \(max-width: 1279px\)[\s\S]*\.hdr-search \.search-go \.lbl \{\s*display: none;[\s\S]*\.hdr-search \.search-go svg \{\s*display: block;/,
   );

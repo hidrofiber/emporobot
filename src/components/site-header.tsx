@@ -23,12 +23,14 @@ function HeaderSearchForm({
   onChange,
   onCategory,
   onSubmit,
+  compactAll = false,
 }: {
   value: string;
   category?: string;
   onChange?: (value: string) => void;
   onCategory?: (value: string) => void;
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+  compactAll?: boolean;
 }) {
   const market = useTranslations("market");
   const locale = useLocale();
@@ -45,7 +47,7 @@ function HeaderSearchForm({
             defaultValue={controlled ? undefined : ""}
             onChange={onCategory ? (event) => onCategory(event.target.value) : undefined}
           >
-            <option value="">{market("allCategories")}</option>
+            <option value="">{compactAll ? market("allCategoriesShort") : market("allCategories")}</option>
             {CATEGORY_ORDER.map((id) => (
               <option key={id} value={id}>
                 {market(`categories.${id}`)}
@@ -87,7 +89,20 @@ function onSearchPage(pathname: string) {
   return pathname.replace(/\/$/, "") === "/suche";
 }
 
+function useCompactCategoryLabel() {
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1152px) and (max-width: 1279px)");
+    const apply = () => setCompact(query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+  return compact;
+}
+
 function HeaderSearch() {
+  const compactAll = useCompactCategoryLabel();
   const pathname = usePathname();
   const params = useSearchParams();
   const router = useRouter();
@@ -136,6 +151,7 @@ function HeaderSearch() {
         publish(value, next);
       }}
       onSubmit={onSubmit}
+      compactAll={compactAll}
     />
   );
 }

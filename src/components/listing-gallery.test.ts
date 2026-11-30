@@ -31,6 +31,7 @@ test("the gallery markup starts on the first frame and marks it pressed", () => 
   expect(html.match(/<button/g)).toHaveLength(5);
   expect(html).toContain('role="group"');
   expect(html).toContain("gal-view-1");
+  expect(html).toContain('aria-live="polite"');
 });
 
 test("unavailable copy states the fact and does not promise a date", () => {

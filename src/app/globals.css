@@ -250,6 +250,26 @@ main.wrap {
   }
 }
 
+@media (min-width: 1152px) {
+  .hdr-row > .search.hdr-search .search-cat {
+    display: flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 11rem;
+  }
+}
+
+@media (min-width: 1152px) and (max-width: 1279px) {
+  .hdr-row > .search.hdr-search .search-cat {
+    max-width: 8.5rem;
+    padding-inline: 0.65rem;
+  }
+
+  .hdr-row > .search.hdr-search .search-cat select {
+    max-width: 6.25rem;
+  }
+}
+
 @media (max-width: 767px) {
   .hdr-row > .search.hdr-search {
     flex: 1 1 100%;

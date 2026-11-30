@@ -43,7 +43,7 @@ export function ListingGallery({
     <div className="det-gal">
       <div className={`gal-main shape-card gal-view-${index + 1}`}>
         <span className="robot-art" dangerouslySetInnerHTML={{ __html: main[index] ?? "" }} />
-        <span className="gal-count">
+        <span className="gal-count" aria-live="polite">
           {index + 1} / {total}
         </span>
         <span className="ex-tag">{exampleLabel}</span>

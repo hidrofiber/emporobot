@@ -107,7 +107,7 @@ npm run db:test
 
 `npm test` führt sie mit aus. PGlite bekommt vorher den Shim `db/pglite-shim.sql`: Schema `auth`, Tabelle `auth.users`, `auth.uid()` aus `request.jwt.claim.sub` und ersatzweise `sub` in `request.jwt.claims`, `auth.jwt()` aus `request.jwt.claims` (darin auch `aal`, falls der Test es setzt), dazu die Rollen `anon` und `authenticated`.
 
-Tabellen: `profiles`, `categories`, `condition_levels`, `listings`, `listing_media`, `purchase_requests`, `fx_rates`, `app_roles`, `user_roles`. Nachrichten kommen später. Die Migration legt die fünf Kategorien der Startseite und die fünf Zustandsstufen an. `fee_bps` ist in dieser Phase fest 0, `payment_mode` nur `off_platform`. Rollen und `is_admin()` mit `aal2` stehen in `docs/admin-roles.md`.
+Tabellen: `profiles`, `categories`, `condition_levels`, `listings`, `listing_media`, `purchase_requests`, `fx_rates`, `app_roles`, `user_roles`, `admin_audit_log`, `error_log`. Nachrichten kommen später. Die Migration legt die fünf Kategorien der Startseite und die fünf Zustandsstufen an. `fee_bps` ist in dieser Phase fest 0, `payment_mode` nur `off_platform`. Rollen und `is_admin()` mit `aal2` stehen in `docs/admin-roles.md`. Audit-Log und Fehler-Log stehen in `docs/admin-audit-error.md`.
 
 ## Beispielkatalog
 

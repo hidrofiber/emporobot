@@ -39,9 +39,15 @@ async function expectRejected(run: () => Promise<unknown>) {
   await db.exec("rollback to savepoint attempt");
 }
 
-async function asRole(role: "anon" | "authenticated", userId?: string) {
+async function asRole(role: "anon" | "authenticated", userId?: string, aal?: "aal1" | "aal2") {
   await db.exec("reset role");
   await db.query("select set_config('request.jwt.claim.sub', $1, true)", [userId ?? ""]);
+  const claims: Record<string, string> = {};
+  if (userId) claims.sub = userId;
+  if (aal) claims.aal = aal;
+  await db.query("select set_config('request.jwt.claims', $1, true)", [
+    Object.keys(claims).length > 0 ? JSON.stringify(claims) : "",
+  ]);
   await db.exec(`set local role ${role}`);
 }
 
@@ -99,6 +105,7 @@ test("row level security is enabled and the policy set is complete", async () =>
      order by c.relname`,
   );
   expect(tables.rows.map((row) => row.relname)).toEqual([
+    "app_roles",
     "categories",
     "condition_levels",
     "fx_rates",
@@ -106,6 +113,7 @@ test("row level security is enabled and the policy set is complete", async () =>
     "listings",
     "profiles",
     "purchase_requests",
+    "user_roles",
     "waitlist",
   ]);
   expect(tables.rows.every((row) => row.relrowsecurity)).toBe(true);
@@ -114,6 +122,7 @@ test("row level security is enabled and the policy set is complete", async () =>
     "select policyname from pg_policies where schemaname = 'public' order by policyname",
   );
   expect(policies.rows.map((row) => row.policyname)).toEqual([
+    "app_roles_select",
     "categories_select_public",
     "condition_levels_select_public",
     "fx_rates_select_public",
@@ -131,6 +140,7 @@ test("row level security is enabled and the policy set is complete", async () =>
     "purchase_requests_admin_all",
     "purchase_requests_insert",
     "purchase_requests_select",
+    "user_roles_select",
     "waitlist_insert",
   ]);
 });
@@ -284,7 +294,17 @@ test("an admin can read and update a foreign draft", async () => {
     await insertUser(ADMIN, "Admin", "admin");
     const listing = await insertListing({ title: "Entwurf", status: "draft" });
 
-    await asRole("authenticated", ADMIN);
+    await asRole("authenticated", ADMIN, "aal1");
+    const hiddenFromAal1 = await db.query<{ title: string }>("select title from listings where id = $1", [
+      listing.rows[0].id,
+    ]);
+    expect(hiddenFromAal1.rows).toEqual([]);
+    const blocked = await db.query("update listings set status = 'hidden' where id = $1", [
+      listing.rows[0].id,
+    ]);
+    expect(blocked.rowCount).toBe(0);
+
+    await asRole("authenticated", ADMIN, "aal2");
     const visible = await db.query<{ title: string }>("select title from listings where id = $1", [
       listing.rows[0].id,
     ]);
@@ -434,6 +454,7 @@ test("a signed-in user cannot change their own role", async () => {
 
     await db.exec("reset role");
     await db.query("select set_config('request.jwt.claim.sub', '', true)");
+    await db.query("select set_config('request.jwt.claims', '', true)");
     await db.query("update profiles set role = 'admin' where id = $1", [OTHER]);
     const promoted = await db.query<{ role: string }>("select role::text as role from profiles where id = $1", [
       OTHER,
@@ -514,14 +535,29 @@ test("the seller cannot set inspection status, republish a hidden listing, or ma
       ),
     );
 
-    await asRole("authenticated", ADMIN);
+    await asRole("authenticated", ADMIN, "aal1");
+    const blockedInspection = await db.query(
+      "update listings set inspection_status = 'coming_soon' where id = $1",
+      [listingId],
+    );
+    expect(blockedInspection.rowCount).toBe(0);
+    const blockedHide = await db.query("update listings set status = 'hidden' where id = $1", [listingId]);
+    expect(blockedHide.rowCount).toBe(0);
+    const unchanged = await db.query<{ status: string; inspection_status: string }>(
+      `select status::text as status, inspection_status::text as inspection_status
+       from listings where id = $1`,
+      [listingId],
+    );
+    expect(unchanged.rows[0]).toEqual({ status: "published", inspection_status: "none" });
+
+    await asRole("authenticated", ADMIN, "aal2");
     await db.query("update listings set status = 'hidden' where id = $1", [listingId]);
     await asRole("authenticated", SELLER);
     await expectRejected(() =>
       db.query("update listings set status = 'published' where id = $1", [listingId]),
     );
 
-    await asRole("authenticated", ADMIN);
+    await asRole("authenticated", ADMIN, "aal2");
     const inspected = await db.query(
       "update listings set inspection_status = 'coming_soon', status = 'published' where id = $1",
       [listingId],
@@ -544,7 +580,16 @@ test("a seller cannot move a listing out of hidden by any status", async () => {
     await asRole("authenticated", SELLER);
     await expectRejected(() => db.query("update listings set status = 'hidden' where id = $1", [listingId]));
 
-    await asRole("authenticated", ADMIN);
+    await asRole("authenticated", ADMIN, "aal1");
+    const blockedHide = await db.query("update listings set status = 'hidden' where id = $1", [listingId]);
+    expect(blockedHide.rowCount).toBe(0);
+    const stillPublished = await db.query<{ status: string }>(
+      "select status::text as status from listings where id = $1",
+      [listingId],
+    );
+    expect(stillPublished.rows[0]?.status).toBe("published");
+
+    await asRole("authenticated", ADMIN, "aal2");
     const hidden = await db.query("update listings set status = 'hidden' where id = $1", [listingId]);
     expect(hidden.rowCount).toBe(1);
 
@@ -555,13 +600,26 @@ test("a seller cannot move a listing out of hidden by any status", async () => {
     const renamed = await db.query("update listings set title = 'Weiterhin versteckt' where id = $1", [listingId]);
     expect(renamed.rowCount).toBe(1);
 
-    await asRole("authenticated", ADMIN);
+    await asRole("authenticated", ADMIN, "aal1");
+    for (const status of ["draft", "published", "paused", "sold", "expired"]) {
+      const blocked = await db.query("update listings set status = $2 where id = $1", [listingId, status]);
+      expect(blocked.rowCount).toBe(0);
+    }
+    await db.exec("reset role");
+    const stillHidden = await db.query<{ status: string }>(
+      "select status::text as status from listings where id = $1",
+      [listingId],
+    );
+    expect(stillHidden.rows[0]?.status).toBe("hidden");
+
+    await asRole("authenticated", ADMIN, "aal2");
     const drafted = await db.query("update listings set status = 'draft' where id = $1", [listingId]);
     expect(drafted.rowCount).toBe(1);
     await db.query("update listings set status = 'hidden' where id = $1", [listingId]);
 
     await db.exec("reset role");
     await db.query("select set_config('request.jwt.claim.sub', '', true)");
+    await db.query("select set_config('request.jwt.claims', '', true)");
     const byService = await db.query("update listings set status = 'sold' where id = $1", [listingId]);
     expect(byService.rowCount).toBe(1);
   });
@@ -774,7 +832,19 @@ test("a new storage path clears exif_stripped unless an admin or the service rol
     );
     const mediaId = media.rows[0].id;
 
-    await asRole("authenticated", ADMIN);
+    await asRole("authenticated", ADMIN, "aal1");
+    const blockedExif = await db.query(
+      "update listing_media set exif_stripped = true where id = $1",
+      [mediaId],
+    );
+    expect(blockedExif.rowCount).toBe(0);
+    const stillPlain = await db.query<{ exif_stripped: boolean }>(
+      "select exif_stripped from listing_media where id = $1",
+      [mediaId],
+    );
+    expect(stillPlain.rows[0]?.exif_stripped).toBe(false);
+
+    await asRole("authenticated", ADMIN, "aal2");
     await db.query("update listing_media set exif_stripped = true where id = $1", [mediaId]);
 
     await asRole("authenticated", SELLER);
@@ -798,7 +868,22 @@ test("a new storage path clears exif_stripped unless an admin or the service rol
     );
     expect(forced.rows[0].exif_stripped).toBe(false);
 
-    await asRole("authenticated", ADMIN);
+    await asRole("authenticated", ADMIN, "aal1");
+    const blockedPath = await db.query(
+      "update listing_media set storage_path = 'listings/own/aal1.jpg', exif_stripped = true where id = $1",
+      [mediaId],
+    );
+    expect(blockedPath.rowCount).toBe(0);
+    const unchangedByAal1 = await db.query<{ exif_stripped: boolean; storage_path: string }>(
+      "select exif_stripped, storage_path from listing_media where id = $1",
+      [mediaId],
+    );
+    expect(unchangedByAal1.rows[0]).toEqual({
+      exif_stripped: false,
+      storage_path: "listings/own/again.jpg",
+    });
+
+    await asRole("authenticated", ADMIN, "aal2");
     await db.query(
       "update listing_media set storage_path = 'listings/own/admin.jpg', exif_stripped = true where id = $1",
       [mediaId],
@@ -811,6 +896,7 @@ test("a new storage path clears exif_stripped unless an admin or the service rol
 
     await db.exec("reset role");
     await db.query("select set_config('request.jwt.claim.sub', '', true)");
+    await db.query("select set_config('request.jwt.claims', '', true)");
     await db.query("update listing_media set storage_path = 'listings/own/service.jpg' where id = $1", [mediaId]);
     const serviceKept = await db.query<{ exif_stripped: boolean; storage_path: string }>(
       "select exif_stripped, storage_path from listing_media where id = $1",
@@ -877,14 +963,28 @@ test("service_role receives explicit grants and new functions are not executable
 });
 
 test("is_admin is security definer with an empty search path", async () => {
-  const fn = await db.query<{ prosecdef: boolean; proconfig: string[] | null }>(
-    `select p.prosecdef, p.proconfig
+  const fn = await db.query<{
+    proname: string;
+    prosecdef: boolean;
+    provolatile: string;
+    proconfig: string[] | null;
+    args: string;
+  }>(
+    `select p.proname, p.prosecdef, p.provolatile, p.proconfig,
+            pg_get_function_identity_arguments(p.oid) as args
      from pg_proc p
      join pg_namespace n on n.oid = p.pronamespace
-     where n.nspname = 'public' and p.proname = 'is_admin'`,
+     where n.nspname = 'public' and p.proname in ('has_role', 'is_admin')
+     order by p.proname`,
   );
-  expect(fn.rows[0].prosecdef).toBe(true);
-  expect(fn.rows[0].proconfig?.join(" ")).toMatch(/search_path=/);
+  expect(fn.rows.map((row) => row.proname)).toEqual(["has_role", "is_admin"]);
+  for (const row of fn.rows) {
+    expect(row.prosecdef, row.proname).toBe(true);
+    expect(row.provolatile, row.proname).toBe("s");
+    expect(row.proconfig?.join(" "), row.proname).toMatch(/search_path=/);
+  }
+  expect(fn.rows[0]?.args).toBe("requested_role text");
+  expect(fn.rows[1]?.args).toBe("");
 
   const index = await db.query(
     `select 1 from pg_indexes

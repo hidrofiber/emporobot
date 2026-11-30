@@ -33,24 +33,20 @@ async function asRole(role: "anon" | "authenticated") {
   await db.exec(`set local role ${role}`);
 }
 
-test("anon may insert into the waitlist and may not select, update or delete", async () => {
+test("anon may not insert, select, update or delete the waitlist", async () => {
   await scenario(async () => {
     await asRole("anon");
-    await db.query("insert into waitlist (email, locale) values ('ada@example.com', 'de')");
+    await expectRejected(() => db.query("insert into waitlist (email, locale) values ('ada@example.com', 'de')"));
     await expectRejected(() => db.query("select email from waitlist"));
     await expectRejected(() => db.query("update waitlist set locale = 'en'"));
     await expectRejected(() => db.query("delete from waitlist"));
-
-    await db.exec("reset role");
-    const stored = await db.query<{ email: string; locale: string }>("select email, locale from waitlist");
-    expect(stored.rows).toEqual([{ email: "ada@example.com", locale: "de" }]);
   });
 });
 
-test("authenticated may insert and may not select the waitlist", async () => {
+test("authenticated may not insert into the waitlist and sees no rows", async () => {
   await scenario(async () => {
     await asRole("authenticated");
-    await db.query("insert into waitlist (email, locale) values ('bea@example.com', 'en')");
-    await expectRejected(() => db.query("select email from waitlist"));
+    await expectRejected(() => db.query("insert into waitlist (email, locale) values ('bea@example.com', 'en')"));
+    expect((await db.query("select email from waitlist")).rows).toEqual([]);
   });
 });

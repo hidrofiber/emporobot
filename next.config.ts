@@ -12,9 +12,12 @@ const assetPrefix = optionalPath(process.env.NEXT_PUBLIC_ASSET_PREFIX) || basePa
 const analyticsEnabled =
   process.env.NEXT_PUBLIC_ANALYTICS_ENABLED === "1" && Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim());
 
+const exportDir = process.env.NEXT_EXPORT_DIR?.trim();
+
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
+  ...(exportDir ? { distDir: exportDir } : {}),
   experimental: {
     globalNotFound: true,
   },

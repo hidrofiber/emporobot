@@ -151,7 +151,8 @@ test("row level security is enabled and the policy set is complete", async () =>
     "purchase_requests_insert",
     "purchase_requests_select",
     "user_roles_select",
-    "waitlist_insert",
+    "waitlist_delete",
+    "waitlist_select",
   ]);
 });
 

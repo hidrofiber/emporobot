@@ -3,17 +3,16 @@
 import { useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { submitWaitlistEntry } from "@/lib/waitlist/submit";
+import { isWaitlistDoiEnabled, postWaitlistSignup } from "@/lib/waitlist/client";
+import { CONSENT_VERSION, consentTextSha256 } from "@/lib/waitlist/consent";
 import { validateWaitlist, type FieldErrors } from "@/lib/waitlist/validate";
 
 export function WaitlistForm() {
   const t = useTranslations("waitlist");
   const locale = useLocale();
-  const open = isSupabaseConfigured();
+  const open = isWaitlistDoiEnabled();
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [done, setDone] = useState<"created" | "duplicate" | null>(null);
+  const [done, setDone] = useState<"created" | null>(null);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -40,26 +39,26 @@ export function WaitlistForm() {
     }
 
     setPending(true);
-    const status = await submitWaitlistEntry(
-      async (row) => {
-        const supabase = getSupabaseBrowserClient();
-        if (!supabase) return { error: { code: "unavailable" } };
-        const response = await supabase.from("waitlist").insert(row);
-        return { error: response.error ? { code: response.error.code } : null };
-      },
-      { email: result.value.email, locale: result.value.locale },
-    );
+    const outcome = await postWaitlistSignup({
+      email: result.value.email,
+      locale: result.value.locale,
+      consent_accepted: true,
+      consent_version: CONSENT_VERSION,
+      consent_text_sha256: await consentTextSha256(result.value.locale),
+      company_url: "",
+      source: "web",
+    });
     setPending(false);
-    if (status === "unavailable") {
+    if (outcome !== "ok") {
       setDone(null);
       setErrors({ form: "unavailable" });
       return;
     }
     setErrors({});
-    setDone(status);
+    setDone("created");
   }
 
-  const status = done === "duplicate" ? t("already") : done === "created" ? t("thanksStored") : open ? t("noteOpen") : t("note");
+  const status = done === "created" ? t("thanksStored") : open ? t("noteOpen") : t("note");
 
   return (
     <section id="warteliste" className="waitlist scroll-mt-header pt-12 pb-16 sm:pt-16 sm:pb-24 lg:pt-[3.2rem] lg:pb-[4.8rem]">

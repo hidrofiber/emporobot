@@ -45,3 +45,14 @@ verify_jwt = false
 
 [functions.log-error]
 verify_jwt = false
+
+# Warteliste: der Browser schickt keinen JWT. Versand bleibt aus, bis die
+# Function-Umgebung das Flag und die IONOS-Werte setzt. Siehe docs/admin-waitlist-doi.md.
+[functions.waitlist-signup]
+verify_jwt = false
+
+[functions.waitlist-confirm]
+verify_jwt = false
+
+[functions.waitlist-unsubscribe]
+verify_jwt = false

@@ -302,14 +302,13 @@
     "intro": "Wir benachrichtigen Sie, wenn Emporobot startet. Keine erzwungenen Angaben, nur das Nötigste.",
     "emailLabel": "E-Mail-Adresse",
     "emailPlaceholder": "name@firma.de",
-    "consentBefore": "Ich willige in die Verarbeitung meiner Angaben zur Benachrichtigung über den Start ein. Hinweise in der",
+    "consentBefore": "Ich willige in die Verarbeitung meiner E-Mail-Adresse und meiner Sprache ein, damit Emporobot mich zum Start benachrichtigen kann. Hinweise stehen in der",
     "privacyLink": "Datenschutzerklärung",
     "submit": "Eintragen",
     "note": "Die Warteliste ist noch nicht verfügbar. Es werden keine Daten gespeichert.",
-    "noteOpen": "Wir speichern E-Mail und Sprache, um Sie zum Start zu benachrichtigen.",
+    "noteOpen": "Wir speichern E-Mail, Sprache und die Einwilligung und schicken einen Bestätigungslink. Erst danach gilt die Anmeldung.",
     "thanks": "Noch wurde nichts eingetragen. Es werden keine Daten gespeichert.",
-    "thanksStored": "Sie stehen auf der Liste. Wir melden uns, wenn Emporobot startet.",
-    "already": "Diese Adresse steht schon auf der Liste.",
+    "thanksStored": "Wenn die Adresse aufgenommen werden kann, liegt eine E-Mail mit Bestätigungslink im Postfach.",
     "honeypot": "Website",
     "errors": {
       "invalid_email": "Bitte eine gültige E-Mail-Adresse eintragen.",
@@ -319,6 +318,24 @@
       "unavailable": "Das hat nicht geklappt. Bitte später noch einmal versuchen.",
       "rate_limited": "Zu viele Versuche. Bitte kurz warten."
     }
+  },
+  "waitlistConfirm": {
+    "title": "E-Mail bestätigen",
+    "working": "Der Link wird geprüft.",
+    "ok": "Die E-Mail ist bestätigt. Wir schreiben, wenn Emporobot startet.",
+    "failed": "Der Link ist ungültig oder abgelaufen.",
+    "unconfigured": "Die Bestätigung ist hier nicht eingerichtet. Es wird nichts gespeichert.",
+    "noscript": "Bitte JavaScript aktivieren, um den Link zu verwenden.",
+    "home": "Zur Startseite"
+  },
+  "waitlistUnsubscribe": {
+    "title": "Von der Warteliste abmelden",
+    "working": "Der Link wird geprüft.",
+    "ok": "Die Adresse ist gelöscht, falls sie gespeichert war.",
+    "failed": "Die Abmeldung hat nicht geklappt. Bitte den Link später noch einmal öffnen.",
+    "unconfigured": "Die Abmeldung ist hier nicht eingerichtet. Es wird nichts gespeichert.",
+    "noscript": "Bitte JavaScript aktivieren, um den Link zu verwenden.",
+    "home": "Zur Startseite"
   },
   "footer": {
     "place": "Emporobot, Bonn",

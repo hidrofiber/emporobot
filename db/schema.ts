@@ -217,6 +217,9 @@ export const purchaseRequests = pgTable(
   ],
 ).enableRLS();
 
+// Double-Opt-in. Policies, der Entzug des Client-INSERT und
+// purge_waitlist_unconfirmed() stehen in der SQL-Migration.
+// Gespeichert wird der SHA-256 des Tokens, nie der Klartext.
 export const waitlist = pgTable(
   "waitlist",
   {
@@ -224,6 +227,17 @@ export const waitlist = pgTable(
     email: text("email").notNull(),
     locale: text("locale").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    status: text("status").notNull().default("pending"),
+    consentVersion: text("consent_version"),
+    consentTextSha256: text("consent_text_sha256"),
+    consentAt: timestamp("consent_at", { withTimezone: true }),
+    confirmTokenHash: text("confirm_token_hash"),
+    confirmTokenExpiresAt: timestamp("confirm_token_expires_at", { withTimezone: true }),
+    confirmSentAt: timestamp("confirm_sent_at", { withTimezone: true }),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    unsubscribeTokenHash: text("unsubscribe_token_hash"),
+    unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
+    source: text("source"),
   },
   (table) => [
     unique("waitlist_email_unique").on(table.email),
@@ -232,6 +246,22 @@ export const waitlist = pgTable(
       sql`${table.email} = lower(${table.email}) and char_length(${table.email}) between 3 and 254 and ${table.email} ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'`,
     ),
     check("waitlist_locale_known", sql`${table.locale} in ('de', 'en')`),
+    check("waitlist_status_known", sql`${table.status} in ('pending', 'confirmed', 'unsubscribed')`),
+    check(
+      "waitlist_confirm_token_hash_hex",
+      sql`${table.confirmTokenHash} is null or ${table.confirmTokenHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+    check(
+      "waitlist_unsubscribe_token_hash_hex",
+      sql`${table.unsubscribeTokenHash} is null or ${table.unsubscribeTokenHash} ~ '^[0-9a-f]{64}$'`,
+    ),
+    check(
+      "waitlist_consent_text_sha256_hex",
+      sql`${table.consentTextSha256} is null or ${table.consentTextSha256} ~ '^[0-9a-f]{64}$'`,
+    ),
+    index("waitlist_confirm_token_hash_idx").on(table.confirmTokenHash),
+    index("waitlist_unsubscribe_token_hash_idx").on(table.unsubscribeTokenHash),
+    index("waitlist_status_idx").on(table.status),
   ],
 ).enableRLS();
 

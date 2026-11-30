@@ -106,6 +106,10 @@ test("row level security is enabled and the policy set is complete", async () =>
   );
   expect(tables.rows.map((row) => row.relname)).toEqual([
     "admin_audit_log",
+    "analytics_daily",
+    "analytics_events",
+    "analytics_funnel_daily",
+    "analytics_salt",
     "app_roles",
     "categories",
     "condition_levels",
@@ -125,6 +129,8 @@ test("row level security is enabled and the policy set is complete", async () =>
   );
   expect(policies.rows.map((row) => row.policyname)).toEqual([
     "admin_audit_log_select",
+    "analytics_daily_select",
+    "analytics_funnel_daily_select",
     "app_roles_select",
     "categories_select_public",
     "condition_levels_select_public",

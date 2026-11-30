@@ -83,10 +83,12 @@ test("legal pages show the draft notice and no management wording", () => {
 });
 
 test("editorial notes stay in the markdown sources", () => {
-  expect(readLegalMarkdown("de", "impressum")).toContain("Nicht veröffentlichen");
+  expect(readLegalMarkdown("de", "impressum")).toContain(
+    "Nicht ohne anwaltliche Prüfung als endgültig veröffentlichen",
+  );
   expect(readLegalMarkdown("de", "impressum")).toContain("liste-platzhalter.md");
   expect(readLegalMarkdown("de", "impressum")).toContain("⚖️");
-  expect(readLegalMarkdown("en", "impressum")).toContain("Do not publish");
+  expect(readLegalMarkdown("en", "impressum")).toContain("Do not publish as final without legal review");
   expect(readLegalMarkdown("de", "datenschutz")).toContain("technik-vorschlag-datenschutz.md");
   expect(readLegalMarkdown("de", "datenschutz")).toContain("supabase-pruefung.md");
   expect(readLegalMarkdown("en", "datenschutz")).toContain("Sections are marked");
@@ -110,14 +112,14 @@ test("placeholders stay visible", () => {
   expect(enImprint).toContain('<mark class="legal-mark">[EMAIL ADDRESS]</mark>');
 });
 
-test("privacy and terms use the v2 drafts", () => {
+test("privacy and terms use the v3 drafts", () => {
   const dePrivacy = renderPage("de", "datenschutz").html;
   const enPrivacy = renderPage("en", "datenschutz").html;
   const deTerms = renderPage("de", "agb").html;
   const enTerms = renderPage("en", "agb").html;
 
-  expect(readLegalMarkdown("de", "datenschutz")).toContain("Entwurf v2");
-  expect(dePrivacy).not.toContain("Entwurf v2");
+  expect(readLegalMarkdown("de", "datenschutz")).toContain("Entwurf v3");
+  expect(dePrivacy).not.toContain("Entwurf v3");
   expect(dePrivacy).toContain("Hidro Youssef<br/>Einzelunternehmer<br/>");
   expect(dePrivacy).toContain('<mark class="legal-mark">[DATENSCHUTZ-E-MAIL]</mark><br/>');
   expect(enPrivacy).toContain("Hidro Youssef<br/>Sole proprietor<br/>");
@@ -125,32 +127,114 @@ test("privacy and terms use the v2 drafts", () => {
   expect(dePrivacy).toContain("Supabase");
   expect(dePrivacy).toContain("Social Login");
   expect(dePrivacy).toContain("7 Tage");
-  expect(readLegalMarkdown("de", "datenschutz")).toContain("Partner- und Händlerangebote");
-  expect(dePrivacy).not.toContain("Partner- und Händlerangebote");
+  expect(dePrivacy).toContain("emporobot-theme");
+  expect(dePrivacy).toContain("Suche und Filter");
+  expect(dePrivacy).toContain("Partner- und Händlerangebote gibt es derzeit noch nicht");
+  expect(dePrivacy).toContain("nicht verfügbar");
+  expect(dePrivacy).toContain("keine Zahlungen");
   expect(dePrivacy).toContain('<mark class="legal-mark">[PROJEKT-REF]</mark>');
   expect(dePrivacy).toContain('tabindex="0"');
   expect(dePrivacy).toContain('role="region"');
   expect(dePrivacy).toContain('aria-label="6. Cookies und Speicherung auf Ihrem Endgerät (§ 25 TDDDG). Tabelle, seitwärts scrollbar"');
-  expect(dePrivacy).toContain('aria-label="15. Speicherdauer im Überblick. Tabelle, seitwärts scrollbar"');
+  expect(dePrivacy).toContain('aria-label="18. Speicherdauer im Überblick. Tabelle, seitwärts scrollbar"');
   expect(dePrivacy).toContain("Seitwärts scrollen");
   expect(enPrivacy).toContain('aria-label="6. Cookies and storage on your device (Section 25 TDDDG). Table, scroll sideways"');
-  expect(enPrivacy).toContain('aria-label="15. Retention overview. Table, scroll sideways"');
+  expect(enPrivacy).toContain('aria-label="18. Retention overview. Table, scroll sideways"');
   expect(enPrivacy).toContain("Scroll sideways");
 
-  expect(readLegalMarkdown("en", "datenschutz")).toContain("Draft v2");
-  expect(enPrivacy).not.toContain("Draft v2");
+  expect(readLegalMarkdown("en", "datenschutz")).toContain("Draft v3");
+  expect(enPrivacy).not.toContain("Draft v3");
   expect(enPrivacy).toContain("Supabase");
   expect(enPrivacy).toContain("7 days");
+  expect(enPrivacy).toContain("emporobot-theme");
+  expect(enPrivacy).toContain("not available");
   expect(enPrivacy).toContain('<mark class="legal-mark">[PROJECT-REF]</mark>');
 
   expect(readLegalMarkdown("de", "agb")).toContain("## 14a. Partner- und Händlerangebote");
-  expect(deTerms).not.toContain("14a. Partner- und Händlerangebote");
-  expect(deTerms).not.toContain("Partnerangebote");
+  expect(deTerms).toContain("14a. Partner- und Händlerangebote");
+  expect(deTerms).toContain("Derzeit nicht verfügbar");
+  expect(deTerms).toContain("Angekündigte Funktionen sind keine Zusage");
   expect(readLegalMarkdown("en", "agb")).toContain("## 14a. Partner and merchant offers");
-  expect(enTerms).not.toContain("14a. Partner and merchant offers");
+  expect(enTerms).toContain("14a. Partner and merchant offers");
+  expect(enTerms).toContain("Currently not available");
   expect(enTerms).toContain('href="/datenschutz"');
   expect(enTerms).not.toContain("/en/privacy");
   expect(deTerms).toContain('href="/datenschutz"');
+});
+
+// Partner- und Händlerangebote dürfen in content/legal nicht als laufendes Angebot im Präsens stehen.
+// content/legal ist die Master-Fassung. Jeder Satz, der „Partner“ oder „Händler“ zusammen mit
+// „angebot“ bzw. „offer“ enthält, braucht eine Einschränkung: sofern, künftig, derzeit nicht,
+// keine, if, in the future, currently, no oder not. Überschriften benennen nur den Abschnitt.
+// HTML-Kommentare sind nicht der veröffentlichte Text. Sätze nach einem klaren „derzeit nicht“
+// im selben Abschnitt beschreiben die spätere Regelung und gelten nicht als aktuelle Zusage.
+const OFFER_LIMIT = ["sofern", "künftig", "derzeit nicht", "keine", "if", "in the future", "currently", "no", "not"];
+
+function offerSentences(markdown: string) {
+  const lines = stripEditorial(markdown).split("\n");
+  const found: { text: string; excused: boolean }[] = [];
+  let excused = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || /^\|?\s*:?-{3,}/.test(line)) continue;
+    if (/^#{1,6}\s/.test(line)) {
+      excused = false;
+      continue;
+    }
+    const parts = line
+      .replace(/\b(bzw|Art|Abs|Nr|No|Dr|Inc|eg|ie)\./gi, (match) => match.replace(".", "§"))
+      .replace(/z\. B\./g, "z§ B§")
+      .split(/(?<=[.!?])\s+/)
+      .map((part) => part.replace(/§/g, ".").replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+    for (const text of parts) {
+      const lower = text.toLowerCase();
+      const aboutOffers = /partner|händler/.test(lower) && /angebot|offer/.test(lower);
+      const limited = OFFER_LIMIT.some((word) =>
+        word.includes(" ") || word === "künftig"
+          ? lower.includes(word)
+          : new RegExp(`\\b${word}\\b`, "i").test(text),
+      );
+      const disclaimer =
+        lower.includes("derzeit nicht") ||
+        lower.includes("gibt es derzeit noch nicht") ||
+        lower.includes("not currently") ||
+        lower.includes("currently not") ||
+        lower.includes("do not exist");
+      if (aboutOffers) found.push({ text, excused: excused || limited || disclaimer });
+      if (disclaimer) excused = true;
+    }
+  }
+  return found;
+}
+
+test("partner and merchant offers are not described as a current service", () => {
+  for (const locale of routing.locales) {
+    for (const slug of LEGAL_SLUGS) {
+      const failures = offerSentences(readLegalMarkdown(locale, slug)).filter((sentence) => !sentence.excused);
+      expect(failures.map((sentence) => sentence.text), `${locale}/${slug}`).toEqual([]);
+    }
+  }
+  const dePrivacy = readLegalMarkdown("de", "datenschutz");
+  const enPrivacy = readLegalMarkdown("en", "datenschutz");
+  expect(dePrivacy).toContain(
+    "Sofern künftig Partnerangebote angezeigt werden, können auch Klicks darauf über eine eigene Weiterleitung, ohne Cookies und ohne Partner-Pixel, verarbeitet werden; derzeit werden keine Partnerangebote angezeigt (siehe Abschnitt 12).",
+  );
+  expect(enPrivacy).toContain(
+    "If partner offers are displayed in the future, clicks on them may also be processed via our own redirect, without cookies and without partner pixels; no partner offers are currently displayed (see Section 12).",
+  );
+  expect(dePrivacy).not.toContain("Klicks auf Partner- und Händlerangebote zählen wir");
+  expect(enPrivacy).not.toContain("We count clicks on partner and merchant offers via our own redirect");
+  expect(readLegalMarkdown("de", "agb")).toContain(
+    "Sofern Emporobot künftig Partner- oder Händlerangebote anzeigt, werden diese als solche gekennzeichnet",
+  );
+  expect(readLegalMarkdown("en", "agb")).toContain(
+    "If Emporobot displays partner or dealer offers in the future, they will be labelled as such",
+  );
+  expect(renderPage("de", "datenschutz").html).toContain("Sofern künftig Partnerangebote angezeigt werden");
+  expect(renderPage("en", "datenschutz").html).toContain("If partner offers are displayed in the future");
+  expect(renderPage("de", "agb").html).toContain("Sofern Emporobot künftig Partner- oder Händlerangebote anzeigt");
+  expect(renderPage("en", "agb").html).toContain("If Emporobot displays partner or dealer offers in the future");
 });
 
 test("rendered headings and tables match the drafts", () => {

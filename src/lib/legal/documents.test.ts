@@ -162,6 +162,81 @@ test("privacy and terms use the v3 drafts", () => {
   expect(deTerms).toContain('href="/datenschutz"');
 });
 
+// Partner- und Händlerangebote dürfen in content/legal nicht als laufendes Angebot im Präsens stehen.
+// content/legal ist die Master-Fassung. Jeder Satz, der „Partner“ oder „Händler“ zusammen mit
+// „angebot“ bzw. „offer“ enthält, braucht eine Einschränkung: sofern, künftig, derzeit nicht,
+// keine, if, in the future, currently, no oder not. Überschriften benennen nur den Abschnitt.
+// HTML-Kommentare sind nicht der veröffentlichte Text. Sätze nach einem klaren „derzeit nicht“
+// im selben Abschnitt beschreiben die spätere Regelung und gelten nicht als aktuelle Zusage.
+const OFFER_LIMIT = ["sofern", "künftig", "derzeit nicht", "keine", "if", "in the future", "currently", "no", "not"];
+
+function offerSentences(markdown: string) {
+  const lines = stripEditorial(markdown).split("\n");
+  const found: { text: string; excused: boolean }[] = [];
+  let excused = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || /^\|?\s*:?-{3,}/.test(line)) continue;
+    if (/^#{1,6}\s/.test(line)) {
+      excused = false;
+      continue;
+    }
+    const parts = line
+      .replace(/\b(bzw|Art|Abs|Nr|No|Dr|Inc|eg|ie)\./gi, (match) => match.replace(".", "§"))
+      .replace(/z\. B\./g, "z§ B§")
+      .split(/(?<=[.!?])\s+/)
+      .map((part) => part.replace(/§/g, ".").replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+    for (const text of parts) {
+      const lower = text.toLowerCase();
+      const aboutOffers = /partner|händler/.test(lower) && /angebot|offer/.test(lower);
+      const limited = OFFER_LIMIT.some((word) =>
+        word.includes(" ") || word === "künftig"
+          ? lower.includes(word)
+          : new RegExp(`\\b${word}\\b`, "i").test(text),
+      );
+      const disclaimer =
+        lower.includes("derzeit nicht") ||
+        lower.includes("gibt es derzeit noch nicht") ||
+        lower.includes("not currently") ||
+        lower.includes("currently not") ||
+        lower.includes("do not exist");
+      if (aboutOffers) found.push({ text, excused: excused || limited || disclaimer });
+      if (disclaimer) excused = true;
+    }
+  }
+  return found;
+}
+
+test("partner and merchant offers are not described as a current service", () => {
+  for (const locale of routing.locales) {
+    for (const slug of LEGAL_SLUGS) {
+      const failures = offerSentences(readLegalMarkdown(locale, slug)).filter((sentence) => !sentence.excused);
+      expect(failures.map((sentence) => sentence.text), `${locale}/${slug}`).toEqual([]);
+    }
+  }
+  const dePrivacy = readLegalMarkdown("de", "datenschutz");
+  const enPrivacy = readLegalMarkdown("en", "datenschutz");
+  expect(dePrivacy).toContain(
+    "Sofern künftig Partnerangebote angezeigt werden, können auch Klicks darauf über eine eigene Weiterleitung, ohne Cookies und ohne Partner-Pixel, verarbeitet werden; derzeit werden keine Partnerangebote angezeigt (siehe Abschnitt 12).",
+  );
+  expect(enPrivacy).toContain(
+    "If partner offers are displayed in the future, clicks on them may also be processed via our own redirect, without cookies and without partner pixels; no partner offers are currently displayed (see Section 12).",
+  );
+  expect(dePrivacy).not.toContain("Klicks auf Partner- und Händlerangebote zählen wir");
+  expect(enPrivacy).not.toContain("We count clicks on partner and merchant offers via our own redirect");
+  expect(readLegalMarkdown("de", "agb")).toContain(
+    "Sofern Emporobot künftig Partner- oder Händlerangebote anzeigt, werden diese als solche gekennzeichnet",
+  );
+  expect(readLegalMarkdown("en", "agb")).toContain(
+    "If Emporobot displays partner or dealer offers in the future, they will be labelled as such",
+  );
+  expect(renderPage("de", "datenschutz").html).toContain("Sofern künftig Partnerangebote angezeigt werden");
+  expect(renderPage("en", "datenschutz").html).toContain("If partner offers are displayed in the future");
+  expect(renderPage("de", "agb").html).toContain("Sofern Emporobot künftig Partner- oder Händlerangebote anzeigt");
+  expect(renderPage("en", "agb").html).toContain("If Emporobot displays partner or dealer offers in the future");
+});
+
 test("rendered headings and tables match the drafts", () => {
   for (const locale of routing.locales) {
     for (const slug of LEGAL_SLUGS) {

@@ -28,7 +28,7 @@ Emporobot is a worldwide online marketplace for new and used robots. We process 
 
 - We use **no** analytics, tracking or advertising cookies.
 - We embed **no** third-party fonts or scripts such as Google Fonts or Google reCAPTCHA.
-<!-- We count clicks on partner and merchant offers via our own redirect, without cookies and without partner pixels (Section 12). -->
+- If partner offers are displayed in the future, clicks on them may also be processed via our own redirect, without cookies and without partner pixels; no partner offers are currently displayed (see Section 12).
 - Our database, login and image storage are located in a data centre in **Frankfurt am Main, Germany**<!-- (Phase B) -->.
 
 ## 3. Legal bases
@@ -72,7 +72,7 @@ For our database (PostgreSQL), login (Supabase Auth) and file storage (Supabase 
 <!-- [Phase B, placeholder] -->
 <!-- [NOT YET DECIDED – insert once the host for the server parts of the web application has been chosen.] -->
 
-The web application (page delivery, login callback, image upload, redirects to partner offers) runs at [APP HOST with address and server location]. Data processing under Art. 28 GDPR. Server log files are created: IP address, date and time, requested URL, HTTP status code, amount of data transferred, referrer, browser and operating system.
+The web application (page delivery, login callback, image upload, redirects to partner offers in the future) runs at [APP HOST with address and server location]. Data processing under Art. 28 GDPR. Server log files are created: IP address, date and time, requested URL, HTTP status code, amount of data transferred, referrer, browser and operating system.
 
 - Purpose: delivering the website, error analysis, defending against attacks.
 - Legal basis: Art. 6(1)(f) GDPR.
@@ -267,7 +267,7 @@ As Emporobot is a worldwide marketplace, public listings are accessible worldwid
 | Business seller details (Art. 30 DSA) | contract duration plus 6 months |
 | Listings | until deletion or 12 months after expiry or sale |
 | Messages | until account deletion or 24 months after last exchange |
-| Click data for partner/merchant offers | 13 months, then aggregated figures only |
+| Click data for partner/merchant offers in the future | 13 months, then aggregated figures only |
 | Accounting records (payment/commission phase only) | 6 years (Section 257 HGB) or 8/10 years (Section 147 AO) |
 
 Thereafter we delete the data, or restrict processing where statutory retention obligations apply.
@@ -306,4 +306,4 @@ Emporobot is accessible worldwide. We apply the principles and rights under the 
 
 ## 24. Changes
 
-We will update this privacy policy when our service or the law changes, in particular when moving from the preview to the marketplace and when introducing partner and merchant offers and the payment function. The version published here applies.
+We will update this privacy policy when our service or the law changes, in particular when moving from the preview to the marketplace, when introducing partner and merchant offers in the future, and when introducing the payment function. The version published here applies.

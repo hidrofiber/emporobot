@@ -26,7 +26,7 @@ Emporobot ist ein weltweiter Online-Marktplatz für neue und gebrauchte Roboter.
 
 - Wir setzen **keine** Analyse-, Tracking- oder Werbe-Cookies ein.
 - Wir binden **keine** Schriftarten oder Skripte von Drittanbietern wie Google Fonts oder Google reCAPTCHA ein.
-<!-- Klicks auf Partner- und Händlerangebote zählen wir über eine eigene Weiterleitung, ohne Cookies und ohne Partner-Pixel (Abschnitt 12). -->
+- Sofern künftig Partnerangebote angezeigt werden, können auch Klicks darauf über eine eigene Weiterleitung, ohne Cookies und ohne Partner-Pixel, verarbeitet werden; derzeit werden keine Partnerangebote angezeigt (siehe Abschnitt 12).
 - Unsere Datenbank, die Anmeldung und die Bildspeicherung liegen in einem Rechenzentrum in **Frankfurt am Main**<!-- (Phase B) -->.
 
 ## 3. Rechtsgrundlagen
@@ -70,7 +70,7 @@ Für unsere Datenbank (PostgreSQL), die Anmeldung (Supabase Auth) und den Dateis
 <!-- [Phase B, Platzhalter] -->
 <!-- [NOCH OFFEN – erst einsetzen, wenn der Host für die Server-Teile der Web-Anwendung feststeht.] -->
 
-Die Web-Anwendung (Seitenauslieferung, Anmelde-Rückleitung, Bild-Upload, Weiterleitungen zu Partnerangeboten) läuft bei [APP-HOST mit Anschrift und Serverstandort, z. B. IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Server in Deutschland]. Auftragsverarbeitung nach Art. 28 DSGVO. Dabei werden Server-Logdateien erstellt: IP-Adresse, Datum und Uhrzeit, angeforderte URL, HTTP-Statuscode, übertragene Datenmenge, Referrer, Browser und Betriebssystem.
+Die Web-Anwendung (Seitenauslieferung, Anmelde-Rückleitung, Bild-Upload, Weiterleitungen zu künftigen Partnerangeboten) läuft bei [APP-HOST mit Anschrift und Serverstandort, z. B. IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Server in Deutschland]. Auftragsverarbeitung nach Art. 28 DSGVO. Dabei werden Server-Logdateien erstellt: IP-Adresse, Datum und Uhrzeit, angeforderte URL, HTTP-Statuscode, übertragene Datenmenge, Referrer, Browser und Betriebssystem.
 
 - Zweck: Auslieferung der Website, Fehleranalyse, Abwehr von Angriffen.
 - Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.
@@ -264,7 +264,7 @@ Da Emporobot ein weltweiter Marktplatz ist, sind öffentliche Inserate weltweit 
 | Angaben gewerblicher Verkäufer (Art. 30 DSA) | Vertragsdauer plus 6 Monate |
 | Inserate | bis Löschung bzw. 12 Monate nach Ablauf oder Verkauf |
 | Nachrichten | bis Kontolöschung bzw. 24 Monate nach letztem Austausch |
-| Klickdaten Partner-/Händlerangebote | 13 Monate, danach nur zusammengefasste Zahlen |
+| Klickdaten künftiger Partner-/Händlerangebote | 13 Monate, danach nur zusammengefasste Zahlen |
 | Buchungsbelege (erst Zahlungs-/Provisionsphase) | 6 Jahre (§ 257 HGB) bzw. 8/10 Jahre (§ 147 AO) |
 
 Danach löschen wir die Daten oder schränken ihre Verarbeitung ein, wenn gesetzliche Aufbewahrungspflichten entgegenstehen.
@@ -310,4 +310,4 @@ Emporobot ist weltweit erreichbar. Wir wenden die in dieser Erklärung beschrieb
 
 ## 24. Änderungen
 
-Wir passen diese Datenschutzerklärung an, wenn sich unser Angebot oder die Rechtslage ändert, insbesondere beim Übergang von der Vorschau zum Marktplatz, bei der Einführung von Partner- und Händlerangeboten und der Zahlungsfunktion. Es gilt die jeweils hier veröffentlichte Fassung.
+Wir passen diese Datenschutzerklärung an, wenn sich unser Angebot oder die Rechtslage ändert, insbesondere beim Übergang von der Vorschau zum Marktplatz, bei der künftigen Einführung von Partner- und Händlerangeboten und der Zahlungsfunktion. Es gilt die jeweils hier veröffentlichte Fassung.

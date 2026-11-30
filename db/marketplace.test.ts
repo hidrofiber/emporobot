@@ -105,9 +105,11 @@ test("row level security is enabled and the policy set is complete", async () =>
      order by c.relname`,
   );
   expect(tables.rows.map((row) => row.relname)).toEqual([
+    "admin_audit_log",
     "app_roles",
     "categories",
     "condition_levels",
+    "error_log",
     "fx_rates",
     "listing_media",
     "listings",
@@ -122,9 +124,11 @@ test("row level security is enabled and the policy set is complete", async () =>
     "select policyname from pg_policies where schemaname = 'public' order by policyname",
   );
   expect(policies.rows.map((row) => row.policyname)).toEqual([
+    "admin_audit_log_select",
     "app_roles_select",
     "categories_select_public",
     "condition_levels_select_public",
+    "error_log_select",
     "fx_rates_select_public",
     "listing_media_delete",
     "listing_media_insert",

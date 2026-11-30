@@ -264,6 +264,65 @@ export const userRoles = pgTable(
   (table) => [primaryKey({ columns: [table.userId, table.role] })],
 ).enableRLS();
 
+// Append-only außer dem Fremdschlüssel: verschwindet auth.users, wird actor_id
+// leer. actor_id verweist in der SQL-Migration auf auth.users.
+// Clients schreiben nicht. record_admin_audit() und purge_admin_audit_log()
+// laufen als Tabellenbesitzer.
+export const adminAuditLog = pgTable(
+  "admin_audit_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    actorId: uuid("actor_id"),
+    actorAal: text("actor_aal").notNull(),
+    action: text("action").notNull(),
+    targetTable: text("target_table").notNull(),
+    targetId: text("target_id"),
+    before: jsonb("before"),
+    after: jsonb("after"),
+    reason: text("reason"),
+  },
+  (table) => [
+    check("admin_audit_log_actor_aal_known", sql`${table.actorAal} in ('aal1', 'aal2', 'service')`),
+    check("admin_audit_log_action_not_empty", sql`char_length(btrim(${table.action})) > 0`),
+    check(
+      "admin_audit_log_target_table_not_empty",
+      sql`char_length(btrim(${table.targetTable})) > 0`,
+    ),
+    index("admin_audit_log_at_idx").on(table.at.desc()),
+    index("admin_audit_log_actor_id_idx").on(table.actorId),
+    index("admin_audit_log_target_table_idx").on(table.targetTable),
+  ],
+).enableRLS();
+
+// Keine IP, keine E-Mail. Schreiben und Upsert nur die Service-Rolle.
+// Löschen nur über purge_error_log(), Zeilen mit last_seen_at älter als 30 Tage.
+export const errorLog = pgTable(
+  "error_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    source: text("source").notNull(),
+    level: text("level").notNull(),
+    code: text("code"),
+    message: text("message").notNull(),
+    path: text("path"),
+    release: text("release"),
+    fingerprint: text("fingerprint").notNull(),
+    count: integer("count").notNull().default(1),
+  },
+  (table) => [
+    check("error_log_source_known", sql`${table.source} in ('web', 'edge', 'db')`),
+    check("error_log_level_known", sql`${table.level} in ('warn', 'error', 'fatal')`),
+    check("error_log_message_length", sql`char_length(${table.message}) <= 500`),
+    check("error_log_count_positive", sql`${table.count} >= 1`),
+    index("error_log_last_seen_at_idx").on(table.lastSeenAt.desc()),
+    index("error_log_fingerprint_idx").on(table.fingerprint),
+    index("error_log_at_idx").on(table.at),
+  ],
+).enableRLS();
+
 export const fxRates = pgTable(
   "fx_rates",
   {

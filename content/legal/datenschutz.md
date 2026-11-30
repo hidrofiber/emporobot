@@ -4,7 +4,7 @@
 > **Entwurf v3 (prüfungsreif), Stand 30.11.2026. Nicht ohne anwaltliche Prüfung als endgültig veröffentlichen.** Keine Rechtsberatung. Grundlage: Hidros Entscheidungen vom 29.11.2026, Felix' `technik-vorschlag-datenschutz.md` und `supabase-pruefung.md`, QA zu PR #7 und der Live-Stand nach PR #10 (Commit f8e1557, 30.11.2026). Abschnitte sind markiert: **[Phase A]** = Vorschau auf GitHub Pages, **[Phase B]** = Marktplatz mit Supabase (Frankfurt), **[Später]** = geplante Funktionen. Vor jeder Veröffentlichung nur die tatsächlich aktiven Verarbeitungen stehen lassen. Platzhalter `[…]` siehe `liste-platzhalter.md`. **⚖️ PRÜFEN** = anwaltlich prüfen lassen.
 -->
 
-Stand: [DATUM DER VERÖFFENTLICHUNG]
+Stand: 30.11.2026
 
 ## 1. Verantwortlicher
 
@@ -70,7 +70,7 @@ Für die Authentifizierung (Supabase Auth) und die Datenbank (PostgreSQL) nutzen
 <!-- [Phase B, Platzhalter] -->
 <!-- [NOCH OFFEN – erst einsetzen, wenn der Host für die Server-Teile der Web-Anwendung feststeht.] -->
 
-Die Web-Anwendung (Seitenauslieferung, Anmelde-Rückleitung, Bild-Upload, Weiterleitungen zu künftigen Partnerangeboten) läuft bei [APP-HOST mit Anschrift und Serverstandort, z. B. IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Server in Deutschland]. Auftragsverarbeitung nach Art. 28 DSGVO. Dabei werden Server-Logdateien erstellt: IP-Adresse, Datum und Uhrzeit, angeforderte URL, HTTP-Statuscode, übertragene Datenmenge, Referrer, Browser und Betriebssystem.
+Die Web-Anwendung (Seitenauslieferung, Anmelde-Rückleitung, Bild-Upload, Weiterleitungen zu künftigen Partnerangeboten) läuft bei IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Deutschland. Auftragsverarbeitung nach Art. 28 DSGVO. Dabei werden Server-Logdateien erstellt: IP-Adresse, Datum und Uhrzeit, angeforderte URL, HTTP-Statuscode, übertragene Datenmenge, Referrer, Browser und Betriebssystem.
 
 - Zweck: Auslieferung der Website, Fehleranalyse, Abwehr von Angriffen.
 - Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.

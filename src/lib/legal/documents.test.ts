@@ -105,8 +105,22 @@ test("placeholders stay visible", () => {
   expect(enImprint).toContain('<mark class="legal-mark">[STREET AND NUMBER]</mark><br/>');
   expect(enImprint).toContain('<mark class="legal-mark">[POSTCODE]</mark> Bonn<br/>');
   expect(deImprint).toContain('<mark class="legal-mark">[STRASSE UND HAUSNUMMER]</mark>');
-  expect(deImprint).toContain("E-Mail: support@emporobot.com<br/>");
-  expect(enImprint).toContain("Email: support@emporobot.com<br/>");
+  expect(deImprint).toContain("support@emporobot.com<br/>");
+  expect(deImprint).toContain('href="/kontakt">Kontaktformular</a>');
+  expect(deImprint).not.toContain("Telefon:");
+  expect(deImprint).not.toContain("[E-MAIL-ADRESSE]");
+  expect(deImprint).not.toContain("MStV");
+  expect(deImprint).toContain(
+    "Kleinunternehmer gemäß § 19 UStG, daher wird keine Umsatzsteuer ausgewiesen. Eine Umsatzsteuer-Identifikationsnummer ist nicht vorhanden.",
+  );
+  expect(enImprint).toContain("support@emporobot.com<br/>");
+  expect(enImprint).toContain('href="/kontakt">Contact form</a>');
+  expect(enImprint).not.toContain("Phone:");
+  expect(enImprint).not.toContain("[EMAIL ADDRESS]");
+  expect(enImprint).not.toContain("MStV");
+  expect(enImprint).toContain(
+    "Small business owner within the meaning of Section 19 of the German VAT Act (UStG); therefore no VAT is charged. There is no VAT identification number.",
+  );
   expect(enImprint).toContain('<mark class="legal-mark">[STREET AND NUMBER]</mark>');
 });
 
@@ -122,10 +136,16 @@ test("privacy and terms use the v3 drafts", () => {
   expect(dePrivacy).toContain("E-Mail: support@emporobot.com");
   expect(dePrivacy).not.toContain("Telefon:");
   expect(dePrivacy).not.toContain("[TELEFONNUMMER]");
+  expect(dePrivacy).not.toContain("[DATENSCHUTZ-E-MAIL]");
+  expect(dePrivacy).toContain("Stand: 30.11.2026");
+  expect(dePrivacy).toContain("IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Deutschland");
   expect(enPrivacy).toContain("Hidro Youssef<br/>Sole proprietor<br/>");
   expect(enPrivacy).toContain("Email: support@emporobot.com");
   expect(enPrivacy).not.toContain("Phone:");
   expect(enPrivacy).not.toContain("[PHONE NUMBER]");
+  expect(enPrivacy).not.toContain("[PRIVACY EMAIL]");
+  expect(enPrivacy).toContain("Last updated: 30 November 2026");
+  expect(enPrivacy).toContain("IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Germany");
   expect(dePrivacy).toContain("Supabase");
   expect(dePrivacy).toContain("Social Login");
   expect(dePrivacy).toContain("7 Tage");

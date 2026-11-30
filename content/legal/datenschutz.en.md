@@ -6,7 +6,7 @@
 In case of discrepancies, the German version prevails.
 <!-- Legal review: whether this precedence clause is effective towards consumers. -->
 
-Last updated: [DATE OF PUBLICATION]
+Last updated: 30 November 2026
 
 ## 1. Controller
 
@@ -72,7 +72,7 @@ For authentication (Supabase Auth) and the database (PostgreSQL) we use Supabase
 <!-- [Phase B, placeholder] -->
 <!-- [NOT YET DECIDED – insert once the host for the server parts of the web application has been chosen.] -->
 
-The web application (page delivery, login callback, image upload, redirects to partner offers in the future) runs at [APP HOST with address and server location, e.g. IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, servers in Germany]. Data processing under Art. 28 GDPR. Server log files are created: IP address, date and time, requested URL, HTTP status code, amount of data transferred, referrer, browser and operating system.
+The web application (page delivery, login callback, image upload, redirects to partner offers in the future) runs at IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Germany. Data processing under Art. 28 GDPR. Server log files are created: IP address, date and time, requested URL, HTTP status code, amount of data transferred, referrer, browser and operating system.
 
 - Purpose: delivering the website, error analysis, defending against attacks.
 - Legal basis: Art. 6(1)(f) GDPR.

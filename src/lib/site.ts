@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 
+/** Öffentliche kanonische Origin. Beide Builds zeigen hierhin, damit die Pages-Kopie nicht konkurriert. */
+export const CANONICAL_ORIGIN = "https://emporobot.com";
+
 export function getBasePath() {
   const value = process.env.NEXT_PUBLIC_BASE_PATH?.trim() ?? "";
   if (!value || value === "/") return "";
   return value.startsWith("/") ? value.replace(/\/$/, "") : `/${value.replace(/\/$/, "")}`;
+}
+
+export function canonicalUrl(locale: Locale, path = "") {
+  const normalized = path.replace(/\/$/, "");
+  const suffix = normalized === "" || normalized === "/" ? "" : normalized.startsWith("/") ? normalized : `/${normalized}`;
+  return `${CANONICAL_ORIGIN}/${locale}${suffix}/`;
 }
 
 export function getOrigin() {
@@ -48,16 +57,16 @@ export function pageMetadata(options: {
   absoluteTitle?: boolean;
 }): Metadata {
   const path = options.path ?? "";
-  const site = getSiteUrl();
   const images = socialImageUrls();
-  const localized = (locale: Locale) => `${site}/${locale}${path}/`;
+  const localized = (locale: Locale) => canonicalUrl(locale, path);
+  const pageUrl = localized(options.locale);
 
   return {
     metadataBase: new URL(getOrigin()),
     title: options.absoluteTitle ? { absolute: options.title } : options.title,
     description: options.description,
     alternates: {
-      canonical: localized(options.locale),
+      canonical: pageUrl,
       languages: {
         de: localized("de"),
         en: localized("en"),
@@ -67,7 +76,7 @@ export function pageMetadata(options: {
     openGraph: {
       title: options.title,
       description: options.description,
-      url: localized(options.locale),
+      url: pageUrl,
       siteName: "Emporobot",
       locale: options.locale === "de" ? "de_DE" : "en_US",
       alternateLocale: options.locale === "de" ? ["en_US"] : ["de_DE"],

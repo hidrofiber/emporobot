@@ -4,7 +4,7 @@
 > **Draft v3 (ready for legal review), as of 30 Nov 2026. Do not publish as final without legal review.** Not legal advice. These terms apply only once the marketplace launches (Phase B); they are not needed for the preview with waitlist. Placeholders `[…]`: see `liste-platzhalter.md`. **⚖️ REVIEW** = have a lawyer check. Full text should be reviewed by a lawyer before go-live.
 -->
 
-Last updated: [DATE] · Version [X.Y]
+Last updated: 30 November 2026 · Version [X.Y]
 
 ## 1. Scope and operator
 
@@ -203,7 +203,7 @@ Prohibited in particular are:
 
 15.6 **Misuse (Art. 23 DSA):** We suspend, after prior warning and for a reasonable period, users who frequently provide manifestly illegal content. We may suspend processing of notices and complaints from persons who frequently submit manifestly unfounded ones.
 
-15.7 **Points of contact (Art. 11, 12 DSA):** [DSA CONTACT EMAIL], languages German and English; see Legal Notice.
+15.7 **Points of contact (Art. 11, 12 DSA):** support@emporobot.com, languages German and English; see Legal Notice.
 
 ## 16. Restriction, suspension and termination
 

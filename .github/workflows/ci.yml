@@ -51,5 +51,18 @@ jobs:
           REQUIRE_LEGAL_EXPORT: "1"
         run: npx vitest run src/lib/legal/export-editorial.test.ts
 
+      - name: Build IONOS static export
+        env:
+          CHECK_LEGAL_PLACEHOLDERS: "0"
+        run: npm run build:ionos
+
+      - name: Check IONOS export paths
+        env:
+          REQUIRE_IONOS_EXPORT: "1"
+        run: npx vitest run src/lib/ionos-export.test.ts
+
+      - name: Contact page axe and overflow
+        run: npx vitest run src/lib/contact-a11y.test.ts
+
       - name: Database tests
         run: npm run db:test

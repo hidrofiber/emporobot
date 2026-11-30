@@ -4,7 +4,7 @@
 > **Entwurf v3 (prüfungsreif), Stand 30.11.2026. Nicht ohne anwaltliche Prüfung als endgültig veröffentlichen.** Keine Rechtsberatung. Diese Bedingungen gelten erst mit dem Start des Marktplatzes (Phase B); für die reine Vorschau mit Warteliste sind sie nicht nötig. Platzhalter `[…]` siehe `liste-platzhalter.md`. **⚖️ PRÜFEN** = anwaltlich prüfen lassen. Gesamter Text sollte vor Go-live anwaltlich geprüft werden, insbesondere wegen weltweiter Ausrichtung, Verbraucher- und P2B-Recht.
 -->
 
-Stand: [DATUM] · Version [X.Y]
+Stand: 30.11.2026 · Version [X.Y]
 
 ## 1. Geltungsbereich und Betreiber
 
@@ -204,7 +204,7 @@ Verboten sind insbesondere:
 
 15.6 **Missbrauch (Art. 23 DSA):** Nutzer, die häufig offensichtlich rechtswidrige Inhalte einstellen, sperren wir nach vorheriger Warnung für einen angemessenen Zeitraum. Personen, die häufig offensichtlich unbegründete Meldungen oder Beschwerden einreichen, können wir für einen angemessenen Zeitraum von der Bearbeitung ausschließen.
 
-15.7 **Kontaktstellen (Art. 11, 12 DSA):** [DSA-KONTAKT-E-MAIL], Sprachen Deutsch und Englisch; siehe Impressum.
+15.7 **Kontaktstellen (Art. 11, 12 DSA):** support@emporobot.com, Sprachen Deutsch und Englisch; siehe Impressum.
 
 ## 16. Einschränkung, Sperrung und Kündigung
 

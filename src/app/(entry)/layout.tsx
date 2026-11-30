@@ -4,7 +4,7 @@ import { ThemeBoot } from "@/components/theme-boot";
 import { ThemeSync } from "@/components/theme-sync";
 import { fontVariables } from "@/lib/fonts";
 import { localeRedirectScript } from "@/lib/locale-preference";
-import { getOrigin, socialImageUrls } from "@/lib/site";
+import { CANONICAL_ORIGIN, canonicalUrl, getOrigin, socialImageUrls } from "@/lib/site";
 import "../globals.css";
 
 export const viewport: Viewport = {
@@ -27,6 +27,14 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", images: [images.twitter] },
   robots: { index: true, follow: true },
+  alternates: {
+    canonical: `${CANONICAL_ORIGIN}/`,
+    languages: {
+      de: canonicalUrl("de"),
+      en: canonicalUrl("en"),
+      "x-default": canonicalUrl("de"),
+    },
+  },
 };
 
 export default function EntryLayout({ children }: { children: ReactNode }) {

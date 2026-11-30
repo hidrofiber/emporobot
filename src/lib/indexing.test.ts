@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
-import sitemap from "@/app/sitemap";
+import sitemap, { publicSitemapPaths } from "@/app/sitemap";
 import robots from "@/app/robots";
-import { notFoundMetadata, pageMetadata } from "./site";
+import { isDraftLegalPath, LEGAL_DRAFT, LEGAL_ROBOTS } from "@/lib/legal/content";
+import { canonicalUrl, getSiteUrl, notFoundMetadata, pageMetadata } from "./site";
 
 test("sample pages are kept out of the index", () => {
   for (const path of ["", "/suche", "/angebot/example", "/anfrage/example", "/inserat", "/karte"]) {
@@ -23,7 +24,49 @@ test("sitemap leaves out pages that ask not to be indexed", () => {
   expect(urls.some((url) => url.includes("/suche"))).toBe(false);
   expect(urls.some((url) => url.includes("/angebot"))).toBe(false);
   expect(urls.some((url) => url.includes("/inserat"))).toBe(false);
+  expect(urls.some((url) => /\/(impressum|datenschutz|agb)\//.test(url))).toBe(false);
   expect(robots().rules).toEqual({ userAgent: "*", allow: "/" });
+  expect(robots().sitemap).toBe("https://emporobot.com/sitemap.xml");
+});
+
+test("draft legal pages stay noindex and out of the sitemap", () => {
+  expect(LEGAL_DRAFT).toBe(true);
+  expect(LEGAL_ROBOTS).toBe("noindex");
+  for (const path of ["/impressum", "/impressum/", "/datenschutz", "/agb"]) {
+    expect(isDraftLegalPath(path), path).toBe(true);
+  }
+  expect(isDraftLegalPath("/kontakt")).toBe(false);
+  expect(publicSitemapPaths(["", "/impressum", "/datenschutz", "/agb", "/suche"])).toEqual(["", "/suche"]);
+});
+
+test("canonical and hreflang stay on emporobot.com when the build URL is GitHub Pages", () => {
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  const base = process.env.NEXT_PUBLIC_BASE_PATH;
+  process.env.NEXT_PUBLIC_SITE_URL = "https://hidrofiber.github.io/emporobot";
+  process.env.NEXT_PUBLIC_BASE_PATH = "/emporobot";
+  try {
+    expect(getSiteUrl()).toBe("https://hidrofiber.github.io/emporobot");
+    expect(canonicalUrl("de", "/kontakt")).toBe("https://emporobot.com/de/kontakt/");
+    const meta = pageMetadata({
+      locale: "en",
+      title: "Kontakt",
+      description: "Kontakt",
+      path: "/kontakt",
+    });
+    expect(meta.alternates).toEqual({
+      canonical: "https://emporobot.com/en/kontakt/",
+      languages: {
+        de: "https://emporobot.com/de/kontakt/",
+        en: "https://emporobot.com/en/kontakt/",
+        "x-default": "https://emporobot.com/de/kontakt/",
+      },
+    });
+  } finally {
+    if (site === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = site;
+    if (base === undefined) delete process.env.NEXT_PUBLIC_BASE_PATH;
+    else process.env.NEXT_PUBLIC_BASE_PATH = base;
+  }
 });
 
 test("the global not-found page has a metadata base", () => {

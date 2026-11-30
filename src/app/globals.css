@@ -299,6 +299,11 @@ main.wrap {
   .hdr .btn-solid.sell {
     display: inline-flex !important;
   }
+
+  .waitlist .btn.is-disabled {
+    width: max-content;
+    min-width: 11rem;
+  }
 }
 
 .hdr .brand {

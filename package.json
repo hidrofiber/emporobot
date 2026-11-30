@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 3847",
     "build": "next build",
+    "build:ionos": "node --experimental-strip-types scripts/build-ionos.ts",
+    "check:legal-placeholders": "node --experimental-strip-types scripts/check-legal-placeholders.ts",
     "start": "next start --hostname 127.0.0.1 --port 3847",
     "lint": "eslint",
     "test": "vitest run",

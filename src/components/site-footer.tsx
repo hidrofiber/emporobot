@@ -38,16 +38,16 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                 <Link href="/inserat">{t("list")}</Link>
               </li>
               <li>
-                <button type="button" className="linkish">
+                <span className="is-soon">
                   {t("dealers")}
-                  <span className="sr">, {t("soon")}</span>
-                </button>
+                  <span className="soon-tag">{t("soon")}</span>
+                </span>
               </li>
               <li>
-                <button type="button" className="linkish">
+                <span className="is-soon">
                   {t("shipping")}
-                  <span className="sr">, {t("soon")}</span>
-                </button>
+                  <span className="soon-tag">{t("soon")}</span>
+                </span>
               </li>
             </ul>
           </div>
@@ -55,16 +55,16 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             <h2>{t("about")}</h2>
             <ul>
               <li>
-                <button type="button" className="linkish">
+                <span className="is-soon">
                   {t("aboutUs")}
-                  <span className="sr">, {t("soon")}</span>
-                </button>
+                  <span className="soon-tag">{t("soon")}</span>
+                </span>
               </li>
               <li>
-                <button type="button" className="linkish">
+                <span className="is-soon">
                   {t("help")}
-                  <span className="sr">, {t("soon")}</span>
-                </button>
+                  <span className="soon-tag">{t("soon")}</span>
+                </span>
               </li>
               <li>
                 <Link href="/beispiele">{t("samples")}</Link>

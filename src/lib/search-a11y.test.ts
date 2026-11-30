@@ -10,4 +10,8 @@ test("category filters report which one is pressed", () => {
 test("card image names keep the visible sample label", () => {
   expect(cardImageLabel("Nebelwerk Gelenkarm", "Beispielbild")).toBe("Nebelwerk Gelenkarm, Beispielbild");
   expect(cardImageLabel("Nebelwerk Gelenkarm", "Sample image")).toBe("Nebelwerk Gelenkarm, Sample image");
+  expect(cardImageLabel("Nebelwerk Gelenkarm", "Beispielbild", "Highlight")).toBe(
+    "Nebelwerk Gelenkarm, Beispielbild, Highlight",
+  );
+  expect(cardImageLabel("Nebelwerk Gelenkarm", "Beispielbild", null)).toBe("Nebelwerk Gelenkarm, Beispielbild");
 });

@@ -57,8 +57,10 @@ export async function OfferCard({
       id={`angebot-${listing.id}`}
     >
       <Link className="card-media" href={`/angebot/${listing.id}`}>
-        <span className="sr">{cardImageLabel(listing.title, t("exampleImage"))}</span>
-        <RobotArt art={listing.art} idPrefix={listing.id} />
+        <span className="sr">
+          {cardImageLabel(listing.title, t("exampleImage"), listing.highlight ? t("highlight") : null)}
+        </span>
+        <RobotArt art={listing.art} idPrefix={listing.id} fit={listing.highlight ? "meet" : "slice"} />
         <span className="ex-tag">{t("exampleImage")}</span>
         {listing.highlight ? <span className="hl-tag">{t("highlight")}</span> : null}
       </Link>

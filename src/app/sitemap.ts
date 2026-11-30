@@ -4,7 +4,12 @@ import { getSiteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-const PATHS = ["", "/beispiele"] as const;
+/**
+ * Every marketplace and sample page is noindex. A sitemap must not advertise
+ * pages that ask not to be indexed, so this list stays empty until a page is
+ * actually indexable.
+ */
+const PATHS = [] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const site = getSiteUrl();

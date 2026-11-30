@@ -69,9 +69,9 @@ export default async function LocaleLayout({
     <html lang={locale} suppressHydrationWarning className={`${fontVariables} h-full antialiased`}>
       <head>
         <meta name="theme-color" content="" />
+        <ThemeBoot />
       </head>
       <body className="min-h-full">
-        <ThemeBoot />
         <ThemeSync />
         <div className="bg-noise" aria-hidden="true" />
         <NextIntlClientProvider locale={locale} messages={messages}>

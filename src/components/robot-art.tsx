@@ -14,16 +14,32 @@ function load(art: ArtId) {
   return text;
 }
 
-export function illustrationMarkup(art: ArtId, idPrefix: string) {
+export function illustrationMarkup(art: ArtId, idPrefix: string, options?: { fit?: "slice" | "meet" }) {
   const prefix = idPrefix.replace(/[^a-zA-Z0-9_-]/g, "");
   let svg = load(art);
   for (const id of IDS) {
     const next = `${prefix}-${id}`;
     svg = svg.replaceAll(`id="${id}"`, `id="${next}"`).replaceAll(`url(#${id})`, `url(#${next})`);
   }
+  if (options?.fit === "meet") {
+    svg = svg.replace('preserveAspectRatio="xMidYMid slice"', 'preserveAspectRatio="xMidYMid meet"');
+  }
   return svg.replace('role="img" ', "").replace('aria-label="Beispielbild"', 'aria-hidden="true"');
 }
 
-export function RobotArt({ art, idPrefix }: { art: ArtId; idPrefix: string }) {
-  return <span className="robot-art" dangerouslySetInnerHTML={{ __html: illustrationMarkup(art, idPrefix) }} />;
+export function RobotArt({
+  art,
+  idPrefix,
+  fit = "slice",
+}: {
+  art: ArtId;
+  idPrefix: string;
+  fit?: "slice" | "meet";
+}) {
+  return (
+    <span
+      className="robot-art"
+      dangerouslySetInnerHTML={{ __html: illustrationMarkup(art, idPrefix, { fit }) }}
+    />
+  );
 }

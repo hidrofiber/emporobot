@@ -15,10 +15,11 @@ test("sample pages are kept out of the index", () => {
   }
 });
 
-test("sitemap and robots stay limited to the existing public paths", () => {
+test("sitemap leaves out pages that ask not to be indexed", () => {
   const urls = sitemap().map((entry) => entry.url);
-  expect(urls.some((url) => url.endsWith("/de/"))).toBe(true);
-  expect(urls.some((url) => url.endsWith("/de/beispiele/"))).toBe(true);
+  expect(urls).toEqual([]);
+  expect(urls.some((url) => url.endsWith("/de/"))).toBe(false);
+  expect(urls.some((url) => url.includes("/beispiele"))).toBe(false);
   expect(urls.some((url) => url.includes("/suche"))).toBe(false);
   expect(urls.some((url) => url.includes("/angebot"))).toBe(false);
   expect(urls.some((url) => url.includes("/inserat"))).toBe(false);

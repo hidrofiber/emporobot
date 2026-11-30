@@ -11,7 +11,9 @@ import {
   correctedSearchState,
   formatSearchNumber,
   pageWindow,
+  parsePriceParam,
   parseSearchParams,
+  partsSearchQuery,
   serializeSearch,
   textMatches,
   toSearchDocument,
@@ -147,7 +149,7 @@ test("pagination clamps invalid pages and builds a window", () => {
 
 test("url parsing drops invalid values and round-trips the rest", () => {
   const invalid = parseSearchParams(
-    "q=%20%20&kategorie=Drone&zustand=mint&zustand=new&zustand=new&hersteller=Ghost&hersteller=dunstkahn&preis_min=-5&preis_max=5.000&traglast_min=5.000&traglast_max=&versand=teleport&sort=popular&seite=0",
+    "q=%20%20&kategorie=Drone&zustand=mint&zustand=new&zustand=new&hersteller=Ghost&hersteller=dunstkahn&preis_min=-5&preis_max=5,50&traglast_min=5.000&traglast_max=&versand=teleport&sort=popular&seite=0",
     ["Dunstkahn", "Höhenkamm"],
   );
   expect(invalid).toEqual({ ...EMPTY_SEARCH, conditions: ["new"], makers: ["Dunstkahn"] });
@@ -179,6 +181,27 @@ test("url parsing drops invalid values and round-trips the rest", () => {
   expect(cleared.priceMax).toBeNull();
   expect(cleared.page).toBe(1);
   expect(countActiveFilters(cleared)).toBe(5);
+});
+
+test("price fields keep thousand dots in German and thousand commas in English", () => {
+  expect(parsePriceParam("5.000", "de")).toBe(5000);
+  expect(parsePriceParam("1.234.567", "de")).toBe(1234567);
+  expect(parsePriceParam(" 5.000 ", "de")).toBe(5000);
+  expect(parsePriceParam("5000", "de")).toBe(5000);
+  expect(parsePriceParam("5,000", "de")).toBeNull();
+  expect(parsePriceParam("5,50", "de")).toBeNull();
+  expect(parsePriceParam("5.50", "de")).toBeNull();
+  expect(parsePriceParam("5,000", "en")).toBe(5000);
+  expect(parsePriceParam("12,400", "en")).toBe(12400);
+  expect(parsePriceParam("5.000", "en")).toBeNull();
+  expect(parsePriceParam("5.50", "en")).toBeNull();
+  expect(parsePriceParam("5.000")).toBe(5000);
+  expect(parsePriceParam("5,000")).toBe(5000);
+  expect(parsePriceParam("5.000,00")).toBeNull();
+  expect(parsePriceParam("-5")).toBeNull();
+  expect(parseSearchParams("preis_min=5.000&preis_max=25.000")).toMatchObject({ priceMin: 5000, priceMax: 25000 });
+  expect(parseSearchParams("preis_max=5,000").priceMax).toBe(5000);
+  expect(partsSearchQuery()).toBe("zustand=for_parts");
 });
 
 test("search links keep q and category, and drop an empty term", () => {

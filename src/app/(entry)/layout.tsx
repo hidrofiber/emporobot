@@ -34,9 +34,9 @@ export default function EntryLayout({ children }: { children: ReactNode }) {
     <html lang="de" suppressHydrationWarning className={`${fontVariables} h-full antialiased`}>
       <head>
         <meta name="theme-color" content="" />
+        <ThemeBoot />
       </head>
       <body className="min-h-full">
-        <ThemeBoot />
         <ThemeSync />
         <div className="bg-noise" aria-hidden="true" />
         <div className="page-bg">

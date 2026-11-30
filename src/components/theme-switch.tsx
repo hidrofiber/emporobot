@@ -3,7 +3,7 @@
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { THEME_CHOICES, type ThemeChoice, readThemeChoice, writeThemeChoice } from "@/lib/theme";
+import { THEME_CHOICES, type ThemeChoice, nextThemeIndex, readThemeChoice, writeThemeChoice } from "@/lib/theme";
 
 const ICONS = {
   system: Monitor,
@@ -29,6 +29,7 @@ export function ThemeSwitch() {
   useEffect(() => {
     if (!open) return;
     menuRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+    const root = buttonRef.current?.parentElement;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
@@ -38,14 +39,20 @@ export function ThemeSwitch() {
     const onPointer = (event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof Node)) return;
-      if (buttonRef.current?.parentElement?.contains(target)) return;
+      if (root?.contains(target)) return;
+      setOpen(false);
+    };
+    const onFocus = (event: FocusEvent) => {
+      if (event.target instanceof Node && root?.contains(event.target)) return;
       setOpen(false);
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("focusin", onFocus);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("focusin", onFocus);
     };
   }, [open]);
 
@@ -57,15 +64,9 @@ export function ThemeSwitch() {
   }
 
   function onMenuKey(event: React.KeyboardEvent<HTMLDivElement>) {
-    const keys = ["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft", "Home", "End"];
-    if (!keys.includes(event.key)) return;
+    const next = nextThemeIndex(THEME_CHOICES.indexOf(choice), event.key);
+    if (next == null) return;
     event.preventDefault();
-    const index = THEME_CHOICES.indexOf(choice);
-    let next = index;
-    if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = THEME_CHOICES.length - 1;
-    else if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % THEME_CHOICES.length;
-    else next = (index - 1 + THEME_CHOICES.length) % THEME_CHOICES.length;
     const value = THEME_CHOICES[next] ?? "system";
     setChoice(value);
     writeThemeChoice(value);

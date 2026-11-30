@@ -5,7 +5,10 @@ import { expect, test } from "vitest";
 import {
   THEME_CHOICES,
   THEME_STORAGE_KEY,
+  nextThemeIndex,
   parseThemeChoice,
+  persistThemeChoice,
+  readStoredTheme,
   themeDataset,
   themeInitScript,
 } from "./theme";
@@ -83,11 +86,54 @@ test("theme script stores nothing in a cookie and follows localStorage before pa
   expect(runScript("dark").meta).toBe("rgb(11, 11, 10)");
 });
 
+test("system removes the stored choice and arrow keys move the theme menu", () => {
+  const writes: string[] = [];
+  const storage = {
+    setItem(key: string, value: string) {
+      writes.push(`${key}=${value}`);
+    },
+    removeItem(key: string) {
+      writes.push(`remove:${key}`);
+    },
+    getItem() {
+      return "system";
+    },
+  };
+  persistThemeChoice(storage, "dark");
+  persistThemeChoice(storage, "system");
+  expect(writes).toEqual([`${THEME_STORAGE_KEY}=dark`, `remove:${THEME_STORAGE_KEY}`]);
+  expect(readStoredTheme(storage)).toBe("system");
+  expect(writes).toContain(`remove:${THEME_STORAGE_KEY}`);
+  expect(nextThemeIndex(0, "ArrowDown")).toBe(1);
+  expect(nextThemeIndex(0, "ArrowRight")).toBe(1);
+  expect(nextThemeIndex(0, "ArrowUp")).toBe(2);
+  expect(nextThemeIndex(2, "ArrowDown")).toBe(0);
+  expect(nextThemeIndex(1, "Home")).toBe(0);
+  expect(nextThemeIndex(1, "End")).toBe(2);
+  expect(nextThemeIndex(1, "Tab")).toBeNull();
+});
+
+test("the blocking theme script sits in the document head", () => {
+  for (const file of [
+    "src/app/(site)/[locale]/layout.tsx",
+    "src/app/(entry)/layout.tsx",
+    "src/app/global-not-found.tsx",
+  ]) {
+    const source = readFileSync(path.join(process.cwd(), file), "utf8");
+    const head = source.slice(source.indexOf("<head>"), source.indexOf("</head>"));
+    const body = source.slice(source.indexOf("<body"));
+    expect(head).toContain("<ThemeBoot />");
+    expect(body).not.toContain("<ThemeBoot />");
+  }
+});
+
 test("theme switcher offers system, dark and light and writes only localStorage", () => {
   const source = readFileSync(path.join(process.cwd(), "src/components/theme-switch.tsx"), "utf8");
   expect(source).toContain('role="radiogroup"');
   expect(source).toContain('role="radio"');
   expect(source).toContain("writeThemeChoice");
+  expect(source).toContain("nextThemeIndex");
+  expect(source).toContain("focusin");
   expect(source).toContain("THEME_CHOICES");
   expect(source).not.toMatch(/document\.cookie|cookies\(\)/);
   for (const choice of THEME_CHOICES) {

@@ -116,20 +116,6 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
             </span>
             <span>{t(`seller.${listing.sellerType}`)}</span>
           </div>
-          <p className="scale-note">
-            {tx(
-              locale,
-              "Mehr Punkte bedeuten einen besseren Zustand. Die Stufe ist die Selbstauskunft des Verkäufers.",
-              "More dots mean a better condition. The grade is the seller’s own report.",
-            )}
-          </p>
-          <div className="cond-scale" aria-label={t("conditionTitle", { label: t(`conditionFull.${listing.condition}`) })}>
-            {GRADES.map((code, index) => (
-              <span key={code} className={code === listing.condition ? "is-on" : undefined} style={{ ["--cc" as string]: `var(--color-cond-${index + 1})` }}>
-                {t(`conditionShort.${code}`)}
-              </span>
-            ))}
-          </div>
           <div className="price-box shape-card">
             <div className="price-big">
               {formatAmount(locale, listing.priceMajor)}
@@ -155,20 +141,44 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
               )}
             </p>
           </div>
-          <div className="seller panel shape-card">
-            <span className="avatar" aria-hidden="true">
-              {(listing.sellerName ?? "??").slice(0, 2).toUpperCase()}
-            </span>
-            <div>
-              <b>{listing.sellerName ?? tx(locale, "Verkäufer", "Seller")}</b>
-              <small>
-                {t(`seller.${listing.sellerType}`)} · {listing.city}
-              </small>
+          <div className="cond-box shape-card">
+            <div className="cond-box-head">
+              <b>
+                {tx(locale, "Zustand", "Condition")}: {t(`conditionFull.${listing.condition}`)}
+              </b>
+              <span className="overline">{t("selfReport")}</span>
             </div>
+            <div className="cond-scale" aria-label={t("conditionTitle", { label: t(`conditionFull.${listing.condition}`) })}>
+              {GRADES.map((code, index) => (
+                <span key={code} className={code === listing.condition ? "is-on" : undefined} style={{ ["--cc" as string]: `var(--color-cond-${index + 1})` }}>
+                  {t(`conditionShort.${code}`)}
+                </span>
+              ))}
+            </div>
+            <p>
+              {tx(
+                locale,
+                "Mehr Punkte bedeuten einen besseren Zustand. Die Stufe ist die Selbstauskunft des Verkäufers.",
+                "More dots mean a better condition. The grade is the seller’s own report.",
+              )}
+            </p>
           </div>
-          <ul className="sig">
-            <li className="off">{tx(locale, "Partner-Inspektion demnächst", "Partner inspection coming soon")}</li>
-          </ul>
+          <div className="panel shape-card seller-panel">
+            <div className="seller">
+              <span className="avatar shape-ctrl" aria-hidden="true">
+                {(listing.sellerName ?? "??").slice(0, 2).toUpperCase()}
+              </span>
+              <div>
+                <b>{listing.sellerName ?? tx(locale, "Verkäufer", "Seller")}</b>
+                <small>
+                  {t(`seller.${listing.sellerType}`)} · {listing.city}
+                </small>
+              </div>
+            </div>
+            <ul className="sig">
+              <li className="off">{tx(locale, "Partner-Inspektion demnächst", "Partner inspection coming soon")}</li>
+            </ul>
+          </div>
         </div>
         <div className="det-cols">
           <section className="panel shape-card">

@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { cardImageLabel } from "@/lib/search-a11y";
 import { conditionMeterOn } from "@/lib/condition-meter";
 import { conditionRank, type ConditionCode } from "@/lib/sample-catalog";
 import type { SampleCard } from "@/lib/sample-cards";
 import type { CatalogueCopy } from "@/lib/sample-view";
 import { SampleDataBanner } from "./sample-data-banner";
+import { SaveButton } from "./save-button";
 
 const CATEGORIES = ["all", "humanoid", "industrial", "service", "home", "drone"] as const;
 const CONDITIONS = ["all", "new", "like_new", "good_used", "used_visible_wear", "for_parts"] as const;
@@ -62,11 +64,22 @@ export function SampleCatalogue({
         {visible.map((card) => (
           <article key={card.id} data-sample-listing="" className="card shape-card">
             <a className="card-media" href={`${card.id}/`}>
+              <span className="sr">
+                {cardImageLabel(
+                  card.title,
+                  locale === "de" ? "Beispielbild" : "Sample image",
+                  card.highlight ? "Highlight" : null,
+                )}
+              </span>
               <span className="robot-art" dangerouslySetInnerHTML={{ __html: card.svg }} />
               <span className="ex-tag">{locale === "de" ? "Beispielbild" : "Sample image"}</span>
-              {card.highlight ? <span className="hl-tag">{locale === "de" ? "Highlight" : "Highlight"}</span> : null}
+              {card.highlight ? <span className="hl-tag">Highlight</span> : null}
             </a>
             <ConditionBadge code={card.condition} label={card.conditionLabel} />
+            <SaveButton
+              label={locale === "de" ? "Merken" : "Save"}
+              savedLabel={locale === "de" ? "Gemerkt" : "Saved"}
+            />
             <div className="card-body">
               <div className="card-meta">
                 <span>{card.category}</span>

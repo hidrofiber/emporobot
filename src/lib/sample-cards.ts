@@ -38,7 +38,7 @@ export function buildSampleCards(locale: "de" | "en"): SampleCard[] {
     return {
       id: listing.id,
       title: listing.title,
-      svg: illustrationMarkup(listing.art, `sample-${listing.id}`),
+      svg: illustrationMarkup(listing.art, `sample-${listing.id}`, index === 0 ? { fit: "meet" } : undefined),
       categorySlug: listing.category,
       category: market.categories[listing.category],
       condition: listing.condition,

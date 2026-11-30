@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
-import type { ConditionCode } from "@/lib/sample-catalog";
+import { formatAmount, type ConditionCode } from "@/lib/sample-catalog";
 
 function tx(locale: Locale, de: string, en: string) {
   return locale === "de" ? de : en;
@@ -202,7 +202,8 @@ export function ListingWizard({ locale, svg }: { locale: Locale; svg: string }) 
               <span className="overline">{tx(locale, "Live-Vorschau deiner Karte", "Live preview of your card")}</span>
               <h3>Kairo H1 Forschungsplattform</h3>
               <span className="price">
-                12.400<small>EUR</small>
+                {formatAmount(locale, 12400)}
+                <small>EUR</small>
               </span>
               <p className="sum-meta">{tx(locale, "DE · Köln · Versand weltweit", "DE · Cologne · worldwide shipping")}</p>
             </div>

@@ -200,12 +200,26 @@ function isShippingFilter(value: string): value is ShippingFilter {
   return (SHIPPING_FILTERS as readonly string[]).includes(value);
 }
 
-/** Whole euros only. Grouping and a decimal comma are rejected. */
-export function parsePriceParam(value: string | null) {
+const PLAIN_PRICE = /^\d+$/;
+const DE_GROUPED_PRICE = /^\d{1,3}(?:\.\d{3})+$/;
+const EN_GROUPED_PRICE = /^\d{1,3}(?:,\d{3})+$/;
+
+/**
+ * Whole euros. Plain digits always count.
+ * German thousand dots (`5.000`) and English thousand commas (`5,000`) count
+ * when that locale is asked for. Without a locale both groupings count, so a
+ * shared URL still parses. A decimal comma or dot is rejected.
+ */
+export function parsePriceParam(value: string | null, locale?: string) {
   if (value == null) return null;
-  const trimmed = value.trim();
-  if (!/^\d+$/.test(trimmed)) return null;
-  const price = Number(trimmed);
+  const trimmed = value.trim().replace(/[\s\u00a0\u202f]/g, "");
+  if (!trimmed) return null;
+  const allowDe = locale == null || locale.startsWith("de");
+  const allowEn = locale == null || locale.startsWith("en");
+  const grouped =
+    (allowDe && DE_GROUPED_PRICE.test(trimmed)) || (allowEn && EN_GROUPED_PRICE.test(trimmed));
+  if (!PLAIN_PRICE.test(trimmed) && !grouped) return null;
+  const price = Number(trimmed.replace(/[.,]/g, ""));
   if (!Number.isSafeInteger(price)) return null;
   return price;
 }
@@ -292,6 +306,11 @@ export function correctedSearchState(state: SearchState, total: number): SearchS
 
 export function canonicalSearchQuery(raw: string, total: number, knownMakers: readonly string[] = []) {
   return serializeSearch(correctedSearchState(parseSearchParams(raw, knownMakers), total)).toString();
+}
+
+/** Catnav „Ersatzteile“: there is no parts category, only the for-parts grade. */
+export function partsSearchQuery() {
+  return serializeSearch({ ...EMPTY_SEARCH, conditions: ["for_parts"] }).toString();
 }
 
 export function serializeSearch(state: SearchState) {

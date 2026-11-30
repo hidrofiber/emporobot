@@ -4,7 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import { OfferCard } from "@/components/offer-card";
 import { isLocale, type Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
-import { getHomeCatalog } from "@/lib/sample-catalog";
+import { formatAmount, getHomeCatalog } from "@/lib/sample-catalog";
 import { pageMetadata } from "@/lib/site";
 
 function tx(locale: Locale, de: string, en: string) {
@@ -69,10 +69,19 @@ export default async function CardPage({ params }: { params: Promise<{ locale: s
           <article className="card shape-card">
             <div className="card-media">
               <div className="noimg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" />
+                  <circle cx="9" cy="10" r="2" />
+                  <path d="M3 17l5-4 4 3 3-2 6 4" />
+                </svg>
                 <span>{tx(locale, "Noch kein Foto vom Verkäufer", "No photo from the seller yet")}</span>
               </div>
             </div>
-            <span className="cond shape-badge" style={{ ["--cc" as string]: "var(--color-cond-1)" }}>
+            <span
+              className="cond shape-badge"
+              style={{ ["--cc" as string]: "var(--color-cond-1)", ["--cbg" as string]: "var(--color-cond-1-bg)" }}
+              title={tx(locale, "Zustand (Selbstauskunft): Neu", "Condition (self-reported): New")}
+            >
               <span className="cond-meter" aria-hidden="true">
                 {[1, 2, 3, 4, 5].map((step) => (
                   <i key={step} className={conditionMeterOn(1, step) ? "on" : undefined} />
@@ -88,9 +97,10 @@ export default async function CardPage({ params }: { params: Promise<{ locale: s
               <h3 className="card-title">Plano X Mähroboter</h3>
               <div className="price-row">
                 <span className="price">
-                  6.600<small>DKK</small>
+                  {formatAmount(locale, 6600)}
+                  <small>DKK</small>
                 </span>
-                <span className="conv">≈ 885 €</span>
+                <span className="conv">≈ {formatAmount(locale, 885)} €</span>
               </div>
               <div className="loc">
                 <span>

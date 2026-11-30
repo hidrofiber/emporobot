@@ -1,95 +1,266 @@
-/* Emporobot Design Tokens v0.2
- * Final palette (Hidro, 29 November 2026, Europe/Berlin):
- * warm anthracite, ivory type, muted sage primary, sand/amber secondary.
- * No blue, violet or teal — not in accents, gradients, shadows or focus rings.
- *
- * Contrasts use the WCAG 2 relative-luminance formula.
- * AA normal = ≥ 4.5:1 (body text). AA large/UI = ≥ 3:1 (large text, 1.4.11).
+/* Emporobot Design Tokens v1 · Richtung „Neon-Lime Lab“ (final, 29.11.2026, Europe/Berlin)
+ * Gewählt von Hidro. Ersetzt design/tokens.css v0.2 per Dateitausch: alle v0.2-Variablennamen sind erhalten.
+ * Neu ergänzt: --color-bg-raised, --color-bg-badge, --color-accent-text, --color-accent-glow, --color-solid(-ink),
+ *   --color-cond-1…5 (+ -bg), --img-*, --font-mono, --font-price, --text-6xl, --pin, --shape-*, --shadow-glow,
+ *   --texture-opacity, --logo-*.
+ * Themes: dunkel = :root / [data-theme="dark"], hell = [data-theme="light"].
+ * Ohne data-theme folgt :root dem System über prefers-color-scheme: light.
+ * Verbote: keine Blau-, Violett-, Lila- oder Teal-Töne, keine Blau-Lila-Verläufe, kein Karo-/Gitter-Raster.
+ * Kontraste: README.md (WCAG 2.2 AA, berechnet, dunkel und hell).
  */
 
 :root,
 [data-theme="dark"] {
-  /* Surfaces — warm anthracite, slightly above black */
-  --color-bg-base: #161513;
-  --color-bg-subtle: #1c1a17;
-  --color-bg-elevated: #24211d;
-  --color-bg-overlay: rgba(22, 21, 19, 0.78);
-  --color-bg-glass: rgba(36, 33, 29, 0.68);
-  --color-bg-input: #1a1815;
+  color-scheme: dark;
+  /* Flächen */
+  --color-bg-base: #0b0b0a;
+  --color-bg-subtle: #111110;
+  --color-bg-elevated: #161615;
+  --color-bg-raised: #1d1d1b;
+  --color-bg-overlay: rgba(11, 11, 10, 0.82);
+  --color-bg-glass: rgba(22, 22, 21, 0.72);
+  --color-bg-input: #0f0f0e;
+  --color-bg-badge: rgba(11, 11, 10, 0.80);
 
-  /* Type — ivory and muted warm greys */
-  --color-text-primary: #f3f0e8;
-  --color-text-secondary: #c2b8a8;
-  --color-text-tertiary: #9a9184;
-  --color-text-inverse: #1a1814;
+  /* Text */
+  --color-text-primary: #f3f4ef;
+  --color-text-secondary: #b6b9b0;
+  --color-text-tertiary: #8c9086;
+  --color-text-inverse: #0b0b0a;
 
-  /* Primary accent — muted sage */
-  --color-accent: #a8b38a;
-  --color-accent-hover: #b8c094;
-  --color-accent-active: #9ea886;
-  --color-accent-muted: rgba(168, 179, 138, 0.16);
-  --color-accent-ink: #1a1814;
+  /* Akzent Lime: --color-accent ist immer die FLÄCHE (Button, aktive Auswahl) mit --color-accent-ink darauf.
+     Für Text, Links, Icons und Fokusringe immer --color-accent-text verwenden (hell: Oliv für AA). */
+  --color-accent: #c6f432;
+  --color-accent-hover: #d3f865;
+  --color-accent-active: #afda22;
+  --color-accent-muted: rgba(198, 244, 50, 0.10);
+  --color-accent-ink: #0b0b0a;
+  --color-accent-text: #c6f432;
+  --color-accent-glow: rgba(198, 244, 50, 0.06);
 
-  /* Secondary accent — warm sand / amber, use sparingly (badges, hints) */
-  --color-sand: #c4a574;
-  --color-sand-hover: #d4b896;
-  --color-sand-muted: rgba(196, 165, 116, 0.16);
-  --color-sand-ink: #1a1814;
+  /* Neutraler Vollton-Button (sekundäre Hauptaktion, z. B. „Roboter inserieren“ im Header) */
+  --color-solid: #f3f4ef;
+  --color-solid-ink: #0b0b0a;
 
-  --color-border-subtle: rgba(243, 240, 232, 0.08);
-  --color-border-default: rgba(243, 240, 232, 0.14);
-  --color-border-strong: #8a8276;
-  --color-focus: var(--color-accent);
+  /* Sekundärakzent (v0.2-Name „sand“), sehr sparsam */
+  --color-sand: #e6c27e;
+  --color-sand-hover: #efd3a0;
+  --color-sand-muted: rgba(230, 194, 126, 0.12);
+  --color-sand-ink: #0b0b0a;
 
-  --color-success: #7a9a62;
-  --color-success-ink: #1a1814;
-  --color-warning: var(--color-sand);
-  --color-warning-ink: var(--color-sand-ink);
-  --color-danger: #d07060;
-  --color-danger-ink: #1a1814;
+  /* Rahmen und Fokus */
+  --color-border-subtle: rgba(243, 244, 239, 0.06);
+  --color-border-default: rgba(243, 244, 239, 0.10);
+  --color-border-strong: #6b6e66;
+  --color-focus: var(--color-accent-text);
+
+  /* Status */
+  --color-success: #8fd694;
+  --color-success-ink: #0b0b0a;
+  --color-warning: #e8c063;
+  --color-warning-ink: #0b0b0a;
+  --color-danger: #f0776c;
+  --color-danger-ink: #0b0b0a;
+
+  /* Zustandsstufen (Selbstauskunft): 1 Neu · 2 Wie neu · 3 Gut gebraucht · 4 Gebraucht mit Gebrauchsspuren · 5 Für Teile/defekt */
+  --color-cond-1: #8fd694;
+  --color-cond-1-bg: color-mix(in srgb, #8fd694 14%, #0b0b0a);
+  --color-cond-2: #c9d77a;
+  --color-cond-2-bg: color-mix(in srgb, #c9d77a 14%, #0b0b0a);
+  --color-cond-3: #e8c063;
+  --color-cond-3-bg: color-mix(in srgb, #e8c063 14%, #0b0b0a);
+  --color-cond-4: #e89a5b;
+  --color-cond-4-bg: color-mix(in srgb, #e89a5b 14%, #0b0b0a);
+  --color-cond-5: #ec7468;
+  --color-cond-5-bg: color-mix(in srgb, #ec7468 14%, #0b0b0a);
+
+  /* Platzhalter-Produktbilder (Beispielbilder) */
+  --img-bg1: #1d1e1b;
+  --img-bg2: #0a0a09;
+  --img-body1: #41433d;
+  --img-body2: #141513;
+  --img-rim: #8c9086;
+  --img-rim-opacity: 0.35;
+  --img-floor-opacity: 0.7;
+
+  /* Schatten (farbabhängig) */
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 56px rgba(0, 0, 0, 0.55);
+  --texture-opacity: 0.03;
 }
 
 [data-theme="light"] {
-  --color-bg-base: #f6f3ec;
-  --color-bg-subtle: #eeeae1;
+  color-scheme: light;
+  /* Flächen */
+  --color-bg-base: #f4f6f1;
+  --color-bg-subtle: #eceee7;
   --color-bg-elevated: #ffffff;
-  --color-bg-overlay: rgba(246, 243, 236, 0.82);
-  --color-bg-glass: rgba(255, 255, 255, 0.72);
+  --color-bg-raised: #f0f1ec;
+  --color-bg-overlay: rgba(244, 246, 241, 0.90);
+  --color-bg-glass: rgba(255, 255, 255, 0.78);
   --color-bg-input: #ffffff;
+  --color-bg-badge: rgba(255, 255, 255, 0.90);
 
-  --color-text-primary: #1a1814;
-  --color-text-secondary: #3a352e;
-  --color-text-tertiary: #5c564c;
-  --color-text-inverse: #f6f3ec;
+  /* Text */
+  --color-text-primary: #121310;
+  --color-text-secondary: #40433b;
+  --color-text-tertiary: #5b5f55;
+  --color-text-inverse: #f4f6f1;
 
-  --color-accent: #5c6b45;
-  --color-accent-hover: #4f5d3a;
-  --color-accent-active: #3f4d30;
-  --color-accent-muted: rgba(92, 107, 69, 0.14);
-  --color-accent-ink: #f6f3ec;
+  /* Akzent Lime: --color-accent ist immer die FLÄCHE (Button, aktive Auswahl) mit --color-accent-ink darauf.
+     Für Text, Links, Icons und Fokusringe immer --color-accent-text verwenden (hell: Oliv für AA). */
+  --color-accent: #c6f432;
+  --color-accent-hover: #b9ea1f;
+  --color-accent-active: #a7d614;
+  --color-accent-muted: rgba(74, 101, 0, 0.09);
+  --color-accent-ink: #121310;
+  --color-accent-text: #4a6500;
+  --color-accent-glow: rgba(74, 101, 0, 0.10);
 
-  --color-sand: #7a6034;
-  --color-sand-hover: #6b5830;
-  --color-sand-muted: rgba(122, 96, 52, 0.14);
-  --color-sand-ink: #f6f3ec;
+  /* Neutraler Vollton-Button (sekundäre Hauptaktion, z. B. „Roboter inserieren“ im Header) */
+  --color-solid: #121310;
+  --color-solid-ink: #f4f6f1;
 
-  --color-border-subtle: rgba(26, 24, 20, 0.08);
-  --color-border-default: rgba(26, 24, 20, 0.14);
-  --color-border-strong: #5c564c;
-  --color-focus: var(--color-accent);
+  /* Sekundärakzent (v0.2-Name „sand“), sehr sparsam */
+  --color-sand: #86590c;
+  --color-sand-hover: #6f4a0a;
+  --color-sand-muted: rgba(134, 89, 12, 0.10);
+  --color-sand-ink: #ffffff;
 
-  --color-success: #3f5a2e;
-  --color-success-ink: #f6f3ec;
-  --color-warning: var(--color-sand);
-  --color-warning-ink: var(--color-sand-ink);
-  --color-danger: #9a3a32;
-  --color-danger-ink: #f6f3ec;
+  /* Rahmen und Fokus */
+  --color-border-subtle: rgba(18, 19, 16, 0.07);
+  --color-border-default: rgba(18, 19, 16, 0.12);
+  --color-border-strong: #828679;
+  --color-focus: var(--color-accent-text);
+
+  /* Status */
+  --color-success: #2f7a3a;
+  --color-success-ink: #f4f6f1;
+  --color-warning: #8a6100;
+  --color-warning-ink: #f4f6f1;
+  --color-danger: #b83228;
+  --color-danger-ink: #f4f6f1;
+
+  /* Zustandsstufen (Selbstauskunft): 1 Neu · 2 Wie neu · 3 Gut gebraucht · 4 Gebraucht mit Gebrauchsspuren · 5 Für Teile/defekt */
+  --color-cond-1: #2f7a3a;
+  --color-cond-1-bg: color-mix(in srgb, #2f7a3a 10%, #ffffff);
+  --color-cond-2: #5a690c;
+  --color-cond-2-bg: color-mix(in srgb, #5a690c 10%, #ffffff);
+  --color-cond-3: #875f00;
+  --color-cond-3-bg: color-mix(in srgb, #875f00 10%, #ffffff);
+  --color-cond-4: #a24d10;
+  --color-cond-4-bg: color-mix(in srgb, #a24d10 10%, #ffffff);
+  --color-cond-5: #b83228;
+  --color-cond-5-bg: color-mix(in srgb, #b83228 10%, #ffffff);
+
+  /* Platzhalter-Produktbilder (Beispielbilder) */
+  --img-bg1: #f4f5f1;
+  --img-bg2: #d8dbd2;
+  --img-body1: #a3a69c;
+  --img-body2: #45483f;
+  --img-rim: #5b5f55;
+  --img-rim-opacity: 0.5;
+  --img-floor-opacity: 0.22;
+
+  /* Schatten (farbabhängig) */
+  --shadow-sm: 0 1px 2px rgba(18, 19, 16, 0.06);
+  --shadow-md: 0 8px 24px rgba(18, 19, 16, 0.08);
+  --shadow-lg: 0 18px 48px rgba(18, 19, 16, 0.12);
+  --texture-opacity: 0.025;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+  color-scheme: light;
+  /* Flächen */
+  --color-bg-base: #f4f6f1;
+  --color-bg-subtle: #eceee7;
+  --color-bg-elevated: #ffffff;
+  --color-bg-raised: #f0f1ec;
+  --color-bg-overlay: rgba(244, 246, 241, 0.90);
+  --color-bg-glass: rgba(255, 255, 255, 0.78);
+  --color-bg-input: #ffffff;
+  --color-bg-badge: rgba(255, 255, 255, 0.90);
+
+  /* Text */
+  --color-text-primary: #121310;
+  --color-text-secondary: #40433b;
+  --color-text-tertiary: #5b5f55;
+  --color-text-inverse: #f4f6f1;
+
+  /* Akzent Lime: --color-accent ist immer die FLÄCHE (Button, aktive Auswahl) mit --color-accent-ink darauf.
+     Für Text, Links, Icons und Fokusringe immer --color-accent-text verwenden (hell: Oliv für AA). */
+  --color-accent: #c6f432;
+  --color-accent-hover: #b9ea1f;
+  --color-accent-active: #a7d614;
+  --color-accent-muted: rgba(74, 101, 0, 0.09);
+  --color-accent-ink: #121310;
+  --color-accent-text: #4a6500;
+  --color-accent-glow: rgba(74, 101, 0, 0.10);
+
+  /* Neutraler Vollton-Button (sekundäre Hauptaktion, z. B. „Roboter inserieren“ im Header) */
+  --color-solid: #121310;
+  --color-solid-ink: #f4f6f1;
+
+  /* Sekundärakzent (v0.2-Name „sand“), sehr sparsam */
+  --color-sand: #86590c;
+  --color-sand-hover: #6f4a0a;
+  --color-sand-muted: rgba(134, 89, 12, 0.10);
+  --color-sand-ink: #ffffff;
+
+  /* Rahmen und Fokus */
+  --color-border-subtle: rgba(18, 19, 16, 0.07);
+  --color-border-default: rgba(18, 19, 16, 0.12);
+  --color-border-strong: #828679;
+  --color-focus: var(--color-accent-text);
+
+  /* Status */
+  --color-success: #2f7a3a;
+  --color-success-ink: #f4f6f1;
+  --color-warning: #8a6100;
+  --color-warning-ink: #f4f6f1;
+  --color-danger: #b83228;
+  --color-danger-ink: #f4f6f1;
+
+  /* Zustandsstufen (Selbstauskunft): 1 Neu · 2 Wie neu · 3 Gut gebraucht · 4 Gebraucht mit Gebrauchsspuren · 5 Für Teile/defekt */
+  --color-cond-1: #2f7a3a;
+  --color-cond-1-bg: color-mix(in srgb, #2f7a3a 10%, #ffffff);
+  --color-cond-2: #5a690c;
+  --color-cond-2-bg: color-mix(in srgb, #5a690c 10%, #ffffff);
+  --color-cond-3: #875f00;
+  --color-cond-3-bg: color-mix(in srgb, #875f00 10%, #ffffff);
+  --color-cond-4: #a24d10;
+  --color-cond-4-bg: color-mix(in srgb, #a24d10 10%, #ffffff);
+  --color-cond-5: #b83228;
+  --color-cond-5-bg: color-mix(in srgb, #b83228 10%, #ffffff);
+
+  /* Platzhalter-Produktbilder (Beispielbilder) */
+  --img-bg1: #f4f5f1;
+  --img-bg2: #d8dbd2;
+  --img-body1: #a3a69c;
+  --img-body2: #45483f;
+  --img-rim: #5b5f55;
+  --img-rim-opacity: 0.5;
+  --img-floor-opacity: 0.22;
+
+  /* Schatten (farbabhängig) */
+  --shadow-sm: 0 1px 2px rgba(18, 19, 16, 0.06);
+  --shadow-md: 0 8px 24px rgba(18, 19, 16, 0.08);
+  --shadow-lg: 0 18px 48px rgba(18, 19, 16, 0.12);
+  --texture-opacity: 0.025;
+}
 }
 
 :root {
-  /* Typography */
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Typografie (OFL, selbst gehostet über next/font/local)
+     Unbounded nur für große Headlines (ab --text-2xl), Manrope für UI und Text, Geist Mono für technische Daten. */
+  /* next/font sets --font-*-next on <html>. :root beats a plain html rule, so the
+     loaded faces must be named here or the woff2 files never apply. */
+  --font-display: var(--font-display-ext), var(--font-display-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: var(--font-body-ext), var(--font-body-next), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono-ext), var(--font-mono-next), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-price: var(--font-body);
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -97,21 +268,23 @@
   --text-lg: 1.125rem;
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
-  --text-3xl: 2rem;
+  --text-3xl: 1.875rem;
   --text-4xl: 2.5rem;
   --text-5xl: 3.25rem;
+  --text-6xl: 4.25rem;
 
   --leading-none: 1;
-  --leading-tight: 1.15;
-  --leading-snug: 1.35;
-  --leading-body: 1.6;
-  --tracking-tight: -0.03em;
-  --tracking-display: -0.025em;
+  --leading-tight: 1.08;
+  --leading-snug: 1.3;
+  --leading-body: 1.55;
+  --tracking-tight: -0.02em;
+  --tracking-display: -0.035em;
   --tracking-normal: 0;
   --tracking-wide: 0.06em;
-  --tracking-overline: 0.14em;
+  --tracking-overline: 0.12em;
 
-  /* Spacing (4px grid) */
+  /* Spacing: Pin-Raster, alle Werte Vielfache von --pin (4px) */
+  --pin: 0.25rem;
   --space-0: 0;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -127,27 +300,45 @@
   --space-24: 6rem;
   --space-32: 8rem;
 
-  --width-content: 70rem;
+  --width-content: 80rem;
   --width-narrow: 40rem;
   --header-height: 4rem;
 
-  --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
+  /* Radien (v0.2-Namen). Ecken sind „squircle“, nur oben links eine 45°-Fase (Pin-1-Marker). */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
 
+  --shape-radius-card: 16px;
+  --shape-radius-ctrl: 12px;
+  --shape-radius-badge: 999px;
+  --shape-radius-search: 18px;
+  --shape-corner: squircle;
+  --shape-corner-pin1: bevel;
+
   --shadow-none: none;
-  --shadow-sm: 0 1px 0 rgba(243, 240, 232, 0.04) inset, 0 4px 12px rgba(22, 21, 19, 0.36);
-  --shadow-md: 0 1px 0 rgba(243, 240, 232, 0.05) inset, 0 12px 32px rgba(22, 21, 19, 0.44);
-  --shadow-lg: 0 1px 0 rgba(243, 240, 232, 0.06) inset, 0 24px 48px rgba(22, 21, 19, 0.52);
+  --shadow-glow: 0 0 0 1px var(--color-accent-glow), 0 10px 30px -12px var(--color-accent-glow);
   --shadow-focus: 0 0 0 2px var(--color-bg-base), 0 0 0 4px var(--color-focus);
 
-  --duration-fast: 150ms;
+  /* Logo „Naht“ (gewählt). Kanonisches Paket: /workspace/emporobot/design/logo-final/
+     App-Dateien: public/brand/. Komponenten setzen den basePath davor, weil url(/brand/...) den basePath nicht kennt. */
+  --logo-mark-url: url("/brand/bildmarke-dunkel.svg");
+  --logo-mark-url-light: url("/brand/bildmarke-hell.svg");
+  --logo-lockup-url: url("/brand/lockup-dunkel.svg");
+  --logo-lockup-url-light: url("/brand/lockup-hell.svg");
+  --logo-mark-size: 32px;
+  --logo-mark-display: none;        /* Lockup (Bildmarke + Wortmarke) wird in den Mockups als img eingesetzt */
+  --logo-wordmark-font: var(--font-display);
+  --logo-wordmark-color: var(--color-text-primary);
+  --logo-accent: #c8ff2e;
+
+  --duration-fast: 140ms;
   --duration-default: 220ms;
-  --duration-slow: 400ms;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out: cubic-bezier(0.45, 0, 0.15, 1);
+  --duration-slow: 420ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   --bp-sm: 640px;
   --bp-md: 768px;
@@ -156,10 +347,13 @@
   --bp-2xl: 1440px;
 }
 
-[data-theme="light"] {
-  --shadow-sm: 0 1px 2px rgba(26, 24, 20, 0.06);
-  --shadow-md: 0 8px 24px rgba(26, 24, 20, 0.08);
-  --shadow-lg: 0 16px 40px rgba(26, 24, 20, 0.12);
+/* Browser ohne corner-shape: runde Ecken als Fallback */
+@supports not (corner-shape: bevel) {
+  :root {
+    --shape-radius-card: 14px;
+    --shape-radius-ctrl: 10px;
+    --shape-radius-search: 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

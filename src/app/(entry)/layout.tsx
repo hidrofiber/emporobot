@@ -1,31 +1,48 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { ThemeBoot } from "@/components/theme-boot";
+import { ThemeSync } from "@/components/theme-sync";
 import { fontVariables } from "@/lib/fonts";
 import { localeRedirectScript } from "@/lib/locale-preference";
-import { getIconHref, getOrigin } from "@/lib/site";
+import { getOrigin, socialImageUrls } from "@/lib/site";
 import "../globals.css";
 
 export const viewport: Viewport = {
-  colorScheme: "dark",
+  colorScheme: "dark light",
 };
+
+const claim = "Roboter kaufen und verkaufen. Neu und gebraucht. Weltweit, direkt zwischen Käufern und Verkäufern.";
+const images = socialImageUrls();
 
 export const metadata: Metadata = {
   metadataBase: new URL(getOrigin()),
+  applicationName: "Emporobot",
   title: "Emporobot",
-  description: "Der Marktplatz für Roboter. The marketplace for robots.",
-  icons: { icon: getIconHref() },
+  description: claim,
+  openGraph: {
+    siteName: "Emporobot",
+    type: "website",
+    description: claim,
+    images: [{ url: images.openGraph, width: 1200, height: 630, alt: "Emporobot" }],
+  },
+  twitter: { card: "summary_large_image", images: [images.twitter] },
   robots: { index: true, follow: true },
 };
 
 export default function EntryLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="de" data-theme="dark" className={`${fontVariables} dark h-full antialiased`}>
+    <html lang="de" suppressHydrationWarning className={`${fontVariables} h-full antialiased`}>
       <head>
-        <meta name="theme-color" content="var(--color-bg-base)" />
+        <meta name="theme-color" content="" />
       </head>
       <body className="min-h-full">
-        <script dangerouslySetInnerHTML={{ __html: localeRedirectScript() }} />
-        {children}
+        <ThemeBoot />
+        <ThemeSync />
+        <div className="bg-noise" aria-hidden="true" />
+        <div className="page-bg">
+          <script dangerouslySetInnerHTML={{ __html: localeRedirectScript() }} />
+          {children}
+        </div>
       </body>
     </html>
   );

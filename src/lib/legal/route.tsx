@@ -15,7 +15,7 @@ const COPY = {
   agb: { title: "termsTitle", description: "termsDescription", path: "/agb" },
 } as const;
 
-const linkClass = "text-accent underline";
+const linkClass = "text-accent-text underline";
 
 const renderLink: LegalLink = (href, children: ReactNode) => {
   if (href.startsWith("/") && !href.startsWith("//")) {
@@ -62,7 +62,7 @@ export function createLegalPage(slug: LegalSlug) {
     const t = await getTranslations({ locale, namespace: "legal" });
 
     return (
-      <main id="inhalt" className="min-w-0 max-w-full py-16 pb-24">
+      <main id="inhalt" className="legal min-w-0 max-w-full">
         <div className="wrap min-w-0">
           <LegalArticle
             markdown={readLegalMarkdown(locale, slug)}

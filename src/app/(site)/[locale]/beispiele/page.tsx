@@ -4,8 +4,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SampleCatalogue } from "@/components/sample-catalogue";
 import { Link } from "@/i18n/navigation";
 import { isLocale, type Locale } from "@/i18n/routing";
+import { buildSampleCards } from "@/lib/sample-cards";
 import type { CatalogueCopy } from "@/lib/sample-view";
-import { getBasePath, pageMetadata } from "@/lib/site";
+import { pageMetadata } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -47,15 +48,13 @@ export default async function SampleCataloguePage({ params }: { params: Promise<
   const current: Locale = locale;
 
   return (
-    <main id="inhalt" className="py-12 pb-24">
-      <div className="wrap">
-        <SampleCatalogue locale={current} copy={copyFrom((key) => t(key))} imageBase={getBasePath()} />
-        <p className="mt-8">
-          <Link href="/" className="text-accent underline decoration-1 underline-offset-[0.18em] hover:text-accent-hover">
-            {t("back")}
-          </Link>
-        </p>
-      </div>
+    <main id="inhalt" className="wrap" style={{ paddingTop: "var(--space-8)", paddingBottom: "var(--space-16)" }}>
+      <SampleCatalogue locale={current} copy={copyFrom((key) => t(key))} cards={buildSampleCards(current)} />
+      <p className="mt-8">
+        <Link href="/" className="sec-link">
+          {t("back")}
+        </Link>
+      </p>
     </main>
   );
 }

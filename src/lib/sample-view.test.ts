@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import { SampleCatalogue } from "@/components/sample-catalogue";
+import { buildSampleCards } from "./sample-cards";
 import type { CatalogueCopy } from "./sample-view";
 
 function copy(messages: typeof de): CatalogueCopy {
@@ -20,14 +21,16 @@ function copy(messages: typeof de): CatalogueCopy {
 
 test("the german catalogue html shows the sample banner and only published listings", () => {
   const html = renderToStaticMarkup(
-    createElement(SampleCatalogue, { locale: "de", copy: copy(de), imageBase: "" }),
+    createElement(SampleCatalogue, { locale: "de", copy: copy(de), cards: buildSampleCards("de") }),
   );
   expect(de.sample.banner).toBe("Beispieldaten");
   expect(html).toContain('data-sample-banner=""');
   expect(html).toContain("Beispieldaten");
   expect(html).toContain("Keine EZB-Kurse");
   expect(html).toContain("Nebelwerk Gelenkarm");
-  expect(html).toContain("/sample/");
+  expect(html).toContain("Humanoide");
+  expect(html).toContain("cond-meter");
+  expect(html).not.toContain(">humanoid<");
   expect(html).not.toContain("Graupelzange Ersatz");
   expect(html).not.toContain("Nebeldock Prototyp");
   expect(html).not.toContain("Rauhspindel Stillstand");
@@ -36,14 +39,14 @@ test("the german catalogue html shows the sample banner and only published listi
 
 test("the english catalogue html shows the sample data banner", () => {
   const html = renderToStaticMarkup(
-    createElement(SampleCatalogue, { locale: "en", copy: copy(en), imageBase: "/emporobot" }),
+    createElement(SampleCatalogue, { locale: "en", copy: copy(en), cards: buildSampleCards("en") }),
   );
   expect(en.sample.banner).toBe("Sample data");
   expect(html).toContain('data-sample-banner=""');
   expect(html).toContain("Sample data");
   expect(html).toContain("Not ECB rates");
   expect(html).toContain("Nebelwerk Gelenkarm");
-  expect(html).toContain("/emporobot/sample/");
+  expect(html).toContain("Humanoids");
   expect(html).not.toContain("Graupelzange Ersatz");
   expect(html).not.toContain("Rauhspindel Stillstand");
 });

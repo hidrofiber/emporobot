@@ -1,0 +1,221 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { OfferCard } from "@/components/offer-card";
+import { RobotArt } from "@/components/robot-art";
+import { SaveButton } from "@/components/save-button";
+import { isLocale, type Locale } from "@/i18n/routing";
+import { conditionMeterOn } from "@/lib/condition-meter";
+import { conditionRank, formatAmount, formatSpec, publishedSeedListings, seedToListing, type SampleListing } from "@/lib/sample-catalog";
+import { pageMetadata } from "@/lib/site";
+
+function tx(locale: Locale, de: string, en: string) {
+  return locale === "de" ? de : en;
+}
+
+export function generateStaticParams() {
+  return publishedSeedListings().map((row) => ({ slug: row.id }));
+}
+
+function findListing(slug: string) {
+  const row = publishedSeedListings().find((item) => item.id === slug);
+  return row ? seedToListing(row) : undefined;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) return {};
+  const listing = findListing(slug);
+  if (!listing) return {};
+  setRequestLocale(locale);
+  return pageMetadata({
+    locale,
+    title: listing.title,
+    description: locale === "de" ? listing.blurbDe ?? listing.title : listing.blurbEn ?? listing.title,
+    path: `/angebot/${slug}`,
+  });
+}
+
+export default async function DetailPage({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}) {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) notFound();
+  setRequestLocale(locale);
+  const listing = findListing(slug);
+  if (!listing) notFound();
+  const t = await getTranslations({ locale, namespace: "market" });
+  return (
+    <main id="inhalt" className="wrap" data-active-category={listing.category}>
+      <div className="crumbs">
+        <Link href="/">{t("crumbHome")}</Link>
+        <span>›</span>
+        <Link href="/suche">{t(`categories.${listing.category}`)}</Link>
+        <span>›</span>
+        <b>{listing.title}</b>
+      </div>
+      <ListingDetail locale={locale} listing={listing} />
+    </main>
+  );
+}
+
+const GRADES = ["new", "like_new", "good_used", "used_visible_wear", "for_parts"] as const;
+
+export async function ListingDetail({ locale, listing }: { locale: Locale; listing: SampleListing }) {
+  const t = await getTranslations({ locale, namespace: "market" });
+  const blurb = locale === "de" ? listing.blurbDe : listing.blurbEn;
+  const defects = locale === "de" ? listing.defectsDe : listing.defectsEn;
+  const customs = locale === "de" ? listing.customsDe : listing.customsEn;
+  const rank = conditionRank(listing.condition);
+  const similar = publishedSeedListings()
+    .filter((row) => row.categorySlug === listing.category && row.id !== listing.id)
+    .slice(0, 3)
+    .map(seedToListing);
+  const thumbs = ["a", "b", "c", "d", "e"];
+
+  return (
+    <>
+      <div className="det">
+        <div className="det-gal">
+          <div className="gal-main shape-card">
+            <RobotArt art={listing.art} idPrefix={`det-${listing.id}`} />
+            <span className="gal-count">1 / {thumbs.length}</span>
+            <span className="ex-tag">{t("exampleImage")}</span>
+          </div>
+          <div className="gal-thumbs">
+            {thumbs.map((thumb, index) => (
+              <button key={thumb} type="button" className={index === 0 ? "is-on" : undefined} aria-label={`${index + 1} / ${thumbs.length}`}>
+                <RobotArt art={listing.art} idPrefix={`thumb-${listing.id}-${thumb}`} />
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="det-info">
+          <p className="overline">
+            {t(`categories.${listing.category}`)} · {t("sampleLabel")}
+          </p>
+          <h1>{listing.title}</h1>
+          <div className="det-meta">
+            <span className="cond shape-badge" style={{ ["--cc" as string]: `var(--color-cond-${rank})` }}>
+              <span className="cond-meter" aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((step) => (
+                  <i key={step} className={conditionMeterOn(rank, step) ? "on" : undefined} />
+                ))}
+              </span>
+              {t(`conditionShort.${listing.condition}`)}
+            </span>
+            <span>
+              {listing.country} {listing.city}
+            </span>
+            <span>{t(`seller.${listing.sellerType}`)}</span>
+          </div>
+          <p className="scale-note">
+            {tx(
+              locale,
+              "Mehr Punkte bedeuten einen besseren Zustand. Die Stufe ist die Selbstauskunft des Verkäufers.",
+              "More dots mean a better condition. The grade is the seller’s own report.",
+            )}
+          </p>
+          <div className="cond-scale" aria-label={t("conditionTitle", { label: t(`conditionFull.${listing.condition}`) })}>
+            {GRADES.map((code, index) => (
+              <span key={code} className={code === listing.condition ? "is-on" : undefined} style={{ ["--cc" as string]: `var(--color-cond-${index + 1})` }}>
+                {t(`conditionShort.${code}`)}
+              </span>
+            ))}
+          </div>
+          <div className="price-box shape-card">
+            <div className="price-big">
+              {formatAmount(locale, listing.priceMajor)}
+              <small>{listing.priceCurrency}</small>
+            </div>
+            {listing.approxEurMajor != null ? (
+              <p className="price-conv">
+                {tx(locale, "Beispielumrechnung", "Sample conversion")}{" "}
+                <span className="mono">{formatAmount(locale, listing.approxEurMajor)} EUR</span>
+              </p>
+            ) : null}
+            <div className="price-actions">
+              <Link className="btn btn-primary shape-ctrl" href={`/anfrage/${listing.id}`}>
+                {tx(locale, "Kaufanfrage senden", "Send a purchase enquiry")}
+              </Link>
+              <SaveButton label={t("save")} savedLabel={t("saved")} text />
+            </div>
+            <p className="price-hint">
+              {tx(
+                locale,
+                "Emporobot vermittelt nur. Vertrag, Zahlung und Übergabe laufen direkt zwischen Käufer und Verkäufer.",
+                "Emporobot only introduces the parties. Contract, payment and handover stay between buyer and seller.",
+              )}
+            </p>
+          </div>
+          <div className="seller panel shape-card">
+            <span className="avatar" aria-hidden="true">
+              {(listing.sellerName ?? "??").slice(0, 2).toUpperCase()}
+            </span>
+            <div>
+              <b>{listing.sellerName ?? tx(locale, "Verkäufer", "Seller")}</b>
+              <small>
+                {t(`seller.${listing.sellerType}`)} · {listing.city}
+              </small>
+            </div>
+          </div>
+          <ul className="sig">
+            <li className="off">{tx(locale, "Partner-Inspektion demnächst", "Partner inspection coming soon")}</li>
+          </ul>
+        </div>
+        <div className="det-cols">
+          <section className="panel shape-card">
+            <h2>{tx(locale, "Technische Daten", "Specifications")}</h2>
+            <dl className="kv">
+              {listing.specs.map((spec) => (
+                <div key={spec.key}>
+                  <dt>{t(`spec.${spec.key}`)}</dt>
+                  <dd>{formatSpec(spec, locale)}</dd>
+                </div>
+              ))}
+              <div>
+                <dt>{tx(locale, "Verkäufer", "Seller")}</dt>
+                <dd>{listing.sellerName}</dd>
+              </div>
+            </dl>
+            {blurb ? <p className="price-hint">{blurb}</p> : null}
+          </section>
+          <section className="panel shape-card">
+            <h2>{tx(locale, "Selbstauskunft und Versand", "Self-report and shipping")}</h2>
+            <dl className="kv">
+              <div>
+                <dt>{tx(locale, "Standort", "Location")}</dt>
+                <dd>
+                  {listing.city}, {listing.country}
+                </dd>
+              </div>
+              <div>
+                <dt>{tx(locale, "Versand", "Shipping")}</dt>
+                <dd>{t(`shipping.${listing.shipping}`)}</dd>
+              </div>
+            </dl>
+            {defects ? <p className="price-hint">{defects}</p> : null}
+            {customs ? <p className="price-hint">{customs}</p> : null}
+          </section>
+        </div>
+      </div>
+      {similar.length > 0 ? (
+        <section className="sec similar">
+          <h2 className="sec-title">{tx(locale, "Ähnliche Angebote", "Similar offers")}</h2>
+          <div className="grid grid--3">
+            {similar.map((item) => (
+              <OfferCard key={item.id} listing={item} locale={locale} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </>
+  );
+}

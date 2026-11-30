@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Beispielbild"><defs>
+<radialGradient id="bgx" cx="62%" cy="30%" r="85%"><stop offset="0" style="stop-color:var(--img-bg1, #1d1e1b)"/><stop offset="1" style="stop-color:var(--img-bg2, #0a0a09)"/></radialGradient>
+<linearGradient id="bdx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--img-body1, #41433d)"/><stop offset="1" style="stop-color:var(--img-body2, #141513)"/></linearGradient>
+<linearGradient id="rimx" x1="1" y1="0" x2="0" y2="0"><stop offset="0" style="stop-color:var(--img-rim, #c6f432);stop-opacity:var(--img-rim-opacity, 0.55)"/><stop offset=".45" style="stop-color:var(--img-rim, #c6f432);stop-opacity:0"/></linearGradient>
+<radialGradient id="flx" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:#000;stop-opacity:var(--img-floor-opacity, 0.7)"/><stop offset="1" style="stop-color:#000;stop-opacity:0"/></radialGradient>
+</defs><rect width="400" height="300" style="fill:url(#bgx)"/><ellipse cx="200" cy="294" rx="80" ry="10" fill="url(#flx)"/>
+<g fill="url(#bdx)" stroke="url(#rimx)" stroke-width="1.6">
+<path d="M176 40 Q200 30 224 40 L228 78 Q200 92 172 78 Z"/><rect x="190" y="86" width="20" height="16" rx="4"/>
+<path d="M150 108 Q200 96 250 108 L256 128 L240 196 Q200 206 160 196 L144 128 Z"/>
+<circle cx="146" cy="118" r="13"/><circle cx="254" cy="118" r="13"/>
+<path d="M136 126 L126 178 L134 222 L146 220 L140 178 L152 132Z"/><path d="M264 126 L274 178 L266 222 L254 220 L260 178 L248 132Z"/>
+<path d="M166 200 L162 300 L190 300 L196 204Z"/><path d="M234 200 L238 300 L210 300 L204 204Z"/></g>
+<path d="M183 60 Q200 55 217 60 L216 64 Q200 60 184 64Z" style="fill:var(--img-rim, #c6f432)" opacity=".75"/></svg>

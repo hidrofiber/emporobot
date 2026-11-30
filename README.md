@@ -64,9 +64,11 @@ Alle sichtbaren Texte der Sprachseiten stehen in `messages/de.json` und `message
 
 ## Design-Tokens ändern
 
-`src/styles/tokens.css` ist der Entwurf v0.1: Farben für Dunkel und Hell, Typo, Abstände, Radien, Schatten und Motion. Tailwind liest diese Variablen in `src/app/globals.css`. Namen nicht umbenennen, Werte kann die Designerin dort tauschen.
+`src/styles/tokens.css` ist Neon-Lime Lab: Farben für Dunkel und Hell, Typo, Abstände, Radien, Schatten und Motion. Die Variablennamen aus v0.2 bleiben, neue Tokens sind nur ergänzt. Tailwind liest sie in `src/app/globals.css`. Namen nicht umbenennen.
 
-Schriften: Space Grotesk für Überschriften, IBM Plex Sans für den Text, lokal über `next/font` (`src/lib/fonts.ts`). Kein Google-CDN. Lizenzen liegen unter `src/fonts/`. Die Wortmarke ist `public/logo-wortmarke.svg`.
+Schriften: Unbounded für große Überschriften, Manrope für Text und UI, Geist Mono für Messwerte, lokal über `next/font` (`src/lib/fonts.ts`). Kein Google-CDN. Die OFL-Lizenzen liegen unter `src/fonts/`. Die Wortmarke Naht liegt als Lockup unter `public/brand/` (dunkel und hell). Favicon und App-Icons kommen aus `src/app/`; es gibt absichtlich kein `icon.svg`.
+
+Darstellung: System, Dunkel oder Hell. Die Wahl steht nur in `localStorage` (`emporobot-theme`). Ohne Wahl folgt die Seite `prefers-color-scheme`.
 
 Animationen sind kurz und werden bei `prefers-reduced-motion: reduce` abgeschaltet.
 

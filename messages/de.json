@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Emporobot — Marktplatz für neue und gebrauchte Roboter",
-    "description": "Emporobot — weltweiter Marktplatz für neue und gebrauchte Roboter.",
+    "description": "Roboter kaufen und verkaufen. Neu und gebraucht. Weltweit, direkt zwischen Käufern und Verkäufern.",
     "homeTitle": "Emporobot — Marktplatz für neue und gebrauchte Roboter"
   },
   "nav": {
@@ -15,7 +15,172 @@
     "sell": "Inserieren",
     "trust": "Vertrauen",
     "samples": "Beispiele",
-    "waitlist": "Warteliste"
+    "waitlist": "Warteliste",
+    "wishlist": "Merkliste",
+    "messages": "Nachrichten",
+    "login": "Anmelden",
+    "sellCta": "Roboter inserieren",
+    "soon": "Demnächst",
+    "currencyValue": "EUR",
+    "theme": {
+      "label": "Darstellung",
+      "system": "System",
+      "dark": "Dunkel",
+      "light": "Hell"
+    }
+  },
+  "market": {
+    "sampleLabel": "Beispieldaten",
+    "sampleText": "Alle Angebote, Hersteller, Preise und Bilder sind Beispieldaten.",
+    "kicker": "Zum Start kostenlos · weltweit",
+    "title": "Der Marktplatz für Roboter.",
+    "titleMuted": "Neu und gebraucht.",
+    "lead": "Roboter finden, vergleichen und direkt beim Verkäufer anfragen.",
+    "searchLabel": "Roboter suchen",
+    "searchPlaceholder": "Roboter, Hersteller, Einsatz",
+    "searchSubmit": "Suchen",
+    "searchTitle": "Suche: Roboterarm",
+    "searchMeta": "Beispielsuche nach Roboterarmen. Filter, Zustand und Preise sind Beispieldaten.",
+    "filters": "Filter",
+    "filterCategory": "Kategorie",
+    "articulated": "Knickarmroboter",
+    "makers": "Hersteller",
+    "example": "Beispiel",
+    "makerSearch": "Hersteller suchen",
+    "moreMakers": "+ 12 weitere",
+    "conditionHeading": "Zustand",
+    "selfReport": "Selbstauskunft",
+    "price": "Preis",
+    "from": "von",
+    "to": "bis",
+    "shippingFilter": "Versand oder Abholung",
+    "shipWorld": "Versand weltweit",
+    "freight": "Spedition",
+    "pickup": "Abholung",
+    "payload": "Traglast",
+    "crumbHome": "Startseite",
+    "resultCount": "128 Beispiel-Angebote in Industrie › Knickarmroboter",
+    "filterButton": "Filter (5)",
+    "sort": "Sortieren:",
+    "relevance": "Relevanz",
+    "chipCondition": "Zustand: Wie neu, Gut gebraucht",
+    "chipPrice": "Preis 5.000–25.000 €",
+    "chipPayload": "Traglast 5–20 kg",
+    "chipShip": "Versand weltweit",
+    "reset": "Alle zurücksetzen",
+    "resetFilters": "Zurücksetzen",
+    "pages": "Seiten",
+    "close": "Schließen",
+    "showResults": "128 Angebote zeigen",
+    "allCategories": "Alle Kategorien",
+    "partsCategory": "Ersatzteile",
+    "categoriesLabel": "Kategorien",
+    "categoryNote": "Weltweit · Preise in Verkäuferwährung",
+    "suggestions": "Vorschläge",
+    "suggestGroup": {
+      "categories": "Kategorien",
+      "makers": "Hersteller · Beispiel",
+      "queries": "Suchbegriffe"
+    },
+    "noSuggestions": "Keine passenden Beispielvorschläge",
+    "allResults": "Alle Ergebnisse für",
+    "queryQuoted": "„{query}“",
+    "popular": "Beliebt:",
+    "popularQueries": {
+      "cobot": "Cobot",
+      "service": "Servierroboter",
+      "survey": "Vermessungsdrohne",
+      "humanoid": "Humanoid Forschung"
+    },
+    "categoriesTitle": "Kategorien",
+    "categoriesSub": "Anzahl der Angebote: Beispieldaten",
+    "categories": {
+      "humanoid": "Humanoide",
+      "industrial": "Industrie",
+      "service": "Service",
+      "home": "Haushalt",
+      "drone": "Drohnen"
+    },
+    "recommendedTitle": "Empfohlene Angebote",
+    "recommendedSub": "Preis in der Währung des Verkäufers, Zustand als Selbstauskunft",
+    "seeAll": "Alle ansehen",
+    "freshTitle": "Neu eingestellt",
+    "freshSub": "Die jüngsten Inserate weltweit",
+    "seeFresh": "Alle neuen",
+    "exampleImage": "Beispielbild",
+    "highlight": "Highlight",
+    "save": "Merken",
+    "saved": "Gemerkt",
+    "partsNote": "Laut Verkäufer nicht funktionsfähig",
+    "minutesAgo": "vor {count} Min.",
+    "conditionTitle": "Zustand (Selbstauskunft): {label}",
+    "conditionShort": {
+      "new": "Neu",
+      "like_new": "Wie neu",
+      "good_used": "Gut gebraucht",
+      "used_visible_wear": "Gebrauchsspuren",
+      "for_parts": "Für Teile"
+    },
+    "conditionFull": {
+      "new": "Neu",
+      "like_new": "Wie neu",
+      "good_used": "Gut gebraucht",
+      "used_visible_wear": "Gebraucht mit Gebrauchsspuren",
+      "for_parts": "Für Teile/defekt"
+    },
+    "seller": {
+      "haendler": "Händler",
+      "privat": "Privat"
+    },
+    "spec": {
+      "height": "Größe",
+      "payload": "Traglast",
+      "usefulLoad": "Nutzlast",
+      "hours": "Betrieb",
+      "reach": "Reichweite",
+      "flight": "Flugzeit",
+      "radio": "Funk",
+      "runtime": "Laufzeit",
+      "battery": "Akku",
+      "sensors": "Sensorik",
+      "axes": "Achsen"
+    },
+    "shipping": {
+      "eu": "Versand EU",
+      "pickup_freight": "Abholung + Spedition",
+      "worldwide": "Versand weltweit",
+      "pickup": "Nur Abholung",
+      "both": "Versand + Abholung"
+    },
+    "usp": {
+      "free": {
+        "title": "Zum Start kostenlos",
+        "text": "Inserieren und Anfragen kosten nichts. Keine versteckten Gebühren."
+      },
+      "grades": {
+        "title": "Feste Zustandsstufen",
+        "text": "Fünf klare Stufen von Neu bis Für Teile. Der Verkäufer gibt sie selbst an."
+      },
+      "direct": {
+        "title": "Direkter Kontakt",
+        "text": "Emporobot vermittelt nur. Preis, Zahlung und Übergabe klärt ihr direkt, mit unseren Sicherheitstipps."
+      },
+      "world": {
+        "title": "Weltweit",
+        "text": "Preis in Verkäuferwährung mit Umrechnung, Standort, Versand oder Abholung und Zollhinweise."
+      }
+    },
+    "ctaKicker": "Für Händler und Privatpersonen",
+    "ctaTitle": "Roboter inserieren",
+    "ctaText": "Kostenlos zum Start. In fünf Schritten zum Inserat, mit Fotos, technischen Daten und fester Zustandsstufe.",
+    "ctaTime": "Dauert etwa 5 Minuten",
+    "ctaSteps": {
+      "category": "Kategorie",
+      "basics": "Basisdaten",
+      "condition": "Zustand",
+      "price": "Preis & Versand",
+      "preview": "Vorschau"
+    }
   },
   "hero": {
     "kicker": "Weltweiter Marktplatz",
@@ -134,7 +299,24 @@
     "legalNav": "Rechtliches",
     "imprint": "Impressum",
     "privacy": "Datenschutz",
-    "terms": "AGB"
+    "terms": "AGB",
+    "home": "Emporobot, zur Startseite",
+    "blurb": "Der weltweite Marktplatz für neue und gebrauchte Roboter. Emporobot vermittelt nur: Kauf und Zahlung laufen direkt zwischen Käufer und Verkäufer.",
+    "sample": "Beispieldaten",
+    "buy": "Kaufen",
+    "sell": "Verkaufen",
+    "about": "Emporobot",
+    "allCategories": "Alle Kategorien",
+    "conditions": "Zustandsstufen erklärt",
+    "buySafe": "Sicher kaufen",
+    "list": "Roboter inserieren",
+    "dealers": "Für Händler",
+    "shipping": "Versand und Zoll",
+    "aboutUs": "Über uns",
+    "help": "Hilfe",
+    "samples": "Beispiele",
+    "soon": "Demnächst",
+    "rights": "© 2026 Emporobot"
   },
   "legal": {
     "imprintTitle": "Impressum",

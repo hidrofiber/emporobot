@@ -1,20 +1,29 @@
 "use client";
 
+import { ChevronDown, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
+import { CATEGORY_ORDER } from "@/lib/catalog";
+import { getBasePath } from "@/lib/site";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
-
-const links = [
-  { href: "/#kategorien" as const, key: "buy" as const },
-  { href: "/#warteliste" as const, key: "sell" as const },
-  { href: "/#vertrauen" as const, key: "trust" as const },
-  { href: "/beispiele" as const, key: "samples" as const },
-];
+import { ThemeSwitch } from "./theme-switch";
 
 export function SiteHeader() {
   const t = useTranslations("nav");
+  const market = useTranslations("market");
+  const pathname = usePathname();
+  const locale = useLocale();
+  const showSearch = pathname !== "/";
+  const [pageCategory, setPageCategory] = useState<string | null>(null);
+  useEffect(() => {
+    const value = document.querySelector("[data-active-category]")?.getAttribute("data-active-category") ?? null;
+    // The category lives on the page, which commits in the same navigation as this header.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPageCategory(value);
+  }, [pathname]);
+  const activeCategory = pageCategory ?? (pathname === "/" ? "all" : "");
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -22,87 +31,138 @@ export function SiteHeader() {
 
   useEffect(() => {
     if (!open) return;
-    const panel = panelRef.current;
-    const first = panel?.querySelector<HTMLElement>("a");
+    const root = buttonRef.current?.closest("header");
+    const first = panelRef.current?.querySelector<HTMLElement>("a, button");
     first?.focus();
-
-    function onKey(event: KeyboardEvent) {
+    const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
         buttonRef.current?.focus();
       }
-    }
-
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!(event.target instanceof Node) || root?.contains(event.target)) return;
+      setOpen(false);
+    };
+    const onFocus = (event: FocusEvent) => {
+      if (event.target instanceof Node && root?.contains(event.target)) return;
+      setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("focusin", onFocus);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("focusin", onFocus);
+    };
   }, [open]);
 
-  function close() {
-    setOpen(false);
-  }
-
   return (
-    <header className="sticky top-0 z-40 h-header overflow-visible border-b border-line-subtle bg-bg-overlay backdrop-blur-[18px]">
-      <div className="wrap flex h-full items-center gap-2">
-        <Link href="/" className="min-w-0 shrink text-inherit no-underline" aria-label={t("home")}>
-          <Logo />
+    <header className="hdr">
+      <div className="wrap hdr-row">
+        <Link href="/" className="brand" aria-label={t("home")}>
+          <Logo priority />
         </Link>
-        <nav className="ml-6 hidden items-center gap-1 lg:flex" aria-label={t("primary")}>
-          {links.map((item) => (
-            <Link
-              key={item.key}
-              href={item.href}
-              className="rounded-sm px-3 py-2 text-sm font-medium text-ink-secondary no-underline transition-colors duration-fast ease-out hover:bg-accent-muted hover:text-ink"
-            >
-              {t(item.key)}
-            </Link>
-          ))}
-        </nav>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          <LanguageSwitch />
-          <Link
-            href="/#warteliste"
-            className="hidden min-h-11 items-center rounded-full border border-line-strong px-[0.9rem] font-display text-sm font-medium text-ink no-underline transition-colors duration-fast ease-out hover:border-accent hover:bg-accent-muted lg:inline-flex"
-          >
-            {t("waitlist")}
+        {showSearch ? (
+          <form className="search hdr-search" role="search" action={`${getBasePath()}/${locale}/suche/`}>
+            <div className="search-bar">
+              <button className="search-cat" type="button">
+                {market("allCategories")}
+                <ChevronDown aria-hidden="true" />
+              </button>
+              <span className="search-ico" aria-hidden="true">
+                <Search />
+              </span>
+              <input
+                type="search"
+                name="q"
+                aria-label={market("searchLabel")}
+                placeholder={market("searchPlaceholder")}
+                defaultValue=""
+              />
+              <button className="btn btn-primary search-go" type="submit" aria-label={market("searchSubmit")}>
+                <span className="lbl">{market("searchSubmit")}</span>
+                <Search aria-hidden="true" />
+              </button>
+            </div>
+          </form>
+        ) : null}
+        <nav className="hdr-nav" aria-label={t("primary")}>
+          <Link href="/beispiele" className="hdr-link">
+            {t("samples")}
+          </Link>
+          <button type="button" className="hdr-link">
+            {t("wishlist")}
+            <span className="sr">, {t("soon")}</span>
+          </button>
+          <button type="button" className="hdr-link">
+            {t("messages")}
+            <span className="sr">, {t("soon")}</span>
+          </button>
+          <ThemeSwitch />
+          <span className="hdr-locale shape-badge">
+            <LanguageSwitch />
+            <span aria-hidden="true">·</span>
+            <span>{t("currencyValue")}</span>
+          </span>
+          <button type="button" className="btn btn-ghost login shape-ctrl">
+            {t("login")}
+            <span className="sr">, {t("soon")}</span>
+          </button>
+          <Link className="btn btn-solid sell shape-ctrl" href="/inserat">
+            {t("sellCta")}
           </Link>
           <button
             ref={buttonRef}
             type="button"
-            className="grid h-11 w-11 min-h-[44px] min-w-[44px] place-items-center rounded-md border border-line bg-bg-glass lg:hidden"
+            className="icon-btn menu shape-ctrl"
             aria-expanded={open}
             aria-controls={panelId}
             aria-label={t("menu")}
             onClick={() => setOpen((value) => !value)}
           >
-            <span aria-hidden="true" className="menu-glyph" />
+            <span className="sr">{t("menu")}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
           </button>
-        </div>
+        </nav>
       </div>
-      <nav
-        id={panelId}
-        ref={panelRef}
-        hidden={!open}
-        aria-label={t("mobile")}
-        className="absolute top-[calc(100%+var(--space-2))] right-4 z-50 flex w-[min(18rem,calc(100vw-2rem))] flex-col gap-1 rounded-lg border border-line bg-bg-elevated p-3 shadow-md lg:hidden"
-      >
-        {links.map((item) => (
-          <Link
-            key={item.key}
-            href={item.href}
-            onClick={close}
-            className="rounded-sm px-3 py-3 text-sm font-medium text-ink no-underline hover:bg-accent-muted"
-          >
-            {t(item.key)}
-          </Link>
+      <nav className="catnav" aria-label={market("categoriesLabel")}>
+        <a href="#kategorien" aria-current={activeCategory === "all" ? "page" : undefined}>
+          {market("allCategories")}
+        </a>
+        {CATEGORY_ORDER.map((id) => (
+          <a key={id} href={`${getBasePath()}/${locale}/suche/`} aria-current={activeCategory === id ? "page" : undefined}>
+            {market(`categories.${id}`)}
+          </a>
         ))}
-        <Link
-          href="/#warteliste"
-          onClick={close}
-          className="rounded-sm px-3 py-3 text-sm font-medium text-ink no-underline hover:bg-accent-muted"
-        >
-          {t("waitlist")}
+        <a href={`${getBasePath()}/${locale}/suche/`}>{market("partsCategory")}</a>
+        <span className="catnav-note">{market("categoryNote")}</span>
+      </nav>
+      <nav id={panelId} ref={panelRef} hidden={!open} aria-label={t("mobile")} className="mobile-panel shape-card">
+        <Link href="/beispiele" onClick={() => setOpen(false)}>
+          {t("samples")}
         </Link>
+        <button type="button" onClick={() => setOpen(false)}>
+          {t("wishlist")}
+          <span className="sr">, {t("soon")}</span>
+        </button>
+        <button type="button" onClick={() => setOpen(false)}>
+          {t("messages")}
+          <span className="sr">, {t("soon")}</span>
+        </button>
+        <button type="button" onClick={() => setOpen(false)}>
+          {t("login")}
+          <span className="sr">, {t("soon")}</span>
+        </button>
+        <Link href="/inserat" onClick={() => setOpen(false)}>
+          {t("sellCta")}
+        </Link>
+        <div style={{ padding: "var(--space-3)" }}>
+          <LanguageSwitch />
+        </div>
       </nav>
     </header>
   );

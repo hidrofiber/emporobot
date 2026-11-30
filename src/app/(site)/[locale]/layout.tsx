@@ -5,13 +5,16 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { ThemeBoot } from "@/components/theme-boot";
+import { ThemeSync } from "@/components/theme-sync";
 import { isLocale, routing } from "@/i18n/routing";
 import { fontVariables } from "@/lib/fonts";
-import { getIconHref, getOrigin } from "@/lib/site";
+import { getHomeCatalog } from "@/lib/sample-catalog";
+import { getOrigin, socialImageUrls } from "@/lib/site";
 import "../../globals.css";
 
 export const viewport: Viewport = {
-  colorScheme: "dark",
+  colorScheme: "dark light",
 };
 
 export function generateStaticParams() {
@@ -27,10 +30,11 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "meta" });
+  const images = socialImageUrls();
 
   return {
     metadataBase: new URL(getOrigin()),
-    icons: { icon: getIconHref() },
+    applicationName: "Emporobot",
     title: {
       default: t("title"),
       template: "%s · Emporobot",
@@ -40,7 +44,10 @@ export async function generateMetadata({
       siteName: "Emporobot",
       locale: locale === "de" ? "de_DE" : "en_US",
       type: "website",
+      description: t("description"),
+      images: [{ url: images.openGraph, width: 1200, height: 630, alt: "Emporobot" }],
     },
+    twitter: { card: "summary_large_image", images: [images.twitter] },
   };
 }
 
@@ -56,18 +63,29 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   const messages = await getMessages({ locale });
   const t = await getTranslations({ locale, namespace: "nav" });
+  const sample = getHomeCatalog().source === "sample" ? await getTranslations({ locale, namespace: "market" }) : null;
 
   return (
-    <html lang={locale} data-theme="dark" className={`${fontVariables} dark h-full antialiased`}>
+    <html lang={locale} suppressHydrationWarning className={`${fontVariables} h-full antialiased`}>
       <head>
-        <meta name="theme-color" content="var(--color-bg-base)" />
+        <meta name="theme-color" content="" />
       </head>
       <body className="min-h-full">
+        <ThemeBoot />
+        <ThemeSync />
+        <div className="bg-noise" aria-hidden="true" />
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <div className="relative z-10 flex min-h-full flex-col">
+          <div className="page-bg flex min-h-full flex-col">
             <a className="skip-link" href="#inhalt">
               {t("skip")}
             </a>
+            {sample ? (
+              <p className="demo-bar">
+                <strong>{sample("sampleLabel")}</strong>
+                {" · "}
+                {sample("sampleText")}
+              </p>
+            ) : null}
             <SiteHeader />
             <div className="flex w-full min-w-0 flex-1 flex-col">{children}</div>
             <SiteFooter locale={locale} />

@@ -12,8 +12,8 @@ Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:
 
 Hidro Youssef<!-- [OPTIONAL: „Emporobot“] --><br>
 Einzelunternehmer<br>
-[STRASSE UND HAUSNUMMER]<br>
-[PLZ] Bonn<br>
+Waldburgstr. 32<br>
+53177 Bonn<br>
 Deutschland<br>
 E-Mail: support@emporobot.com
 

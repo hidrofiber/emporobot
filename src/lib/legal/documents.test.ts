@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { LegalArticle } from "@/components/legal-article";
 import { routing, type Locale } from "@/i18n/routing";
 import { DRAFT_NOTICE, LEGAL_ROBOTS, LEGAL_SLUGS, readLegalMarkdown } from "@/lib/legal/content";
+import { findLegalPlaceholderHits } from "@/lib/legal/placeholders";
 import { stripEditorial } from "@/lib/legal/render";
 import de from "../../../messages/de.json";
 import en from "../../../messages/en.json";
@@ -69,15 +70,12 @@ test("legal pages show the draft notice and no management wording", () => {
       expect(markdown, `${locale}/${slug}`).not.toMatch(/management/i);
       expect(html, `${locale}/${slug}`).not.toMatch(/Geschäftsführ/i);
       expect(html, `${locale}/${slug}`).not.toMatch(/management/i);
-      expect(html, `${locale}/${slug}`).toContain('class="legal-mark"');
+      expect(html, `${locale}/${slug}`).not.toContain('class="legal-mark"');
       for (const phrase of EDITORIAL) {
         expect(html, `${locale}/${slug} shows ${phrase}`).not.toContain(phrase);
       }
       expect(html, `${locale}/${slug}`).not.toMatch(/\bVariante\b/);
-      const marks = [...html.matchAll(/<mark class="legal-mark">([^<]*)<\/mark>/g)].map((match) => match[1]);
-      for (const mark of marks) {
-        expect(mark, `${locale}/${slug} ${mark}`).not.toContain("/");
-      }
+      expect([...html.matchAll(/<mark class="legal-mark">([^<]*)<\/mark>/g)], `${locale}/${slug}`).toEqual([]);
     }
   }
 });
@@ -96,19 +94,20 @@ test("editorial notes stay in the markdown sources", () => {
   expect(readLegalMarkdown("en", "agb")).toContain("REVIEW");
 });
 
-test("placeholders stay visible", () => {
+test("the imprint shows the operator, the postal address and the small-business note", () => {
   const deImprint = renderPage("de", "impressum").html;
   const enImprint = renderPage("en", "impressum").html;
   expect(deImprint).toContain("<strong>Hidro Youssef</strong><br/>Einzelunternehmer");
   expect(enImprint).toContain("<strong>Hidro Youssef</strong><br/>Sole proprietor (Einzelunternehmer)");
-  expect(deImprint).toContain('<mark class="legal-mark">[PLZ]</mark> Bonn<br/>');
-  expect(enImprint).toContain('<mark class="legal-mark">[STREET AND NUMBER]</mark><br/>');
-  expect(enImprint).toContain('<mark class="legal-mark">[POSTCODE]</mark> Bonn<br/>');
-  expect(deImprint).toContain('<mark class="legal-mark">[STRASSE UND HAUSNUMMER]</mark>');
+  expect(deImprint).toContain("Waldburgstr. 32<br/>53177 Bonn<br/>Deutschland");
+  expect(enImprint).toContain("Waldburgstr. 32<br/>53177 Bonn<br/>Germany");
   expect(deImprint).toContain('href="mailto:support@emporobot.com">support@emporobot.com</a><br/>');
   expect(deImprint).toContain('href="/kontakt">Kontaktformular</a>');
   expect(deImprint).not.toContain("Telefon:");
   expect(deImprint).not.toContain("[E-MAIL-ADRESSE]");
+  expect(deImprint).not.toContain("[STRASSE UND HAUSNUMMER]");
+  expect(deImprint).not.toContain("[PLZ]");
+  expect(deImprint).not.toContain("[USt-IdNr");
   expect(deImprint).not.toContain("MStV");
   expect(deImprint).toContain(
     "Kleinunternehmer gemäß § 19 UStG, daher wird keine Umsatzsteuer ausgewiesen. Eine Umsatzsteuer-Identifikationsnummer ist nicht vorhanden.",
@@ -117,11 +116,36 @@ test("placeholders stay visible", () => {
   expect(enImprint).toContain('href="/kontakt">Contact form</a>');
   expect(enImprint).not.toContain("Phone:");
   expect(enImprint).not.toContain("[EMAIL ADDRESS]");
+  expect(enImprint).not.toContain("[STREET AND NUMBER]");
+  expect(enImprint).not.toContain("[POSTCODE]");
+  expect(enImprint).not.toContain("[VAT ID");
   expect(enImprint).not.toContain("MStV");
   expect(enImprint).toContain(
     "Small business owner within the meaning of Section 19 of the German VAT Act (UStG); therefore no VAT is charged. There is no VAT identification number.",
   );
-  expect(enImprint).toContain('<mark class="legal-mark">[STREET AND NUMBER]</mark>');
+});
+
+test("the confirmed address is on all six legal pages and no visible placeholders remain", () => {
+  expect(findLegalPlaceholderHits()).toEqual([]);
+  const block = {
+    de: "Waldburgstr. 32<br/>53177 Bonn<br/>Deutschland",
+    en: "Waldburgstr. 32<br/>53177 Bonn<br/>Germany",
+  } as const;
+  const line = {
+    de: "Waldburgstr. 32, 53177 Bonn, Deutschland",
+    en: "Waldburgstr. 32, 53177 Bonn, Germany",
+  } as const;
+  for (const locale of routing.locales) {
+    for (const slug of LEGAL_SLUGS) {
+      const { html } = renderPage(locale, slug);
+      const label = `${locale}/${slug}`;
+      expect(html, label).toContain("Hidro Youssef");
+      expect(html, label).toContain(slug === "agb" ? line[locale] : block[locale]);
+      expect(html, label).not.toContain('class="legal-mark"');
+      expect(html, label).not.toMatch(/\[[^\[\]]+\]/);
+      expect(html, label).not.toMatch(/Telefon:|Phone:/);
+    }
+  }
 });
 
 test("privacy and terms use the v3 drafts", () => {

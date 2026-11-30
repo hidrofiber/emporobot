@@ -25,7 +25,7 @@ test("the report lists every remaining placeholder and fails closed when any rem
   expect(formatPlaceholderReport([])).toContain("Keine Platzhalter");
 });
 
-test("filled legal values are no longer placeholders and the address still is", () => {
+test("filled legal values are no longer placeholders", () => {
   const hits = findLegalPlaceholderHits();
   const tokens = new Set(hits.map((hit) => hit.token));
   for (const gone of [
@@ -63,28 +63,16 @@ test("filled legal values are no longer placeholders and the address still is", 
     "[PROJECT-REF]",
     "[SMTP-ANBIETER]",
     "[SMTP PROVIDER]",
+    "[STRASSE UND HAUSNUMMER]",
+    "[PLZ]",
+    "[STREET AND NUMBER]",
+    "[POSTCODE]",
+    "[USt-IdNr. DE…]",
+    "[VAT ID DE…]",
+    "[W-IdNr., falls vergeben]",
+    "[W-IdNr., if issued]",
   ]) {
     expect(tokens.has(gone), gone).toBe(false);
   }
-  expect(hits.some((hit) => hit.file === "impressum.md" && hit.token === "[STRASSE UND HAUSNUMMER]")).toBe(true);
-  expect(hits.some((hit) => hit.file === "impressum.md" && hit.token === "[PLZ]")).toBe(true);
-  expect(hits.some((hit) => hit.file === "impressum.en.md" && hit.token === "[STREET AND NUMBER]")).toBe(true);
-  expect(hits.some((hit) => hit.file === "impressum.en.md" && hit.token === "[POSTCODE]")).toBe(true);
-});
-
-test("the remaining visible placeholders are exactly this list", () => {
-  const grouped = new Map<string, string[]>();
-  for (const hit of findLegalPlaceholderHits()) {
-    const list = grouped.get(hit.file) ?? [];
-    if (!list.includes(hit.token)) list.push(hit.token);
-    grouped.set(hit.file, list);
-  }
-  expect(Object.fromEntries(grouped)).toEqual({
-    "agb.en.md": ["[STREET AND NUMBER]", "[POSTCODE]"],
-    "agb.md": ["[STRASSE UND HAUSNUMMER]", "[PLZ]"],
-    "datenschutz.en.md": ["[STREET AND NUMBER]", "[POSTCODE]"],
-    "datenschutz.md": ["[STRASSE UND HAUSNUMMER]", "[PLZ]"],
-    "impressum.en.md": ["[STREET AND NUMBER]", "[POSTCODE]"],
-    "impressum.md": ["[STRASSE UND HAUSNUMMER]", "[PLZ]"],
-  });
+  expect(hits).toEqual([]);
 });

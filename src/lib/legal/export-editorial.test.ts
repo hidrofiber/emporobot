@@ -77,12 +77,12 @@ test.skipIf(!requireExport && !current)("built legal pages omit editorial notes"
       expect(html, `${file} contains ${phrase}`).not.toContain(phrase);
     }
     expect(html, file).not.toMatch(/\bVariante\b/);
-    const marks = [...html.matchAll(/<mark class="legal-mark">([^<]*)<\/mark>/g)].map((match) => match[1]);
-    expect(marks.length, file).toBeGreaterThan(0);
-    for (const mark of marks) {
-      expect(mark, `${file} ${mark}`).not.toContain("/");
-    }
+    expect(html, file).not.toContain('class="legal-mark"');
+    expect(html, file).toContain("Hidro Youssef");
+    expect(html, file).toContain("Waldburgstr. 32");
+    const country = file.includes(`${path.sep}en${path.sep}`) ? "Germany" : "Deutschland";
+    expect(html, file).toMatch(new RegExp(`53177 Bonn(?:<br\\s*\\/?>|, )${country}`));
+    expect(html, file).not.toMatch(/\[(?:STRASSE UND HAUSNUMMER|PLZ|STREET AND NUMBER|POSTCODE|USt-IdNr|VAT ID|W-IdNr)[^\]]*\]/);
     expect(html, file).toMatch(/Entwurf – noch nicht rechtlich geprüft|Draft – not yet legally reviewed/);
-    expect(html, file).toContain('class="legal-mark"');
   }
 });

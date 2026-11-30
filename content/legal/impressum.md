@@ -10,8 +10,8 @@
 **Hidro Youssef**<!-- [OPTIONAL: Geschäftsbezeichnung „Emporobot“ – nur als Zusatz zum vollen Namen, z. B. „Emporobot – Inhaber Hidro Youssef“] --><br>
 Einzelunternehmer
 
-[STRASSE UND HAUSNUMMER]<br>
-[PLZ] Bonn<br>
+Waldburgstr. 32<br>
+53177 Bonn<br>
 Deutschland
 
 <!-- *(Ladungsfähige Anschrift erforderlich, kein Postfach. ⚖️ PRÜFEN, falls eine Geschäfts-/Coworking-Adresse genutzt werden soll.)* -->
@@ -25,14 +25,6 @@ E-Mail: support@emporobot.com<br>
 ## Umsatzsteuer
 
 Kleinunternehmer gemäß § 19 UStG, daher wird keine Umsatzsteuer ausgewiesen. Eine Umsatzsteuer-Identifikationsnummer ist nicht vorhanden.
-
-<!--
-*Zutreffende Variante wählen und die andere löschen:*
-
-- **Variante A:** Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz: [USt-IdNr. DE…]
-- **Variante B (falls keine USt-IdNr. vorhanden):** Wirtschafts-Identifikationsnummer gemäß § 139c AO: [W-IdNr., falls vergeben] – sonst Abschnitt weglassen.
-- **Hinweis Kleinunternehmer (falls zutreffend):** Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. *(Seit 2025 können auch Kleinunternehmer eine USt-IdNr. erhalten; ist eine vorhanden, muss sie angegeben werden.)*
--->
 
 ## Register
 

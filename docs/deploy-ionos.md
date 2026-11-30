@@ -8,7 +8,7 @@ Statischer Export für die Domain. GitHub Pages bleibt unverändert und läuft w
 npm ci
 ```
 
-Straße, Hausnummer und Postleitzahl in `content/legal/` eintragen. Die Stadt steht in den Texten bereits als Bonn. `npm run build:ionos` prüft danach den sichtbaren Text von `content/legal/*.md` und bricht ab, solange dort noch Platzhalter in eckigen Klammern stehen. HTML-Kommentare zählen nicht. Die Liste steht in der Ausgabe von:
+Die Anschrift in `content/legal/` ist Hidro Youssef, Waldburgstr. 32, 53177 Bonn, Deutschland. `npm run build:ionos` prüft den sichtbaren Text von `content/legal/*.md` und bricht ab, solange dort noch Platzhalter in eckigen Klammern stehen. HTML-Kommentare zählen nicht. Die Liste steht in der Ausgabe von:
 
 ```bash
 npm run check:legal-placeholders

@@ -14,8 +14,8 @@ The controller within the meaning of the General Data Protection Regulation (GDP
 
 Hidro Youssef<!-- [OPTIONAL: "Emporobot"] --><br>
 Sole proprietor<br>
-[STREET AND NUMBER]<br>
-[POSTCODE] Bonn<br>
+Waldburgstr. 32<br>
+53177 Bonn<br>
 Germany<br>
 Email: support@emporobot.com
 

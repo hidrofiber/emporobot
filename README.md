@@ -45,9 +45,9 @@ src/components/            Startseite
 src/components/ui/         UI-Bausteine (shadcn)
 src/i18n/                  Locales und next-intl, ohne Middleware
 src/lib/locale-preference.ts   Sprachwahl für die Wurzel
-src/lib/waitlist/          Validierung und Speicher-Adapter für später
+src/lib/waitlist/          Validierung, Double-Opt-in, standardmäßig aus
 src/lib/analytics/         Beacon und Fehler-Meldung, standardmäßig aus
-supabase/functions/        Edge Functions track und log-error
+supabase/functions/        Edge Functions track, log-error und Warteliste
 src/styles/tokens.css      Design-Tokens
 src/fonts/                 Selbst gehostete Schriften (OFL)
 db/                        Drizzle-Schema, außerhalb des Next-Exports
@@ -109,7 +109,7 @@ npm run db:test
 
 `npm test` führt sie mit aus. PGlite bekommt vorher den Shim `db/pglite-shim.sql`: Schema `auth`, Tabelle `auth.users`, `auth.uid()` aus `request.jwt.claim.sub` und ersatzweise `sub` in `request.jwt.claims`, `auth.jwt()` aus `request.jwt.claims` (darin auch `aal`, falls der Test es setzt), dazu die Rollen `anon` und `authenticated`.
 
-Tabellen: `profiles`, `categories`, `condition_levels`, `listings`, `listing_media`, `purchase_requests`, `fx_rates`, `app_roles`, `user_roles`, `admin_audit_log`, `error_log`, `analytics_salt`, `analytics_events`, `analytics_daily`, `analytics_funnel_daily`. Nachrichten kommen später. Die Migration legt die fünf Kategorien der Startseite und die fünf Zustandsstufen an. `fee_bps` ist in dieser Phase fest 0, `payment_mode` nur `off_platform`. Rollen und `is_admin()` mit `aal2` stehen in `docs/admin-roles.md`. Audit-Log und Fehler-Log stehen in `docs/admin-audit-error.md`. Besucher-Analyse steht in `docs/admin-analytics.md`. Beacon und Fehler-Meldung stehen in `docs/admin-tracking.md` und bleiben aus, bis `NEXT_PUBLIC_ANALYTICS_ENABLED=1` beim Build gesetzt ist.
+Tabellen: `profiles`, `categories`, `condition_levels`, `listings`, `listing_media`, `purchase_requests`, `fx_rates`, `app_roles`, `user_roles`, `admin_audit_log`, `error_log`, `analytics_salt`, `analytics_events`, `analytics_daily`, `analytics_funnel_daily`, `waitlist`. Nachrichten kommen später. Die Migration legt die fünf Kategorien der Startseite und die fünf Zustandsstufen an. `fee_bps` ist in dieser Phase fest 0, `payment_mode` nur `off_platform`. Rollen und `is_admin()` mit `aal2` stehen in `docs/admin-roles.md`. Audit-Log und Fehler-Log stehen in `docs/admin-audit-error.md`. Besucher-Analyse steht in `docs/admin-analytics.md`. Beacon und Fehler-Meldung stehen in `docs/admin-tracking.md` und bleiben aus, bis `NEXT_PUBLIC_ANALYTICS_ENABLED=1` beim Build gesetzt ist. Die Warteliste mit Double-Opt-in steht in `docs/admin-waitlist-doi.md` und bleibt aus, bis `NEXT_PUBLIC_WAITLIST_DOI_ENABLED=1` beim Build gesetzt ist.
 
 ## Beispielkatalog
 
@@ -129,18 +129,18 @@ Namen, Städte und Preise sind erfunden. Die Wechselkurse sind feste Beispielwer
 
 ## Warteliste
 
-Das Formular prüft im Browser E-Mail und die Pflicht-Einwilligung. Gespeichert werden nur E-Mail und Sprache. Ein unsichtbares Feld `company_url` bleibt als Honeypot. Es geht kein Request raus. Die Danke-Meldung sagt das ausdrücklich.
+Das Formular bleibt aus, solange `NEXT_PUBLIC_WAITLIST_DOI_ENABLED` nicht genau `1` ist oder `NEXT_PUBLIC_SUPABASE_URL` fehlt. Dann steht dort: „Die Warteliste ist noch nicht verfügbar. Es werden keine Daten gespeichert.“ Der Knopf ist deaktiviert. Es geht kein Request raus.
 
-Validierung und Speicher bleiben für den echten Betrieb im Code:
+Ist das Flag an, prüft das Formular im Browser E-Mail und die Pflicht-Einwilligung und ruft die Edge Function `waitlist-signup` auf. Es schreibt nicht mehr direkt in `waitlist`. Ein unsichtbares Feld `company_url` bleibt als Honeypot. Gespeichert werden E-Mail, Sprache und der Hash der Einwilligung, erst nach dem Versand der Bestätigungsmail. Der Klartext der Tokens bleibt außerhalb der Datenbank. Details, SMTP und die Flags stehen in `docs/admin-waitlist-doi.md`. Erst einschalten, wenn der Datenschutz-Text gemergt ist und `support@emporobot.com` erreichbar ist.
 
-- `src/lib/waitlist/validate.ts` prüft die Eingabe.
-- `WaitlistStore` in `src/lib/waitlist/store.ts` ist der austauschbare Adapter. `file` schreibt nach `.data/waitlist.json`, `memory` hält die Einträge im Prozess. `handle-post.ts` wäre der spätere Server-Einstieg.
-- Die Vorschau hängt den Adapter nicht ein. Ein statischer Export kann keine API-Route ausliefern.
+- `src/lib/waitlist/validate.ts` prüft die Eingabe im Formular.
+- `src/lib/waitlist/consent.ts` hält die Fassung der Einwilligung.
+- `WaitlistStore` in `src/lib/waitlist/store.ts` bleibt der alte Datei-Adapter und hängt nicht am Formular.
 
 ## Noch offen
 
 - Impressum und Datenschutz sind absichtlich leer und müssen vor dem Start juristisch gefüllt werden.
-- Die Einwilligung speichert noch nichts und auch keine Version des Hinweistextes.
+- Die Warteliste speichert die Einwilligung erst, wenn Double-Opt-in bewusst eingeschaltet ist. Bis dahin bleibt das Formular aus. Siehe `docs/admin-waitlist-doi.md`.
 - Die Tokens sind ein Arbeitsstand, bis der Entwurf der UX-Designerin da ist.
 - Der Marktplatz in der Oberfläche (Suche, Inserat, Konto) ist noch nicht gebaut. Der Beispielkatalog ist eine einfache Vorschau, Auth und Storage sind nicht angebunden.
 - Eine Kaufanfrage startet als `pending`, mit `buyer_id` des angemeldeten Kontos, und nicht auf dem eigenen Inserat. Den Status ändern in dieser Phase nur Admins.

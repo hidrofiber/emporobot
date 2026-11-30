@@ -205,7 +205,8 @@ main,
 }
 
 main.wrap {
-  max-width: 100%;
+  width: 100%;
+  max-width: min(100%, var(--width-content));
   overflow-x: clip;
 }
 
@@ -640,6 +641,72 @@ button.chip.clear {
 .res-head h1:focus {
   outline: none;
   box-shadow: var(--shadow-focus);
+}
+
+.grid.grid--3,
+.grid.bento {
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+}
+
+@media (max-width: 359px) {
+  .grid.grid--3,
+  .grid.bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .grid.bento .card:first-child {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+.card .cond {
+  max-width: calc(100% - 4.75rem);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.card .cond-meter {
+  display: inline-flex;
+  flex: none;
+}
+
+.specs dt,
+.specs dd {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+}
+
+.loc {
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.loc > span:first-child {
+  min-width: 0;
+}
+
+.loc .ship {
+  overflow: visible;
+  text-overflow: unset;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) and (max-width: 1151px) {
+  .hdr-search .search-go {
+    padding-inline: 0.7rem;
+  }
+
+  .hdr-search .search-go .lbl {
+    display: none;
+  }
+
+  .hdr-search .search-go svg {
+    display: block;
+  }
 }
 
 @media (max-width: 640px) {

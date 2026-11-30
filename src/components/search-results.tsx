@@ -126,9 +126,8 @@ function Filters({
   const conditions = ["new", "like_new", "good_used", "used_visible_wear", "for_parts"] as const;
   const makers = facets.makers.filter((item) => makerQuery.trim() === "" || textMatches(item.name, makerQuery));
 
-  return (
-    <div className={sheet ? undefined : "filters"}>
-      <div className="fgroup">
+  const categoryGroup = (
+    <div className="fgroup" key="category">
         <h3>{t("filterCategory")}</h3>
         <div className="ftree">
           <button type="button" className={state.category == null ? "is-on" : undefined} aria-pressed={categoryPressed(state.category ?? "all", "all")} onClick={() => onCategory(null)}>
@@ -147,7 +146,10 @@ function Filters({
           ))}
         </div>
       </div>
-      <div className="fgroup">
+  );
+
+  const makerGroup = (
+    <div className="fgroup" key="makers">
         <h3>
           {t("makers")} <small>{t("example")}</small>
         </h3>
@@ -172,54 +174,64 @@ function Filters({
             </label>
           );
         })}
+    </div>
+  );
+
+  const conditionGroup = (
+    <div className="fgroup" key="condition">
+      <h3>
+        {t("conditionHeading")} <small>{t("selfReport")}</small>
+      </h3>
+      {conditions.map((code) => {
+        const checked = state.conditions.includes(code);
+        return (
+          <label key={code} className={checked ? "chk is-on" : "chk"}>
+            <input className="sr" type="checkbox" checked={checked} onChange={() => onToggleCondition(code)} />
+            <span className="box" />
+            <Cond
+              code={code}
+              label={t(`conditionShort.${code}`)}
+              title={t("conditionTitle", { label: t(`conditionFull.${code}`) })}
+            />
+            <span className="n">{formatSearchNumber(locale, facets.conditions[code])}</span>
+          </label>
+        );
+      })}
+    </div>
+  );
+
+  const priceGroup = (
+    <div className="fgroup" key="price">
+      <h3>{t("price")}</h3>
+      <p id={priceNoteId} className="scale-note">
+        {t("priceNote")}
+      </p>
+      <div className="frow">
+        <BoundInput
+          key={`price-min-${state.priceMin ?? ""}`}
+          label={t("from")}
+          value={state.priceMin}
+          describedBy={priceNoteId}
+          inputMode="numeric"
+          parse={(value) => parsePriceParam(value)}
+          onCommit={(priceMin) => onPrice({ priceMin })}
+        />
+        <BoundInput
+          key={`price-max-${state.priceMax ?? ""}`}
+          label={t("to")}
+          value={state.priceMax}
+          describedBy={priceNoteId}
+          inputMode="numeric"
+          parse={(value) => parsePriceParam(value)}
+          onCommit={(priceMax) => onPrice({ priceMax })}
+        />
       </div>
-      <div className="fgroup">
-        <h3>
-          {t("conditionHeading")} <small>{t("selfReport")}</small>
-        </h3>
-        {conditions.map((code) => {
-          const checked = state.conditions.includes(code);
-          return (
-            <label key={code} className={checked ? "chk is-on" : "chk"}>
-              <input className="sr" type="checkbox" checked={checked} onChange={() => onToggleCondition(code)} />
-              <span className="box" />
-              <Cond
-                code={code}
-                label={t(`conditionShort.${code}`)}
-                title={t("conditionTitle", { label: t(`conditionFull.${code}`) })}
-              />
-              <span className="n">{formatSearchNumber(locale, facets.conditions[code])}</span>
-            </label>
-          );
-        })}
-      </div>
-      <div className="fgroup">
-        <h3>{t("price")}</h3>
-        <p id={priceNoteId} className="scale-note">
-          {t("priceNote")}
-        </p>
-        <div className="frow">
-          <BoundInput
-            key={`price-min-${state.priceMin ?? ""}`}
-            label={t("from")}
-            value={state.priceMin}
-            describedBy={priceNoteId}
-            inputMode="numeric"
-            parse={(value) => parsePriceParam(value)}
-            onCommit={(priceMin) => onPrice({ priceMin })}
-          />
-          <BoundInput
-            key={`price-max-${state.priceMax ?? ""}`}
-            label={t("to")}
-            value={state.priceMax}
-            describedBy={priceNoteId}
-            inputMode="numeric"
-            parse={(value) => parsePriceParam(value)}
-            onCommit={(priceMax) => onPrice({ priceMax })}
-          />
-        </div>
-      </div>
-      <div className="fgroup">
+    </div>
+  );
+
+  const shippingGroup =
+    facets.shipping.length === 0 ? null : (
+      <div className="fgroup" key="shipping">
         <h3>{t("shippingFilter")}</h3>
         <div className="seg">
           {facets.shipping.map((item) => (
@@ -235,7 +247,10 @@ function Filters({
           ))}
         </div>
       </div>
-      <div className="fgroup">
+    );
+
+  const payloadGroup = (
+    <div className="fgroup" key="payload">
         <h3>
           {t("payload")} <small>kg</small>
         </h3>
@@ -259,9 +274,14 @@ function Filters({
             onCommit={(payloadMax) => onPayload({ payloadMax })}
           />
         </div>
-      </div>
     </div>
   );
+
+  const groups = sheet
+    ? [categoryGroup, priceGroup, conditionGroup, shippingGroup, payloadGroup, makerGroup]
+    : [categoryGroup, makerGroup, conditionGroup, priceGroup, shippingGroup, payloadGroup];
+
+  return <div className={sheet ? undefined : "filters"}>{groups}</div>;
 }
 
 function filterKey(filter: ActiveFilter) {

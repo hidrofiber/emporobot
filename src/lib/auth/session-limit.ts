@@ -34,7 +34,13 @@ export function clearSignedInAt(storage: Pick<ClockStorage, "removeItem">) {
 }
 
 export function isSessionExpired(signedInAt: number, now: number) {
-  return now - signedInAt >= SESSION_LIMIT_MS;
+  return signedInAt > now || now - signedInAt >= SESSION_LIMIT_MS;
+}
+
+/** Abmelden löscht den gespeicherten Anmeldezeitpunkt, bevor die Sitzung beim Anbieter endet. */
+export async function signOutAndForget(storage: ClockStorage, signOut: () => Promise<unknown>) {
+  clearSignedInAt(storage);
+  await signOut();
 }
 
 export function decideSessionLimit(input: {

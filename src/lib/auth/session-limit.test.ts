@@ -5,6 +5,7 @@ import {
   type ClockStorage,
   enforceSessionLimit,
   readSignedInAt,
+  signOutAndForget,
 } from "./session-limit";
 
 function memoryStorage(): ClockStorage {
@@ -88,6 +89,34 @@ test("signing in again does not extend the seven-day window", async () => {
     signOut,
   });
   expect(ended.action).toBe("end");
+  expect(signOut).toHaveBeenCalledOnce();
+});
+
+test("a future, NaN or text sign-in time ends the session", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-06-01T00:00:00.000Z"));
+  for (const raw of [String(Date.now() + 1), "NaN", "not-a-time"]) {
+    const storage = memoryStorage();
+    storage.setItem(SIGNED_IN_AT_KEY, raw);
+    const signOut = vi.fn(async () => undefined);
+    const decision = await enforceSessionLimit({
+      storage,
+      hasSession: true,
+      freshSignIn: false,
+      signOut,
+    });
+    expect(decision.action, raw).toBe("end");
+    expect(signOut, raw).toHaveBeenCalledOnce();
+    expect(storage.getItem(SIGNED_IN_AT_KEY), raw).toBeNull();
+  }
+});
+
+test("signing out removes the stored sign-in time", async () => {
+  const storage = memoryStorage();
+  storage.setItem(SIGNED_IN_AT_KEY, "1717200000000");
+  const signOut = vi.fn(async () => undefined);
+  await signOutAndForget(storage, signOut);
+  expect(storage.getItem(SIGNED_IN_AT_KEY)).toBeNull();
   expect(signOut).toHaveBeenCalledOnce();
 });
 

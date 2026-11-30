@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { browserAuthCallbackUrl } from "@/lib/auth/redirect";
-import { clearSignedInAt, enforceSessionLimit } from "@/lib/auth/session-limit";
+import { enforceSessionLimit, signOutAndForget } from "@/lib/auth/session-limit";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -72,9 +72,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    clearSignedInAt(window.localStorage);
     const supabase = getSupabaseBrowserClient();
-    await supabase?.auth.signOut();
+    await signOutAndForget(window.localStorage, () => supabase?.auth.signOut() ?? Promise.resolve());
     setEmail(null);
   }, []);
 

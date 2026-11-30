@@ -51,6 +51,11 @@ jobs:
           REQUIRE_LEGAL_EXPORT: "1"
         run: npx vitest run src/lib/legal/export-editorial.test.ts
 
+      - name: Check Pages 404 links
+        env:
+          REQUIRE_PAGES_EXPORT: "1"
+        run: npx vitest run src/lib/contact-link.test.ts
+
       - name: Build IONOS static export
         env:
           CHECK_LEGAL_PLACEHOLDERS: "0"

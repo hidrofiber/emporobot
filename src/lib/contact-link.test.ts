@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { BilingualNotFound } from "@/components/bilingual-not-found";
+import { localeHref } from "@/lib/locale-preference";
 
 function luminance(hex: string) {
   const value = hex.replace("#", "");
@@ -57,8 +58,39 @@ test("the IONOS 404 page is bilingual", () => {
   expect(html).toContain('lang="en"');
   expect(html).toContain("Page not found");
   expect(html).toContain("That path is not part of the marketplace.");
-  expect(html).toContain('href="/de/"');
-  expect(html).toContain('href="/en/"');
+  expect(html).toContain(`href="${localeHref("de")}"`);
+  expect(html).toContain(`href="${localeHref("en")}"`);
   const htaccess = readFileSync(path.join(process.cwd(), "deploy/ionos/.htaccess"), "utf8");
   expect(htaccess).toContain("ErrorDocument 404 /404.html");
+});
+
+test("404 homepage links follow the base path", () => {
+  const previous = process.env.NEXT_PUBLIC_BASE_PATH;
+  try {
+    delete process.env.NEXT_PUBLIC_BASE_PATH;
+    let html = renderToStaticMarkup(createElement(BilingualNotFound));
+    expect(html).toContain('href="/de/"');
+    expect(html).toContain('href="/en/"');
+    expect(html).not.toContain("/emporobot/");
+
+    process.env.NEXT_PUBLIC_BASE_PATH = "/emporobot";
+    html = renderToStaticMarkup(createElement(BilingualNotFound));
+    expect(html).toContain('href="/emporobot/de/"');
+    expect(html).toContain('href="/emporobot/en/"');
+    expect(html).not.toContain('href="/de/"');
+    expect(html).not.toContain('href="/en/"');
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_BASE_PATH;
+    else process.env.NEXT_PUBLIC_BASE_PATH = previous;
+  }
+});
+
+test.skipIf(process.env.REQUIRE_PAGES_EXPORT !== "1")("the Pages export 404 stays inside /emporobot", () => {
+  const html = readFileSync(path.join(process.cwd(), "out", "404.html"), "utf8");
+  expect(html).toContain('href="/emporobot/de/"');
+  expect(html).toContain('href="/emporobot/en/"');
+  expect(html).toContain(">Zur Startseite</a>");
+  expect(html).toContain(">Back to the homepage</a>");
+  expect(html).not.toContain('href="/de/"');
+  expect(html).not.toContain('href="/en/"');
 });

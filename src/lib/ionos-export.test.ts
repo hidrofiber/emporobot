@@ -36,6 +36,10 @@ test.skipIf(!required && !existsSync(marker))("the IONOS export has no /emporobo
   expect(imprint).toContain("noindex");
   expect(readFileSync(path.join(out, "en", "agb", "index.html"), "utf8")).toContain("noindex");
   expect(readFileSync(marker, "utf8")).toContain("ErrorDocument 404 /404.html");
-  expect(existsSync(path.join(out, "404.html"))).toBe(true);
+  const notFound = readFileSync(path.join(out, "404.html"), "utf8");
+  expect(notFound).toContain('href="/de/"');
+  expect(notFound).toContain('href="/en/"');
+  expect(notFound).toContain(">Zur Startseite</a>");
+  expect(notFound).toContain(">Back to the homepage</a>");
   expect(existsSync(path.join(out, "de", "kontakt", "index.html"))).toBe(true);
 });

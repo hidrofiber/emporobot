@@ -1,8 +1,8 @@
 -- Shim nur für die PGlite-Tests.
 -- Supabase bringt auth.users, auth.uid() und die Rollen selbst mit.
--- auth.uid() liest dieselbe Einstellung wie die Plattform:
--- current_setting('request.jwt.claim.sub').
--- auth.jwt() liest current_setting('request.jwt.claims') als jsonb.
+-- auth.uid() liest request.jwt.claim.sub und, falls leer, sub aus
+-- request.jwt.claims. auth.jwt() liefert request.jwt.claims.
+-- aal steht nur in diesen Claims. Fehlt der Schlüssel, ist ->> 'aal' null.
 
 create schema if not exists auth;
 
@@ -15,7 +15,10 @@ returns uuid
 language sql
 stable
 as $$
-  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid;
+  select coalesce(
+    nullif(current_setting('request.jwt.claim.sub', true), ''),
+    (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')
+  )::uuid;
 $$;
 
 create or replace function auth.jwt()

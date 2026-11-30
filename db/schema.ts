@@ -13,6 +13,7 @@ import {
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -232,6 +233,35 @@ export const waitlist = pgTable(
     ),
     check("waitlist_locale_known", sql`${table.locale} in ('de', 'en')`),
   ],
+).enableRLS();
+
+// Rollenkatalog und Zuordnung. Policies, Grants und is_admin() stehen in der
+// SQL-Migration. user_id verweist dort auf auth.users; Drizzle legt auth nicht an.
+export const appRoles = pgTable(
+  "app_roles",
+  {
+    role: text("role").primaryKey(),
+    description: text("description").notNull(),
+  },
+  (table) => [
+    check(
+      "app_roles_known",
+      sql`${table.role} in ('owner', 'admin', 'moderator', 'support', 'analyst', 'merchant_ops')`,
+    ),
+  ],
+).enableRLS();
+
+export const userRoles = pgTable(
+  "user_roles",
+  {
+    userId: uuid("user_id").notNull(),
+    role: text("role")
+      .notNull()
+      .references(() => appRoles.role, { onDelete: "restrict", onUpdate: "cascade" }),
+    grantedBy: uuid("granted_by"),
+    grantedAt: timestamp("granted_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.role] })],
 ).enableRLS();
 
 export const fxRates = pgTable(

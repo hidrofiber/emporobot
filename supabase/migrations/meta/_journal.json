@@ -36,6 +36,13 @@
       "when": 1796057142569,
       "tag": "20261130164542_waitlist",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796073758735,
+      "tag": "20261130212238_admin_roles",
+      "breakpoints": true
     }
   ]
 }

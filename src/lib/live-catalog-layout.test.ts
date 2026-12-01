@@ -127,6 +127,38 @@ test.skipIf(!built)(
             if (route.includes("slug=")) {
               expect(measured.missing, where).toMatch(/Inserat nicht gefunden|Listing not found/);
             }
+            if (route.startsWith("de/angebot/d")) {
+              const filled = await session.evaluate<{ gapX: number; gapY: number; fit: string }>(
+                `new Promise((resolve) => {
+                  const frame = document.querySelector(".gal-main");
+                  if (!frame) {
+                    resolve({ gapX: 999, gapY: 999, fit: "missing" });
+                    return;
+                  }
+                  const img = document.createElement("img");
+                  img.alt = "";
+                  let settled = false;
+                  const finish = () => {
+                    if (settled) return;
+                    settled = true;
+                    const box = img.getBoundingClientRect();
+                    resolve({
+                      gapX: Math.abs(frame.clientWidth - box.width),
+                      gapY: Math.abs(frame.clientHeight - box.height),
+                      fit: getComputedStyle(img).objectFit
+                    });
+                  };
+                  img.addEventListener("load", finish, { once: true });
+                  img.addEventListener("error", finish, { once: true });
+                  img.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+                  frame.replaceChildren(img);
+                  if (img.complete) finish();
+                })`,
+              );
+              expect(filled.fit, where).toBe("cover");
+              expect(filled.gapX, where).toBeLessThanOrEqual(1);
+              expect(filled.gapY, where).toBeLessThanOrEqual(1);
+            }
             expect(session.exceptions, where).toEqual([]);
           }
         }
@@ -161,10 +193,18 @@ test.skipIf(!built)(
               const slot = document.querySelector("#angebote") || document.querySelector("main");
               slot.innerHTML = ${JSON.stringify(empty)};
             })()`);
-            const overflow = await session.evaluate<boolean>(
-              "document.documentElement.scrollWidth > document.documentElement.clientWidth + 1",
+            const measured = await session.evaluate<{ overflow: boolean; link: number }>(
+              `(() => {
+                const link = document.querySelector("[data-catalog-empty] a.sec-link");
+                return {
+                  overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+                  link: link ? Math.round(link.getBoundingClientRect().height) : 0
+                };
+              })()`,
             );
-            expect(overflow, `empty ${route} ${viewport.width} ${theme}`).toBe(false);
+            const where = `empty ${route} ${viewport.width} ${theme}`;
+            expect(measured.overflow, where).toBe(false);
+            expect(measured.link, where).toBeGreaterThanOrEqual(viewport.width >= 1280 ? 36 : 44);
           }
         }
       }

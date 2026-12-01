@@ -33,6 +33,7 @@ export function LiveListing({ locale }: { locale: Locale }) {
   const [path = "", search = ""] = place.split("\n");
   const slug = known ? listingSlugFromLocation(path, search) : null;
   const [loaded, setLoaded] = useState<{ slug: string; failed: boolean; listing: LiveListing | null } | null>(null);
+  const [photo, setPhoto] = useState(0);
 
   useEffect(() => {
     if (!slug) return;
@@ -79,7 +80,8 @@ export function LiveListing({ locale }: { locale: Locale }) {
 
   const price = formatLivePrice(locale, listing, { onRequest: t("livePriceRequest"), negotiable: t("liveNegotiable") });
   const rank = conditionRank(listing.condition);
-  const photos = listing.images.length > 0 ? listing.images : [{ url: "", isCover: false, sortOrder: 0 }];
+  const photoIndex = listing.images.length === 0 ? 0 : Math.min(photo, listing.images.length - 1);
+  const mainPhoto = listing.images[photoIndex]?.url ?? null;
 
   return (
     <article data-active-category={listing.category} data-live-listing={listing.id}>
@@ -93,15 +95,29 @@ export function LiveListing({ locale }: { locale: Locale }) {
       <div className="det">
         <div className="det-gal">
           <div className="gal-main shape-card">
-            <ListingPhoto src={photos[0]?.url || null} fallback={t("liveNoImage")} />
+            <ListingPhoto key={mainPhoto ?? "empty"} src={mainPhoto} fallback={t("liveNoImage")} />
           </div>
           {listing.images.length > 1 ? (
-            <div className="live-thumbs">
-              {listing.images.map((image) => (
-                <span key={image.url} className="shape-ctrl">
-                  <ListingPhoto src={image.url} fallback={t("liveNoImage")} />
-                </span>
-              ))}
+            <div className="gal-thumbs" role="group" aria-label={locale === "de" ? "Bilder" : "Photos"}>
+              {listing.images.map((image, index) => {
+                const selected = index === photoIndex;
+                const label =
+                  locale === "de"
+                    ? `Bild ${index + 1} von ${listing.images.length}`
+                    : `Photo ${index + 1} of ${listing.images.length}`;
+                return (
+                  <button
+                    key={image.url}
+                    type="button"
+                    className="gal-thumb shape-ctrl"
+                    aria-pressed={selected}
+                    aria-label={label}
+                    onClick={() => setPhoto(index)}
+                  >
+                    <ListingPhoto src={image.url} fallback={t("liveNoImage")} />
+                  </button>
+                );
+              })}
             </div>
           ) : null}
         </div>

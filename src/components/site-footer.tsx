@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { FooterRights } from "./footer-rights";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
 import { UnavailableNote } from "./unavailable-note";
@@ -65,9 +66,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           </div>
         </div>
         <div className="ftr-base">
-          <span>
-            {t("rights")} · {t("sample")}
-          </span>
+          <FooterRights rights={t("rights")} sample={t("sample")} />
           <nav aria-label={t("legalNav")}>
             <Link href="/impressum">{t("imprint")}</Link>
             <Link href="/kontakt">{t("contact")}</Link>

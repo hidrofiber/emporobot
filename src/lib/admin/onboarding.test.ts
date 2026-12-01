@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import {
   clearAuthLink,
   distributeOtp,
+  hasAuthLinkArtifacts,
   isOnboardingLink,
   parseAuthLink,
   passwordErrorField,
@@ -48,6 +49,9 @@ test("invite and recovery links are recognized and stripped from the address", (
   expect(parseAuthLink("https://emporobot.com/en/admin/?error=access_denied&error_description=expired")).toEqual({ kind: "error" });
   expect(parseAuthLink("https://emporobot.com/de/admin/")).toEqual({ kind: "none" });
   expect(parseAuthLink("not a url")).toEqual({ kind: "none" });
+  expect(hasAuthLinkArtifacts("https://emporobot.com/de/admin/")).toBe(false);
+  expect(hasAuthLinkArtifacts("https://emporobot.com/de/admin/#abschnitt")).toBe(false);
+  expect(hasAuthLinkArtifacts("not a url")).toBe(false);
 
   let next = "";
   let state: unknown = "kept";
@@ -66,6 +70,35 @@ test("invite and recovery links are recognized and stripped from the address", (
   expect(next).not.toContain("tok-access");
   expect(next).not.toContain("tok-refresh");
   expect(next).not.toContain("pkce-code");
+});
+
+test("incomplete auth hashes and token_hash values are removed even when the link is not usable", () => {
+  const incomplete = "https://emporobot.com/de/admin/#access_token=only-access";
+  expect(parseAuthLink(incomplete)).toEqual({ kind: "none" });
+  expect(hasAuthLinkArtifacts(incomplete)).toBe(true);
+  let next = "";
+  clearAuthLink(
+    {
+      replaceState: (_data, _title, url) => {
+        next = String(url);
+      },
+    },
+    incomplete,
+  );
+  expect(next).toBe("/de/admin/");
+  expect(next).not.toContain("only-access");
+  expect(next).not.toContain("access_token");
+
+  const queryHash = "https://emporobot.com/en/admin/?token_hash=query-hash&type=recovery&keep=1";
+  expect(parseAuthLink(queryHash)).toEqual({ kind: "none" });
+  expect(hasAuthLinkArtifacts(queryHash)).toBe(true);
+  expect(stripAuthLink(queryHash)).toBe("/en/admin/?keep=1");
+  expect(stripAuthLink(queryHash)).not.toContain("query-hash");
+
+  const hashToken = "https://emporobot.com/emporobot/de/admin/#token_hash=hash-value&type=invite";
+  expect(hasAuthLinkArtifacts(hashToken)).toBe(true);
+  expect(stripAuthLink(hashToken)).toBe("/emporobot/de/admin/");
+  expect(stripAuthLink(hashToken)).not.toContain("hash-value");
 });
 
 test("password setup rejects short and mismatched values and focuses the right field", () => {
@@ -94,19 +127,25 @@ test("otp paste fills six digits and the qr source stays local", () => {
 
   const svg = "data:image/svg+xml;utf-8,%3Csvg%3E%3C/svg%3E";
   expect(qrImageSrc(svg)).toBe(svg);
-  expect(qrImageSrc("<svg xmlns='http://www.w3.org/2000/svg'></svg>")).toMatch(/^data:image\/svg\+xml/);
-  expect(qrImageSrc("%3Csvg%3E%3C/svg%3E")).toBe("data:image/svg+xml;utf-8,%3Csvg%3E%3C/svg%3E");
+  const raw = "<svg xmlns='http://www.w3.org/2000/svg'><g id=\"a&b\"></g></svg>";
+  expect(qrImageSrc(raw)).toBe(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(raw)}`);
+  const payload = "M <&>";
+  expect(qrImageSrc(payload)).toBe(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(payload)}`);
   expect(qrImageSrc("https://example.invalid/qr")).toBeNull();
   expect(qrImageSrc("")).toBeNull();
 
   const app = readFileSync("src/components/admin/admin-app.tsx", "utf8");
   const body = app.slice(app.indexOf("function AdminApp"));
-  const parseAt = body.indexOf("parseAuthLink(");
-  const clearAt = body.indexOf("clearAuthLink(");
-  const clientAt = body.indexOf("getSupabaseBrowserClient(");
+  const effect = body.slice(body.indexOf("useEffect(() => {"), body.indexOf("}, [configured]"));
+  const parseAt = effect.indexOf("parseAuthLink(");
+  const clearAt = effect.indexOf("clearAuthLink(");
+  const returnAt = effect.indexOf("if (!configured) return");
+  const clientAt = effect.indexOf("getSupabaseBrowserClient(");
   expect(parseAt).toBeGreaterThan(-1);
+  expect(effect.indexOf("hasAuthLinkArtifacts(")).toBeGreaterThan(parseAt);
   expect(clearAt).toBeGreaterThan(parseAt);
-  expect(clientAt).toBeGreaterThan(clearAt);
+  expect(returnAt).toBeGreaterThan(clearAt);
+  expect(clientAt).toBeGreaterThan(returnAt);
   expect(staffRoleFromRows([{ role: "admin" }, { role: "owner" }])).toBe("owner");
   expect(staffRoleFromRows([{ role: "admin" }])).toBe("admin");
   expect(staffRoleFromRows([{ role: "support" }])).toBe("none");

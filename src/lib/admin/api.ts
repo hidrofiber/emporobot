@@ -128,7 +128,7 @@ async function consumeLink(db: AdminDatabase, link: AuthLink): Promise<AdminPhas
   if (link.kind === "implicit") {
     const session = await db.auth.setSession({ access_token: link.accessToken, refresh_token: link.refreshToken });
     if (session.error) return { kind: "link-error" };
-    return passwordGate(db);
+    return releaseForeignSession(db, await passwordGate(db));
   }
   let recovery = false;
   const subscription = db.auth.onAuthStateChange((event) => {
@@ -140,8 +140,19 @@ async function consumeLink(db: AdminDatabase, link: AuthLink): Promise<AdminPhas
   } finally {
     subscription.data.subscription.unsubscribe();
   }
-  if (!isOnboardingLink(link.type, recovery)) return readEntry(db);
-  return passwordGate(db);
+  const next = !isOnboardingLink(link.type, recovery) ? await readEntry(db) : await passwordGate(db);
+  return releaseForeignSession(db, next);
+}
+
+/** Eine übernommene Sitzung ohne Admin-Rolle darf nicht im Client liegen bleiben. */
+async function releaseForeignSession(db: AdminDatabase, phase: AdminPhase): Promise<AdminPhase> {
+  if (phase.kind !== "not-admin") return phase;
+  try {
+    await db.auth.signOut();
+  } catch {
+    // Die Ablehnung bleibt sichtbar, auch wenn die Abmeldung nicht antwortet.
+  }
+  return phase;
 }
 
 async function setPassword(db: AdminDatabase, password: string, confirmation: string): Promise<AdminPhase> {

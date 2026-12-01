@@ -13,6 +13,7 @@ const STRIPPED_PARAMS = [
   "access_token",
   "refresh_token",
   "token_type",
+  "token_hash",
   "expires_in",
   "expires_at",
   "code",
@@ -48,6 +49,18 @@ export function parseAuthLink(href: string): AuthLink {
 
 function hasAuthError(params: URLSearchParams) {
   return Boolean(params.get("error") || params.get("error_code") || params.get("error_description"));
+}
+
+/** Query oder Hash enthält Auth-Parameter, auch wenn der Link unvollständig ist. */
+export function hasAuthLinkArtifacts(href: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return false;
+  }
+  const hash = new URLSearchParams(url.hash.startsWith("#") ? url.hash.slice(1) : url.hash);
+  return STRIPPED_PARAMS.some((key) => url.searchParams.has(key) || hash.has(key));
 }
 
 /** Pfad behalten, Tokens und Code aus Query und Hash entfernen. */
@@ -95,8 +108,7 @@ export function qrImageSrc(value: string): string | null {
   const trimmed = value.trim();
   if (!trimmed || /^https?:/i.test(trimmed)) return null;
   if (trimmed.startsWith("data:image/")) return trimmed;
-  if (trimmed.startsWith("<svg")) return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(trimmed)}`;
-  return `data:image/svg+xml;utf-8,${trimmed}`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(trimmed)}`;
 }
 
 export function distributeOtp(current: string[], startIndex: number, raw: string): { values: string[]; focusIndex: number } {

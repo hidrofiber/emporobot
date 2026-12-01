@@ -8,7 +8,7 @@ import { adminCopy, formatExact } from "@/lib/admin/copy";
 import { berlinToday, customRange, presetRange, queryWindow, type DateRange, type RangeError, type RangePreset } from "@/lib/admin/dates";
 import { readAdminPublicEnv } from "@/lib/admin/env";
 import type { AdminPhase } from "@/lib/admin/gate";
-import { clearAuthLink, parseAuthLink } from "@/lib/admin/onboarding";
+import { clearAuthLink, hasAuthLinkArtifacts, parseAuthLink } from "@/lib/admin/onboarding";
 import { ADMIN_IDLE_MS, clearAdminIdle, readAdminIdle, touchAdminIdle } from "@/lib/admin/session";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { readThemeChoice, themeDataset } from "@/lib/theme";
@@ -60,10 +60,11 @@ export function AdminApp({ locale }: { locale: Locale }) {
   const theme = useResolvedTheme();
 
   useEffect(() => {
+    // Auch ohne Konfiguration und bei unvollständigem Hash: Tokens sofort aus Adresse und History.
+    const href = window.location.href;
+    const link = parseAuthLink(href);
+    if (hasAuthLinkArtifacts(href)) clearAuthLink(window.history, href);
     if (!configured) return;
-    // Tokens aus der Adresse nehmen und entfernen, bevor der Client die URL liest.
-    const link = parseAuthLink(window.location.href);
-    if (link.kind !== "none") clearAuthLink(window.history, window.location.href);
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     const api = createAdminApi(supabase);

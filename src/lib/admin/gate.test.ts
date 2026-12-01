@@ -95,6 +95,7 @@ test("invite and recovery links set a password, then open totp setup only for st
   });
   expect(setup).toMatchObject({ kind: "set-password", error: null });
   expect(invite.setSessionCalls).toBe(1);
+  expect(invite.signOutCalls).toBe(0);
   expect(invite.enrollCalls).toBe(0);
 
   expect(await api.setPassword("short-pass", "short-pass")).toMatchObject({ kind: "set-password", error: "short" });
@@ -152,6 +153,7 @@ test("invite and recovery links set a password, then open totp setup only for st
   expect((await expiredApi.consumeLink({ kind: "pkce", code: "old-code", type: "invite" })).kind).toBe("link-error");
   expect((await expiredApi.consumeLink({ kind: "error" })).kind).toBe("link-error");
   expect(expired.enrollCalls).toBe(0);
+  expect(expired.signOutCalls).toBe(0);
 
   const stranger = fakeDb();
   stranger.staff = "none";
@@ -159,6 +161,14 @@ test("invite and recovery links set a password, then open totp setup only for st
   stranger.level = "aal1";
   const strangerApi = createAdminApiFrom(stranger);
   expect((await strangerApi.consumeLink({ kind: "implicit", accessToken: "access-token", refreshToken: "refresh-token", type: "invite" })).kind).toBe("not-admin");
+  expect(stranger.signOutCalls).toBe(1);
+  expect(stranger.signedIn).toBe(false);
+  stranger.signedIn = true;
+  const pkceStranger = fakeDb();
+  pkceStranger.staff = "none";
+  expect((await createAdminApiFrom(pkceStranger).consumeLink({ kind: "pkce", code: "pkce-code", type: "invite" })).kind).toBe("not-admin");
+  expect(pkceStranger.signOutCalls).toBe(1);
+  expect(pkceStranger.signedIn).toBe(false);
   expect((await strangerApi.beginEnroll()).kind).toBe("not-admin");
   expect(await strangerApi.setPassword("long-enough-pw", "long-enough-pw")).toMatchObject({ kind: "not-admin" });
   expect(await strangerApi.confirmEnroll("factor-new", "123456", null, "data:image/svg+xml,x", "SECRET")).toMatchObject({ kind: "not-admin" });
@@ -386,6 +396,7 @@ function fakeDb(): AdminDatabase & {
   passwordUpdateOk: boolean;
   sessionOk: boolean;
   setSessionCalls: number;
+  signOutCalls: number;
   exchangedCode: string | null;
   recoveryOnExchange: boolean;
   listCalls: number;
@@ -410,6 +421,7 @@ function fakeDb(): AdminDatabase & {
     passwordUpdateOk: true,
     sessionOk: true,
     setSessionCalls: 0,
+    signOutCalls: 0,
     exchangedCode: null as string | null,
     recoveryOnExchange: false,
     listeners: [] as ((event: string) => void)[],
@@ -426,6 +438,7 @@ function fakeDb(): AdminDatabase & {
         return { error: null };
       },
       signOut: async () => {
+        state.signOutCalls += 1;
         state.signedIn = false;
         return { error: null };
       },

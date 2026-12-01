@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { CATEGORY_ORDER, type CategoryId } from "@/lib/catalog";
+import { liveListingPath } from "@/lib/live-catalog";
 import { conditionMeterOn } from "@/lib/condition-meter";
 import {
   COUNTRIES,
@@ -333,6 +334,11 @@ function ListingWizardForm({
         <Link className="btn btn-primary shape-ctrl" href="/konto">
           {tx(locale, "Zu den Inseraten", "Go to your listings")}
         </Link>
+        {online && listingId && liveListingPath(listingId) ? (
+          <Link className="btn btn-ghost shape-ctrl" href={liveListingPath(listingId) ?? "/konto"}>
+            {tx(locale, "Inserat ansehen", "View listing")}
+          </Link>
+        ) : null}
       </main>
     );
   }

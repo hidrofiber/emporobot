@@ -393,12 +393,13 @@ test("public profile fields are on the view, role stays private", async () => {
   await scenario(async () => {
     await insertUser(SELLER, "Ada", "user", "haendler");
     await insertUser(OTHER, "Cem");
+    await insertListing({ title: "Sichtbar", status: "published" });
 
     await asRole("anon");
     const pub = await db.query<{ display_name: string }>(
       "select * from profiles_public order by display_name",
     );
-    expect(pub.rows.map((row) => row.display_name)).toEqual(["Ada", "Cem"]);
+    expect(pub.rows.map((row) => row.display_name)).toEqual(["Ada"]);
     expect(pub.fields.map((field) => field.name)).not.toContain("role");
     await expectRejected(() => db.query("select role from profiles"));
 

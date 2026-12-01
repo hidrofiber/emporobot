@@ -38,6 +38,12 @@ ErrorDocument 404 /404.html
   RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}/index.html -f
   RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
 
+  # Live-Inserate gibt es beim Export nicht als eigenen Ordner.
+  # Ein vorhandenes Beispielverzeichnis (index.html) bleibt unangetastet.
+  RewriteCond %{REQUEST_URI} ^/(de|en)/angebot/[^/]+/$
+  RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}index.html !-f
+  RewriteRule ^(de|en)/angebot/[^/]+/$ /$1/angebot/index.html [L]
+
   # / → /en/, wenn der Browser Englisch vor Deutsch nennt, sonst /de/. 302, weil die Wahl vom Header abhängt.
   RewriteCond %{REQUEST_URI} ^/$
   RewriteCond %{HTTP:Accept-Language} (^|[,\s])en(-[A-Za-z0-9]+)?(;q=[0-9.]+)?($|[,\s]) [NC]

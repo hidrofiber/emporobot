@@ -46,6 +46,9 @@ test("the apache file contains those language patterns and the export rules", ()
   expect(htaccess).toContain("DirectoryIndex index.html");
   expect(htaccess).toContain("ErrorDocument 404 /404.html");
   expect(htaccess).toContain("RewriteRule ^(.+[^/])$ /$1/ [R=301,L]");
+  expect(htaccess).toContain("RewriteCond %{REQUEST_URI} ^/(de|en)/angebot/[^/]+/$");
+  expect(htaccess).toContain("RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}index.html !-f");
+  expect(htaccess).toContain("RewriteRule ^(de|en)/angebot/[^/]+/$ /$1/angebot/index.html [L]");
   expect(htaccess).toContain('Header set Cache-Control "public, max-age=31536000, immutable"');
   expect(htaccess).toContain('Header always set Cache-Control "no-cache"');
   expect(htaccess).toContain('Header always set X-Content-Type-Options "nosniff"');

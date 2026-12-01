@@ -576,3 +576,20 @@ body{background:var(--color-bg-base);font-feature-settings:"ss01" 0}
 @media(min-width:1024px){.wiz-side{position:sticky;top:var(--space-6)}}
 body[data-state="form"] #inquiry-ok{display:none}
 body[data-state="ok"] #inquiry-form{display:none}
+.catalog-empty{display:grid;gap:var(--space-4);padding:var(--space-6);max-width:42rem;min-width:0}
+.catalog-empty h1,.catalog-empty h2{margin:0;font-family:var(--font-display);font-size:var(--text-2xl);line-height:var(--leading-tight);overflow-wrap:anywhere}
+.catalog-empty p{margin:0;color:var(--color-text-secondary);overflow-wrap:anywhere}
+.catalog-empty-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4);min-width:0}
+.catalog-empty .btn,.live-filters .btn{white-space:normal;text-align:center;height:auto;min-height:2.75rem;max-width:100%;padding-block:.6rem}
+.live-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:var(--space-3);margin:0 0 var(--space-5);min-width:0}
+.live-filters label{display:grid;gap:6px;min-width:0;font-size:var(--text-xs);color:var(--color-text-secondary)}
+.live-filters input,.live-filters select{width:100%;min-width:0;height:2.75rem;padding:0 var(--space-3);background:var(--color-bg-elevated);border:1px solid var(--color-border-default);color:var(--color-text-primary)}
+.seller-disclosure{display:grid;gap:var(--space-2);min-width:0}
+.seller-disclosure b,.seller-disclosure p{margin:0;overflow-wrap:anywhere}
+.photo-fallback{display:grid;place-items:center;width:100%;height:100%;min-height:8rem;padding:var(--space-3);text-align:center;color:var(--color-text-tertiary);font-size:var(--text-xs)}
+.price.is-request,.price-big.is-request{white-space:normal;overflow-wrap:anywhere}
+.live-thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2);margin-top:var(--space-2)}
+.live-thumbs span{display:block;aspect-ratio:1;overflow:hidden;background:var(--color-bg-subtle);min-width:0}
+.live-thumbs img{width:100%;height:100%;object-fit:cover}
+.card-media img{width:100%;height:100%;object-fit:cover}
+.gal-main .photo-fallback{min-height:16rem}

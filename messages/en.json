@@ -471,6 +471,286 @@
     "approx": "Sample conversion: {amount}. Rate dated 15 January 2026, not an ECB rate.",
     "metaDescription": "Sample catalogue of invented listings. No real offers."
   },
+  "info": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "about": {
+      "title": "About",
+      "description": "Emporobot is an independent worldwide marketplace for new and used robots. We only mediate — the contract, delivery and payment run directly between buyer and seller.",
+      "path": "/ueber-uns",
+      "lead": "Emporobot is an independent worldwide marketplace for new and used robots — industrial, service, household and humanoid.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Emporobot is operated by Hidro Youssef in Bonn, Germany. The full legal notice is in the [imprint](/impressum)."
+        },
+        {
+          "type": "h2",
+          "text": "What Emporobot is"
+        },
+        {
+          "type": "p",
+          "text": "On Emporobot you can find new and used robots of every kind, and you can list a machine yourself. Categories, fixed condition grades, location, currency and technical data are part of every listing — so offers can be compared without big promises."
+        },
+        {
+          "type": "h2",
+          "text": "What Emporobot is not"
+        },
+        {
+          "type": "p",
+          "text": "Emporobot only mediates. The purchase contract, delivery and payment are concluded solely between buyer and seller. Emporobot is not a party to the contract, does not take payment for the purchase and does not inspect the machines itself. This is also set out in the [terms of use](/agb)."
+        },
+        {
+          "type": "h2",
+          "text": "How to use the marketplace"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Read the condition grades and disclosure notes: [Condition grades and notes on buying safely](/#vertrauen)",
+            "List a machine: [List a robot](/inserat)",
+            "Questions or a notice under Article 16 DSA: [Contact](/kontakt) or [Help](/hilfe)"
+          ]
+        }
+      ]
+    },
+    "dealers": {
+      "title": "For dealers",
+      "description": "List robots on Emporobot: worldwide visibility, structured data, clear dealer disclosure and purchase enquiries in your inbox. Free at launch.",
+      "path": "/fuer-haendler",
+      "lead": "Emporobot is for robot dealers, system integrators and manufacturers who want their machines seen worldwide — free at launch.",
+      "blocks": [
+        {
+          "type": "actions"
+        },
+        {
+          "type": "h2",
+          "text": "Why list here"
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "text": "Worldwide visibility in German and English, with location, currency and a clear category."
+            },
+            {
+              "text": "A structured listing, not free text alone: category, a fixed condition grade, operating hours, year built, technical data, location and up to 10 photos (JPEG, PNG or WebP). You can record CE or ISO details in the technical fields and in the seller disclosure."
+            },
+            {
+              "text": "Transparent trader disclosure: company name, country and, optionally, a VAT ID — visible on the listing, not only after an enquiry."
+            },
+            {
+              "text": "Purchase enquiries arrive in your [inbox](/konto/anfragen). Emporobot is not a party to the contract; conversation, contract and payment run between you and the buyer."
+            }
+          ]
+        },
+        {
+          "type": "h2",
+          "text": "Free at launch"
+        },
+        {
+          "type": "p",
+          "text": "Listing is free in the launch phase. There are currently no price plans and no paid packages. If that changes, we will say so in advance. Until then you pay nothing for a published listing."
+        },
+        {
+          "type": "h2",
+          "text": "How to start"
+        },
+        {
+          "type": "ol",
+          "items": [
+            "[Create an account](/registrieren) and register it as a business / dealer account.",
+            "Create the listing in the [five-step assistant](/inserat), upload photos and confirm the disclosure.",
+            "First listings and dealer accounts may be reviewed briefly before they go live. After that you will find enquiries under [Purchase enquiries](/konto/anfragen)."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "More about the marketplace: [About](/ueber-uns). Notes on pickup and freight: [Shipping and customs](/versand-und-zoll)."
+        }
+      ],
+      "actions": {
+        "primary": {
+          "href": "/registrieren",
+          "label": "Create an account"
+        },
+        "secondary": {
+          "href": "/inserat",
+          "label": "List a robot"
+        }
+      }
+    },
+    "shipping": {
+      "title": "Shipping and customs",
+      "description": "Notes on pickup, freight, Incoterms, customs and CE marking. Not legal or tax advice — arrangements are solely between buyer and seller.",
+      "path": "/versand-und-zoll",
+      "lead": "Practical notes for buyers and sellers: pickup, freight, Incoterms, customs and CE marking. Not a substitute for advice on a specific shipment.",
+      "blocks": [
+        {
+          "type": "note",
+          "title": "This is not legal, tax or customs advice.",
+          "text": "Shipping, clearance, insurance and the choice of delivery term are solely between buyer and seller. Emporobot does not arrange transport, does not issue customs documents and is not a party to the contract."
+        },
+        {
+          "type": "h2",
+          "text": "Pickup on site"
+        },
+        {
+          "type": "p",
+          "text": "Many industrial and service robots are collected in person. Agree viewing and handover in writing. A function check at the agreed place and a short handover record are useful (identity of the machine, visible condition, accessories included, operating hours where readable, signatures). The record is not a substitute for an inspection by a qualified person, but it gives both sides a shared baseline."
+        },
+        {
+          "type": "h2",
+          "text": "Freight and pallet shipping"
+        },
+        {
+          "type": "p",
+          "text": "Where shipping is agreed, both sides should settle at least the following before the move: weight and dimensions (including pallet or frame), packaging (for sea or road, tip protection, moisture protection), who books the carrier, and whether goods-in-transit insurance is taken out — and who pays for it. A robot is not a typical parcel; damage often comes from missing or unsuitable packaging, not from distance alone."
+        },
+        {
+          "type": "h2",
+          "text": "Incoterms — a short orientation"
+        },
+        {
+          "type": "p",
+          "text": "Incoterms describe who bears transport, risk and certain costs up to which point. They do not replace a purchase contract. Often relevant:"
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "title": "EXW (Ex Works)",
+              "text": "The buyer collects or arranges collection. Clearance and onward transport typically sit with the buyer."
+            },
+            {
+              "title": "FCA (Free Carrier)",
+              "text": "The seller hands the goods over to the carrier named by the buyer."
+            },
+            {
+              "title": "DAP (Delivered at Place)",
+              "text": "The seller delivers to the agreed place; import clearance and import charges typically sit with the buyer."
+            },
+            {
+              "title": "CIF (Cost, Insurance and Freight)",
+              "text": "More typical of sea or inland waterway freight to the port of destination, including insurance arranged by the seller. Not every robot shipment fits this term."
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Which clause applies is a matter for your agreement — it is not set automatically on Emporobot."
+        },
+        {
+          "type": "h2",
+          "text": "Export control, customs and CE marking"
+        },
+        {
+          "type": "p",
+          "text": "On a cross-border sale, buyer and seller typically settle: the tariff code (HS/TARIC), an EORI number where required, import VAT and any duties in the destination country, and who files the declaration."
+        },
+        {
+          "type": "p",
+          "text": "In the EU, many products placed on the market need CE marking and a declaration of conformity. Whether and in what form this applies to a specific machine, including a used one, is for you to check in the individual case. Emporobot does not certify it."
+        },
+        {
+          "type": "p",
+          "text": "Certain robots, controllers or related software may be subject to export restrictions (dual-use). Checks and any licences sit with the parties involved, not with Emporobot."
+        },
+        {
+          "type": "p",
+          "text": "Questions about the purchase itself: [Help](/hilfe) and [Contact](/kontakt). On our role as intermediary: [About](/ueber-uns)."
+        }
+      ]
+    },
+    "help": {
+      "title": "Help",
+      "description": "Answers on accounts, listings, purchase enquiries, safety and notices under Article 16 DSA. Contact: support@emporobot.com.",
+      "path": "/hilfe",
+      "lead": "Short answers on accounts, listings, purchase enquiries, safety and reports. If your question is not listed, write to us via the [contact form](/kontakt) or at [support@emporobot.com](mailto:support@emporobot.com).",
+      "blocks": [
+        {
+          "type": "faq",
+          "title": "Account and sign-in",
+          "items": [
+            {
+              "q": "How do I tell a private account from a business account?",
+              "a": "You choose the account type when you [register](/registrieren). Dealers and other traders are labelled as such on the listing (company name, country and, optionally, a VAT ID). Private sellers appear as a private person. The choice must match your actual role."
+            },
+            {
+              "q": "I have forgotten my password.",
+              "a": "Use [Forgot password](/passwort-vergessen). We send a [reset](/passwort-zuruecksetzen) link to your email address. This does not delete the account."
+            },
+            {
+              "q": "How do I delete my account?",
+              "a": "You can start deletion yourself under [Account details](/konto/daten). Deletion is permanent and follows Article 17 GDPR. Legal duties that still apply are unaffected. To sign in, use [Sign in](/anmelden)."
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "title": "Creating a listing and review",
+          "items": [
+            {
+              "q": "How do I create a listing?",
+              "a": "In the [five-step assistant](/inserat): category and basics, price and location, specs and condition, up to 10 photos, then the preview. Location and camera metadata (EXIF) are removed on upload. You can rotate a photo 90°, change the order and set a cover image."
+            },
+            {
+              "q": "Will my listing be reviewed?",
+              "a": "First listings and dealer accounts may be reviewed briefly before they are published. The listing then appears in the catalogue. Any refusal or follow-up question is sent through the contact details we already have, not through a second, hidden channel."
+            },
+            {
+              "q": "Can I pause, edit or delete a listing?",
+              "a": "Yes, in [My account](/konto), as long as the listing is yours. Paused listings are not publicly visible. Deletion is permanent."
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "title": "Purchase enquiries and inbox",
+          "items": [
+            {
+              "q": "How do I contact a seller?",
+              "a": "Use “Send a purchase enquiry” on the listing. You need to be signed in. The message goes to the seller; Emporobot is not a party to the contract and does not handle the payment."
+            },
+            {
+              "q": "Where do I find my enquiries and what do the statuses mean?",
+              "a": "Under [Purchase enquiries](/konto/anfragen). There are Incoming and Outgoing tabs. On incoming enquiries you can set the status to Open, Replied or Closed. Emporobot only mediates; further correspondence and the contract run directly between you."
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "title": "Safety and inspecting used robots",
+          "items": [
+            {
+              "q": "Does Emporobot inspect the machines?",
+              "a": "No. Condition and faults are the seller’s disclosure, using fixed [condition grades](/#vertrauen). An optional partner inspection is planned but not available yet. Arrange a viewing or an independent inspection before you pay. Do not pay unknown parties in advance without having checked the machine or a traceable form of protection."
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "title": "Report content (DSA Article 16)",
+          "items": [
+            {
+              "q": "How do I report a listing?",
+              "a": "Use the “Report listing” link on the listing. You choose a category, give reasons, your name and email, and confirm the good-faith declaration (Article 16 DSA). After you send it you receive a reference number. Alternatively, use the [contact form with the DSA subject](/kontakt/?betreff=dsa) or email [support@emporobot.com](mailto:support@emporobot.com)."
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "title": "Contact and support",
+          "items": [
+            {
+              "q": "How do I reach Emporobot?",
+              "a": "By email at [support@emporobot.com](mailto:support@emporobot.com) or through the [contact form](/kontakt). We reply in German and English. The form does not store a message on our servers; it opens your email program."
+            }
+          ]
+        }
+      ]
+    }
+  },
   "notFound": {
     "title": "Page not found",
     "text": "That path is not part of the marketplace.",

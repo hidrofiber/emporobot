@@ -4,7 +4,6 @@ import type { Locale } from "@/i18n/routing";
 import { FooterRights } from "./footer-rights";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
-import { UnavailableNote } from "./unavailable-note";
 
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "footer" });
@@ -23,13 +22,13 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             <h2>{t("buy")}</h2>
             <ul>
               <li>
-                <a href="#kategorien">{t("allCategories")}</a>
+                <Link href="/#kategorien">{t("allCategories")}</Link>
               </li>
               <li>
-                <a href="#vertrauen">{t("conditions")}</a>
+                <Link href="/#vertrauen">{t("conditions")}</Link>
               </li>
               <li>
-                <a href="#vertrauen">{t("buySafe")}</a>
+                <Link href="/#vertrauen">{t("buySafe")}</Link>
               </li>
             </ul>
           </div>
@@ -40,10 +39,10 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                 <Link href="/inserat">{t("list")}</Link>
               </li>
               <li>
-                <UnavailableNote label={t("dealers")} soon={t("soon")} />
+                <Link href="/fuer-haendler">{t("dealers")}</Link>
               </li>
               <li>
-                <UnavailableNote label={t("shipping")} soon={t("soon")} />
+                <Link href="/versand-und-zoll">{t("shipping")}</Link>
               </li>
             </ul>
           </div>
@@ -51,10 +50,10 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             <h2>{t("about")}</h2>
             <ul>
               <li>
-                <UnavailableNote label={t("aboutUs")} soon={t("soon")} />
+                <Link href="/ueber-uns">{t("aboutUs")}</Link>
               </li>
               <li>
-                <UnavailableNote label={t("help")} soon={t("soon")} />
+                <Link href="/hilfe">{t("help")}</Link>
               </li>
               <li>
                 <Link href="/beispiele">{t("samples")}</Link>

@@ -471,6 +471,286 @@
     "approx": "Beispielumrechnung: {amount}. Kurs vom 15.01.2026, kein EZB-Kurs.",
     "metaDescription": "Beispielkatalog mit erfundenen Inseraten. Keine echten Angebote."
   },
+  "info": {
+    "breadcrumb": "Brotkrumen",
+    "home": "Startseite",
+    "about": {
+      "title": "Über uns",
+      "description": "Emporobot ist ein unabhängiger weltweiter Marktplatz für neue und gebrauchte Roboter. Wir vermitteln nur — Vertrag, Lieferung und Zahlung laufen direkt zwischen Käufer und Verkäufer.",
+      "path": "/ueber-uns",
+      "lead": "Emporobot ist ein unabhängiger weltweiter Marktplatz für neue und gebrauchte Roboter — Industrie, Service, Haushalt und Humanoide.",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Emporobot wird von Hidro Youssef in Bonn, Deutschland, betrieben. Die vollständige Anbieterkennzeichnung steht im [Impressum](/impressum)."
+        },
+        {
+          "type": "h2",
+          "text": "Was Emporobot ist"
+        },
+        {
+          "type": "p",
+          "text": "Auf Emporobot findest du neue und gebrauchte Roboter jeder Art und kannst selbst inserieren. Kategorien, feste Zustandsstufen, Standort, Währung und technische Angaben sind Bestandteil jedes Inserats — damit sich Angebote vergleichen lassen, ohne große Versprechen."
+        },
+        {
+          "type": "h2",
+          "text": "Was Emporobot nicht ist"
+        },
+        {
+          "type": "p",
+          "text": "Emporobot vermittelt nur. Der Kaufvertrag, die Lieferung und die Zahlung kommen ausschließlich direkt zwischen Käufer und Verkäufer zustande. Emporobot ist nicht Vertragspartei, nimmt kein Geld für den Kauf entgegen und prüft die Geräte nicht selbst. Das steht so auch in den [Nutzungsbedingungen](/agb)."
+        },
+        {
+          "type": "h2",
+          "text": "Wie du den Marktplatz nutzt"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Zustandsstufen und Selbstauskunft nachlesen: [Zustandsstufen und Hinweise zum sicheren Kauf](/#vertrauen)",
+            "Selbst inserieren: [Roboter inserieren](/inserat)",
+            "Fragen oder eine Meldung nach Art. 16 DSA: [Kontakt](/kontakt) oder [Hilfe](/hilfe)"
+          ]
+        }
+      ]
+    },
+    "dealers": {
+      "title": "Für Händler",
+      "description": "Inseriere Roboter auf Emporobot: weltweite Sichtbarkeit, strukturierte Daten, klare Händlerkennzeichnung und Kaufanfragen ins Postfach. Zum Start kostenlos.",
+      "path": "/fuer-haendler",
+      "lead": "Emporobot richtet sich an Roboter-Händler, Systemintegratoren und Hersteller, die Maschinen weltweit sichtbar machen wollen — zum Start kostenlos.",
+      "blocks": [
+        {
+          "type": "actions"
+        },
+        {
+          "type": "h2",
+          "text": "Warum inserieren"
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "text": "Weltweite Sichtbarkeit in Deutsch und Englisch, mit Standort, Währung und klarer Kategorie."
+            },
+            {
+              "text": "Strukturiertes Inserat statt Freitext allein: Kategorie, feste Zustandsstufe, Betriebsstunden, Baujahr, technische Daten, Standort und bis zu 10 Fotos (JPEG, PNG oder WebP). Angaben zu CE oder ISO kannst du in den technischen Feldern und in der Selbstauskunft festhalten."
+            },
+            {
+              "text": "Transparente gewerbliche Anbieterkennzeichnung: Firmenname, Land, optional USt-IdNr. — am Inserat sichtbar, nicht erst nach der Anfrage."
+            },
+            {
+              "text": "Kaufanfragen gehen direkt in dein [Postfach](/konto/anfragen). Emporobot ist nicht Vertragspartei; Gespräch, Vertrag und Zahlung laufen zwischen dir und der kaufenden Partei."
+            }
+          ]
+        },
+        {
+          "type": "h2",
+          "text": "Kostenlos zum Start"
+        },
+        {
+          "type": "p",
+          "text": "Das Inserieren ist in der Startphase kostenlos. Es gibt derzeit keine Preispläne und keine kostenpflichtigen Pakete. Wenn sich das ändert, weisen wir vorher darauf hin. Bis dahin zahlst du nichts für ein veröffentlichtes Inserat."
+        },
+        {
+          "type": "h2",
+          "text": "So startest du"
+        },
+        {
+          "type": "ol",
+          "items": [
+            "[Konto erstellen](/registrieren) und dabei das Konto als gewerblich / Händler anlegen.",
+            "Im [5-Schritte-Assistenten](/inserat) das Inserat anlegen, Fotos hochladen und die Selbstauskunft bestätigen.",
+            "Erste Inserate und Händlerkonten können vor der Veröffentlichung kurz geprüft werden. Danach erreichst du Anfragen unter [Kaufanfragen](/konto/anfragen)."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Mehr zum Marktplatz: [Über uns](/ueber-uns). Hinweise zu Abholung und Versand: [Versand und Zoll](/versand-und-zoll)."
+        }
+      ],
+      "actions": {
+        "primary": {
+          "href": "/registrieren",
+          "label": "Konto erstellen"
+        },
+        "secondary": {
+          "href": "/inserat",
+          "label": "Roboter inserieren"
+        }
+      }
+    },
+    "shipping": {
+      "title": "Versand und Zoll",
+      "description": "Hinweise zu Abholung, Spedition, Incoterms, Zoll und CE. Keine Rechts- oder Steuerberatung — Abwicklung nur direkt zwischen Käufer und Verkäufer.",
+      "path": "/versand-und-zoll",
+      "lead": "Praktische Hinweise für Käufer und Verkäufer: Abholung, Spedition, Incoterms, Zoll und CE. Kein Ersatz für eine Beratung im Einzelfall.",
+      "blocks": [
+        {
+          "type": "note",
+          "title": "Keine Rechts-, Steuer- oder Zollberatung.",
+          "text": "Versand, Verzollung, Versicherung und die Wahl der Lieferbedingung liegen ausschließlich direkt zwischen Käufer und Verkäufer. Emporobot organisiert keinen Transport, stellt keine Zolldokumente aus und wird nicht Vertragspartei."
+        },
+        {
+          "type": "h2",
+          "text": "Abholung vor Ort"
+        },
+        {
+          "type": "p",
+          "text": "Viele Industrie- und Serviceroboter werden abgeholt. Vereinbart Besichtigung und Übergabe schriftlich. Sinnvoll sind eine Funktionsprüfung am vereinbarten Ort und ein kurzes Übergabeprotokoll (Identität des Geräts, sichtbarer Zustand, mitgegebenes Zubehör, Betriebsstunden soweit ablesbar, Unterschriften). Das Protokoll ersetzt keine Prüfung durch eine sachkundige Person, schafft aber eine gemeinsame Grundlage."
+        },
+        {
+          "type": "h2",
+          "text": "Spedition und Palettenversand"
+        },
+        {
+          "type": "p",
+          "text": "Wo Versand vereinbart wird, klären beide Seiten vor dem Transport mindestens: Gewicht und Maße (inkl. Palette oder Gestell), Verpackung (seefest oder für den Landweg, Kippsicherung, Feuchtigkeitsschutz), wer den Spediteur beauftragt, und ob eine Transportversicherung abgeschlossen wird — und wer sie trägt. Ein Roboter ist kein typisches Paket; Schäden entstehen oft durch fehlende oder ungeeignete Verpackung, nicht durch die Distanz allein."
+        },
+        {
+          "type": "h2",
+          "text": "Incoterms — eine Einordnung"
+        },
+        {
+          "type": "p",
+          "text": "Incoterms beschreiben, wer Transport, Risiko und gewisse Kosten bis zu welchem Punkt trägt. Sie ersetzen keinen Kaufvertrag. Häufig relevant:"
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "title": "EXW (ab Werk)",
+              "text": "Du als kaufende Partei holst ab oder beauftragst den Abtransport. Verzollung und Weitertransport liegen typischerweise bei dir."
+            },
+            {
+              "title": "FCA (frei Frachtführer)",
+              "text": "Die verkaufende Partei übergibt an den von dir benannten Frachtführer."
+            },
+            {
+              "title": "DAP (geliefert benannter Ort)",
+              "text": "Die verkaufende Partei liefert an den vereinbarten Ort; Einfuhrabfertigung und Einfuhrabgaben liegen typischerweise bei der kaufenden Partei."
+            },
+            {
+              "title": "CIF (Kosten, Versicherung, Fracht)",
+              "text": "Eher typisch für See- und Binnenschiffsfracht bis zum Bestimmungshafen, inkl. einer vom Verkäufer zu besorgenden Versicherung. Nicht jede Roboterlieferung passt dazu."
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Welche Klausel gilt, steht in eurer Vereinbarung — nicht automatisch auf Emporobot."
+        },
+        {
+          "type": "h2",
+          "text": "Exportkontrolle, Zoll und CE"
+        },
+        {
+          "type": "p",
+          "text": "Beim grenzüberschreitenden Handel klären Käufer und Verkäufer typischerweise: die Zolltarifnummer (HS/TARIC), eine EORI-Nummer soweit erforderlich, Einfuhrumsatzsteuer und etwaige Zölle im Bestimmungsland, und wer die Anmeldung übernimmt."
+        },
+        {
+          "type": "p",
+          "text": "In der EU gilt für viele Produkte, die in Verkehr gebracht werden, eine CE-Kennzeichnung mit Konformitätserklärung. Ob und in welcher Form das für ein konkretes, auch gebrauchtes Gerät zutrifft, musst du im Einzelfall prüfen. Emporobot bestätigt das nicht."
+        },
+        {
+          "type": "p",
+          "text": "Bestimmte Roboter, Steuerungen oder zugehörige Software können ausfuhrrechtlichen Beschränkungen unterliegen (Dual-Use). Die Prüfung und etwaige Genehmigungen liegen bei den beteiligten Parteien, nicht bei Emporobot."
+        },
+        {
+          "type": "p",
+          "text": "Fragen zum Kauf selbst: [Hilfe](/hilfe) und [Kontakt](/kontakt). Zur Vermittlungsrolle: [Über uns](/ueber-uns)."
+        }
+      ]
+    },
+    "help": {
+      "title": "Hilfe",
+      "description": "Antworten zu Konto, Inseraten, Kaufanfragen, Sicherheit und Meldungen nach Art. 16 DSA. Kontakt: support@emporobot.com.",
+      "path": "/hilfe",
+      "lead": "Kurze Antworten zu Konto, Inseraten, Kaufanfragen, Sicherheit und Meldungen. Steht deine Frage nicht dabei, schreib uns über das [Kontaktformular](/kontakt) oder an [support@emporobot.com](mailto:support@emporobot.com).",
+      "blocks": [
+        {
+          "type": "faq",
+          "title": "Konto und Anmeldung",
+          "items": [
+            {
+              "q": "Wie unterscheide ich ein privates und ein gewerbliches Konto?",
+              "a": "Beim [Registrieren](/registrieren) wählst du den Kontotyp. Händler und andere gewerbliche Anbieter werden am Inserat als solche gekennzeichnet (Firmenname, Land, optional USt-IdNr.). Private Verkäufer erscheinen als Privatperson. Die Wahl muss zu deiner tatsächlichen Rolle passen."
+            },
+            {
+              "q": "Ich habe mein Passwort vergessen.",
+              "a": "Nutze [Passwort vergessen](/passwort-vergessen). Wir schicken einen Link zum [Zurücksetzen](/passwort-zuruecksetzen) an deine E-Mail-Adresse. Das Konto wird darüber nicht gelöscht."
+            },
+            {
+              "q": "Wie lösche ich mein Konto?",
+              "a": "Unter [Kontodaten](/konto/daten) kannst du die Löschung selbst auslösen. Sie ist endgültig und folgt Artikel 17 DSGVO. Gesetzliche Pflichten, die noch gelten, bleiben unberührt. Angemeldet bleibst du über [Anmelden](/anmelden)."
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "title": "Inserat aufgeben und Prüfung",
+          "items": [
+            {
+              "q": "Wie gebe ich ein Inserat auf?",
+              "a": "Im [5-Schritte-Assistenten](/inserat): Kategorie und Grunddaten, Preis und Standort, Technik und Zustand, bis zu 10 Fotos, dann die Vorschau. Standort- und Kamera-Metadaten (EXIF) werden beim Hochladen entfernt. Du kannst ein Foto um 90° drehen, die Reihenfolge ändern und ein Titelbild setzen."
+            },
+            {
+              "q": "Wird mein Inserat geprüft?",
+              "a": "Erste Inserate und Händlerkonten können vor der Veröffentlichung kurz geprüft werden. Danach erscheint das Inserat im Katalog. Ablehnung oder Nachfrage erfolgt über die bekannten Kontaktdaten, nicht über einen zweiten, versteckten Kanal."
+            },
+            {
+              "q": "Kann ich ein Inserat pausieren, bearbeiten oder löschen?",
+              "a": "Ja, in [Mein Konto](/konto), solange das Inserat dir gehört. Pausierte Inserate sind nicht öffentlich sichtbar. Das Löschen ist endgültig."
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "title": "Kaufanfragen und Postfach",
+          "items": [
+            {
+              "q": "Wie kontaktiere ich eine verkaufende Person?",
+              "a": "Über „Kaufanfrage senden“ am Inserat. Dafür musst du angemeldet sein. Die Nachricht geht an die verkaufende Person; Emporobot wird nicht Vertragspartei und führt die Zahlung nicht aus."
+            },
+            {
+              "q": "Wo finde ich meine Anfragen und was bedeuten die Status?",
+              "a": "Unter [Kaufanfragen](/konto/anfragen). Es gibt die Tabs Eingehend und Ausgehend. Eingehende Anfragen kannst du auf Offen, Beantwortet oder Geschlossen setzen. Emporobot vermittelt nur; der weitere Schriftverkehr und der Vertrag laufen direkt zwischen euch."
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "title": "Sicherheit und Prüfung gebrauchter Roboter",
+          "items": [
+            {
+              "q": "Prüft Emporobot die Geräte?",
+              "a": "Nein. Zustand und Mängel sind Selbstauskunft der verkaufenden Person, mit festen [Zustandsstufen](/#vertrauen). Eine optionale Partner-Inspektion ist geplant, aber noch nicht verfügbar. Vereinbare vor einer Zahlung eine Besichtigung oder eine unabhängige Prüfung. Zahle nicht im Voraus an Unbekannte, ohne das Gerät oder eine nachvollziehbare Absicherung geprüft zu haben."
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "title": "Inhalt melden (DSA Art. 16)",
+          "items": [
+            {
+              "q": "Wie melde ich ein Inserat?",
+              "a": "Am Inserat über den Link „Inserat melden“. Du nennst eine Kategorie, eine Begründung, deinen Namen und deine E-Mail und bestätigst die Erklärung nach bestem Wissen (Art. 16 DSA). Nach dem Absenden erhältst du eine Vorgangsnummer. Alternativ geht die Meldung über das [Kontaktformular mit dem Betreff zur DSA-Meldung](/kontakt/?betreff=dsa) oder per E-Mail an [support@emporobot.com](mailto:support@emporobot.com)."
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "title": "Kontakt und Support",
+          "items": [
+            {
+              "q": "Wie erreiche ich Emporobot?",
+              "a": "Per E-Mail an [support@emporobot.com](mailto:support@emporobot.com) oder über das [Kontaktformular](/kontakt). Wir antworten auf Deutsch und Englisch. Es wird über das Formular keine Nachricht auf unseren Servern gespeichert; es öffnet dein E-Mail-Programm."
+            }
+          ]
+        }
+      ]
+    }
+  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "text": "Dieser Pfad gehört nicht zum Marktplatz.",

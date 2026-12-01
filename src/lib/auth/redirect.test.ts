@@ -25,6 +25,11 @@ test("next stays on local account and listing paths", () => {
   expect(safeNextPath("/konto/../../etc")).toBeNull();
   expect(safeNextPath("/\\evil")).toBeNull();
   expect(safeNextPath(`/inserat/?next=${id}`)).toBeNull();
+  expect(safeNextPath(`/angebot/?slug=${id}`)).toBe(`/angebot/?slug=${id}`);
+  expect(safeNextPath(`/de/angebot/?slug=${id.toUpperCase()}`)).toBe(`/angebot/?slug=${id}`);
+  expect(safeNextPath("/en/angebot/?slug=not-a-listing")).toBeNull();
+  expect(safeNextPath(`/angebot/?slug=${id}&next=https://evil.example`)).toBeNull();
+  expect(safeNextPath("https://evil.example/angebot/?slug=" + id)).toBeNull();
 });
 
 test("password reset keeps the shared slug in both locales", () => {

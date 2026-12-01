@@ -53,6 +53,9 @@ export const purchaseRequestStatus = pgEnum("purchase_request_status", [
   "accepted",
   "declined",
   "withdrawn",
+  "open",
+  "replied",
+  "closed",
 ]);
 
 function timestamps() {
@@ -235,12 +238,13 @@ export const purchaseRequests = pgTable(
     buyerId: uuid("buyer_id").references(() => profiles.id, { onDelete: "set null" }),
     buyerName: text("buyer_name").notNull(),
     buyerEmail: text("buyer_email").notNull(),
-    deliveryCountry: text("delivery_country").notNull(),
+    deliveryCountry: text("delivery_country").notNull().default(""),
     offerAmountMinor: bigint("offer_amount_minor", { mode: "number" }),
     offerCurrency: char("offer_currency", { length: 3 }),
     message: text("message"),
     mediatorAck: boolean("mediator_ack").notNull().default(false),
-    status: purchaseRequestStatus("status").notNull().default("pending"),
+    status: purchaseRequestStatus("status").notNull().default("open"),
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
     ...timestamps(),
   },
   (table) => [
@@ -256,8 +260,18 @@ export const purchaseRequests = pgTable(
       "purchase_requests_offer_nonnegative",
       sql`${table.offerAmountMinor} is null or ${table.offerAmountMinor} >= 0`,
     ),
+    check("purchase_requests_buyer_name_length", sql`char_length(btrim(${table.buyerName})) between 1 and 200`),
+    check(
+      "purchase_requests_buyer_email_shape",
+      sql`${table.buyerEmail} = lower(${table.buyerEmail}) and char_length(${table.buyerEmail}) between 3 and 254 and ${table.buyerEmail} ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'`,
+    ),
+    check(
+      "purchase_requests_message_length",
+      sql`${table.message} is null or char_length(btrim(${table.message})) between 1 and 4000`,
+    ),
     index("purchase_requests_listing_id_idx").on(table.listingId),
     index("purchase_requests_buyer_id_idx").on(table.buyerId),
+    index("purchase_requests_buyer_created_idx").on(table.buyerId, table.createdAt),
   ],
 ).enableRLS();
 
@@ -550,6 +564,7 @@ export const contentReports = pgTable(
     statement: text("statement").notNull(),
     reporterName: text("reporter_name").notNull(),
     reporterEmail: text("reporter_email").notNull(),
+    reporterUserId: uuid("reporter_user_id"),
     goodFaith: boolean("good_faith").notNull().default(false),
     urgent: boolean("urgent").notNull().default(false),
     status: text("status").notNull().default("open"),

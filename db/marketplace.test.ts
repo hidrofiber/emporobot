@@ -170,6 +170,7 @@ test("row level security is enabled and the policy set is complete", async () =>
     "purchase_requests_admin_all",
     "purchase_requests_insert",
     "purchase_requests_select",
+    "purchase_requests_update_seller",
     "user_roles_select",
     "waitlist_select",
   ]);

@@ -67,5 +67,8 @@ jobs:
       - name: Contact page axe and overflow
         run: npx vitest run src/lib/contact-a11y.test.ts
 
+      - name: Info pages layout
+        run: npx vitest run src/lib/info-pages-layout.test.ts
+
       - name: Database tests
         run: npm run db:test

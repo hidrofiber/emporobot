@@ -23,12 +23,14 @@ test.skipIf(!chrome || !ionosPage)(
       stdio: "ignore",
     });
     let browser: ChildProcess | undefined;
+    let browserWs: WebSocket | undefined;
+    let pageWs: WebSocket | undefined;
     try {
       await waitForHttp(`http://127.0.0.1:${port}/de/kontakt/`);
       const started = await startChrome(chrome!);
       browser = started.browser;
       const version = started.version;
-      const browserWs = new WebSocket(version.webSocketDebuggerUrl);
+      browserWs = new WebSocket(version.webSocketDebuggerUrl);
       await opened(browserWs);
       const browserCdp = new Cdp(browserWs);
       const created = (await browserCdp.send("Target.createTarget", { url: "about:blank" })) as { targetId: string };
@@ -37,7 +39,7 @@ test.skipIf(!chrome || !ionosPage)(
         id: string;
         webSocketDebuggerUrl: string;
       }[];
-      const pageWs = new WebSocket(list.find((item) => item.id === created.targetId)!.webSocketDebuggerUrl);
+      pageWs = new WebSocket(list.find((item) => item.id === created.targetId)!.webSocketDebuggerUrl);
       await opened(pageWs);
       const page = new Cdp(pageWs);
       await page.send("Page.enable");
@@ -205,6 +207,8 @@ test.skipIf(!chrome || !ionosPage)(
       expect(decodeURIComponent(dsaHref)).toContain("Rechtswidrige Inhalte melden (DSA)");
       expect(decodeURIComponent(dsaHref)).toContain("Ada Beispiel");
     } finally {
+      browserWs?.close();
+      pageWs?.close();
       browser?.kill("SIGKILL");
       server.kill("SIGKILL");
     }
@@ -228,7 +232,11 @@ async function waitForHttp(url: string) {
   for (let attempt = 0; attempt < 40; attempt += 1) {
     try {
       const response = await fetch(url);
-      if (response.ok) return;
+      if (response.ok) {
+        await response.body?.cancel();
+        return;
+      }
+      await response.body?.cancel();
     } catch {
       // server still starting
     }

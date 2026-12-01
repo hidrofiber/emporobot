@@ -1748,3 +1748,88 @@
     transform: none;
   }
 }
+
+.faq-list {
+  max-width: var(--width-narrow);
+  border-top: 1px solid var(--color-border-default);
+}
+
+.faq {
+  max-width: var(--width-narrow);
+  display: grid;
+  gap: 0;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  min-width: 0;
+  padding-block: 0.7rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  list-style: none;
+  overflow-wrap: break-word;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  flex: none;
+}
+
+.faq[open] summary::after {
+  content: "–";
+}
+
+.faq .faq-body {
+  padding: 0 0 var(--space-4);
+  color: var(--color-text-secondary);
+}
+
+.faq .faq-body p {
+  margin: 0 0 var(--space-3);
+}
+
+.faq .faq-body p:last-child {
+  margin-bottom: 0;
+}
+
+.legal .note {
+  max-width: var(--width-narrow);
+  margin: 0 0 var(--space-6);
+}
+
+.legal .form-actions {
+  margin-top: var(--space-8);
+}
+
+.legal .form-actions .btn {
+  text-decoration: none;
+}
+
+.legal .form-actions .btn-primary {
+  color: var(--color-accent-ink);
+}
+
+.legal .form-actions .btn-ghost {
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 767px) {
+  .legal .form-actions .btn {
+    height: auto;
+    min-height: 2.75rem;
+    white-space: normal;
+  }
+}

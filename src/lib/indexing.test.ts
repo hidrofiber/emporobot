@@ -25,7 +25,8 @@ test("sitemap leaves out pages that ask not to be indexed", () => {
   expect(urls.some((url) => url.includes("/angebot"))).toBe(false);
   expect(urls.some((url) => url.includes("/inserat"))).toBe(false);
   expect(urls.some((url) => /\/(impressum|datenschutz|agb)\//.test(url))).toBe(false);
-  expect(robots().rules).toEqual({ userAgent: "*", allow: "/" });
+  expect(robots().rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/admin", "/*/admin"] });
+  expect(urls.some((url) => url.includes("/admin"))).toBe(false);
   expect(robots().sitemap).toBe("https://emporobot.com/sitemap.xml");
 });
 
@@ -37,6 +38,7 @@ test("draft legal pages stay noindex and out of the sitemap", () => {
   }
   expect(isDraftLegalPath("/kontakt")).toBe(false);
   expect(publicSitemapPaths(["", "/impressum", "/datenschutz", "/agb", "/suche"])).toEqual(["", "/suche"]);
+  expect(publicSitemapPaths(["/admin", "/admin/", "/de/admin", "/en/admin/"])).toEqual([]);
 });
 
 test("canonical and hreflang stay on emporobot.com when the build URL is GitHub Pages", () => {

@@ -121,8 +121,8 @@ test("browser code does not embed a service key or an SMTP password", () => {
     "src/lib/waitlist/client.ts",
     "src/components/waitlist-form.tsx",
     "src/components/waitlist-action.tsx",
-    "src/app/(site)/[locale]/waitlist/confirm/page.tsx",
-    "src/app/(site)/[locale]/waitlist/unsubscribe/page.tsx",
+    "src/app/(site)/[locale]/(public)/waitlist/confirm/page.tsx",
+    "src/app/(site)/[locale]/(public)/waitlist/unsubscribe/page.tsx",
   ];
   for (const file of files) {
     const source = readFileSync(file, "utf8");
@@ -132,7 +132,7 @@ test("browser code does not embed a service key or an SMTP password", () => {
   expect(readFileSync("src/components/waitlist-action.tsx", "utf8")).toContain("localeHome");
   expect(readFileSync("src/app/sitemap.ts", "utf8")).not.toContain("waitlist/confirm");
   expect(readFileSync("src/app/sitemap.ts", "utf8")).not.toContain("waitlist/unsubscribe");
-  expect(readFileSync("src/app/(site)/[locale]/waitlist/confirm/page.tsx", "utf8")).toContain(
+  expect(readFileSync("src/app/(site)/[locale]/(public)/waitlist/confirm/page.tsx", "utf8")).toContain(
     "robots: { index: false, follow: false }",
   );
 });

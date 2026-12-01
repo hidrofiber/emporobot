@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
+import { isAdminSitemapCandidate } from "@/lib/admin/indexing";
 import { isDraftLegalPath } from "@/lib/legal/content";
 import { CANONICAL_ORIGIN } from "@/lib/site";
 
@@ -13,7 +14,7 @@ export const dynamic = "force-static";
 const CANDIDATES = [] as const;
 
 export function publicSitemapPaths(candidates: readonly string[]) {
-  return candidates.filter((path) => !isDraftLegalPath(path));
+  return candidates.filter((path) => !isDraftLegalPath(path) && !isAdminSitemapCandidate(path));
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {

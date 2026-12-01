@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { ListingDetail } from "@/app/(site)/[locale]/angebot/[slug]/page";
+import { ListingDetail } from "@/app/(site)/[locale]/(public)/angebot/[slug]/page";
 import { isLocale } from "@/i18n/routing";
 import { publishedSeedListings, seedToListing } from "@/lib/sample-catalog";
 import { pageMetadata } from "@/lib/site";

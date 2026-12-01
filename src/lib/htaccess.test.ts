@@ -58,4 +58,6 @@ test("the apache file contains those language patterns and the export rules", ()
   expect(htaccess).toContain("<IfModule mod_rewrite.c>");
   expect(htaccess).toContain("<IfModule mod_headers.c>");
   expect(htaccess).toContain('"%{REQUEST_URI} =~ m#^/_next/static/#"');
+  expect(htaccess).toContain('Header always set X-Robots-Tag "noindex, nofollow"');
+  expect(htaccess).toContain('"%{REQUEST_URI} =~ m#^/admin(/|$)# || %{REQUEST_URI} =~ m#^/[^/]+/admin(/|$)#"');
 });

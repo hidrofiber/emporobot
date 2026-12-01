@@ -13,14 +13,25 @@ import {
 } from "./form";
 import { storageObjectPath } from "./prepare";
 
+export type ListingImageContentType = "image/jpeg" | "image/png" | "image/webp";
+
 export type ListingImageDraft = {
+  /** Stabil über Drehen und neue Vorschau-URLs, damit der Fokus auf der Karte bleibt. */
+  localKey: string;
   id: string | null;
   name: string;
   storagePath: string | null;
   previewUrl: string;
   bytes: Uint8Array | null;
-  contentType: "image/jpeg" | "image/png" | "image/webp" | null;
+  contentType: ListingImageContentType | null;
   isCover: boolean;
+};
+
+export type ListingImagePort = {
+  upload(path: string, bytes: Uint8Array, contentType: string): Promise<{ error: string | null }>;
+  updateStoragePath(imageId: string, listingId: string, path: string): Promise<{ error: string | null }>;
+  remove(paths: string[]): Promise<{ error: string | null }>;
+  publicUrl(path: string): string;
 };
 
 export type OwnedListing = {
@@ -107,6 +118,7 @@ export async function loadOwnedListing(supabase: SupabaseClient, id: string): Pr
     .slice()
     .sort((left, right) => left.position - right.position)
     .map((image) => ({
+      localKey: image.id,
       id: image.id,
       name: image.file_name || image.storage_path.split("/").pop() || "image",
       storagePath: image.storage_path,
@@ -223,6 +235,73 @@ export async function loadSellerReviewHint(supabase: SupabaseClient, userId: str
     createdAt: profile.data?.created_at ? String(profile.data.created_at) : null,
     otherPublished: count.count ?? 0,
   };
+}
+
+/**
+ * Ersetzt ein schon gespeichertes Bild durch eine neue Datei.
+ * Der Pfad ist eine neue UUID im selben Ordner, damit CDN und Browser die
+ * gedrehte Fassung nicht aus dem Cache des alten Objekts liefern.
+ * Das alte Objekt wird erst gelöscht, wenn die Zeile auf den neuen Pfad zeigt.
+ * Schlägt das Update fehl, bleibt das alte Objekt liegen.
+ */
+export async function commitRotatedListingImage(
+  port: ListingImagePort,
+  input: {
+    userId: string;
+    listingId: string;
+    imageId: string;
+    previousPath: string;
+    bytes: Uint8Array;
+    contentType: ListingImageContentType;
+    objectId?: string;
+  },
+): Promise<{ storagePath: string; previewUrl: string }> {
+  const nextPath = storageObjectPath(input.userId, input.listingId, input.contentType, input.objectId ?? crypto.randomUUID());
+  const uploaded = await port.upload(nextPath, input.bytes, input.contentType);
+  if (uploaded.error) throw new Error("rotate_upload_failed");
+  const updated = await port.updateStoragePath(input.imageId, input.listingId, nextPath);
+  if (updated.error) {
+    await port.remove([nextPath]).catch(() => undefined);
+    throw new Error("rotate_update_failed");
+  }
+  if (canDropReplacedObject(input.userId, input.previousPath, nextPath)) {
+    await port.remove([input.previousPath]).catch(() => undefined);
+  }
+  return { storagePath: nextPath, previewUrl: port.publicUrl(nextPath) };
+}
+
+export function listingImagePort(supabase: SupabaseClient): ListingImagePort {
+  return {
+    async upload(path, bytes, contentType) {
+      const uploaded = await supabase.storage.from("listing-images").upload(path, bytes, {
+        contentType,
+        upsert: false,
+      });
+      return { error: uploaded.error ? uploaded.error.message : null };
+    },
+    async updateStoragePath(imageId, listingId, path) {
+      const updated = await supabase
+        .from("listing_images")
+        .update({ storage_path: path })
+        .eq("id", imageId)
+        .eq("listing_id", listingId)
+        .select("id");
+      if (updated.error) return { error: updated.error.message };
+      if (!updated.data || updated.data.length === 0) return { error: "not_updated" };
+      return { error: null };
+    },
+    async remove(paths) {
+      const removed = await supabase.storage.from("listing-images").remove(paths);
+      return { error: removed.error ? removed.error.message : null };
+    },
+    publicUrl(path) {
+      return publicImageUrl(supabase, path);
+    },
+  };
+}
+
+function canDropReplacedObject(userId: string, previousPath: string, nextPath: string) {
+  return previousPath !== nextPath && previousPath.startsWith(`${userId}/`) && !previousPath.includes("..");
 }
 
 async function syncImages(supabase: SupabaseClient, userId: string, listingId: string, images: ListingImageDraft[]) {

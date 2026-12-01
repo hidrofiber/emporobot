@@ -178,6 +178,25 @@ test("the global reporter is throttled and the client code touches no storage", 
   }
   const gate = readFileSync("src/components/analytics-gate.tsx", "utf8");
   expect(gate.indexOf('NEXT_PUBLIC_ANALYTICS_ENABLED !== "1"')).toBeLessThan(gate.indexOf("import("));
+  const beacon = readFileSync("src/lib/analytics/beacon.ts", "utf8");
+  expect(beacon).toContain(
+    "env ? env.NEXT_PUBLIC_ANALYTICS_ENABLED : process.env.NEXT_PUBLIC_ANALYTICS_ENABLED",
+  );
+  expect(beacon).toContain("env ? env.NEXT_PUBLIC_SUPABASE_URL : process.env.NEXT_PUBLIC_SUPABASE_URL");
+  expect(beacon).toContain('process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""');
+  expect(beacon).toContain("process.env.NEXT_PUBLIC_RELEASE?.trim()");
+  expect(beacon).not.toMatch(/=\s*process\.env\s*(?:[;),]|$)/m);
+  expect(beacon).not.toMatch(/\?\?\s*process\.env\b/);
+  for (const file of [
+    "src/components/analytics-beacon.tsx",
+    "src/components/analytics-gate.tsx",
+    "src/components/analytics-gate-off.tsx",
+    "src/lib/analytics/admin-path.ts",
+  ]) {
+    const source = readFileSync(file, "utf8");
+    expect(source, file).not.toMatch(/=\s*process\.env\s*(?:[;),]|$)/m);
+    expect(source, file).not.toMatch(/\?\?\s*process\.env\b/);
+  }
   const off = readFileSync("src/components/analytics-gate-off.tsx", "utf8");
   expect(off).not.toMatch(/sendBeacon|analytics-beacon|localStorage|sessionStorage/);
   expect(readFileSync("next.config.ts", "utf8")).toContain("analytics-gate-off.tsx");

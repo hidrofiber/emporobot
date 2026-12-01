@@ -13,8 +13,16 @@ export function resetAnalyticsState(): void {
   reportedFingerprints.clear();
 }
 
-export function isAnalyticsEnabled(env: Record<string, string | undefined> = process.env): boolean {
-  return env.NEXT_PUBLIC_ANALYTICS_ENABLED === "1" && Boolean(env.NEXT_PUBLIC_SUPABASE_URL?.trim());
+type PublicEnv = Record<string, string | undefined>;
+
+/**
+ * Ohne Override liest der Client die Werte als literale `process.env.NEXT_PUBLIC_*`.
+ * Next ersetzt nur diese Schreibweise im Bundle. Ein gesammeltes process.env-Objekt bleibt im Browser leer.
+ */
+export function isAnalyticsEnabled(env?: PublicEnv): boolean {
+  const flag = env ? env.NEXT_PUBLIC_ANALYTICS_ENABLED : process.env.NEXT_PUBLIC_ANALYTICS_ENABLED;
+  const url = env ? env.NEXT_PUBLIC_SUPABASE_URL : process.env.NEXT_PUBLIC_SUPABASE_URL;
+  return flag === "1" && Boolean(url?.trim());
 }
 
 export function functionUrl(supabaseUrl: string, name: "track" | "log-error"): string {

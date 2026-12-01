@@ -3,6 +3,7 @@ import type { DailyRow, FunnelRow } from "./analytics";
 import { classifyAuthFailure, phaseFromEntry, type AdminPhase, type AssuranceLevel, type EntrySnapshot } from "./gate";
 import type { DateRange } from "./dates";
 import { mapOps, type AdminOps } from "./ops";
+import { auditFromRow, errorFromRow, type AuditRow, type ErrorRow } from "./protocol";
 
 type AuthError = { message: string; status?: number } | null;
 
@@ -31,6 +32,7 @@ export type AdminQuery = {
   gte(column: string, value: string): AdminQuery;
   lte(column: string, value: string): AdminQuery;
   eq(column: string, value: string): AdminQuery;
+  is(column: string, value: string | boolean | null): AdminQuery;
   in(column: string, values: string[]): AdminQuery;
   order(column: string, options?: { ascending?: boolean }): AdminQuery;
   range(from: number, to: number): Promise<Page>;
@@ -44,6 +46,8 @@ export type AdminApi = {
   loadDaily(range: DateRange): Promise<DailyRow[]>;
   loadFunnels(range: DateRange): Promise<FunnelRow[]>;
   loadErrors(sinceIso: string): Promise<{ count: number }[]>;
+  loadAudit(): Promise<AuditRow[]>;
+  loadErrorLog(): Promise<ErrorRow[]>;
   loadOps(now?: number): Promise<AdminOps>;
   call(fn: string, args: Record<string, unknown>): Promise<unknown>;
 };
@@ -65,6 +69,8 @@ export function createAdminApiFrom(db: AdminDatabase): AdminApi {
     loadDaily: (range) => loadDaily(db, range),
     loadFunnels: (range) => loadFunnels(db, range),
     loadErrors: (sinceIso) => loadErrors(db, sinceIso),
+    loadAudit: () => loadAudit(db),
+    loadErrorLog: () => loadErrorLog(db),
     loadOps: (now) => loadOps(db, now),
     call: (fn, args) => callRpc(db, fn, args),
   };
@@ -161,10 +167,40 @@ async function loadFunnels(db: AdminDatabase, range: DateRange): Promise<FunnelR
 }
 
 async function loadErrors(db: AdminDatabase, sinceIso: string) {
-  const rows = await pages((from, to) => db.from("error_log").select("count,last_seen_at").gte("last_seen_at", sinceIso).range(from, to));
+  const rows = await pages((from, to) =>
+    db.from("error_log").select("count,last_seen_at,resolved_at").is("resolved_at", null).gte("last_seen_at", sinceIso).range(from, to),
+  );
   return rows.flatMap((row) => {
     const count = numberOrNull(row.count);
     return count == null ? [] : [{ count }];
+  });
+}
+
+async function loadAudit(db: AdminDatabase): Promise<AuditRow[]> {
+  const rows = await pages((from, to) =>
+    db
+      .from("admin_audit_log")
+      .select("id,at,actor_id,actor_aal,action,target_table,target_id,before,after,reason")
+      .order("at", { ascending: false })
+      .range(from, to),
+  );
+  return rows.flatMap((row) => {
+    const mapped = auditFromRow(row);
+    return mapped ? [mapped] : [];
+  });
+}
+
+async function loadErrorLog(db: AdminDatabase): Promise<ErrorRow[]> {
+  const rows = await pages((from, to) =>
+    db
+      .from("error_log")
+      .select("id,at,last_seen_at,source,level,code,message,path,release,fingerprint,count,resolved_at,resolved_note")
+      .order("last_seen_at", { ascending: false })
+      .range(from, to),
+  );
+  return rows.flatMap((row) => {
+    const mapped = errorFromRow(row);
+    return mapped ? [mapped] : [];
   });
 }
 

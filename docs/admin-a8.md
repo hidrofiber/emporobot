@@ -22,4 +22,4 @@ Händler und Neukunden (Konto jünger als 30 Tage oder erstes Inserat) bleiben b
 
 ## Übersicht
 
-Die Kacheln Registrierungen (7 Tage), Aktive Inserate, Anfragen (7 Tage), Warteliste und Offene Meldungen zählen die echten Tabellen. Leer ist 0. Protokoll und System bleiben aus.
+Die Kacheln Registrierungen (7 Tage), Aktive Inserate, Anfragen (7 Tage), Warteliste und Offene Meldungen zählen die echten Tabellen. Leer ist 0. Protokoll, das Technik-Log und die Kacheln Fehler und System folgen in A9.

@@ -18,7 +18,8 @@ export type IconName =
   | "clock"
   | "alert"
   | "search"
-  | "download";
+  | "download"
+  | "lock";
 
 export function Icon({ name }: { name: IconName }) {
   return (
@@ -137,6 +138,13 @@ function paths(name: IconName): ReactNode {
         <>
           <path d="M12 4.5v10M8 11.5l4 4 4-4" />
           <path d="M5 19.5h14" />
+        </>
+      );
+    case "lock":
+      return (
+        <>
+          <rect x="6" y="11" width="12" height="9" rx="1.5" />
+          <path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
         </>
       );
   }

@@ -26,6 +26,8 @@ Lesen wie beim Audit-Log: nur `authenticated` mit `is_admin()`. Schreiben und Ä
 
 `error_log` ist nicht append-only. Der Besitzer der Tabelle kann Zeilen direkt löschen. Der vorgesehene Weg für die Frist ist `purge_error_log()`.
 
+`resolved_at`, `resolved_by` und `resolved_note` kommen in der späteren Migration `20261201150000_admin_a9.sql`. `admin_resolve_error(id, resolved, note)` setzt sie nur mit `is_admin()` bei `aal2` und schreibt dabei `admin_audit_log`.
+
 ## Noch nicht in diesem Schritt
 
 Edge Functions, die das Audit-Log schreiben oder Fehler annehmen, kommen später. Ein Cron-Job, der die Purge-Funktionen nachts aufruft, ebenfalls. `pg_cron` liegt nicht in dieser Migration.

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Locale } from "@/i18n/routing";
 import { createAdminApi, type AdminApi } from "@/lib/admin/api";
-import { buildVisitorModel, sumErrors, type VisitorModel } from "@/lib/admin/analytics";
-import { adminCopy, formatCount } from "@/lib/admin/copy";
+import { buildVisitorModel, type VisitorModel } from "@/lib/admin/analytics";
+import { adminCopy, formatExact } from "@/lib/admin/copy";
 import { berlinToday, customRange, presetRange, queryWindow, type DateRange, type RangeError, type RangePreset } from "@/lib/admin/dates";
 import { readAdminPublicEnv } from "@/lib/admin/env";
 import type { AdminPhase } from "@/lib/admin/gate";
@@ -13,10 +13,13 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { readThemeChoice, themeDataset } from "@/lib/theme";
 import { actionError, type AdminOps } from "@/lib/admin/ops";
 import { opsCopy } from "@/lib/admin/ops-copy";
+import { openErrorsSince, openFatalCount, type ActorRef, type AuditRow, type ErrorRow } from "@/lib/admin/protocol";
+import { protocolCopy } from "@/lib/admin/protocol-copy";
 import { AdminDashboard } from "./dashboard";
 import { ListingsPanel } from "./listings-panel";
 import { LoginPanel } from "./login-panel";
 import { ReportsPanel } from "./reports-panel";
+import { ProtocolPanel, type ProtocolPane } from "./protocol-panel";
 import { AdminShell, type AdminView } from "./shell";
 import { UsersPanel } from "./users-panel";
 import { WaitlistPanel } from "./waitlist-panel";
@@ -29,6 +32,7 @@ export function AdminApp({ locale }: { locale: Locale }) {
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [view, setView] = useState<AdminView>("overview");
+  const [protocolPane, setProtocolPane] = useState<ProtocolPane>("audit");
   const [preset, setPreset] = useState<RangePreset>("30");
   const [draftFrom, setDraftFrom] = useState("");
   const [draftTo, setDraftTo] = useState("");
@@ -36,9 +40,15 @@ export function AdminApp({ locale }: { locale: Locale }) {
   const [rangeError, setRangeError] = useState<RangeError | null>(null);
   const [model, setModel] = useState<VisitorModel | null>(null);
   const [figureStatus, setFigureStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [errorText, setErrorText] = useState("—");
-  const [errorDetail, setErrorDetail] = useState("");
-  const [errorAlert, setErrorAlert] = useState(false);
+  const [auditRows, setAuditRows] = useState<AuditRow[]>([]);
+  const [errorRows, setErrorRows] = useState<ErrorRow[]>([]);
+  const [auditStatus, setAuditStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [errorStatus, setErrorStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [open24, setOpen24] = useState<number | null>(null);
+  const [fatal, setFatal] = useState<number | null>(null);
+  const [logBusy, setLogBusy] = useState(false);
+  const [logNote, setLogNote] = useState<string | null>(null);
+  const [logReload, setLogReload] = useState(0);
   const [ops, setOps] = useState<AdminOps | null>(null);
   const [opsStatus, setOpsStatus] = useState<"loading" | "ready" | "error">("loading");
   const [opsBusy, setOpsBusy] = useState(false);
@@ -102,21 +112,13 @@ export function AdminApp({ locale }: { locale: Locale }) {
     void Promise.allSettled([
       api.loadDaily(windowRange),
       api.loadFunnels(windowRange),
-      api.loadErrors(new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()),
-    ]).then(([daily, funnels, errors]) => {
+    ]).then(([daily, funnels]) => {
       if (cancel) return;
       if (daily.status === "rejected" || funnels.status === "rejected") {
         setFigureStatus("error");
-        setErrorText("—");
-        setErrorDetail(copy.errorsUnread);
-        setErrorAlert(false);
         return;
       }
-      const count = errors.status === "fulfilled" ? sumErrors(errors.value) : null;
       setModel(buildVisitorModel({ rows: daily.value, funnels: funnels.value, range, today, locale }));
-      setErrorText(count == null ? "—" : formatCount(count, locale));
-      setErrorDetail(count == null ? copy.errorsUnread : count === 0 ? copy.errorsNone : copy.errorsSome);
-      setErrorAlert(count != null && count > 0);
       setFigureStatus("ready");
     }).catch(() => {
       if (cancel) return;
@@ -125,7 +127,40 @@ export function AdminApp({ locale }: { locale: Locale }) {
     return () => {
       cancel = true;
     };
-  }, [phase.kind, preset, applied, locale, copy.errorsNone, copy.errorsSome, copy.errorsUnread]);
+  }, [phase.kind, preset, applied, locale]);
+
+  useEffect(() => {
+    if (phase.kind !== "ready") return;
+    const api = apiRef.current;
+    if (!api) return;
+    let cancel = false;
+    setAuditStatus("loading");
+    setErrorStatus("loading");
+    setOpen24(null);
+    setFatal(null);
+    void Promise.allSettled([api.loadAudit(), api.loadErrorLog()]).then(([audit, errors]) => {
+      if (cancel) return;
+      const loaded = errors.status === "fulfilled" ? errors.value : [];
+      const now = Date.now();
+      setAuditRows(audit.status === "fulfilled" ? audit.value : []);
+      setErrorRows(loaded);
+      setAuditStatus(audit.status === "fulfilled" ? "ready" : "error");
+      setErrorStatus(errors.status === "fulfilled" ? "ready" : "error");
+      setOpen24(errors.status === "fulfilled" ? openErrorsSince(loaded, now - 24 * 60 * 60 * 1000) : null);
+      setFatal(errors.status === "fulfilled" ? openFatalCount(loaded) : null);
+    }).catch(() => {
+      if (cancel) return;
+      setAuditRows([]);
+      setErrorRows([]);
+      setAuditStatus("error");
+      setErrorStatus("error");
+      setOpen24(null);
+      setFatal(null);
+    });
+    return () => {
+      cancel = true;
+    };
+  }, [phase.kind, logReload]);
 
   useEffect(() => {
     if (phase.kind !== "ready") return;
@@ -210,12 +245,42 @@ export function AdminApp({ locale }: { locale: Locale }) {
       view={view}
       theme={theme}
       counts={{ listings: ops?.counts.inReview ?? 0, reports: ops?.counts.openReports ?? 0 }}
-      onView={setView}
+      onView={(next) => {
+        if (next === "audit") setProtocolPane("audit");
+        setView(next);
+      }}
       onSignOut={() => {
         void signOut(apiRef.current, setPhase, null, setNotice);
       }}
     >
-      {view === "users" || view === "listings" || view === "reports" || view === "waitlist" ? (
+      {view === "audit" ? (
+        <ProtocolPanel
+          copy={protocolCopy(locale)}
+          locale={locale}
+          pane={protocolPane}
+          onPane={setProtocolPane}
+          audit={auditRows}
+          errors={errorRows}
+          auditStatus={auditStatus}
+          errorStatus={errorStatus}
+          actors={actorRefs(ops)}
+          busy={logBusy}
+          notice={logNote}
+          onResolve={async (id, resolved, note) => {
+            const api = apiRef.current;
+            if (!api) throw new Error("admin-action-failed");
+            setLogBusy(true);
+            setLogNote(null);
+            try {
+              await api.call("admin_resolve_error", { p_id: id, p_resolved: resolved, p_note: note });
+              setLogNote(protocolCopy(locale).saved);
+              setLogReload((value) => value + 1);
+            } finally {
+              setLogBusy(false);
+            }
+          }}
+        />
+      ) : view === "users" || view === "listings" || view === "reports" || view === "waitlist" ? (
         <OpsArea
           locale={locale}
           view={view}
@@ -256,11 +321,18 @@ export function AdminApp({ locale }: { locale: Locale }) {
         rangeError={rangeError}
         model={model}
         figureStatus={figureStatus}
-        errorText={errorText}
-        errorDetail={errorDetail}
-        errorAlert={errorAlert}
+        errorText={open24 == null ? "—" : formatExact(open24, locale)}
+        errorDetail={open24 == null ? (errorStatus === "error" ? copy.errorsUnread : copy.loadingFigures) : open24 === 0 ? copy.errorsNone : copy.errorsSome}
+        errorAlert={open24 != null && open24 > 0}
+        systemText={fatal == null ? "—" : formatExact(fatal, locale)}
+        systemDetail={fatal == null ? (errorStatus === "error" ? copy.errorsUnread : copy.loadingFigures) : fatal === 0 ? copy.systemOk : copy.systemFatal}
+        systemAlert={fatal != null && fatal > 0}
         counts={ops?.counts ?? null}
         countsStatus={opsStatus}
+        onOpenLog={() => {
+          setProtocolPane("errors");
+          setView("audit");
+        }}
         onView={setView}
         onPreset={(next) => {
           setPreset(next);
@@ -282,6 +354,14 @@ export function AdminApp({ locale }: { locale: Locale }) {
       )}
     </AdminShell>
   );
+}
+
+function actorRefs(ops: AdminOps | null): ActorRef[] {
+  return (ops?.accounts ?? []).map((account) => ({
+    id: account.id,
+    name: account.displayName,
+    owner: account.roles.includes("owner"),
+  }));
 }
 
 function OpsArea({

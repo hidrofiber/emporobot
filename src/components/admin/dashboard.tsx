@@ -25,8 +25,12 @@ export function AdminDashboard({
   errorText,
   errorDetail,
   errorAlert,
+  systemText,
+  systemDetail,
+  systemAlert,
   counts,
   countsStatus,
+  onOpenLog,
   onView,
   onPreset,
   onDraftFrom,
@@ -47,8 +51,12 @@ export function AdminDashboard({
   errorText: string;
   errorDetail: string;
   errorAlert: boolean;
+  systemText: string;
+  systemDetail: string;
+  systemAlert: boolean;
   counts: OverviewCounts | null;
   countsStatus: "loading" | "ready" | "error";
+  onOpenLog: () => void;
   onView: (view: AdminView) => void;
   onPreset: (preset: RangePreset) => void;
   onDraftFrom: (value: string) => void;
@@ -104,7 +112,7 @@ export function AdminDashboard({
       ) : null}
       {figureStatus === "ready" && model ? (
         view === "overview" ? (
-          <Overview copy={copy} locale={locale} model={model} errorText={errorText} errorDetail={errorDetail} errorAlert={errorAlert} counts={counts} countsStatus={countsStatus} />
+          <Overview copy={copy} locale={locale} model={model} errorText={errorText} errorDetail={errorDetail} errorAlert={errorAlert} systemText={systemText} systemDetail={systemDetail} systemAlert={systemAlert} counts={counts} countsStatus={countsStatus} onOpenLog={onOpenLog} />
         ) : (
           <Visitors copy={copy} model={model} />
         )
@@ -121,8 +129,12 @@ function Overview({
   errorText,
   errorDetail,
   errorAlert,
+  systemText,
+  systemDetail,
+  systemAlert,
   counts,
   countsStatus,
+  onOpenLog,
 }: {
   copy: AdminCopy;
   locale: Locale;
@@ -130,8 +142,12 @@ function Overview({
   errorText: string;
   errorDetail: string;
   errorAlert: boolean;
+  systemText: string;
+  systemDetail: string;
+  systemAlert: boolean;
   counts: OverviewCounts | null;
   countsStatus: "loading" | "ready" | "error";
+  onOpenLog: () => void;
 }) {
   const ops = opsCopy(locale);
   const ready = countsStatus === "ready" && counts;
@@ -142,13 +158,13 @@ function Overview({
       <Kpi k={copy.visitorsToday} value={model.todayText} detail={model.todayDelta?.text} direction={model.todayDelta?.direction} />
       <Kpi k={copy.viewsInRange} value={model.viewsText} detail={copy.visitorsHint} />
       <Kpi k={copy.visitorsInRange} value={model.visitorsText} detail={copy.visitorsHint} />
-      <Kpi k={copy.errors} value={errorText} detail={errorDetail} direction={errorAlert ? "down" : errorText === "0" ? "up" : undefined} alert={errorAlert} />
+      <KpiButton k={copy.errors} value={errorText} detail={errorDetail} direction={errorAlert ? "down" : errorText === "0" ? "up" : undefined} alert={errorAlert} openLabel={copy.openLog} onOpen={onOpenLog} />
       <Kpi k={copy.registrations} value={value(counts?.registrations ?? 0)} detail={ready ? registrationDetail(ops, counts) : unread} direction={ready && counts.registrations > counts.registrationsPrior ? "up" : ready && counts.registrations < counts.registrationsPrior ? "down" : undefined} />
       <Kpi k={copy.activeListings} value={value(counts?.activeListings ?? 0)} detail={ready ? (counts.inReview > 0 ? ops.inReviewDetail(counts.inReview) : ops.noneInReview) : unread} />
       <Kpi k={copy.inquiries} value={value(counts?.inquiries ?? 0)} detail={ready ? ops.inquiriesDetail : unread} />
       <Kpi k={copy.waitlist} value={value(counts?.waitlist ?? 0)} detail={ready ? (counts.waitlist === 0 ? ops.waitlistEmptyTitle : `${formatExact(counts.waitlistDe, locale)} DE · ${formatExact(counts.waitlistEn, locale)} EN`) : unread} />
       <Kpi k={copy.openReports} value={value(counts?.openReports ?? 0)} detail={ready ? (counts.overdueReports > 0 ? ops.overdue : ops.noneOpen) : unread} direction={ready && counts.openReports > 0 ? "down" : undefined} alert={Boolean(ready && counts.openReports > 0)} />
-      <SoonKpi k={copy.system} soon={copy.unavailable} />
+      <KpiButton k={copy.system} value={systemText} detail={systemDetail} direction={systemAlert ? "down" : systemText === "0" ? "up" : undefined} alert={systemAlert} openLabel={copy.openLog} onOpen={onOpenLog} />
     </section>
   );
 }
@@ -245,12 +261,29 @@ function Kpi({
   );
 }
 
-function SoonKpi({ k, soon }: { k: string; soon: string }) {
+function KpiButton({
+  k,
+  value,
+  detail,
+  direction,
+  alert,
+  openLabel,
+  onOpen,
+}: {
+  k: string;
+  value: string;
+  detail?: string;
+  direction?: "up" | "down";
+  alert?: boolean;
+  openLabel: string;
+  onOpen: () => void;
+}) {
   return (
-    <article className="kpi shape-card">
+    <button type="button" className={alert ? "kpi kpi-link shape-card is-alert" : "kpi kpi-link shape-card"} aria-label={`${k}. ${openLabel}`} onClick={onOpen}>
       <div className="k">{k}</div>
-      <div className="v v-soon">{soon}</div>
-    </article>
+      <div className="v">{value}</div>
+      {detail ? <div className={direction ? `d ${direction}` : "d"}>{detail}</div> : null}
+    </button>
   );
 }
 

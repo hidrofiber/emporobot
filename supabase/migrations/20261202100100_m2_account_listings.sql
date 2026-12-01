@@ -107,6 +107,9 @@ begin
     return new;
   end if;
 
+  -- published_at gehört der Datenbank. Ein normaler Nutzer kann ihn weder
+  -- beim Anlegen vorbelegen noch später allein setzen, um die Pause-Freigabe
+  -- zu erschleichen. Eine echte Veröffentlichung setzt ihn weiter unten.
   if tg_op = 'INSERT' then
     new.published_at := null;
   else
@@ -152,6 +155,13 @@ end;
 $$;
 
 revoke all on function public.hold_listing_for_review() from public, anon, authenticated;
+
+-- Auch ein Update nur von published_at muss den Schutz laufen lassen.
+-- Die gemergte Definition hört nur auf status.
+drop trigger if exists listings_review_hold on public.listings;
+create trigger listings_review_hold
+  before insert or update of status, published_at on public.listings
+  for each row execute function public.hold_listing_for_review();
 
 -- Gesperrte und eingeschränkte Konten legen nichts an und veröffentlichen nichts.
 create or replace function public.block_suspended_seller()

@@ -236,6 +236,31 @@ test("dealers and new accounts cannot bypass review through paused, and a live l
   });
 });
 
+test("a dealer cannot forge published_at and then skip review", async () => {
+  await scenario(async () => {
+    await insertUser(DEALER, "Dealer", "haendler");
+    const id = await insertDraft(DEALER, "Pause");
+    await asRole("authenticated", DEALER);
+    await db.query("update listings set status = 'paused' where id = $1", [id]);
+    await db.query("update listings set published_at = now() where id = $1", [id]);
+    await db.exec("reset role");
+    const stamped = await db.query<{ published_at: string | null }>(
+      "select published_at::text as published_at from listings where id = $1",
+      [id],
+    );
+    expect(stamped.rows[0]?.published_at).toBeNull();
+
+    await asRole("authenticated", DEALER);
+    await db.query("update listings set status = 'published' where id = $1", [id]);
+    await db.exec("reset role");
+    const after = await db.query<{ status: string; published_at: string | null }>(
+      "select status::text as status, published_at::text as published_at from listings where id = $1",
+      [id],
+    );
+    expect(after.rows[0]).toEqual({ status: "pending_review", published_at: null });
+  });
+});
+
 test("a restricted account cannot create or publish a listing", async () => {
   await scenario(async () => {
     await insertUser(SELLER, "Ada", "privat", "now() - interval '40 days'");

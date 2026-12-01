@@ -73,6 +73,8 @@ export const profiles = pgTable(
     id: uuid("id").primaryKey(),
     displayName: text("display_name").notNull(),
     sellerType: sellerType("seller_type").notNull(),
+    companyName: text("company_name"),
+    vatId: text("vat_id"),
     country: text("country").notNull(),
     locale: text("locale").notNull(),
     displayCurrency: char("display_currency", { length: 3 }).notNull(),

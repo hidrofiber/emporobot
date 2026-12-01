@@ -367,7 +367,14 @@ test("seeding when listings already exist does not raise a foreign key error and
     await fresh.query("insert into auth.users (id) values ($1)", [seller.id]);
     await fresh.query(
       `insert into profiles (id, display_name, seller_type, country, locale, display_currency, role)
-       values ($1, $2, $3, $4, $5, $6, 'user')`,
+       values ($1, $2, $3, $4, $5, $6, 'user')
+       on conflict (id) do update set
+         display_name = excluded.display_name,
+         seller_type = excluded.seller_type,
+         country = excluded.country,
+         locale = excluded.locale,
+         display_currency = excluded.display_currency,
+         role = excluded.role`,
       [seller.id, seller.displayName, seller.sellerType, seller.country, seller.locale, seller.displayCurrency],
     );
     await fresh.query(
@@ -418,7 +425,14 @@ test("the category id migration keeps listing foreign keys and can run twice", a
     await fresh.query("insert into auth.users (id) values ($1)", [seller.id]);
     await fresh.query(
       `insert into profiles (id, display_name, seller_type, country, locale, display_currency, role)
-       values ($1, $2, $3, $4, $5, $6, 'user')`,
+       values ($1, $2, $3, $4, $5, $6, 'user')
+       on conflict (id) do update set
+         display_name = excluded.display_name,
+         seller_type = excluded.seller_type,
+         country = excluded.country,
+         locale = excluded.locale,
+         display_currency = excluded.display_currency,
+         role = excluded.role`,
       [seller.id, seller.displayName, seller.sellerType, seller.country, seller.locale, seller.displayCurrency],
     );
     await fresh.query(

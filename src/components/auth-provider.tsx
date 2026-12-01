@@ -11,15 +11,28 @@ type AuthState = {
   enabled: boolean;
   ready: boolean;
   email: string | null;
+  name: string | null;
   signInWithGoogle: (locale: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
+
+function profileName(session: Session | null) {
+  const meta = session?.user.user_metadata;
+  if (!meta || typeof meta !== "object") return null;
+  const record = meta as Record<string, unknown>;
+  for (const key of ["display_name", "full_name", "name"]) {
+    const value = record[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return null;
+}
 
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const enabled = isSupabaseConfigured();
   const [email, setEmail] = useState<string | null>(null);
+  const [name, setName] = useState<string | null>(null);
   const [ready, setReady] = useState(!enabled);
 
   useEffect(() => {
@@ -39,8 +52,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (cancel) return;
         if (decision.action === "keep" || decision.action === "start") {
           setEmail(session?.user.email ?? null);
+          setName(profileName(session));
         } else {
           setEmail(null);
+          setName(null);
         }
         setReady(true);
       })();
@@ -75,11 +90,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const supabase = getSupabaseBrowserClient();
     await signOutAndForget(window.localStorage, () => supabase?.auth.signOut() ?? Promise.resolve());
     setEmail(null);
+    setName(null);
   }, []);
 
   const value = useMemo(
-    () => ({ enabled, ready, email, signInWithGoogle, signOut }),
-    [enabled, ready, email, signInWithGoogle, signOut],
+    () => ({ enabled, ready, email, name, signInWithGoogle, signOut }),
+    [enabled, ready, email, name, signInWithGoogle, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

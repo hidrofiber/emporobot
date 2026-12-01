@@ -292,7 +292,7 @@ export function SiteHeader() {
         </Link>
         <UnavailableNote label={t("wishlist")} soon={t("soon")} />
         <UnavailableNote label={t("messages")} soon={t("soon")} />
-        <AuthControls variant="menu" />
+        <AuthControls variant="menu" onNavigate={() => setOpen(false)} />
         <Link href="/inserat" onClick={() => setOpen(false)}>
           {t("sellCta")}
         </Link>

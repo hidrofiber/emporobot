@@ -67,11 +67,17 @@ test("the waitlist layout does not use the offer grid", () => {
   expect(css).toMatch(/\.btn\.btn-primary\s*\{[^}]*color:\s*var\(--color-accent-ink\)/);
 });
 
-test("the menu sign-in button keeps the header focus class", () => {
+test("the header sign-in entry is a real link and the menu keeps a visible focus style", () => {
   const controls = source("src/components/auth-controls.tsx");
-  expect(controls).toContain('variant === "header" ? "btn btn-ghost login" : "btn btn-ghost"');
+  expect(controls).toContain('className="btn btn-ghost login"');
+  expect(controls).toContain('href="/anmelden"');
+  expect(controls).toContain('href="/registrieren"');
+  expect(controls).not.toContain("loginUnavailable");
+  expect(controls).not.toContain("loginGoogle");
   const css = source("src/app/globals.css");
   expect(css).toMatch(/\.mobile-panel \.btn:focus-visible\s*\{[^}]*box-shadow:\s*var\(--shadow-focus\)/);
+  expect(css).toMatch(/@media \(min-width: 1280px\)[\s\S]*\.hdr \.btn-ghost\.login/);
+  expect(css).toMatch(/@media \(max-width: 1279px\)[\s\S]*\.hdr \.btn-ghost\.login/);
 });
 
 test("accent ink on lime stays above AA in both themes", () => {

@@ -54,7 +54,14 @@ async function insertUser(id: string, name: string) {
   await db.query("insert into auth.users (id) values ($1)", [id]);
   await db.query(
     `insert into profiles (id, display_name, seller_type, country, locale, display_currency, role)
-     values ($1, $2, 'privat', 'DE', 'de', 'EUR', 'user')`,
+     values ($1, $2, 'privat', 'DE', 'de', 'EUR', 'user')
+     on conflict (id) do update set
+       display_name = excluded.display_name,
+       seller_type = excluded.seller_type,
+       country = excluded.country,
+       locale = excluded.locale,
+       display_currency = excluded.display_currency,
+       role = excluded.role`,
     [id, name],
   );
 }

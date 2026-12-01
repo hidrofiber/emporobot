@@ -8,6 +8,7 @@ import { adminCopy, formatExact } from "@/lib/admin/copy";
 import { berlinToday, customRange, presetRange, queryWindow, type DateRange, type RangeError, type RangePreset } from "@/lib/admin/dates";
 import { readAdminPublicEnv } from "@/lib/admin/env";
 import type { AdminPhase } from "@/lib/admin/gate";
+import { clearAuthLink, hasAuthLinkArtifacts, parseAuthLink } from "@/lib/admin/onboarding";
 import { ADMIN_IDLE_MS, clearAdminIdle, readAdminIdle, touchAdminIdle } from "@/lib/admin/session";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { readThemeChoice, themeDataset } from "@/lib/theme";
@@ -28,6 +29,7 @@ export function AdminApp({ locale }: { locale: Locale }) {
   const copy = adminCopy(locale);
   const configured = readAdminPublicEnv() != null;
   const apiRef = useRef<AdminApi | null>(null);
+  const enrolling = useRef(false);
   const [phase, setPhase] = useState<AdminPhase>(configured ? { kind: "checking" } : { kind: "unconfigured" });
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -58,13 +60,18 @@ export function AdminApp({ locale }: { locale: Locale }) {
   const theme = useResolvedTheme();
 
   useEffect(() => {
+    // Auch ohne Konfiguration und bei unvollständigem Hash: Tokens sofort aus Adresse und History.
+    const href = window.location.href;
+    const link = parseAuthLink(href);
+    if (hasAuthLinkArtifacts(href)) clearAuthLink(window.history, href);
     if (!configured) return;
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     const api = createAdminApi(supabase);
     apiRef.current = api;
     let cancel = false;
-    void api.readEntry().then((next) => {
+    const task = link.kind === "none" ? api.readEntry() : api.consumeLink(link);
+    void task.then((next) => {
       if (!cancel) setPhase(next);
     }).catch(() => {
       if (!cancel) setPhase({ kind: "unreachable" });
@@ -73,6 +80,24 @@ export function AdminApp({ locale }: { locale: Locale }) {
       cancel = true;
     };
   }, [configured]);
+
+  useEffect(() => {
+    if (phase.kind !== "needs-enroll") {
+      enrolling.current = false;
+      return;
+    }
+    const api = apiRef.current;
+    if (!api || enrolling.current) return;
+    enrolling.current = true;
+    setPending(true);
+    void api.beginEnroll().then((next) => {
+      setPhase((current) => (current.kind === "needs-enroll" ? next : current));
+    }).catch(() => {
+      setPhase((current) => (current.kind === "needs-enroll" ? { kind: "unreachable" } : current));
+    }).finally(() => {
+      setPending(false);
+    });
+  }, [phase]);
 
   useEffect(() => {
     if (phase.kind !== "ready") return;
@@ -221,6 +246,20 @@ export function AdminApp({ locale }: { locale: Locale }) {
               return;
             }
             void run(() => api.verifyCode(phase.factorId, code, phase.email));
+          }}
+          onSetPassword={(password, confirmation) => {
+            const api = apiRef.current;
+            if (!api) return;
+            void run(() => api.setPassword(password, confirmation));
+          }}
+          onEnrollCode={(code) => {
+            const api = apiRef.current;
+            if (phase.kind !== "enroll-2fa" || !api) return;
+            if (!/^\d{6}$/.test(code)) {
+              setPhase({ ...phase, invalid: true });
+              return;
+            }
+            void run(() => api.confirmEnroll(phase.factorId, code, phase.email, phase.qrCode, phase.secret));
           }}
           onOtherAccount={() => {
             setNotice(null);

@@ -74,3 +74,50 @@ test("the off state strips auth parameters before rendering the unavailable view
   expect(body).toContain("auth-off");
   expect(body).toContain('t("unavailable")');
 });
+
+test("the auth callback strips tokens before it returns in the off state or exchanges a code", () => {
+  const form = readFileSync("src/app/(site)/[locale]/(public)/auth/callback/auth-callback.tsx", "utf8");
+  const body = form.slice(form.indexOf("export function AuthCallback"));
+  const readAt = body.indexOf("readRecoveryLink(");
+  const artifactsAt = body.indexOf("hasRecoveryLinkArtifacts(");
+  const replaceAt = body.indexOf("window.history.replaceState");
+  const offAt = body.indexOf("if (!auth.enabled) return");
+  const clientAt = body.indexOf("getSupabaseBrowserClient(");
+  const exchangeAt = body.indexOf("exchangeCodeForSession(");
+  expect(readAt).toBeGreaterThan(-1);
+  expect(artifactsAt).toBeGreaterThan(readAt);
+  expect(replaceAt).toBeGreaterThan(artifactsAt);
+  expect(offAt).toBeGreaterThan(replaceAt);
+  expect(clientAt).toBeGreaterThan(offAt);
+  expect(exchangeAt).toBeGreaterThan(clientAt);
+  expect(body).toContain('t("unavailable")');
+  expect(body).toContain('t("callbackFailed")');
+
+  const incomplete = "https://emporobot.com/de/auth/callback/#access_token=only-access";
+  expect(readRecoveryLink(incomplete)).toEqual({ kind: "none" });
+  expect(hasRecoveryLinkArtifacts(incomplete)).toBe(true);
+  expect(recoveryCleanHref(incomplete)).toBe("/de/auth/callback/");
+  expect(recoveryCleanHref(incomplete)).not.toContain("only-access");
+
+  const tokenHash = "https://emporobot.com/en/auth/callback/?token_hash=cb-hash&type=recovery&keep=1";
+  expect(readRecoveryLink(tokenHash)).toEqual({ kind: "none" });
+  expect(recoveryCleanHref(tokenHash)).toBe("/en/auth/callback/?keep=1");
+  expect(recoveryCleanHref(tokenHash)).not.toContain("cb-hash");
+
+  const code = "https://emporobot.com/de/auth/callback/?code=pkce-code&error=access_denied&error_description=expired";
+  expect(readRecoveryLink(code)).toEqual({ kind: "code", code: "pkce-code" });
+  const cleaned = recoveryCleanHref(code);
+  expect(cleaned).toBe("/de/auth/callback/");
+  expect(cleaned).not.toContain("pkce-code");
+  expect(cleaned).not.toContain("expired");
+});
+
+test("auth cards strip leftover auth artifacts without exchanging them", () => {
+  const card = readFileSync("src/components/auth/auth-card.tsx", "utf8");
+  const artifactsAt = card.indexOf("hasRecoveryLinkArtifacts(");
+  const replaceAt = card.indexOf("window.history.replaceState");
+  expect(artifactsAt).toBeGreaterThan(-1);
+  expect(replaceAt).toBeGreaterThan(artifactsAt);
+  expect(card).not.toContain("exchangeCodeForSession");
+  expect(card).not.toContain("getSupabaseBrowserClient");
+});

@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { browserAuthCallbackUrl } from "@/lib/auth/redirect";
-import { emailProblem, newPasswordProblem, PASSWORD_MIN_LENGTH } from "@/lib/auth/form";
+import { emailProblem, newPasswordProblem, PASSWORD_MIN_LENGTH, registrationOutcome } from "@/lib/auth/form";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { AuthCard } from "./auth-card";
 import { GoogleMark } from "./google-mark";
@@ -79,13 +79,12 @@ function RegisterFields() {
     }
     setPending(true);
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: { emailRedirectTo: browserAuthCallbackUrl(locale), data: metadata },
       });
-      const duplicate = error != null && /already registered|already exists/i.test(error.message);
-      if (error && !duplicate) {
+      if (registrationOutcome(error, data.user?.identities) === "failed") {
         setFormError(t("registerFailed"));
         return;
       }

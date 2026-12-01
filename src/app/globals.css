@@ -233,6 +233,7 @@ main.wrap {
   min-width: 0;
   max-width: none !important;
   margin-bottom: 0;
+  overflow: clip;
 }
 
 .hdr-nav {
@@ -242,6 +243,11 @@ main.wrap {
 .hdr-row > .search.hdr-search .search-bar {
   width: 100%;
   min-width: 0;
+  max-width: 100%;
+}
+
+.hdr-search .search-go {
+  flex: none;
 }
 
 @media (max-width: 1151px) {
@@ -975,9 +981,9 @@ button.chip.clear {
   }
 
   .hdr-row > .search.hdr-search .search-cat {
-    flex: 0 0 auto;
-    min-width: 11.5rem;
-    max-width: none;
+    flex: 0 1 9rem;
+    min-width: 0;
+    max-width: 11rem;
   }
 }
 

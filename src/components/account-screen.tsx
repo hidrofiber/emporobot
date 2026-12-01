@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requestAccountDeletion } from "@/lib/account/delete-client";
-import { minorToMajor } from "@/lib/listings/form";
+import { formatListingPrice } from "@/lib/listings/form";
 import { deleteOwnedListing, listOwnedListings, setOwnedStatus, type OwnedListing } from "@/lib/listings/store";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { useAuth } from "./auth-provider";
@@ -23,7 +23,7 @@ export function AccountScreen({ locale, tab }: { locale: Locale; tab: Tab }) {
   const [deleted, setDeleted] = useState(false);
   useRecoveryCleanup();
   return (
-    <main id="inhalt" className="konto">
+    <main id="inhalt" className="konto account-page">
       <div className="konto-head">
         <h1>{tx(locale, "Mein Konto", "My account")}</h1>
         <p className="lead">
@@ -167,9 +167,7 @@ function Listings({ locale, userId }: { locale: Locale; userId: string }) {
                   <div className="meta">
                     <StatusBadge locale={locale} status={row.status} />
                     {row.categoryLabel ? <span>{row.categoryLabel}</span> : null}
-                    <span className="price">
-                      {row.currency} {minorToMajor(row.priceMinor)}
-                    </span>
+                    <span className="price">{formatListingPrice(locale, row.priceMinor / 100, row.currency)}</span>
                   </div>
                 </div>
                 <div className="acts">
@@ -415,18 +413,18 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
           {notice}
         </p>
       ) : null}
-      <form className="form-card shape-card profile-form" onSubmit={(event) => void save(event)}>
+      <form className="form-card shape-card profile-form account-form" onSubmit={(event) => void save(event)}>
         <div className="field">
           <label className="flabel" htmlFor="display-name">
             {tx(locale, "Anzeigename", "Display name")}
           </label>
-          <input id="display-name" className="input shape-ctrl" name="display_name" autoComplete="nickname" value={displayName} aria-invalid={error ? true : undefined} onChange={(event) => setDisplayName(event.target.value)} />
+          <input id="display-name" className="input shape-ctrl" name="display_name" autoComplete="nickname" value={displayName} aria-invalid={error ? true : undefined} onChange={(event) => { setDisplayName(event.target.value); setError(""); }} />
         </div>
         <div className="field">
           <label className="flabel" htmlFor="country">
             {tx(locale, "Land", "Country")}
           </label>
-          <select id="country" className="input shape-ctrl" name="country" value={country} onChange={(event) => setCountry(event.target.value)}>
+          <select id="country" className="input shape-ctrl" name="country" value={country} onChange={(event) => { setCountry(event.target.value); setError(""); }}>
             <option value="DE">{tx(locale, "Deutschland", "Germany")}</option>
             <option value="AT">{tx(locale, "Österreich", "Austria")}</option>
             <option value="CH">{tx(locale, "Schweiz", "Switzerland")}</option>
@@ -439,11 +437,11 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
         <fieldset className="types">
           <legend>{tx(locale, "Kontotyp", "Account type")}</legend>
           <label className="type-card shape-card">
-            <input type="radio" name="seller_type" value="privat" checked={sellerType === "privat"} onChange={() => setSellerType("privat")} />
+            <input type="radio" name="seller_type" value="privat" checked={sellerType === "privat"} onChange={() => { setSellerType("privat"); setError(""); }} />
             <strong>{tx(locale, "Privat", "Private")}</strong>
           </label>
           <label className="type-card shape-card">
-            <input type="radio" name="seller_type" value="haendler" checked={sellerType === "haendler"} onChange={() => setSellerType("haendler")} />
+            <input type="radio" name="seller_type" value="haendler" checked={sellerType === "haendler"} onChange={() => { setSellerType("haendler"); setError(""); }} />
             <strong>{tx(locale, "Händler", "Business")}</strong>
           </label>
         </fieldset>
@@ -453,13 +451,13 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
               <label className="flabel" htmlFor="company">
                 {tx(locale, "Firmenname, optional", "Company name, optional")}
               </label>
-              <input id="company" className="input shape-ctrl" name="company_name" autoComplete="organization" value={company} onChange={(event) => setCompany(event.target.value)} />
+              <input id="company" className="input shape-ctrl" name="company_name" autoComplete="organization" value={company} onChange={(event) => { setCompany(event.target.value); setError(""); }} />
             </div>
             <div className="field">
               <label className="flabel" htmlFor="vat">
                 {tx(locale, "USt-IdNr., optional", "VAT number, optional")}
               </label>
-              <input id="vat" className="input shape-ctrl" name="vat_id" value={vat} onChange={(event) => setVat(event.target.value)} />
+              <input id="vat" className="input shape-ctrl" name="vat_id" value={vat} onChange={(event) => { setVat(event.target.value); setError(""); }} />
             </div>
           </>
         ) : null}

@@ -80,7 +80,7 @@ export function ConfirmDialog({
     <div className="overlay account-layer" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <div
         ref={dialogRef}
-        className="dialog shape-card"
+        className="dialog shape-card confirm-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

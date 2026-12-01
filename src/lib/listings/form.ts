@@ -90,6 +90,14 @@ export function majorToMinor(value: string): number | null {
   return minor;
 }
 
+export function formatListingPrice(locale: string, amountMajor: number, currency: string) {
+  const formatted = new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-GB", {
+    minimumFractionDigits: Number.isInteger(amountMajor) ? 0 : 2,
+    maximumFractionDigits: Number.isInteger(amountMajor) ? 0 : 2,
+  }).format(amountMajor);
+  return locale === "de" ? `${formatted} ${currency}` : `${currency} ${formatted}`;
+}
+
 export function minorToMajor(minor: number): string {
   const whole = Math.trunc(minor / 100);
   const fraction = Math.abs(minor % 100);

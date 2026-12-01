@@ -165,6 +165,16 @@ a.hdr-initials:focus-visible {
 }
 
 .konto .badge-aktiv { color: var(--color-cond-1); background: var(--color-cond-1-bg); }
+
+html[data-theme="light"] .konto .badge-aktiv {
+  color: #184d24;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .konto .badge-aktiv {
+    color: #184d24;
+  }
+}
 .konto .badge-pruefung { color: var(--color-cond-3); background: var(--color-cond-3-bg); }
 .konto .badge-pausiert { color: var(--color-text-secondary); background: var(--color-bg-raised); }
 .konto .badge-entwurf,
@@ -391,10 +401,28 @@ a.hdr-initials:focus-visible {
   gap: var(--space-4);
 }
 
+.account-page .field,
+.account-layer .field,
+.wizard-form .field,
+.account-form .field,
+.confirm-dialog .field,
 .wiz .field,
 .konto .field {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  height: auto;
+  min-height: 0;
+  width: 100%;
   min-width: 0;
+  margin: 0;
+  padding: 0;
+  gap: var(--space-2);
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: inherit;
 }
 
 .wiz .flabel,
@@ -412,7 +440,10 @@ a.hdr-initials:focus-visible {
 .wiz .textarea,
 .wiz select.input,
 .konto .input,
-.konto select.input {
+.konto select.input,
+.account-layer .input,
+.account-layer .textarea,
+.confirm-dialog .input {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.65rem var(--space-3);

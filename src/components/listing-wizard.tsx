@@ -9,8 +9,10 @@ import { conditionMeterOn } from "@/lib/condition-meter";
 import {
   COUNTRIES,
   emptyListingForm,
+  formatListingPrice,
   listingNeedsReview,
   LISTING_CURRENCIES,
+  majorToMinor,
   SHIPPING_KEYS,
   validateListingStep,
   VAT_MODES,
@@ -107,7 +109,7 @@ export function ListingWizard({ locale }: { locale: Locale }) {
   useRecoveryCleanup();
   if (!auth.enabled) {
     return (
-      <main id="inhalt" className="wiz">
+      <main id="inhalt" className="wiz account-page">
         <h1>{tx(locale, "Inserat aufgeben", "Create a listing")}</h1>
         <p className="off-note">{tx(locale, "Noch nicht verfügbar", "Not available yet")}</p>
       </main>
@@ -207,7 +209,7 @@ function ListingWizardForm({
 
   if (!ready) {
     return (
-      <main id="inhalt" className="wiz">
+      <main id="inhalt" className="wiz account-page">
         <p className="off-note" role="status">
           {tx(locale, "Inserat wird geladen.", "Loading the listing.")}
         </p>
@@ -217,7 +219,7 @@ function ListingWizardForm({
   if (!email || !userId) {
     const next = `/inserat/${draftId ? `?entwurf=${draftId}` : editId ? `?bearbeiten=${editId}` : ""}`;
     return (
-      <main id="inhalt" className="wiz">
+      <main id="inhalt" className="wiz account-page">
         <h1>{tx(locale, "Inserat aufgeben", "Create a listing")}</h1>
         <p className="sign-in-note">
           {tx(locale, "Melde dich an, um ein Inserat aufzugeben.", "Sign in to create a listing.")}{" "}
@@ -231,6 +233,12 @@ function ListingWizardForm({
 
   function update<K extends keyof ListingForm>(key: K, value: ListingForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
+    setErrors((current) => {
+      if (current[key] == null) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
   }
 
   async function persist(mode: "draft" | "publish") {
@@ -315,7 +323,7 @@ function ListingWizardForm({
   if (done) {
     const online = done === "published";
     return (
-      <main id="inhalt" className="wiz">
+      <main id="inhalt" className="wiz account-page">
         <h1>{online ? tx(locale, "Inserat ist online", "Listing is online") : tx(locale, "Inserat in Prüfung", "Listing in review")}</h1>
         <p className="lead">
           {online
@@ -330,7 +338,7 @@ function ListingWizardForm({
   }
 
   return (
-    <main id="inhalt" className="wiz">
+    <main id="inhalt" className="wiz account-page">
       <div className="crumbs">
         <Link href="/">{tx(locale, "Startseite", "Home")}</Link>
         <span aria-hidden="true">›</span>
@@ -364,9 +372,25 @@ function ListingWizardForm({
         </p>
       ) : null}
       <div className="flow">
-        <form className="form-card shape-card" onSubmit={(event) => event.preventDefault()}>
+        <form className="form-card shape-card wizard-form" onSubmit={(event) => event.preventDefault()}>
           <h2 className="step-title">{tx(locale, STEP_LONG[step - 1]![0], STEP_LONG[step - 1]![1])}</h2>
-          {step === 1 ? <StepBasics locale={locale} form={form} errors={errors} onChange={update} onOffer={(offer) => setForm((current) => withOfferType(current, offer))} /> : null}
+          {step === 1 ? (
+            <StepBasics
+              locale={locale}
+              form={form}
+              errors={errors}
+              onChange={update}
+              onOffer={(offer) => {
+                setForm((current) => withOfferType(current, offer));
+                setErrors((current) => {
+                  if (current.condition == null) return current;
+                  const next = { ...current };
+                  delete next.condition;
+                  return next;
+                });
+              }}
+            />
+          ) : null}
           {step === 2 ? <StepPrice locale={locale} form={form} errors={errors} onChange={update} /> : null}
           {step === 3 ? <StepSpecs locale={locale} form={form} errors={errors} onChange={update} /> : null}
           {step === 4 ? (
@@ -408,7 +432,7 @@ function ListingWizardForm({
       <div className="note partner-note">
         <b>{tx(locale, "Optionale Partner-Inspektion", "Optional partner inspection")}</b>
         <p>
-          {tx(locale, "Eine optionale Partner-Inspektion ist geplant, aber noch nicht verfügbar. Ob und wann sie kommt, steht noch nicht fest.", "An optional partner inspection is planned but not yet available. Whether and when it will come has not been decided.")}
+          {tx(locale, "Eine optionale Partner-Inspektion ist geplant, aber noch nicht verfügbar. Ob und wann sie kommt, steht noch nicht fest.", "An optional partner inspection is planned but not available yet. Whether and when it will come has not been decided.")}
         </p>
       </div>
     </main>
@@ -712,7 +736,7 @@ function StepPreview({
         <div><dt>{tx(locale, "Titel", "Title")}</dt><dd>{form.title}</dd></div>
         <div><dt>{tx(locale, "Hersteller", "Maker")}</dt><dd>{form.manufacturer}</dd></div>
         <div><dt>{tx(locale, "Modell", "Model")}</dt><dd>{form.model}</dd></div>
-        <div><dt>{tx(locale, "Preis", "Price")}</dt><dd>{form.price} {form.currency}</dd></div>
+        <div><dt>{tx(locale, "Preis", "Price")}</dt><dd>{shownPrice(locale, form.price, form.currency)}</dd></div>
         <div><dt>{tx(locale, "Ort", "Place")}</dt><dd>{form.country} · {form.place}</dd></div>
         <div><dt>{tx(locale, "Mängel", "Faults")}</dt><dd>{form.defects}</dd></div>
       </dl>
@@ -727,16 +751,18 @@ function PreviewCard({ locale, form, images }: { locale: Locale; form: ListingFo
     <div className="sum shape-card preview-card">
       <div className="ph-art">{cover ? <img src={cover.previewUrl} alt="" /> : null}</div>
       <h3>{form.title || tx(locale, "Vorschau", "Preview")}</h3>
-      {form.price ? (
-        <span className="price">
-          {form.currency} {form.price}
-        </span>
-      ) : null}
+      {form.price ? <span className="price">{shownPrice(locale, form.price, form.currency)}</span> : null}
       <p className="sum-meta">
         {[form.country, form.place, tx(locale, SHIPPING_LABELS[form.shipping][0], SHIPPING_LABELS[form.shipping][1])].filter(Boolean).join(" · ")}
       </p>
     </div>
   );
+}
+
+function shownPrice(locale: Locale, raw: string, currency: string) {
+  const minor = majorToMinor(raw);
+  if (minor == null) return raw.trim();
+  return formatListingPrice(locale, minor / 100, currency);
 }
 
 function TextField({

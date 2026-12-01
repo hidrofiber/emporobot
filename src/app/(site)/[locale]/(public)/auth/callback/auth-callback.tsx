@@ -22,10 +22,10 @@ export function AuthCallback() {
     return () => window.clearTimeout(timer);
   }, [auth.email, auth.enabled, auth.ready]);
 
-  const message = !auth.enabled ? t("callbackUnavailable") : failed ? t("callbackFailed") : t("callbackBody");
+  const message = !auth.enabled ? t("unavailable") : failed ? t("callbackFailed") : t("callbackBody");
 
   return (
-    <p role="status" aria-live="polite">
+    <p role="status" aria-live="polite" className={!auth.enabled ? "auth-off" : undefined}>
       {message}
     </p>
   );

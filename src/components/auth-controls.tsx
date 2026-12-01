@@ -1,41 +1,63 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { accountInitials, accountLabel } from "@/lib/auth/initials";
 import { useAuth } from "./auth-provider";
 
-export function AuthControls({ variant }: { variant: "header" | "menu" }) {
+export function AuthControls({
+  variant,
+  onNavigate,
+}: {
+  variant: "header" | "menu";
+  onNavigate?: () => void;
+}) {
   const t = useTranslations("nav");
-  const locale = useLocale();
   const auth = useAuth();
+  const label = accountLabel(auth.name, auth.email);
+  const initials = accountInitials(auth.name, auth.email);
 
-  if (!auth.enabled) {
+  if (auth.email) {
+    if (variant === "header") {
+      return (
+        <span className="hdr-account">
+          <span className="hdr-initials" title={label} aria-label={label}>
+            {initials}
+          </span>
+          <button type="button" className="btn btn-ghost" onClick={() => void auth.signOut()}>
+            {t("logout")}
+          </button>
+        </span>
+      );
+    }
     return (
-      <span className={variant === "header" ? "is-soon hdr-soon" : "is-soon"}>
-        <span className="is-soon-label">{t("loginUnavailable")}</span>
-      </span>
+      <div className="auth-menu">
+        <span className="hdr-initials" title={label} aria-label={label}>
+          {initials}
+        </span>
+        <button type="button" onClick={() => void auth.signOut()}>
+          {t("logout")}
+        </button>
+      </div>
     );
   }
 
-  if (auth.email) {
+  if (variant === "header") {
     return (
-      <span className={variant === "header" ? "hdr-account" : "auth-row"}>
-        <span className="hdr-email" title={auth.email}>
-          {auth.email}
-        </span>
-        <button type="button" className="btn btn-ghost" onClick={() => void auth.signOut()}>
-          {t("logout")}
-        </button>
-      </span>
+      <Link href="/anmelden" className="btn btn-ghost login">
+        {t("login")}
+      </Link>
     );
   }
 
   return (
-    <button
-      type="button"
-      className={variant === "header" ? "btn btn-ghost login" : "btn btn-ghost"}
-      onClick={() => void auth.signInWithGoogle(locale)}
-    >
-      {t("loginGoogle")}
-    </button>
+    <>
+      <Link href="/anmelden" onClick={onNavigate}>
+        {t("login")}
+      </Link>
+      <Link href="/registrieren" onClick={onNavigate}>
+        {t("register")}
+      </Link>
+    </>
   );
 }

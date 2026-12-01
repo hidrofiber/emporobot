@@ -154,21 +154,21 @@ test("privacy and terms use the v3 drafts", () => {
   const deTerms = renderPage("de", "agb").html;
   const enTerms = renderPage("en", "agb").html;
 
-  expect(readLegalMarkdown("de", "datenschutz")).toContain("Entwurf v3");
-  expect(dePrivacy).not.toContain("Entwurf v3");
+  expect(readLegalMarkdown("de", "datenschutz")).toContain("Entwurf v4");
+  expect(dePrivacy).not.toContain("Entwurf v4");
   expect(dePrivacy).toContain("Hidro Youssef<br/>Einzelunternehmer<br/>");
   expect(dePrivacy).toContain('E-Mail: <a href="mailto:support@emporobot.com">support@emporobot.com</a>');
   expect(dePrivacy).not.toContain("Telefon:");
   expect(dePrivacy).not.toContain("[TELEFONNUMMER]");
   expect(dePrivacy).not.toContain("[DATENSCHUTZ-E-MAIL]");
-  expect(dePrivacy).toContain("Stand: 30.11.2026");
+  expect(dePrivacy).toContain("Stand: 01.12.2026");
   expect(dePrivacy).toContain("IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Deutschland");
   expect(enPrivacy).toContain("Hidro Youssef<br/>Sole proprietor<br/>");
   expect(enPrivacy).toContain('Email: <a href="mailto:support@emporobot.com">support@emporobot.com</a>');
   expect(enPrivacy).not.toContain("Phone:");
   expect(enPrivacy).not.toContain("[PHONE NUMBER]");
   expect(enPrivacy).not.toContain("[PRIVACY EMAIL]");
-  expect(enPrivacy).toContain("Last updated: 30 November 2026");
+  expect(enPrivacy).toContain("Last updated: 1 December 2026");
   expect(enPrivacy).toContain("IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Germany");
   expect(dePrivacy).toContain("Supabase");
   expect(dePrivacy).toContain("Social Login");
@@ -188,8 +188,8 @@ test("privacy and terms use the v3 drafts", () => {
   expect(enPrivacy).toContain('aria-label="18. Retention overview. Table, scroll sideways"');
   expect(enPrivacy).toContain("Scroll sideways");
 
-  expect(readLegalMarkdown("en", "datenschutz")).toContain("Draft v3");
-  expect(enPrivacy).not.toContain("Draft v3");
+  expect(readLegalMarkdown("en", "datenschutz")).toContain("Draft v4");
+  expect(enPrivacy).not.toContain("Draft v4");
   expect(enPrivacy).toContain("Supabase");
   expect(enPrivacy).toContain("7 days");
   expect(enPrivacy).toContain("emporobot-theme");
@@ -454,4 +454,127 @@ test("privacy policy does not describe rate limiting, password mail or a waitlis
   expect(readLegalMarkdown("en", "agb")).not.toContain("[EMAIL ADDRESS]");
   expect(readLegalMarkdown("de", "agb")).not.toContain("[TELEFONNUMMER]");
   expect(readLegalMarkdown("en", "agb")).not.toContain("[PHONE NUMBER]");
+});
+
+test("privacy policies cover analytics, double opt-in, the error log and the audit log", () => {
+  const dePrivacy = stripEditorial(readLegalMarkdown("de", "datenschutz"));
+  const enPrivacy = stripEditorial(readLegalMarkdown("en", "datenschutz"));
+  const deHtml = renderPage("de", "datenschutz").html;
+  const enHtml = renderPage("en", "datenschutz").html;
+
+  for (const phrase of [
+    "## 6c. Cookielose Nutzungs- und Reichweitenanalyse",
+    "## 8a. Technisches Fehler-Log",
+    "## 8b. Protokoll administrativer Aktionen",
+    "keine Cookies",
+    "localStorage",
+    "sessionStorage",
+    "keine IP-Adresse",
+    "DB-IP Country Lite",
+    "CC BY 4.0",
+    "eu-central-1",
+    "Art. 6 Abs. 1 lit. f DSGVO",
+    "Rohereignisse höchstens 48 Stunden",
+    "Tagessummen und Tages-Funnels 24 Monate",
+    "mindestens zwei Treffern",
+    "Double-Opt-in",
+    "Art. 6 Abs. 1 lit. a DSGVO",
+    "IONOS SE",
+    "SMTPS",
+    "support@emporobot.com",
+    "nach 7 Tagen",
+    "500 Zeichen",
+    "30 Tage nach dem letzten Auftreten",
+    "3 Jahre nach dem Zeitpunkt der Aktion",
+    "/admin",
+    "waitlist-signup",
+    "waitlist-confirm",
+    "waitlist-unsubscribe",
+    "Funktion `track`",
+    "Funktion `log-error`",
+    "Hidro Youssef",
+    "Einzelunternehmer",
+    "Waldburgstr. 32",
+    "53177 Bonn",
+  ]) {
+    expect(dePrivacy, phrase).toContain(phrase);
+  }
+
+  for (const phrase of [
+    "## 6c. Cookieless usage and reach measurement",
+    "## 8a. Technical error log",
+    "## 8b. Log of administrative actions",
+    "no cookies",
+    "localStorage",
+    "sessionStorage",
+    "no IP address",
+    "DB-IP Country Lite",
+    "CC BY 4.0",
+    "eu-central-1",
+    "Art. 6(1)(f) GDPR",
+    "Raw events at most 48 hours",
+    "Daily totals and daily funnels for 24 months",
+    "at least two occurrences",
+    "Double opt-in",
+    "Art. 6(1)(a) GDPR",
+    "IONOS SE",
+    "SMTPS",
+    "support@emporobot.com",
+    "after 7 days",
+    "500 characters",
+    "30 days after the last occurrence",
+    "3 years after the time of the action",
+    "/admin",
+    "waitlist-signup",
+    "waitlist-confirm",
+    "waitlist-unsubscribe",
+    "function `track`",
+    "function `log-error`",
+    "Hidro Youssef",
+    "Sole proprietor",
+    "Waldburgstr. 32",
+    "53177 Bonn",
+    "Germany",
+  ]) {
+    expect(enPrivacy, phrase).toContain(phrase);
+  }
+
+  expect(deHtml).toContain("Rohereignisse höchstens 48 Stunden");
+  expect(deHtml).toContain("24 Monate");
+  expect(deHtml).toContain("nach 7 Tagen");
+  expect(deHtml).toContain("30 Tage nach dem letzten Auftreten");
+  expect(deHtml).toContain("3 Jahre");
+  expect(enHtml).toContain("Raw events at most 48 hours");
+  expect(enHtml).toContain("24 months");
+  expect(enHtml).toContain("after 7 days");
+  expect(enHtml).toContain("30 days after the last occurrence");
+  expect(enHtml).toContain("3 years");
+  expect(deHtml).not.toMatch(/Telefon:/);
+  expect(enHtml).not.toMatch(/Phone:/);
+  expect(deHtml).not.toMatch(/\[[^\[\]]+\]/);
+  expect(enHtml).not.toMatch(/\[[^\[\]]+\]/);
+
+  const deImprint = readLegalMarkdown("de", "impressum");
+  const enImprint = readLegalMarkdown("en", "impressum");
+  expect(deImprint).toContain("Hidro Youssef");
+  expect(deImprint).toContain("Waldburgstr. 32");
+  expect(deImprint).toContain("53177 Bonn");
+  expect(deImprint).toContain("support@emporobot.com");
+  expect(deImprint).toContain(
+    "Kleinunternehmer gemäß § 19 UStG, daher wird keine Umsatzsteuer ausgewiesen. Eine Umsatzsteuer-Identifikationsnummer ist nicht vorhanden.",
+  );
+  expect(deImprint).not.toContain("Telefon:");
+  expect(enImprint).toContain("Hidro Youssef");
+  expect(enImprint).toContain("Waldburgstr. 32");
+  expect(enImprint).toContain("53177 Bonn");
+  expect(enImprint).toContain("Germany");
+  expect(enImprint).toContain("support@emporobot.com");
+  expect(enImprint).toContain(
+    "Small business owner within the meaning of Section 19 of the German VAT Act (UStG); therefore no VAT is charged. There is no VAT identification number.",
+  );
+  expect(enImprint).not.toContain("Phone:");
+  expect(readLegalMarkdown("de", "agb")).toContain("Waldburgstr. 32, 53177 Bonn, Deutschland");
+  expect(readLegalMarkdown("en", "agb")).toContain("Waldburgstr. 32, 53177 Bonn, Germany");
+  expect(readLegalMarkdown("de", "agb")).toContain("support@emporobot.com");
+  expect(readLegalMarkdown("en", "agb")).toContain("support@emporobot.com");
 });

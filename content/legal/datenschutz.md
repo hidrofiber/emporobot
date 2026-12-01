@@ -1,10 +1,10 @@
 # Datenschutzerklärung
 
 <!--
-> **Entwurf v3 (prüfungsreif), Stand 30.11.2026. Nicht ohne anwaltliche Prüfung als endgültig veröffentlichen.** Keine Rechtsberatung. Grundlage: Hidros Entscheidungen vom 29.11.2026, Felix' `technik-vorschlag-datenschutz.md` und `supabase-pruefung.md`, QA zu PR #7 und der Live-Stand nach PR #10 (Commit f8e1557, 30.11.2026). Abschnitte sind markiert: **[Phase A]** = Vorschau auf GitHub Pages, **[Phase B]** = Marktplatz mit Supabase (Frankfurt), **[Später]** = geplante Funktionen. Vor jeder Veröffentlichung nur die tatsächlich aktiven Verarbeitungen stehen lassen. Platzhalter `[…]` siehe `liste-platzhalter.md`. **⚖️ PRÜFEN** = anwaltlich prüfen lassen.
+> **Entwurf v4 (prüfungsreif), Stand 01.12.2026. Nicht ohne anwaltliche Prüfung als endgültig veröffentlichen.** Keine Rechtsberatung. Grundlage: Hidros Entscheidungen vom 29.11.2026, Felix' `technik-vorschlag-datenschutz.md` und `supabase-pruefung.md`, QA zu PR #7 und der Live-Stand nach PR #10 (Commit f8e1557, 30.11.2026). Ergänzung vom 01.12.2026: cookielose Reichweitenanalyse, Warteliste mit Double-Opt-in, Fehler-Log und Protokoll administrativer Aktionen, jeweils nach dem umgesetzten Code. Abschnitte sind markiert: **[Phase A]** = Vorschau auf GitHub Pages, **[Phase B]** = Marktplatz mit Supabase (Frankfurt), **[Später]** = geplante Funktionen. Vor jeder Veröffentlichung nur die tatsächlich aktiven Verarbeitungen stehen lassen. Platzhalter `[…]` siehe `liste-platzhalter.md`. **⚖️ PRÜFEN** = anwaltlich prüfen lassen.
 -->
 
-Stand: 30.11.2026
+Stand: 01.12.2026
 
 ## 1. Verantwortlicher
 
@@ -24,6 +24,7 @@ E-Mail: support@emporobot.com
 Emporobot ist ein weltweiter Online-Marktplatz für neue und gebrauchte Roboter. Wir verarbeiten personenbezogene Daten nur, soweit dies für die Bereitstellung der Website und des Marktplatzes, zur Erfüllung gesetzlicher Pflichten oder mit Ihrer Einwilligung erforderlich ist.
 
 - Wir setzen **keine** Analyse-, Tracking- oder Werbe-Cookies ein.
+- Eine eigene Reichweitenanalyse ohne Cookies, ohne lokalen Speicher und ohne Speicherung von IP-Adressen betreiben wir nur, wenn wir sie einschalten (Abschnitt 6c). Auf den Seiten unter `/admin` ist sie aus.
 - Wir binden **keine** Schriftarten oder Skripte von Drittanbietern wie Google Fonts oder Google reCAPTCHA ein.
 - Sofern künftig Partnerangebote angezeigt werden, können auch Klicks darauf über eine eigene Weiterleitung, ohne Cookies und ohne Partner-Pixel, verarbeitet werden; derzeit werden keine Partnerangebote angezeigt (siehe Abschnitt 12).
 - Unsere Datenbank, die Anmeldung und die Bildspeicherung liegen in einem Rechenzentrum in **Frankfurt am Main**<!-- (Phase B) -->.
@@ -33,7 +34,7 @@ Emporobot ist ein weltweiter Online-Marktplatz für neue und gebrauchte Roboter.
 - **Art. 6 Abs. 1 lit. a DSGVO** – Einwilligung (z. B. Warteliste) <!-- künftig etwaige Partner-Pixel -->
 - **Art. 6 Abs. 1 lit. b DSGVO** – Vertrag bzw. vorvertragliche Maßnahmen (z. B. Nutzerkonto, Social Login, Marktplatz-Funktionen)
 - **Art. 6 Abs. 1 lit. c DSGVO** – rechtliche Verpflichtung (z. B. Digital Services Act, Steuer- und Handelsrecht)
-- **Art. 6 Abs. 1 lit. f DSGVO** – berechtigte Interessen (z. B. sicherer Betrieb, Spam- und Missbrauchsabwehr) <!-- Abrechnung von Partnerprovisionen -->
+- **Art. 6 Abs. 1 lit. f DSGVO** – berechtigte Interessen (z. B. sicherer Betrieb, Reichweitenmessung, Fehlerdiagnose, Nachvollziehbarkeit administrativer Aktionen, Spam- und Missbrauchsabwehr) <!-- Abrechnung von Partnerprovisionen -->
 - **§ 25 Abs. 1 TDDDG** – Einwilligung für nicht erforderliche Zugriffe auf Ihr Endgerät
 - **§ 25 Abs. 2 Nr. 2 TDDDG** – Speichern von Informationen auf Ihrem Endgerät, soweit unbedingt erforderlich
 
@@ -51,7 +52,7 @@ Beim Aufruf einer GitHub-Pages-Seite **protokolliert und speichert GitHub die IP
 - Datenschutzhinweise von GitHub: https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement
 <!-- *(⚖️ PRÜFEN: Ob für ein kostenloses, öffentliches Repository ein Auftragsverarbeitungsvertrag mit GitHub zu Pages-Besucherdaten besteht oder GitHub hier als eigener Verantwortlicher darzustellen ist.)* -->
 
-Die Angebote sind Beispieldaten. Das Anfrageformular und der Inserat-Assistent der Vorschau speichern und versenden nichts; Ihre Eingaben bleiben in Ihrem Browser und gehen beim Verlassen der Seite verloren. Die Warteliste speichert E-Mail-Adresse, Sprache und den Eintragungszeitpunkt bei Supabase (Abschnitt 7 und Abschnitt 4.2). Die Anmeldung mit Google legt ein Nutzerkonto an (Abschnitt 11); die Sitzung liegt im localStorage des Browsers, nicht in Cookies (Abschnitt 6b).
+Die Angebote sind Beispieldaten. Das Anfrageformular und der Inserat-Assistent der Vorschau speichern und versenden nichts; Ihre Eingaben bleiben in Ihrem Browser und gehen beim Verlassen der Seite verloren. Die Warteliste speichert nur, wenn wir sie einschalten: dann E-Mail-Adresse, Sprache und die Einwilligung bei Supabase, wirksam erst nach Bestätigung (Abschnitt 7 und Abschnitt 4.2). Solange sie aus ist, speichert das Formular nichts. Die Anmeldung mit Google legt ein Nutzerkonto an (Abschnitt 11); die Sitzung liegt im localStorage des Browsers, nicht in Cookies (Abschnitt 6b). Die Reichweitenanalyse und das Fehler-Log laufen nur, wenn wir sie einschalten, und nicht auf `/admin` (Abschnitt 6c und Abschnitt 8a).
 
 ### 4.2 Datenbank, Anmeldung und Dateispeicher: Supabase (Frankfurt)
 
@@ -88,7 +89,7 @@ Wir verwenden die Schriftarten „Space Grotesk“ und „IBM Plex Sans“ (SIL 
 
 ## 6. Cookies und Speicherung auf Ihrem Endgerät (§ 25 TDDDG)
 
-Wir speichern nur Informationen auf Ihrem Endgerät oder lesen sie aus, wenn dies für einen von Ihnen ausdrücklich gewünschten Dienst unbedingt erforderlich ist (§ 25 Abs. 2 Nr. 2 TDDDG). Dafür ist keine Einwilligung erforderlich. Analyse-, Marketing- oder Tracking-Cookies verwenden wir nicht; deshalb zeigen wir kein Einwilligungsbanner.
+Wir speichern nur Informationen auf Ihrem Endgerät oder lesen sie aus, wenn dies für einen von Ihnen ausdrücklich gewünschten Dienst unbedingt erforderlich ist (§ 25 Abs. 2 Nr. 2 TDDDG). Dafür ist keine Einwilligung erforderlich. Analyse-, Marketing- oder Tracking-Cookies verwenden wir nicht; deshalb zeigen wir kein Einwilligungsbanner. Die Reichweitenanalyse (Abschnitt 6c) und das Fehler-Log (Abschnitt 8a) verwenden weder Cookies noch `localStorage` oder `sessionStorage`.
 
 **Lokaler Speicher (Vorschau und Marktplatz):**
 
@@ -104,7 +105,9 @@ Sprache und Anzeigewährung speichern wir in Ihrem Nutzerprofil bzw. in der Adre
 
 ## 6a. Suche und Filter
 
-Suchbegriffe und Filter (z. B. Kategorie, Zustand, Hersteller, Preis, Traglast, Versand, Sortierung, Seite) werden **in der Adresse der Suchseite** gespeichert (z. B. `/de/suche?q=greifer&zustand=gut`). Die Suche läuft vollständig in Ihrem Browser über die mit der Seite ausgelieferten Beispielangebote. Wir speichern Ihre Suchanfragen nicht, werten sie nicht aus und setzen dafür weder Cookies noch lokalen Speicher ein. Beim Wechsel der Sprache bleiben Suchbegriff und Filter in der Adresse erhalten.
+Suchbegriffe und Filter (z. B. Kategorie, Zustand, Hersteller, Preis, Traglast, Versand, Sortierung, Seite) werden **in der Adresse der Suchseite** gespeichert (z. B. `/de/suche?q=greifer&zustand=gut`). Die Suche läuft in Ihrem Browser über die mit der Seite ausgelieferten Beispielangebote. Dafür setzen wir weder Cookies noch lokalen Speicher ein. Beim Wechsel der Sprache bleiben Suchbegriff und Filter in der Adresse erhalten.
+
+Ist die Reichweitenanalyse eingeschaltet (Abschnitt 6c), kann der Suchbegriff zusätzlich als Ereignis gespeichert werden. Vor dem Speichern filtern wir ihn gegen personenbezogene Angaben. Die Filterwerte speichern wir in dieser Messung nicht.
 
 Wenn Sie eine Suchadresse direkt aufrufen, neu laden, als Lesezeichen speichern oder teilen, ist sie Teil der Anfrage an den Server und kann dort in den Protokollen erscheinen (in der Vorschau bei GitHub, Abschnitt 4.1; später beim App-Host, Abschnitt 4.3). Geben Sie deshalb bitte keine personenbezogenen Daten in das Suchfeld ein. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (nutzerfreundliche, teilbare Suche).
 
@@ -122,44 +125,108 @@ Dafür speichern wir technisch notwendige Anmeldedaten im localStorage des Brows
 | `emporobot-signed-in-at` | localStorage, kein Cookie | Anmeldezeitpunkt, an dem die Frist von höchstens 7 Tagen beginnt | höchstens **7 Tage**; Löschung beim Abmelden |
 | `sb-nnejmawswuyllkzdxnik-auth-token-code-verifier` (und Varianten mit `-flow-…`) | localStorage, kein Cookie | Sicherheitswert nur während der Anmeldung mit Google (PKCE) | nur während des Anmeldevorgangs, danach gelöscht |
 
+## 6c. Cookielose Nutzungs- und Reichweitenanalyse
+
+> Entwurf – noch nicht rechtlich geprüft
+
+Wir messen die Nutzung der Website selbst. Es ist kein Tracking durch einen Drittanbieter. Die Messung ist aus, bis wir sie einschalten. Solange sie aus ist, sendet der Browser nichts. Auf den Administrationsseiten ist sie ebenfalls aus: `/admin`, `/de/admin` und `/en/admin`, auch mit einem vorangestellten Pfad der Vorschau und mit einem Schrägstrich am Ende.
+
+Die Messung setzt **keine Cookies**, schreibt nichts in `localStorage` oder `sessionStorage` und speichert **keine IP-Adresse**.
+
+**Erfasste Angaben**, sobald die Messung eingeschaltet ist. Seitenaufrufe sendet der Browser dann von selbst. Suchbegriffe und Funnel-Schritte nur, wenn die jeweilige Seite dieses Ereignis meldet:
+
+- die aufgerufene Seite bzw. der Pfad
+- die Herkunft: nur der Hostname der zuvor besuchten Website, ohne Pfad und ohne Parameter. Unsere eigenen Adressen (`emporobot.com`, `www.emporobot.com` und die Vorschau auf GitHub Pages) zählen dabei nicht als Herkunft
+- Kampagnenparameter aus der Adresse (`utm_source`, `utm_medium`, `utm_campaign`), sofern sie vorhanden sind. Werte mit einem @-Zeichen übernehmen wir nicht
+- das Land als zweistelliger Ländercode. Den Code ermitteln wir im Arbeitsspeicher: öffentliche IPv4-Adressen schlagen wir in einer lokal mitgelieferten Tabelle nach (DB-IP Country Lite, nur IPv4, „IP Geolocation by DB-IP“, https://db-ip.com, Lizenz CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Beim Aufruf wird die Tabelle nicht aus dem Internet nachgeladen. Fehlt eine öffentliche IPv4-Adresse, ist sie privat, IPv6 oder nicht in der Tabelle, nutzen wir die Zeitzone des Browsers (IANA-Zeitzonendatenbank). Gespeichert wird nur der Ländercode oder nichts. Die Zeitzone selbst speichern wir nicht
+- der grobe Gerätetyp: Mobilgerät, Tablet, Desktop oder unbekannt. Abgeleitet aus dem User-Agent, hilfsweise aus der Fensterbreite. User-Agent und Fensterbreite speichern wir nicht
+- die Sprache der Seite
+- interne Suchbegriffe, nur beim Suchereignis. Begriffe mit einem @-Zeichen oder mit mindestens fünf Ziffern verwerfen wir, damit keine E-Mail-Adressen und keine langen Nummern stehen bleiben. Der übrige Begriff wird gekürzt, kleingeschrieben und auf höchstens 50 Zeichen begrenzt
+- zusammengefasste Funnel-Schritte der Warteliste (Anzeige, Eintragung, Bestätigung) und des Inserats (Anzeige, Beginn der Erstellung, Veröffentlichung)
+
+**Pseudonyme Zählung:** Im Arbeitsspeicher der Edge Function bilden wir einen SHA-256-Hash aus einem täglich rotierenden Salt, der IP-Adresse und dem User-Agent. Der Salt wechselt je UTC-Tag; ältere Salts werden gelöscht. Der Salt ist ein Zufallswert ohne Personenbezug. Die IP-Adresse wird nicht in die Datenbank geschrieben und nicht protokolliert. Gespeichert wird der Hash, und nur zusammen mit dem Rohereignis. Bekannte automatisierte Abrufe speichern wir nicht. Die Annahme der Seitenaufrufe läuft über die Funktion `track`.
+
+**Rechtsgrundlage:** Art. 6 Abs. 1 lit. f DSGVO, unser berechtigtes Interesse am Betrieb der Website, an der Reichweitenmessung und an der Verbesserung des Angebots. Für diese Messung speichern oder lesen wir nichts auf Ihrem Endgerät.
+
+**Speicherfristen:**
+
+- Rohereignisse höchstens 48 Stunden nach dem Zeitpunkt des Ereignisses, danach Löschung.
+- Tagessummen und Tages-Funnels 24 Monate. Suchbegriffe erscheinen in den Tagessummen erst ab mindestens zwei Treffern desselben Begriffs an diesem Tag. Andere Ausprägungen (Pfad, Herkunft, Kampagnenparameter, Land, Gerätetyp, Sprache, Gesamtsumme) und die Funnel-Schritte werden als Zählwerte geführt; eine Ausprägung ohne Treffer an diesem Tag wird nicht angelegt. Die Tagessummen zählen Seitenaufrufe und eindeutige pseudonyme Hashes. Bei Suchbegriffen zählen sie die Suchen. Die Funnels zählen eindeutige pseudonyme Hashes je Schritt.
+
+**Ort der Verarbeitung:** Supabase in der EU-Region Frankfurt am Main (`eu-central-1`), Auftragsverarbeitung nach Art. 28 DSGVO (Abschnitt 4.2).
+
 ## 7. Warteliste
 
 > Entwurf – noch nicht rechtlich geprüft
 
-Sie können sich in die Warteliste eintragen, um über den Start von Emporobot informiert zu werden. Wir nutzen dafür keinen externen Newsletter-Dienst.
+Sie können sich freiwillig in die Warteliste eintragen, um über den Start von Emporobot informiert zu werden. Wir nutzen dafür keinen externen Newsletter-Dienst. Solange Anmeldung und Mailversand nicht eingeschaltet sind, speichert das Formular nichts und es geht keine E-Mail hinaus.
 
-**Verarbeitete Daten:** E-Mail-Adresse und Sprache sowie der Zeitpunkt der Eintragung.
+**Verarbeitete Daten:** E-Mail-Adresse und die gewählte Sprache (`de` oder `en`).
 
 **Zweck:** Benachrichtigung über den Start von Emporobot.
 
-**Rechtsgrundlage:** Ihre Einwilligung, Art. 6 Abs. 1 lit. a DSGVO.
+**Rechtsgrundlage:** Ihre Einwilligung, Art. 6 Abs. 1 lit. a DSGVO. Ohne diese Einwilligung legen wir keinen Eintrag an.
 
-**Widerruf:** Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, über die Kontaktdaten im Impressum und beim Verantwortlichen (Abschnitt 1, E-Mail: support@emporobot.com). Die Rechtmäßigkeit der bis dahin erfolgten Verarbeitung bleibt unberührt.
+**Dokumentation der Einwilligung:** Wir speichern den Zeitpunkt, die Fassung des Hinweistextes (Versionskennzeichen und Prüfsumme des angezeigten Wortlauts, nicht den Wortlaut noch einmal im Klartext) und den Status. Der Status ist unbestätigt oder bestätigt. Die Abmeldung löscht den Eintrag.
 
-**Löschung:** Bei Widerruf oder spätestens nach dem Start des Marktplatzes löschen wir den Eintrag. Das geschieht nicht automatisch.
+**Double-Opt-in:** Nach der Eintragung senden wir eine Bestätigungs-E-Mail mit einem einmaligen Link. Die Anmeldung wird erst wirksam, wenn Sie diesen Link bestätigen. Der Link gilt 48 Stunden und kann nur einmal verwendet werden. Wir speichern nur einen Hash des Links, nicht den Link im Klartext. Dieselbe E-Mail enthält einen Abmeldelink.
 
-**Speicherort:** Supabase (Abschnitt 4.2).
+**Versand:** Die E-Mail geht über IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Deutschland. Absender ist support@emporobot.com. Die Übertragung läuft verschlüsselt über SMTPS. Einen anderen Versanddienst nutzen wir dafür nicht. Eintragung, Bestätigung und Abmeldung laufen über die Funktionen `waitlist-signup`, `waitlist-confirm` und `waitlist-unsubscribe`.
+
+**Widerruf und Abmeldung:** Sie können die Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen. Dafür reicht der Abmeldelink in der E-Mail oder eine Nachricht an support@emporobot.com (Abschnitt 1). Der Abmeldelink löscht den Eintrag. Die Rechtmäßigkeit der Verarbeitung bis zum Widerruf bleibt unberührt.
+
+**Speicherfristen:** Unbestätigte Anmeldungen und eventuelle Altdaten ohne Einwilligung löschen wir nach 7 Tagen. Maßgeblich ist der Zeitpunkt der Einwilligung oder, wenn keiner gespeichert ist, der Zeitpunkt der Eintragung. Solche Altdaten schreiben wir nicht an. Bestätigte Einträge bleiben gespeichert, bis Sie widerrufen oder sich abmelden oder der Zweck entfällt, also die Benachrichtigung zum Start nicht mehr erforderlich ist.
+
+**Speicherort:** Supabase, Frankfurt am Main (Abschnitt 4.2). Eine IP-Adresse und einen User-Agent speichern wir bei der Warteliste nicht. Je Adresse senden wir höchstens eine Bestätigungsmail innerhalb von 24 Stunden. Darüber hinaus begrenzen wir die Zahl der Bestätigungsmails insgesamt pro Stunde. Dafür speichern wir keine IP-Adresse.
 
 ## 8. Schutz vor Spam und Missbrauch
 
-Das Wartelisten-Formular schreibt E-Mail-Adresse und Sprache direkt nach Supabase (Abschnitt 4.2 und Abschnitt 7). Dabei speichern wir keine IP-Adresse und keinen User-Agent.
+Die Warteliste (Abschnitt 7) nimmt Eintragungen über unsere Serverfunktion entgegen, nicht durch ein direktes Schreiben aus dem Browser in die Datenbank. Dabei speichern wir keine IP-Adresse und keinen User-Agent.
 
 - **Honeypot:** ein für Menschen unsichtbares Feld, das automatisierte Programme ausfüllen. Solche Einträge verwerfen wir. Es werden dabei keine zusätzlichen Daten erhoben.
-- **Ratenbegrenzung:** Sofern wir künftig Anfragen über einen eigenen Server begrenzen, zählen wir sie in einem kurzen Zeitfenster und verwerfen die dafür genutzte IP-Adresse danach wieder. Derzeit läuft das nicht: das Formular schreibt direkt nach Supabase.
+- **Begrenzung nach IP-Adresse:** Eine Begrenzung von Anfragen anhand der IP-Adresse setzen wir derzeit nicht ein. Sofern wir künftig Anfragen über einen eigenen Server anhand der IP-Adresse begrenzen, zählen wir sie in einem kurzen Zeitfenster und verwerfen die dafür genutzte IP-Adresse danach wieder.
 <!-- [OPTIONAL, nur falls aktiviert] Friendly Captcha: Bei erhöhtem Missbrauch setzen wir Friendly Captcha der Friendly Captcha GmbH, Am Anger 3–5, 82237 Wörthsee, Deutschland, ein. Ihr Browser löst dabei eine Rechenaufgabe; dazu werden IP-Adresse (zur Missbrauchserkennung) und technische Browserdaten an den Anbieter übertragen. Friendly Captcha setzt nach Angaben des Anbieters keine Cookies und kein Tracking ein. Wir nutzen den Server-Standort in der EU (Deutschland). Auftragsverarbeitung nach Art. 28 DSGVO. Datenschutzhinweise: https://friendlycaptcha.com/privacy/gdpr/ -->
 - Google reCAPTCHA setzen wir **nicht** ein.
 
 Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Abwehr von Spam, Missbrauch und Angriffen).
 
+## 8a. Technisches Fehler-Log
+
+> Entwurf – noch nicht rechtlich geprüft
+
+Zur Fehlerdiagnose und für die Betriebssicherheit protokollieren wir technische Fehlermeldungen des Browsers. Das geschieht nur, wenn die Reichweitenanalyse eingeschaltet ist (Abschnitt 6c), und nicht auf den Administrationsseiten unter `/admin`. Die Annahme läuft über die Funktion `log-error`.
+
+Gespeichert werden die Meldung, gekürzt auf höchstens 500 Zeichen, der betroffene Pfad, der Release-Stand, sofern er gesetzt ist, der Zeitpunkt des ersten und des letzten Auftretens, die Stufe (Warnung, Fehler oder schwerer Abbruch) und wie oft dieselbe Meldung an dem Tag vorkam. E-Mail-Adressen, die in der Meldung stehen, machen wir unkenntlich. Es gibt keine Spalte für eine IP-Adresse und keine Spalte für eine E-Mail-Adresse. Die IP-Adresse wird höchstens im Arbeitsspeicher genutzt, um die Zahl der Meldungen zu begrenzen, und nicht gespeichert.
+
+Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an Fehlerdiagnose und Betriebssicherheit).
+
+Speicherfrist: Löschung 30 Tage nach dem letzten Auftreten derselben Meldung.
+
+Ort: Supabase, Frankfurt am Main (`eu-central-1`, Abschnitt 4.2).
+
+## 8b. Protokoll administrativer Aktionen
+
+> Entwurf – noch nicht rechtlich geprüft
+
+Damit administrative Aktionen nachvollziehbar bleiben und das Angebot sicher betrieben werden kann, protokollieren wir solche Aktionen. Dieses Protokoll ist keine Besucherzählung.
+
+Gespeichert werden der Zeitpunkt, die Kennung des handelnden Kontos, die Art der Anmeldung, die Aktion, die betroffene Tabelle, der betroffene Datensatz, der Stand davor und danach sowie eine Begründung, sofern eine angegeben ist. Wird das Konto gelöscht, entfällt die Kennung; die übrige Zeile bleibt. Der Stand davor und danach kann die personenbezogenen Daten enthalten, die die Aktion betraf. Eine IP-Adresse speichern wir in diesem Protokoll nicht.
+
+Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an Nachvollziehbarkeit und Sicherheit).
+
+Speicherfrist: 3 Jahre nach dem Zeitpunkt der Aktion, danach Löschung. Jüngere Einträge bleiben stehen.
+
+Ort: Supabase, Frankfurt am Main (`eu-central-1`, Abschnitt 4.2).
+
 ## 9. Kontaktaufnahme
 
-Wenn Sie uns per E-Mail oder Kontaktformular kontaktieren, verarbeiten wir Ihre Angaben (Name, E-Mail-Adresse, Inhalt der Nachricht) zur Bearbeitung Ihrer Anfrage. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit die Anfrage mit einem Vertrag zusammenhängt, sonst Art. 6 Abs. 1 lit. f DSGVO. Wir löschen die Daten, wenn die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen. E-Mails werden über IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Deutschland, verarbeitet.
+Wenn Sie uns per E-Mail oder Kontaktformular kontaktieren, verarbeiten wir Ihre Angaben (Name, E-Mail-Adresse, Inhalt der Nachricht) zur Bearbeitung Ihrer Anfrage. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit die Anfrage mit einem Vertrag zusammenhängt, sonst Art. 6 Abs. 1 lit. f DSGVO. Wir löschen die Daten, wenn die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen. E-Mails, einschließlich der Wartelisten-Mails (Abschnitt 7), werden über IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Deutschland, verarbeitet.
 
 ## 10. Nutzerkonto und Anmeldung
 
 Für das Einstellen von Inseraten und das Senden von Nachrichten ist ein Nutzerkonto erforderlich. Derzeit erfolgt die Anmeldung mit Google (Abschnitt 11). Wir verarbeiten: E-Mail-Adresse, Anzeigename, Rolle (Käufer/Verkäufer/beides), Kontotyp (privat/gewerblich), Land und Ort, Sprache, bevorzugte Anzeigewährung, Zeitzone, Maßsystem, Anmeldemethode, Zeitpunkt der Registrierung und der letzten Anmeldung.
 
-Sofern wir künftig eine Anmeldung mit E-Mail und Passwort anbieten, speichern wir das Passwort nur als Hash. Sofern wir künftig E-Mails versenden (z. B. Bestätigungen), nennen wir den Anbieter hier und ergänzen diesen Abschnitt.
+Sofern wir künftig eine Anmeldung mit E-Mail und Passwort anbieten, speichern wir das Passwort nur als Hash. E-Mails zur Warteliste versenden wir wie in Abschnitt 7 beschrieben. Weitere Konto-E-Mails versenden wir derzeit nicht.
 
 Die Anmeldung läuft über **Supabase Auth** (Abschnitt 4.2). Die App beendet die Sitzung in Ihrem Browser nach höchstens **7 Tagen** (Abschnitt 6b).
 
@@ -251,7 +318,7 @@ Sofern wir künftig Zahlungen über Emporobot abwickeln, geschieht das über ein
 
 Empfänger Ihrer Daten sind nur die genannten Dienstleister (Auftragsverarbeiter), andere Nutzer im beschriebenen Umfang sowie Behörden, soweit gesetzlich vorgeschrieben. Wir verkaufen keine personenbezogenen Daten.
 
-Eine Übermittlung in Länder außerhalb des EWR erfolgt nur, wenn ein Angemessenheitsbeschluss (z. B. EU-U.S. Data Privacy Framework für zertifizierte Unternehmen) oder geeignete Garantien (EU-Standardvertragsklauseln, Art. 46 DSGVO) vorliegen. Das betrifft insbesondere GitHub (USA<!--, Phase A -->). Für Supabase Inc. ist ein Drittlandbezug noch zu prüfen (Abschnitt 4.2). Bei der Anmeldung mit Google kann der Anbieter Daten verarbeiten (Abschnitt 11).
+Eine Übermittlung in Länder außerhalb des EWR erfolgt nur, wenn ein Angemessenheitsbeschluss (z. B. EU-U.S. Data Privacy Framework für zertifizierte Unternehmen) oder geeignete Garantien (EU-Standardvertragsklauseln, Art. 46 DSGVO) vorliegen. Das betrifft insbesondere GitHub (USA<!--, Phase A -->). Für Supabase Inc. ist ein Drittlandbezug noch zu prüfen (Abschnitt 4.2). Bei der Anmeldung mit Google kann der Anbieter Daten verarbeiten (Abschnitt 11). Reichweitenanalyse, Fehler-Log, das Protokoll administrativer Aktionen und die Warteliste verarbeiten wir bei Supabase in Frankfurt (Abschnitte 4.2, 6c, 7, 8a und 8b). Wartelisten-E-Mails versendet IONOS SE in Deutschland (Abschnitt 7).
 
 Da Emporobot ein weltweiter Marktplatz ist, sind öffentliche Inserate weltweit abrufbar, und Nachrichten können an Nutzer in Drittländern gehen; dies geschieht auf Ihre Veranlassung zur Vertragserfüllung (Art. 49 Abs. 1 lit. b DSGVO). <!-- *(⚖️ PRÜFEN.)* -->
 
@@ -259,12 +326,17 @@ Da Emporobot ein weltweiter Marktplatz ist, sind öffentliche Inserate weltweit 
 
 | Daten | Speicherdauer |
 | --- | --- |
-| Warteliste (E-Mail-Adresse, Sprache, Eintragungszeitpunkt) | Wir löschen bei Widerruf oder spätestens nach dem Start des Marktplatzes; nicht automatisch |
+| Warteliste, unbestätigt, einschließlich Altdaten ohne Einwilligung | 7 Tage, danach Löschung. Altdaten ohne Einwilligung werden nicht angeschrieben |
+| Warteliste, bestätigt (E-Mail-Adresse, Sprache, Einwilligung) | bis zum Widerruf, zur Abmeldung oder bis der Zweck entfällt |
+| Reichweitenanalyse, Rohereignisse | höchstens 48 Stunden |
+| Reichweitenanalyse, Tagessummen und Funnels | 24 Monate. Suchbegriffe in den Tagessummen erst ab zwei Treffern am selben Tag |
+| Technisches Fehler-Log | 30 Tage nach dem letzten Auftreten |
+| Protokoll administrativer Aktionen | 3 Jahre |
 | Sitzung im localStorage (Sitzungs-Token, Anmeldezeitpunkt) | höchstens 7 Tage, Beendigung im Browser; Löschung beim Abmelden |
-| Ratenbegrenzung | derzeit nicht im Einsatz; sofern wir sie künftig einsetzen, nur für die Dauer der Prüfung |
+| Begrenzung von Anfragen nach IP-Adresse | derzeit nicht im Einsatz; sofern wir sie künftig einsetzen, nur für die Dauer der Prüfung |
 | Server-Logs der Web-Anwendung | 14 Tage |
 | GitHub-Pages-Protokolle | durch GitHub festgelegt |
-| Suchbegriffe und Filter | nicht gespeichert (nur in der Adresse) |
+| Suchbegriff und Filter in der Adresse | nicht als eigene Datei. Der Suchbegriff kann bei eingeschalteter Messung zusätzlich in der Reichweitenanalyse stehen (Abschnitt 6c) |
 | Darstellung (`emporobot-theme`) | in Ihrem Browser, bis Sie sie ändern oder löschen |
 | Datensicherungen bei Supabase | Supabase erstellt sie nach eigenen Angaben |
 | Nutzerkonto nach Löschung | 30 Tage, vorbehaltlich gesetzlicher bzw. DSA-Pflichten |
@@ -303,7 +375,7 @@ Wir treffen keine ausschließlich automatisierten Entscheidungen einschließlich
 
 ## 22. Datensicherheit
 
-Wir verwenden TLS-Verschlüsselung (HTTPS), schützen die Datenbank durch Zugriffsregeln auf Zeilenebene, trennen Test- und Produktionsdaten und entfernen Metadaten aus Fotos. Sofern wir künftig Passwörter speichern, geschieht das nur als Hash. Supabase erstellt nach eigenen Angaben Datensicherungen (Art. 32 DSGVO).
+Wir verwenden TLS-Verschlüsselung (HTTPS), schützen die Datenbank durch Zugriffsregeln auf Zeilenebene, trennen Test- und Produktionsdaten und entfernen Metadaten aus Fotos. Wartelisten-E-Mails übertragen wir verschlüsselt über SMTPS (Abschnitt 7). Sofern wir künftig Passwörter speichern, geschieht das nur als Hash. Supabase erstellt nach eigenen Angaben Datensicherungen (Art. 32 DSGVO).
 
 ## 23. Nutzer außerhalb der EU
 
@@ -317,4 +389,4 @@ Emporobot ist weltweit erreichbar. Wir wenden die in dieser Erklärung beschrieb
 
 ## 24. Änderungen
 
-Wir passen diese Datenschutzerklärung an, wenn sich unser Angebot oder die Rechtslage ändert, insbesondere beim Übergang von der Vorschau zum Marktplatz, bei der künftigen Einführung von Partner- und Händlerangeboten und der Zahlungsfunktion. Es gilt die jeweils hier veröffentlichte Fassung.
+Wir passen diese Datenschutzerklärung an, wenn sich unser Angebot oder die Rechtslage ändert, insbesondere wenn wir die Reichweitenanalyse oder die Warteliste einschalten, beim Übergang von der Vorschau zum Marktplatz, bei der künftigen Einführung von Partner- und Händlerangeboten und der Zahlungsfunktion. Es gilt die jeweils hier veröffentlichte Fassung.

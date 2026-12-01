@@ -28,6 +28,7 @@ export async function requestAccountDeletion(confirm: "LÖSCHEN" | "DELETE") {
   } catch {
     return { ok: false as const, error: "unavailable" as const };
   }
+  if (response.status === 409) return { ok: false as const, error: "last_owner" as const };
   if (!response.ok) return { ok: false as const, error: "unavailable" as const };
   return { ok: true as const };
 }

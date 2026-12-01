@@ -158,6 +158,7 @@ export const listings = pgTable(
     defectsDisclosure: text("defects_disclosure"),
     customsNote: text("customs_note"),
     status: listingStatus("status").notNull().default("draft"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
     knownDefects: text("known_defects"),
     selfDisclosureConfirmed: boolean("self_disclosure_confirmed").notNull().default(false),
     inspectionStatus: inspectionStatus("inspection_status").notNull().default("none"),

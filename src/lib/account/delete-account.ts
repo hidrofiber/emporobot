@@ -15,7 +15,15 @@ export function deleteConfirmationAccepted(body: DeleteConfirmation | null) {
 
 export type StorageEntry = { name: string; folder: boolean };
 
+export class LastOwnerError extends Error {
+  constructor() {
+    super("last_owner");
+    this.name = "LastOwnerError";
+  }
+}
+
 export type AccountPurge = {
+  isLastOwner(userId: string): Promise<boolean>;
   listStorage(prefix: string): Promise<StorageEntry[]>;
   removeStorage(paths: string[]): Promise<void>;
   listingIds(userId: string): Promise<string[]>;
@@ -43,6 +51,7 @@ export async function collectStoragePaths(list: (prefix: string) => Promise<Stor
 }
 
 export async function purgeAccount(user: { id: string; email: string }, purge: AccountPurge) {
+  if (await purge.isLastOwner(user.id)) throw new LastOwnerError();
   const paths = await collectStoragePaths((prefix) => purge.listStorage(prefix), user.id);
   if (paths.length > 0) await purge.removeStorage(paths);
   const listings = await purge.listingIds(user.id);
@@ -55,18 +64,38 @@ export async function purgeAccount(user: { id: string; email: string }, purge: A
 export function createAccountPurge(config: ServiceConfig): AccountPurge {
   const fetchImpl = config.fetchImpl ?? fetch;
   return {
+    async isLastOwner(userId) {
+      const url = new URL(`${root(config)}/rest/v1/user_roles`);
+      url.searchParams.set("select", "user_id");
+      url.searchParams.set("role", "eq.owner");
+      const response = await fetchImpl(url, { headers: serviceHeaders(config) });
+      if (!response.ok) throw new Error("db_failed");
+      const rows = (await response.json()) as { user_id?: unknown }[];
+      if (!Array.isArray(rows)) throw new Error("db_failed");
+      const owners = rows
+        .map((row) => row.user_id)
+        .filter((id): id is string => typeof id === "string");
+      return owners.includes(userId) && owners.filter((id) => id !== userId).length === 0;
+    },
     async listStorage(prefix) {
-      const response = await fetchImpl(`${root(config)}/storage/v1/object/list/listing-images`, {
-        method: "POST",
-        headers: serviceHeaders(config),
-        body: JSON.stringify({ prefix, limit: 1000, offset: 0 }),
-      });
-      if (!response.ok) throw new Error("storage_failed");
-      const rows = (await response.json()) as { name?: unknown; id?: unknown }[];
-      if (!Array.isArray(rows)) throw new Error("storage_failed");
-      return rows
-        .filter((row): row is { name: string; id?: unknown } => typeof row.name === "string" && row.name.length > 0)
-        .map((row) => ({ name: row.name, folder: row.id == null }));
+      const collected: StorageEntry[] = [];
+      const pageSize = 1000;
+      for (let offset = 0; offset < pageSize * 50; offset += pageSize) {
+        const response = await fetchImpl(`${root(config)}/storage/v1/object/list/listing-images`, {
+          method: "POST",
+          headers: serviceHeaders(config),
+          body: JSON.stringify({ prefix, limit: pageSize, offset }),
+        });
+        if (!response.ok) throw new Error("storage_failed");
+        const rows = (await response.json()) as { name?: unknown; id?: unknown }[];
+        if (!Array.isArray(rows)) throw new Error("storage_failed");
+        const page = rows
+          .filter((row): row is { name: string; id?: unknown } => typeof row.name === "string" && row.name.length > 0)
+          .map((row) => ({ name: row.name, folder: row.id == null }));
+        collected.push(...page);
+        if (page.length < pageSize) break;
+      }
+      return collected;
     },
     async removeStorage(paths) {
       const response = await fetchImpl(`${root(config)}/storage/v1/object/listing-images`, {
@@ -150,7 +179,13 @@ export async function handleDeleteAccount(request: Request, deps: DeleteAccountD
       { id: user.id, email: user.email },
       deps.purge ?? createAccountPurge(deps.config),
     );
-  } catch {
+  } catch (error) {
+    if (error instanceof LastOwnerError) {
+      return json(409, "last_owner", origin, {
+        error: "last_owner",
+        message: "The last owner cannot be deleted.",
+      });
+    }
     return json(500, "unavailable", origin);
   }
   return json(200, null, origin, { ok: true });
@@ -190,7 +225,12 @@ function empty(status: number, origin: string | null) {
   return withCors(new Response(null, { status, headers: { "cache-control": "no-store" } }), origin);
 }
 
-function json(status: number, code: string | null, origin: string | null, body?: { ok: true }) {
+function json(
+  status: number,
+  code: string | null,
+  origin: string | null,
+  body?: { ok: true } | { error: string; message: string },
+) {
   const payload = body ?? { error: code };
   return withCors(
     new Response(JSON.stringify(payload), {

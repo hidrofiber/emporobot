@@ -25,6 +25,10 @@ alter table public.listings add column if not exists reach_runtime text;
 alter table public.listings add column if not exists controller_accessories text;
 alter table public.listings add column if not exists maintenance_proof text;
 alter table public.listings add column if not exists defects_disclosure text;
+alter table public.listings add column if not exists published_at timestamptz;
+
+comment on column public.listings.published_at is
+  'Erste echte Freigabe. Setzt nur die Datenbank. Verkäufer können den Wert nicht wählen.';
 
 alter table public.listings drop constraint if exists listings_vat_mode_known;
 alter table public.listings
@@ -72,10 +76,10 @@ create trigger listings_sync_offer_flags
 
 revoke all on function public.sync_listing_offer_flags() from public, anon, authenticated;
 
--- Händler und Neukonten bleiben in pending_review, nicht in paused.
--- paused ist die eigene Pause des Verkäufers. Eine offene Prüfung
--- lässt published und paused nicht zu. Der Sprung aus draft heraus
--- wird umgeschrieben, verkauft bleibt verkauft (bestehende Tests).
+-- Händler und Neukonten: jeder Weg nach published wird zur Prüfung,
+-- außer die Freigabe kommt von Admin/Service oder das Inserat war schon
+-- online (published_at) und wird nur aus der Pause reaktiviert.
+-- published_at setzt diese Funktion. Ein Verkäufer kann ihn nicht wählen.
 create or replace function public.hold_listing_for_review()
 returns trigger
 language plpgsql
@@ -84,17 +88,29 @@ set search_path = ''
 as $$
 declare
   v_reason text;
-  already_approved boolean;
+  privileged boolean;
 begin
   perform set_config('emporobot.listing_review_reason', '', true);
   perform set_config('emporobot.listing_review_id', '', true);
 
-  if current_setting('role', true) is distinct from 'authenticated'
-     and current_setting('role', true) is distinct from 'anon' then
+  privileged :=
+    (
+      current_setting('role', true) is distinct from 'authenticated'
+      and current_setting('role', true) is distinct from 'anon'
+    )
+    or coalesce(public.is_admin(), false);
+
+  if privileged then
+    if new.status::text = 'published' and new.published_at is null then
+      new.published_at := now();
+    end if;
     return new;
   end if;
-  if coalesce(public.is_admin(), false) then
-    return new;
+
+  if tg_op = 'INSERT' then
+    new.published_at := null;
+  else
+    new.published_at := old.published_at;
   end if;
 
   if tg_op = 'UPDATE'
@@ -113,24 +129,18 @@ begin
   if new.status::text is distinct from 'published' then
     return new;
   end if;
-  if tg_op = 'UPDATE' and old.status::text is distinct from 'draft' then
-    return new;
-  end if;
-
-  select exists (
-    select 1
-    from public.listing_reviews
-    where listing_id = new.id
-      and reason in ('merchant', 'new_customer')
-      and status = 'approved'
-  )
-  into already_approved;
-  if already_approved then
-    return new;
-  end if;
 
   v_reason := public.review_reason_for(new.seller_id, new.id);
   if v_reason is null then
+    if new.published_at is null then
+      new.published_at := now();
+    end if;
+    return new;
+  end if;
+
+  if tg_op = 'UPDATE'
+     and old.status::text = 'paused'
+     and old.published_at is not null then
     return new;
   end if;
 
@@ -142,6 +152,40 @@ end;
 $$;
 
 revoke all on function public.hold_listing_for_review() from public, anon, authenticated;
+
+-- Gesperrte und eingeschränkte Konten legen nichts an und veröffentlichen nichts.
+create or replace function public.block_suspended_seller()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  account_status text;
+begin
+  if current_setting('role', true) is distinct from 'authenticated'
+     and current_setting('role', true) is distinct from 'anon' then
+    return new;
+  end if;
+  if coalesce(public.is_admin(), false) then
+    return new;
+  end if;
+  select status into account_status
+  from public.account_states
+  where user_id = new.seller_id;
+  if account_status = 'suspended' then
+    raise exception 'account suspended' using errcode = '42501';
+  end if;
+  if account_status = 'restricted'
+     and (
+       tg_op = 'INSERT'
+       or new.status::text in ('published', 'pending_review')
+     ) then
+    raise exception 'account restricted' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
 
 -- Freigabe muss pending_review wieder online stellen. Die gemergte Funktion
 -- kennt nur paused, draft und hidden.
@@ -383,6 +427,7 @@ begin
         to authenticated
         with check (
           bucket_id = 'listing-images'
+          and position('..' in name) = 0
           and (storage.foldername(name))[1] = auth.uid()::text
         )
     $policy$;
@@ -393,10 +438,12 @@ begin
         to authenticated
         using (
           bucket_id = 'listing-images'
+          and position('..' in name) = 0
           and (storage.foldername(name))[1] = auth.uid()::text
         )
         with check (
           bucket_id = 'listing-images'
+          and position('..' in name) = 0
           and (storage.foldername(name))[1] = auth.uid()::text
         )
     $policy$;
@@ -407,6 +454,7 @@ begin
         to authenticated
         using (
           bucket_id = 'listing-images'
+          and position('..' in name) = 0
           and (storage.foldername(name))[1] = auth.uid()::text
         )
     $policy$;

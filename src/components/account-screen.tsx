@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requestAccountDeletion } from "@/lib/account/delete-client";
@@ -222,6 +223,7 @@ function editHref(row: OwnedListing) {
 }
 
 function StatusBadge({ locale, status }: { locale: Locale; status: string }) {
+  const t = useTranslations("konto");
   const review = status === "pending_review" || status === "review";
   const label = review
     ? tx(locale, "In Prüfung", "In review")
@@ -229,8 +231,22 @@ function StatusBadge({ locale, status }: { locale: Locale; status: string }) {
       ? tx(locale, "Pausiert", "Paused")
       : status === "draft"
         ? tx(locale, "Entwurf", "Draft")
-        : tx(locale, "Aktiv", "Active");
-  const kind = review ? "badge-pruefung" : status === "paused" ? "badge-pausiert" : status === "draft" ? "badge-entwurf" : "badge-aktiv";
+        : status === "sold"
+          ? t("statusSold")
+          : status === "hidden"
+            ? t("statusHidden")
+            : tx(locale, "Aktiv", "Active");
+  const kind = review
+    ? "badge-pruefung"
+    : status === "paused"
+      ? "badge-pausiert"
+      : status === "draft"
+        ? "badge-entwurf"
+        : status === "sold"
+          ? "badge-sold"
+          : status === "hidden"
+            ? "badge-hidden"
+            : "badge-aktiv";
   return (
     <span className={`badge ${kind} shape-badge`}>
       <BadgeIcon status={review ? "review" : status} />
@@ -261,6 +277,22 @@ function BadgeIcon({ status }: { status: string }) {
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         <path d="M6 4h8l4 4v12H6z" />
         <path d="M14 4v4h4" />
+      </svg>
+    );
+  }
+  if (status === "sold") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <path d="M4 8h16l-1.2 11H5.2z" />
+        <path d="M8 8V6a4 4 0 0 1 8 0v2" />
+      </svg>
+    );
+  }
+  if (status === "hidden") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" />
+        <path d="M4 5l16 16" />
       </svg>
     );
   }
@@ -363,7 +395,11 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
     const result = await requestAccountDeletion(locale === "de" ? "LÖSCHEN" : "DELETE");
     if (!result.ok) {
       setBusy(false);
-      setError(tx(locale, "Das Konto konnte nicht gelöscht werden.", "The account could not be deleted."));
+      setError(
+        result.error === "last_owner"
+          ? tx(locale, "Das letzte Inhaber-Konto kann nicht gelöscht werden.", "The last owner account cannot be deleted.")
+          : tx(locale, "Das Konto konnte nicht gelöscht werden.", "The account could not be deleted."),
+      );
       return;
     }
     await auth.signOut();

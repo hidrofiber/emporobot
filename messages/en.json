@@ -34,6 +34,10 @@
       "light": "Light"
     }
   },
+  "konto": {
+    "statusSold": "Sold",
+    "statusHidden": "Hidden"
+  },
   "market": {
     "sampleLabel": "Sample data",
     "sampleText": "All offers, makers, prices and images are sample data.",

@@ -167,10 +167,16 @@ a.hdr-initials:focus-visible {
 .konto .badge-aktiv { color: var(--color-cond-1); background: var(--color-cond-1-bg); }
 .konto .badge-pruefung { color: var(--color-cond-3); background: var(--color-cond-3-bg); }
 .konto .badge-pausiert { color: var(--color-text-secondary); background: var(--color-bg-raised); }
-.konto .badge-entwurf {
+.konto .badge-entwurf,
+.konto .badge-hidden {
   color: var(--color-text-secondary);
   background: var(--color-bg-subtle);
   border: 1px dashed var(--color-border-strong);
+}
+
+.konto .badge-sold {
+  color: var(--color-text-secondary);
+  background: var(--color-bg-raised);
 }
 
 .konto .acts {

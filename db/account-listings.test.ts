@@ -179,6 +179,81 @@ test("the owner can pause and resume a published listing and strangers cannot re
   });
 });
 
+test("dealers and new accounts cannot bypass review through paused, and a live listing can be resumed", async () => {
+  await scenario(async () => {
+    await insertUser(DEALER, "Dealer", "haendler");
+    await insertUser(NEWBIE, "Newbie", "privat");
+    await insertUser(SELLER, "Veteran", "privat", "now() - interval '40 days'");
+
+    const pausedDealer = await db.query<{ id: string }>(
+      `insert into listings (
+        seller_id, category_id, condition_code, title, description, offer_type,
+        price_amount_minor, price_currency, location_country, location_city, shipping_options, status
+      ) values (
+        $1, $2, 'good_used', 'Pausiert neu', 'Beschreibung', 'used',
+        1000, 'EUR', 'DE', 'Bonn', '["pickup"]'::jsonb, 'paused'
+      ) returning id`,
+      [DEALER, categoryId],
+    );
+    const dealerDraft = await insertDraft(DEALER, "Entwurf");
+    const newbiePaused = await db.query<{ id: string }>(
+      `insert into listings (
+        seller_id, category_id, condition_code, title, description, offer_type,
+        price_amount_minor, price_currency, location_country, location_city, shipping_options, status
+      ) values (
+        $1, $2, 'good_used', 'Neu pausiert', 'Beschreibung', 'used',
+        1000, 'EUR', 'DE', 'Bonn', '["pickup"]'::jsonb, 'paused'
+      ) returning id`,
+      [NEWBIE, categoryId],
+    );
+    const live = await insertDraft(SELLER, "Schon online");
+    await db.query("update listings set status = 'published' where id = $1", [live]);
+
+    await asRole("authenticated", DEALER);
+    await db.query("update listings set published_at = now(), status = 'published' where id = $1", [
+      pausedDealer.rows[0]!.id,
+    ]);
+    await db.query("update listings set status = 'paused' where id = $1", [dealerDraft]);
+    await db.query("update listings set status = 'published' where id = $1", [dealerDraft]);
+    await asRole("authenticated", NEWBIE);
+    await db.query("update listings set status = 'published' where id = $1", [newbiePaused.rows[0]!.id]);
+    await asRole("authenticated", SELLER);
+    await db.query("update listings set status = 'paused' where id = $1", [live]);
+    await db.query("update listings set status = 'published' where id = $1", [live]);
+
+    await db.exec("reset role");
+    const rows = await db.query<{ id: string; status: string; published_at: string | null }>(
+      "select id, status::text as status, published_at::text as published_at from listings where id = any($1::uuid[])",
+      [[pausedDealer.rows[0]!.id, dealerDraft, newbiePaused.rows[0]!.id, live]],
+    );
+    const byId = new Map(rows.rows.map((row) => [row.id, row]));
+    expect(byId.get(pausedDealer.rows[0]!.id)?.status).toBe("pending_review");
+    expect(byId.get(pausedDealer.rows[0]!.id)?.published_at).toBeNull();
+    expect(byId.get(dealerDraft)?.status).toBe("pending_review");
+    expect(byId.get(newbiePaused.rows[0]!.id)?.status).toBe("pending_review");
+    expect(byId.get(live)?.status).toBe("published");
+    expect(byId.get(live)?.published_at).not.toBeNull();
+  });
+});
+
+test("a restricted account cannot create or publish a listing", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada", "privat", "now() - interval '40 days'");
+    await insertDraft(SELLER, "Bestand");
+    await db.query("update listings set status = 'published' where seller_id = $1", [SELLER]);
+    const draft = await insertDraft(SELLER, "Entwurf");
+    await db.query(
+      "insert into account_states (user_id, status) values ($1, 'restricted')",
+      [SELLER],
+    );
+    await asRole("authenticated", SELLER);
+    await expectRejected(() => insertDraft(SELLER, "Neu"));
+    await expectRejected(() => db.query("update listings set status = 'published' where id = $1", [draft]));
+    const edited = await db.query("update listings set title = 'Weiter Entwurf' where id = $1", [draft]);
+    expect(edited.rowCount).toBe(1);
+  });
+});
+
 test("listing image storage writes stay inside the caller folder", async () => {
   await scenario(async () => {
     await insertUser(SELLER, "Ada");
@@ -200,6 +275,11 @@ test("listing image storage writes stay inside the caller folder", async () => {
     await asRole("authenticated", SELLER);
     const removed = await db.query("delete from storage.objects where name = $1", [`${SELLER}/listing/a.jpg`]);
     expect(removed.rowCount).toBe(1);
+    await expectRejected(() =>
+      db.query("insert into storage.objects (bucket_id, name) values ('listing-images', $1)", [
+        `${SELLER}/../${OTHER}/secret.jpg`,
+      ]),
+    );
 
     await db.exec("reset role");
     const bucket = await db.query<{ public: boolean; file_size_limit: string; allowed_mime_types: string[] }>(

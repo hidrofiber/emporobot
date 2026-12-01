@@ -659,7 +659,12 @@ test("a seller cannot move a listing out of hidden by any status", async () => {
 
 test("the owner may set a sold listing back to published, another user may not", async () => {
   await scenario(async () => {
-    await insertUser(SELLER, "Ada", "user", "haendler");
+    await insertUser(SELLER, "Ada");
+    await db.query(
+      "update profiles set created_at = now() - interval '40 days' where id = $1",
+      [SELLER],
+    );
+    await insertListing({ sellerId: SELLER, status: "published", title: "Bestand" });
     await insertUser(OTHER, "Cem");
     const listing = await insertListing({ sellerId: SELLER, status: "sold", title: "Verkauft" });
     const listingId = listing.rows[0].id;

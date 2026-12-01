@@ -36,6 +36,12 @@ test.skipIf(!required && !existsSync(marker))("the IONOS export has no /emporobo
   expect(imprint).toContain("noindex");
   expect(readFileSync(path.join(out, "en", "agb", "index.html"), "utf8")).toContain("noindex");
   expect(readFileSync(marker, "utf8")).toContain("ErrorDocument 404 /404.html");
+  expect(readFileSync(marker, "utf8")).toContain('X-Robots-Tag "noindex, nofollow"');
+  expect(robots).toContain("Disallow: /admin");
+  expect(robots).toContain("Disallow: /*/admin");
+  expect(sitemap).not.toContain("/admin");
+  expect(readFileSync(path.join(out, "de", "admin", "index.html"), "utf8").toLowerCase()).toContain("noindex");
+  expect(readFileSync(path.join(out, "en", "admin", "index.html"), "utf8").toLowerCase()).toContain("noindex");
   const notFound = readFileSync(path.join(out, "404.html"), "utf8");
   expect(notFound).toContain('href="/de/"');
   expect(notFound).toContain('href="/en/"');

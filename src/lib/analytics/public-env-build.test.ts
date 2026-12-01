@@ -106,6 +106,8 @@ describe("analytics public env", () => {
       try {
         await session.install(PROBE);
         const beaconName = await beaconChunkName(onDir);
+        await expectAdminSilent(session, onDir, "/de/admin/", beaconName);
+        await expectAdminSilent(session, onDir, "/en/admin/", beaconName);
         await publishAdminCopies(onDir);
         await expectTracked(session, onDir, "/de/", beaconName);
         await expectAdminSilent(session, onDir, "/de/admin/", beaconName);

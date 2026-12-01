@@ -9,7 +9,7 @@ function source(file: string) {
 }
 
 test("the revised homepage and step lines stay in components no route renders", () => {
-  const pages = source("src/app/(site)/[locale]/page.tsx");
+  const pages = source("src/app/(site)/[locale]/(public)/page.tsx");
   expect(pages).toContain("MarketplaceHome");
   expect(pages).not.toContain("Hero");
   expect(pages).not.toContain("StepList");
@@ -26,7 +26,7 @@ test("rendered product copy does not promise that Emporobot inspects", () => {
     "src/components/marketplace-home.tsx",
     "src/components/listing-wizard.tsx",
     "src/components/inquiry-form.tsx",
-    "src/app/(site)/[locale]/angebot/[slug]/page.tsx",
+    "src/app/(site)/[locale]/(public)/angebot/[slug]/page.tsx",
     "messages/de.json",
     "messages/en.json",
   ];
@@ -39,7 +39,7 @@ test("rendered product copy does not promise that Emporobot inspects", () => {
   expect(source("src/components/listing-wizard.tsx")).toContain("Emporobot prüft das Gerät nicht selbst");
   expect(source("src/components/listing-wizard.tsx")).toContain("keine Prüfung durch Emporobot");
   expect(source("src/components/listing-wizard.tsx")).toContain("noch nicht verfügbar");
-  expect(source("src/app/(site)/[locale]/angebot/[slug]/page.tsx")).toContain(
+  expect(source("src/app/(site)/[locale]/(public)/angebot/[slug]/page.tsx")).toContain(
     "Partner-Inspektion: noch nicht verfügbar",
   );
   expect(source("messages/de.json")).toContain(

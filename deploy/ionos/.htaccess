@@ -66,6 +66,11 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
 
+  # /admin und /de/admin/ bzw. /en/admin/ bleiben aus dem Index.
+  <If "%{REQUEST_URI} =~ m#^/admin(/|$)# || %{REQUEST_URI} =~ m#^/[^/]+/admin(/|$)#">
+    Header always set X-Robots-Tag "noindex, nofollow"
+  </If>
+
   # HSTS ist absichtlich auskommentiert.
   # Kein includeSubDomains und kein preload, solange HTTPS auf emporobot.com
   # nicht dauerhaft geprüft ist. Nicht in eine Preload-Liste eintragen.

@@ -45,6 +45,25 @@ test("the beacon stays inert unless the flag is exactly 1 and the URL is set", (
   expect(browser.win.onerror).toBeNull();
 });
 
+test("the beacon stays silent on /admin, /de/admin/ and /en/admin/", () => {
+  process.env[FLAG] = "1";
+  process.env[URL_KEY] = SUPABASE;
+  for (const path of ["/admin", "/admin/", "/de/admin/", "/en/admin/"]) {
+    const browser = installBrowser(path);
+    trackEvent("pageview");
+    bindPageAnalytics(SUPABASE);
+    expect(browser.sent, path).toEqual([]);
+    expect(browser.fetches, path).toEqual([]);
+    expect(browser.win.onerror).toBeNull();
+  }
+  process.env[BASE] = "/emporobot";
+  const prefixed = installBrowser("/emporobot/en/admin/");
+  trackEvent("pageview");
+  bindPageAnalytics(SUPABASE);
+  expect(prefixed.sent).toEqual([]);
+  expect(prefixed.fetches).toEqual([]);
+});
+
 test("admin routes and a missing window send nothing", () => {
   process.env[FLAG] = "1";
   process.env[URL_KEY] = SUPABASE;

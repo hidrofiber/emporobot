@@ -230,6 +230,7 @@ function chain() {
     gte: () => query,
     lte: () => query,
     eq: () => query,
+    is: () => query,
     in: () => query,
     order: () => query,
     range: async () => ({ data: [], error: null }),

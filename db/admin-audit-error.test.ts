@@ -136,6 +136,9 @@ test("the migration names no person and stores no address columns", async () => 
     "release",
     "fingerprint",
     "count",
+    "resolved_at",
+    "resolved_by",
+    "resolved_note",
   ]);
   const names = errorColumns.rows.map((row) => row.column_name);
   expect(names).not.toContain("ip");

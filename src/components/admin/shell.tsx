@@ -8,13 +8,14 @@ import { getBasePath } from "@/lib/site";
 import { writeThemeChoice } from "@/lib/theme";
 import { Icon, type IconName } from "./icons";
 
-export type AdminView = "overview" | "visitors" | "users" | "listings" | "reports" | "waitlist";
+export type AdminView = "overview" | "visitors" | "users" | "listings" | "reports" | "waitlist" | "audit";
 
 const LIVE: { id: AdminView; label: (copy: AdminCopy) => string; icon: IconName }[] = [
   { id: "users", label: (copy) => copy.users, icon: "users" },
   { id: "listings", label: (copy) => copy.listings, icon: "tag" },
   { id: "reports", label: (copy) => copy.reports, icon: "flag" },
   { id: "waitlist", label: (copy) => copy.waitlist, icon: "inbox" },
+  { id: "audit", label: (copy) => copy.audit, icon: "audit" },
 ];
 
 const LATER: { id: string; label: (copy: AdminCopy) => string; icon: IconName }[] = [
@@ -65,7 +66,6 @@ export function AdminShell({
             {LIVE.map((item) => (
               <ViewButton key={item.id} view={view} id={item.id} icon={item.icon} label={item.label(copy)} count={item.id === "listings" ? counts?.listings : item.id === "reports" ? counts?.reports : undefined} onView={onView} />
             ))}
-            <Soon icon="audit" label={copy.audit} soon={copy.unavailable} />
             <div className="nav-later">
               <p className="klabel">{copy.later}</p>
               {LATER.map((item) => (
@@ -90,7 +90,7 @@ export function AdminShell({
             <ViewButton view={view} id="users" icon="users" label={copy.users} onView={(next) => { onView(next); setMore(false); }} />
             <ViewButton view={view} id="listings" icon="tag" label={copy.listings} count={counts?.listings} onView={(next) => { onView(next); setMore(false); }} />
             <ViewButton view={view} id="waitlist" icon="inbox" label={copy.waitlist} onView={(next) => { onView(next); setMore(false); }} />
-            <button type="button" className={more || view === "reports" ? "more-btn is-on" : "more-btn"} aria-expanded={more} aria-controls="admin-more" onClick={() => setMore((open) => !open)}>
+            <button type="button" className={more || view === "reports" || view === "audit" ? "more-btn is-on" : "more-btn"} aria-expanded={more} aria-controls="admin-more" onClick={() => setMore((open) => !open)}>
               <Icon name="more" />
               {copy.more}
             </button>
@@ -98,7 +98,7 @@ export function AdminShell({
           <div className="more-sheet" id="admin-more" role="menu" aria-label={copy.moreMenu}>
             <ViewButton view={view} id="visitors" icon="shield" label={copy.visitors} onView={(next) => { onView(next); setMore(false); }} />
             <ViewButton view={view} id="reports" icon="flag" label={copy.reports} count={counts?.reports} onView={(next) => { onView(next); setMore(false); }} />
-            <Soon icon="audit" label={copy.audit} soon={copy.unavailable} />
+            <ViewButton view={view} id="audit" icon="audit" label={copy.audit} onView={(next) => { onView(next); setMore(false); }} />
             {LATER.map((item) => (
               <Soon key={item.id} icon={item.icon} label={item.label(copy)} soon={copy.unavailable} />
             ))}

@@ -1,12 +1,18 @@
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export function berlinToday(now = new Date()): string {
+  return berlinDay(now);
+}
+
+export function berlinDay(value: Date | string): string {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Berlin",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(now);
+  }).format(date);
 }
 
 export function isDay(value: string) {

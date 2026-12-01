@@ -621,6 +621,22 @@ html[data-theme="light"] .konto .badge-aktiv {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
+  min-width: 0;
+}
+
+.wiz .ph-acts .btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 2.5rem;
+  padding-inline: 0.5rem;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+}
+
+.wiz .ph-acts .btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
 }
 
 .wiz .cover-tag {

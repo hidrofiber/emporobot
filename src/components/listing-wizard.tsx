@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { ListingPhotoStep } from "@/components/listing-photo-step";
 import { CATEGORY_ORDER, type CategoryId } from "@/lib/catalog";
 import { liveListingPath } from "@/lib/live-catalog";
 import { conditionMeterOn } from "@/lib/condition-meter";
@@ -22,8 +23,16 @@ import {
   type ListingForm,
 } from "@/lib/listings/form";
 import { classifyImageFile, MAX_LISTING_IMAGES } from "@/lib/listings/files";
-import { prepareImageBytes } from "@/lib/listings/prepare";
-import { loadOwnedListing, loadSellerReviewHint, saveOwnedListing, type ListingImageDraft } from "@/lib/listings/store";
+import { sniffImageType } from "@/lib/listings/exif";
+import { prepareImageBytes, rotateClockwiseBytes } from "@/lib/listings/prepare";
+import {
+  commitRotatedListingImage,
+  listingImagePort,
+  loadOwnedListing,
+  loadSellerReviewHint,
+  saveOwnedListing,
+  type ListingImageDraft,
+} from "@/lib/listings/store";
 import type { ConditionCode, ShippingKey } from "@/lib/sample-catalog";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { useAuth } from "./auth-provider";
@@ -156,13 +165,25 @@ function ListingWizardForm({
   const [status, setStatus] = useState<string | null>(null);
   const [review, setReview] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [rotatingKey, setRotatingKey] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const loaded = useRef<string | null>(null);
   const imagesRef = useRef(images);
+  const rotateFocus = useRef<string | null>(null);
 
   useEffect(() => {
     imagesRef.current = images;
   }, [images]);
+
+  useEffect(() => {
+    if (rotatingKey) return;
+    const key = rotateFocus.current;
+    if (!key) return;
+    rotateFocus.current = null;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement) return;
+    document.querySelector<HTMLButtonElement>(`[data-rotate="${CSS.escape(key)}"]`)?.focus();
+  }, [rotatingKey]);
 
   useEffect(() => {
     return () => {
@@ -244,7 +265,7 @@ function ListingWizardForm({
 
   async function persist(mode: "draft" | "publish") {
     const supabase = getSupabaseBrowserClient();
-    if (!supabase || busy || !userId) return;
+    if (!supabase || busy || rotatingKey || !userId) return;
     if (mode === "publish") {
       const problem = validateListingStep(5, form, images.length);
       setErrors(problem);
@@ -307,6 +328,7 @@ function ListingWizardForm({
       const prepared = await prepareImageBytes(bytes, verdict.type);
       const blob = new Blob([prepared.slice().buffer], { type: verdict.type });
       accepted.push({
+        localKey: crypto.randomUUID(),
         id: null,
         name: file.name,
         storagePath: null,
@@ -319,6 +341,54 @@ function ListingWizardForm({
     }
     if (accepted.length > 0) setImages((current) => [...current, ...accepted]);
     setFileNote(notes.join(" "));
+  }
+
+  async function rotateImage(localKey: string) {
+    if (rotatingKey || busy) return;
+    const image = imagesRef.current.find((item) => item.localKey === localKey);
+    if (!image) return;
+    rotateFocus.current = localKey;
+    setRotatingKey(localKey);
+    setFileNote("");
+    try {
+      let source = image.bytes;
+      let type = image.contentType;
+      if (!source || !type) {
+        const loadedFile = await loadPreviewFile(image.previewUrl);
+        source = loadedFile.bytes;
+        type = loadedFile.type;
+      }
+      const rotated = await rotateClockwiseBytes(source, type);
+      if (!rotated) throw new Error("rotate_failed");
+      let storagePath = image.storagePath;
+      if (image.id && image.storagePath) {
+        const supabase = getSupabaseBrowserClient();
+        if (!supabase || !userId || !listingId) throw new Error("rotate_failed");
+        const saved = await commitRotatedListingImage(listingImagePort(supabase), {
+          userId,
+          listingId,
+          imageId: image.id,
+          previousPath: image.storagePath,
+          bytes: rotated,
+          contentType: type,
+        });
+        storagePath = saved.storagePath;
+      }
+      const previewUrl = URL.createObjectURL(new Blob([rotated.slice().buffer], { type }));
+      const previousUrl = image.previewUrl;
+      setImages((current) =>
+        current.map((item) =>
+          item.localKey === localKey
+            ? { ...item, storagePath, previewUrl, bytes: rotated, contentType: type }
+            : item,
+        ),
+      );
+      if (previousUrl.startsWith("blob:") && previousUrl !== previewUrl) URL.revokeObjectURL(previousUrl);
+    } catch {
+      setFileNote(tx(locale, "Das Foto konnte nicht gedreht werden.", "The photo could not be rotated."));
+    } finally {
+      setRotatingKey(null);
+    }
   }
 
   if (done) {
@@ -400,18 +470,20 @@ function ListingWizardForm({
           {step === 2 ? <StepPrice locale={locale} form={form} errors={errors} onChange={update} /> : null}
           {step === 3 ? <StepSpecs locale={locale} form={form} errors={errors} onChange={update} /> : null}
           {step === 4 ? (
-            <StepPhotos
+            <ListingPhotoStep
               locale={locale}
               fileId={fileId}
               images={images}
               note={fileNote}
+              rotatingKey={rotatingKey}
               onAdd={(files) => void addFiles(files)}
               onChange={setImages}
+              onRotate={(key) => void rotateImage(key)}
             />
           ) : null}
           {step === 5 ? <StepPreview locale={locale} form={form} images={images} review={review} errors={errors} /> : null}
           <div className="form-actions">
-            <button type="button" className="btn btn-ghost shape-ctrl" disabled={busy} onClick={() => void persist("draft")}>
+            <button type="button" className="btn btn-ghost shape-ctrl" disabled={busy || rotatingKey !== null} onClick={() => void persist("draft")}>
               {tx(locale, "Als Entwurf speichern", "Save as draft")}
             </button>
             <span className="spacer" />
@@ -425,7 +497,7 @@ function ListingWizardForm({
                 {tx(locale, "Weiter", "Continue")}
               </button>
             ) : (
-              <button type="button" className="btn btn-primary shape-ctrl" disabled={busy} onClick={() => void persist("publish")}>
+              <button type="button" className="btn btn-primary shape-ctrl" disabled={busy || rotatingKey !== null} onClick={() => void persist("publish")}>
                 {tx(locale, "Veröffentlichen", "Publish")}
               </button>
             )}
@@ -628,94 +700,6 @@ function StepSpecs({
   );
 }
 
-function StepPhotos({
-  locale,
-  fileId,
-  images,
-  note,
-  onAdd,
-  onChange,
-}: {
-  locale: Locale;
-  fileId: string;
-  images: ListingImageDraft[];
-  note: string;
-  onAdd: (files: FileList) => void;
-  onChange: (images: ListingImageDraft[]) => void;
-}) {
-  function move(index: number, delta: number) {
-    const next = index + delta;
-    if (next < 0 || next >= images.length) return;
-    const copy = images.slice();
-    const [item] = copy.splice(index, 1);
-    copy.splice(next, 0, item!);
-    onChange(copy);
-  }
-  return (
-    <>
-      <div
-        className="drop"
-        onDragOver={(event) => event.preventDefault()}
-        onDrop={(event) => {
-          event.preventDefault();
-          if (event.dataTransfer.files.length > 0) onAdd(event.dataTransfer.files);
-        }}
-      >
-        <p>{tx(locale, "Fotos hierher ziehen oder auswählen. Höchstens 10 Bilder, JPEG, PNG oder WebP, höchstens 8 MB je Datei.", "Drag photos here or choose them. Up to 10 images, JPEG, PNG or WebP, up to 8 MB each.")}</p>
-        <button type="button" className="btn btn-ghost shape-ctrl" onClick={() => document.getElementById(fileId)?.click()}>
-          {tx(locale, "Fotos auswählen", "Choose photos")}
-        </button>
-        <input id={fileId} className="sr" tabIndex={-1} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => event.target.files && onAdd(event.target.files)} />
-      </div>
-      <p className="fhint">{tx(locale, "Standort- und Kamera-Metadaten (EXIF) werden beim Hochladen entfernt.", "Location and camera metadata (EXIF) are removed on upload.")}</p>
-      {note ? (
-        <p className="ferr" role="status" aria-live="polite">
-          {note}
-        </p>
-      ) : null}
-      <div className="photos">
-        {images.map((image, index) => (
-          <article key={image.previewUrl} className={image.isCover ? "ph is-cover" : "ph"}>
-            {image.isCover ? <span className="cover-tag">{tx(locale, "Titelbild", "Cover")}</span> : null}
-            <div className="ph-art">
-              <img src={image.previewUrl} alt="" />
-            </div>
-            <span className="fn">{image.name}</span>
-            <div className="ph-acts">
-              <button type="button" className="btn btn-ghost shape-ctrl" aria-label={tx(locale, `${image.name} nach oben`, `Move ${image.name} up`)} onClick={() => move(index, -1)}>
-                {tx(locale, "Hoch", "Up")}
-              </button>
-              <button type="button" className="btn btn-ghost shape-ctrl" aria-label={tx(locale, `${image.name} nach unten`, `Move ${image.name} down`)} onClick={() => move(index, 1)}>
-                {tx(locale, "Runter", "Down")}
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost shape-ctrl"
-                onClick={() => onChange(images.map((item) => ({ ...item, isCover: item.previewUrl === image.previewUrl })))}
-              >
-                {tx(locale, "Als Titelbild", "Use as cover")}
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost shape-ctrl"
-                aria-label={tx(locale, `${image.name} löschen`, `Delete ${image.name}`)}
-                onClick={() => {
-                  if (image.previewUrl.startsWith("blob:")) URL.revokeObjectURL(image.previewUrl);
-                  const next = images.filter((item) => item.previewUrl !== image.previewUrl);
-                  if (next.length > 0 && !next.some((item) => item.isCover)) next[0]!.isCover = true;
-                  onChange(next);
-                }}
-              >
-                {tx(locale, "Löschen", "Delete")}
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-    </>
-  );
-}
-
 function StepPreview({
   locale,
   form,
@@ -869,6 +853,15 @@ function categoryLabel(locale: Locale, id: CategoryId) {
     drone: ["Drohnen", "Drones"],
   };
   return tx(locale, labels[id][0], labels[id][1]);
+}
+
+async function loadPreviewFile(url: string): Promise<{ bytes: Uint8Array; type: "image/jpeg" | "image/png" | "image/webp" }> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("rotate_fetch_failed");
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const type = sniffImageType(bytes);
+  if (!type) throw new Error("rotate_fetch_failed");
+  return { bytes, type };
 }
 
 function fileMessage(locale: Locale, name: string, reason: "size" | "type" | "count") {

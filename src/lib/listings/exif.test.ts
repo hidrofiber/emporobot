@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
-import { imageHasMarker, sniffImageType, stripImageMetadata } from "./exif";
+import { imageHasMarker, readExifOrientation, readStoredImageSize, sniffImageType, stripImageMetadata } from "./exif";
 import { classifyImageFile, MAX_IMAGE_BYTES } from "./files";
+import { exifOrientationProbeJpeg } from "./prepare";
 
 test("jpeg, png and webp lose camera metadata and keep the image body", () => {
   const jpeg = concat(
@@ -25,6 +26,38 @@ test("jpeg, png and webp lose camera metadata and keep the image body", () => {
   expect(() => stripImageMetadata(text("nope"))).toThrow(/unsupported_image/);
 });
 
+test("jpeg EXIF orientation 1, 3, 6 and 8 is read before the tag is stripped", () => {
+  for (const orientation of [1, 3, 6, 8] as const) {
+    const jpeg = orientedJpeg(orientation, "II");
+    expect(readExifOrientation(jpeg), String(orientation)).toBe(orientation);
+    expect(readStoredImageSize(jpeg)).toEqual({ width: 8, height: 4 });
+    expect(readExifOrientation(stripImageMetadata(jpeg))).toBe(1);
+    expect(imageHasMarker(stripImageMetadata(jpeg), "KEEPPIXEL")).toBe(true);
+  }
+  expect(readExifOrientation(orientedJpeg(8, "MM"))).toBe(8);
+  expect(readExifOrientation(orientedJpeg(9, "II"))).toBe(1);
+  const probe = exifOrientationProbeJpeg();
+  expect(readExifOrientation(probe)).toBe(6);
+  expect(readStoredImageSize(probe)).toEqual({ width: 8, height: 4 });
+  expect(readExifOrientation(stripImageMetadata(probe))).toBe(1);
+});
+
+test("png and webp expose the same TIFF orientation tag", () => {
+  const tiff = tiffOrientation(6, "II");
+  const png = concat(
+    pngSignature(),
+    pngChunk("IHDR", bytes(0, 0, 0, 8, 0, 0, 0, 4, 8, 2, 0, 0, 0)),
+    pngChunk("eXIf", tiff),
+    pngChunk("IEND", new Uint8Array()),
+  );
+  const webp = webpFile(tiff, text("PIXELS"));
+  expect(readExifOrientation(png)).toBe(6);
+  expect(readStoredImageSize(png)).toEqual({ width: 8, height: 4 });
+  expect(readExifOrientation(stripImageMetadata(png))).toBe(1);
+  expect(readExifOrientation(webp)).toBe(6);
+  expect(readExifOrientation(stripImageMetadata(webp))).toBe(1);
+});
+
 test("files over 8 MB, the wrong type or the 11th image are refused by name", () => {
   const jpeg = bytes(0xff, 0xd8, 0xff, 0xd9);
   expect(classifyImageFile({ name: "a.jpg", type: "image/jpeg", size: 10, bytes: jpeg, remainingSlots: 1 }).ok).toBe(true);
@@ -45,6 +78,33 @@ test("files over 8 MB, the wrong type or the 11th image are refused by name", ()
     reason: "count",
   });
 });
+
+function orientedJpeg(orientation: number, endian: "II" | "MM") {
+  return concat(
+    bytes(0xff, 0xd8),
+    app1Exif(orientation, endian),
+    bytes(0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x04, 0x00, 0x08, 0x01, 0x01, 0x11, 0x00),
+    bytes(0xff, 0xda, 0x00, 0x02),
+    text("KEEPPIXEL"),
+    bytes(0xff, 0xd9),
+  );
+}
+
+function app1Exif(orientation: number, endian: "II" | "MM") {
+  const payload = concat(text("Exif\0\0"), tiffOrientation(orientation, endian));
+  const length = payload.length + 2;
+  return concat(bytes(0xff, 0xe1, (length >> 8) & 0xff, length & 0xff), payload);
+}
+
+function tiffOrientation(orientation: number, endian: "II" | "MM") {
+  const little = endian === "II";
+  const u16 = (value: number) => (little ? bytes(value & 0xff, (value >> 8) & 0xff) : bytes((value >> 8) & 0xff, value & 0xff));
+  const u32 = (value: number) =>
+    little
+      ? bytes(value & 0xff, (value >> 8) & 0xff, (value >> 16) & 0xff, (value >> 24) & 0xff)
+      : bytes((value >> 24) & 0xff, (value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff);
+  return concat(text(endian), u16(0x2a), u32(8), u16(1), u16(0x0112), u16(3), u32(1), u16(orientation), bytes(0, 0), u32(0));
+}
 
 function app1(payload: string) {
   const data = text(payload);

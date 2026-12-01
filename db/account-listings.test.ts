@@ -279,6 +279,50 @@ test("a restricted account cannot create or publish a listing", async () => {
   });
 });
 
+test("the owner can point a listing image at a new storage path and a stranger cannot", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada");
+    await insertUser(OTHER, "Cem");
+    const draft = await insertDraft(SELLER, "Drehen");
+    const previous = `${SELLER}/${draft}/old.jpg`;
+    const next = `${SELLER}/${draft}/turned.jpg`;
+    await db.query(
+      `insert into listing_images (listing_id, storage_path, file_name, position, is_cover)
+       values ($1, $2, 'IMG_4770.jpeg', 0, true)`,
+      [draft, previous],
+    );
+
+    await asRole("authenticated", SELLER);
+    const replaced = await db.query("update listing_images set storage_path = $2 where listing_id = $1", [draft, next]);
+    expect(replaced.rowCount).toBe(1);
+    const added = await db.query(
+      "insert into storage.objects (bucket_id, name) values ('listing-images', $1) returning id",
+      [next],
+    );
+    expect(added.rowCount).toBe(1);
+    await db.query("insert into storage.objects (bucket_id, name) values ('listing-images', $1)", [previous]);
+    const dropped = await db.query("delete from storage.objects where name = $1", [previous]);
+    expect(dropped.rowCount).toBe(1);
+
+    await asRole("authenticated", OTHER);
+    const stolen = await db.query("update listing_images set storage_path = $2 where listing_id = $1", [
+      draft,
+      `${OTHER}/${draft}/stolen.jpg`,
+    ]);
+    expect(stolen.rowCount).toBe(0);
+    const removed = await db.query("delete from storage.objects where name = $1", [next]);
+    expect(removed.rowCount).toBe(0);
+
+    await db.exec("reset role");
+    const row = await db.query<{ storage_path: string }>("select storage_path from listing_images where listing_id = $1", [draft]);
+    expect(row.rows).toEqual([{ storage_path: next }]);
+    const objects = await db.query<{ name: string }>("select name from storage.objects where name = any($1::text[])", [
+      [previous, next],
+    ]);
+    expect(objects.rows.map((item) => item.name)).toEqual([next]);
+  });
+});
+
 test("listing image storage writes stay inside the caller folder", async () => {
   await scenario(async () => {
     await insertUser(SELLER, "Ada");

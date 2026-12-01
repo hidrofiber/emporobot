@@ -1,9 +1,15 @@
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
+import { mapOps } from "@/lib/admin/ops";
+import { opsCopy } from "@/lib/admin/ops-copy";
 import { AdminDashboard } from "./dashboard";
+import { ListingsPanel } from "./listings-panel";
 import { LoginPanel } from "./login-panel";
+import { ReportsPanel } from "./reports-panel";
 import { AdminShell } from "./shell";
+import { UsersPanel } from "./users-panel";
+import { WaitlistPanel } from "./waitlist-panel";
 import { buildVisitorModel } from "@/lib/admin/analytics";
 import { adminCopy } from "@/lib/admin/copy";
 import { presetRange } from "@/lib/admin/dates";
@@ -82,6 +88,8 @@ test("the shell marks later sections and the dashboard has an honest empty state
       errorText="0"
       errorDetail={de.errorsNone}
       errorAlert={false}
+      counts={null}
+      countsStatus="loading"
       onView={noop}
       onPreset={noop}
       onDraftFrom={noop}
@@ -102,4 +110,46 @@ test("the shell marks later sections and the dashboard has an honest empty state
   ].join("\n");
   expect(source).not.toMatch(/trackEvent|sendBeacon|document\.cookie/);
   expect(source).toContain("getBasePath()");
+
+  const empty = mapOps({
+    signups: [],
+    profiles: [],
+    states: [],
+    roles: [],
+    listings: [],
+    reviews: [],
+    requests: [],
+    reports: [],
+    pending: [],
+  }, Date.parse("2026-12-01T00:00:00Z"));
+  expect(empty.counts).toEqual({
+    registrations: 0,
+    registrationsPrior: 0,
+    activeListings: 0,
+    inReview: 0,
+    inquiries: 0,
+    waitlist: 0,
+    waitlistDe: 0,
+    waitlistEn: 0,
+    openReports: 0,
+    overdueReports: 0,
+  });
+  const text = opsCopy("de");
+  const english = opsCopy("en");
+  const panels = [
+    renderToStaticMarkup(<WaitlistPanel copy={text} locale="de" ops={empty} userId={null} busy={false} notice={null} onRun={async () => null} />),
+    renderToStaticMarkup(<ListingsPanel copy={text} locale="de" ops={empty} busy={false} notice={null} onRun={async () => null} />),
+    renderToStaticMarkup(<UsersPanel copy={text} locale="de" ops={empty} userId={null} busy={false} notice={null} onRun={async () => null} />),
+    renderToStaticMarkup(<ReportsPanel copy={text} locale="de" ops={empty} busy={false} notice={null} onRun={async () => null} />),
+    renderToStaticMarkup(<ReportsPanel copy={english} locale="en" ops={empty} busy={false} notice={null} onRun={async () => null} />),
+  ].join("\n");
+  expect(panels).toContain("Noch keine Einträge");
+  expect(panels).toContain("Keine Inserate warten");
+  expect(panels).toContain("Noch keine Konten");
+  expect(panels).toContain("Keine Meldungen");
+  expect(panels.toLowerCase()).toContain("not available yet");
+  expect(panels.toLowerCase()).toContain("noch nicht verfügbar");
+  expect(panels).not.toContain("Not yet available");
+  expect(panels).not.toContain("FANUC");
+  expect(panels).not.toContain("@");
 });

@@ -11,9 +11,15 @@ import type { AdminPhase } from "@/lib/admin/gate";
 import { ADMIN_IDLE_MS, clearAdminIdle, readAdminIdle, touchAdminIdle } from "@/lib/admin/session";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { readThemeChoice, themeDataset } from "@/lib/theme";
+import { actionError, type AdminOps } from "@/lib/admin/ops";
+import { opsCopy } from "@/lib/admin/ops-copy";
 import { AdminDashboard } from "./dashboard";
+import { ListingsPanel } from "./listings-panel";
 import { LoginPanel } from "./login-panel";
+import { ReportsPanel } from "./reports-panel";
 import { AdminShell, type AdminView } from "./shell";
+import { UsersPanel } from "./users-panel";
+import { WaitlistPanel } from "./waitlist-panel";
 
 export function AdminApp({ locale }: { locale: Locale }) {
   const copy = adminCopy(locale);
@@ -33,6 +39,11 @@ export function AdminApp({ locale }: { locale: Locale }) {
   const [errorText, setErrorText] = useState("—");
   const [errorDetail, setErrorDetail] = useState("");
   const [errorAlert, setErrorAlert] = useState(false);
+  const [ops, setOps] = useState<AdminOps | null>(null);
+  const [opsStatus, setOpsStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [opsBusy, setOpsBusy] = useState(false);
+  const [opsNote, setOpsNote] = useState<string | null>(null);
+  const [opsReload, setOpsReload] = useState(0);
   const [remainingMs, setRemainingMs] = useState(ADMIN_IDLE_MS);
   const theme = useResolvedTheme();
 
@@ -116,6 +127,26 @@ export function AdminApp({ locale }: { locale: Locale }) {
     };
   }, [phase.kind, preset, applied, locale, copy.errorsNone, copy.errorsSome, copy.errorsUnread]);
 
+  useEffect(() => {
+    if (phase.kind !== "ready") return;
+    const api = apiRef.current;
+    if (!api) return;
+    let cancel = false;
+    setOpsStatus("loading");
+    void api.loadOps().then((next) => {
+      if (cancel) return;
+      setOps(next);
+      setOpsStatus("ready");
+    }).catch(() => {
+      if (cancel) return;
+      setOps(null);
+      setOpsStatus("error");
+    });
+    return () => {
+      cancel = true;
+    };
+  }, [phase.kind, opsReload]);
+
   const today = berlinToday();
   const range = preset === "custom" ? applied ?? presetRange("30", today) : presetRange(preset, today);
 
@@ -178,11 +209,41 @@ export function AdminApp({ locale }: { locale: Locale }) {
       remainingMs={remainingMs}
       view={view}
       theme={theme}
+      counts={{ listings: ops?.counts.inReview ?? 0, reports: ops?.counts.openReports ?? 0 }}
       onView={setView}
       onSignOut={() => {
         void signOut(apiRef.current, setPhase, null, setNotice);
       }}
     >
+      {view === "users" || view === "listings" || view === "reports" || view === "waitlist" ? (
+        <OpsArea
+          locale={locale}
+          view={view}
+          ops={ops}
+          status={opsStatus}
+          busy={opsBusy}
+          notice={opsNote}
+          userId={phase.userId}
+          onRun={async (fn, args) => {
+            const api = apiRef.current;
+            if (!api) throw new Error("admin-action-failed");
+            setOpsBusy(true);
+            try {
+              const result = await api.call(fn, args);
+              setOpsNote(opsCopy(locale).saved);
+              setOpsReload((value) => value + 1);
+              return result;
+            } catch (caught) {
+              const code = actionError(caught instanceof Error ? caught.message : "");
+              const text = opsCopy(locale);
+              setOpsNote(code === "self" ? text.selfLockout : code === "last" ? text.lastOwner : code === "early" ? text.tooEarly : text.failed);
+              throw caught;
+            } finally {
+              setOpsBusy(false);
+            }
+          }}
+        />
+      ) : (
       <AdminDashboard
         copy={copy}
         locale={locale}
@@ -198,6 +259,8 @@ export function AdminApp({ locale }: { locale: Locale }) {
         errorText={errorText}
         errorDetail={errorDetail}
         errorAlert={errorAlert}
+        counts={ops?.counts ?? null}
+        countsStatus={opsStatus}
         onView={setView}
         onPreset={(next) => {
           setPreset(next);
@@ -216,8 +279,43 @@ export function AdminApp({ locale }: { locale: Locale }) {
           setPreset("custom");
         }}
       />
+      )}
     </AdminShell>
   );
+}
+
+function OpsArea({
+  locale,
+  view,
+  ops,
+  status,
+  busy,
+  notice,
+  userId,
+  onRun,
+}: {
+  locale: Locale;
+  view: AdminView;
+  ops: AdminOps | null;
+  status: "loading" | "ready" | "error";
+  busy: boolean;
+  notice: string | null;
+  userId: string | null;
+  onRun: (fn: string, args: Record<string, unknown>) => Promise<unknown>;
+}) {
+  const copy = opsCopy(locale);
+  if (status === "loading") return <p className="status-line" role="status">{copy.loading}</p>;
+  if (status === "error" || !ops) {
+    return (
+      <div className="empty shape-card">
+        <h2>{copy.unread}</h2>
+      </div>
+    );
+  }
+  if (view === "users") return <UsersPanel copy={copy} locale={locale} ops={ops} userId={userId} busy={busy} notice={notice} onRun={onRun} />;
+  if (view === "listings") return <ListingsPanel copy={copy} locale={locale} ops={ops} busy={busy} notice={notice} onRun={onRun} />;
+  if (view === "reports") return <ReportsPanel copy={copy} locale={locale} ops={ops} busy={busy} notice={notice} onRun={onRun} />;
+  return <WaitlistPanel copy={copy} locale={locale} ops={ops} userId={userId} busy={busy} notice={notice} onRun={onRun} />;
 }
 
 async function signOut(

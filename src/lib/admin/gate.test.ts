@@ -24,6 +24,7 @@ function snapshot(patch: Partial<EntrySnapshot> = {}): EntrySnapshot {
     isAdmin: null,
     adminError: false,
     isOwner: false,
+    userId: null,
     ...patch,
   };
 }
@@ -42,6 +43,7 @@ test("the gate stays closed without a session, aal2 or an admin role", () => {
     kind: "ready",
     email: "a@example.com",
     role: "owner",
+    userId: null,
   });
   const admin = phaseFromEntry(snapshot({ signedIn: true, assurance: "aal2", isAdmin: true }));
   expect(admin.kind).toBe("ready");
@@ -223,6 +225,18 @@ function hexHue(hex: string) {
   return (hue * 60 + 360) % 360;
 }
 
+function chain() {
+  const query = {
+    gte: () => query,
+    lte: () => query,
+    eq: () => query,
+    in: () => query,
+    order: () => query,
+    range: async () => ({ data: [], error: null }),
+  };
+  return query;
+}
+
 function fakeDb(): AdminDatabase & { passwordOk: boolean; codeOk: boolean; level: string | null; factorId: string | null; admin: boolean; owner: boolean } {
   const state = {
     passwordOk: false,
@@ -258,14 +272,9 @@ function fakeDb(): AdminDatabase & { passwordOk: boolean; codeOk: boolean; level
         },
       },
     },
-    rpc: async (fn: "is_admin" | "has_role") => ({ data: fn === "is_admin" ? state.admin : state.owner, error: null }),
+    rpc: async (fn: string) => ({ data: fn === "is_admin" ? state.admin : fn === "has_role" ? state.owner : null, error: null }),
     from: () => ({
-      select: () => ({
-        gte: () => ({
-          lte: () => ({ range: async () => ({ data: [], error: null }) }),
-          range: async () => ({ data: [], error: null }),
-        }),
-      }),
+      select: () => chain(),
     }),
   });
   return db;

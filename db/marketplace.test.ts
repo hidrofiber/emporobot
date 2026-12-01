@@ -105,7 +105,9 @@ test("row level security is enabled and the policy set is complete", async () =>
      order by c.relname`,
   );
   expect(tables.rows.map((row) => row.relname)).toEqual([
+    "account_states",
     "admin_audit_log",
+    "admin_pending_actions",
     "analytics_daily",
     "analytics_events",
     "analytics_funnel_daily",
@@ -113,9 +115,11 @@ test("row level security is enabled and the policy set is complete", async () =>
     "app_roles",
     "categories",
     "condition_levels",
+    "content_reports",
     "error_log",
     "fx_rates",
     "listing_media",
+    "listing_reviews",
     "listings",
     "profiles",
     "purchase_requests",
@@ -128,18 +132,22 @@ test("row level security is enabled and the policy set is complete", async () =>
     "select policyname from pg_policies where schemaname = 'public' order by policyname",
   );
   expect(policies.rows.map((row) => row.policyname)).toEqual([
+    "account_states_select",
     "admin_audit_log_select",
+    "admin_pending_actions_select",
     "analytics_daily_select",
     "analytics_funnel_daily_select",
     "app_roles_select",
     "categories_select_public",
     "condition_levels_select_public",
+    "content_reports_select",
     "error_log_select",
     "fx_rates_select_public",
     "listing_media_delete",
     "listing_media_insert",
     "listing_media_select",
     "listing_media_update",
+    "listing_reviews_select",
     "listings_delete",
     "listings_insert",
     "listings_select",
@@ -151,7 +159,6 @@ test("row level security is enabled and the policy set is complete", async () =>
     "purchase_requests_insert",
     "purchase_requests_select",
     "user_roles_select",
-    "waitlist_delete",
     "waitlist_select",
   ]);
 });
@@ -554,12 +561,14 @@ test("the seller cannot set inspection status, republish a hidden listing, or ma
     expect(blockedInspection.rowCount).toBe(0);
     const blockedHide = await db.query("update listings set status = 'hidden' where id = $1", [listingId]);
     expect(blockedHide.rowCount).toBe(0);
+    await db.exec("reset role");
     const unchanged = await db.query<{ status: string; inspection_status: string }>(
       `select status::text as status, inspection_status::text as inspection_status
        from listings where id = $1`,
       [listingId],
     );
-    expect(unchanged.rows[0]).toEqual({ status: "published", inspection_status: "none" });
+    // Händler-Inserat aus dem Entwurf bleibt in der Prüfung (paused) und ist ohne aal2 nicht sichtbar.
+    expect(unchanged.rows[0]).toEqual({ status: "paused", inspection_status: "none" });
 
     await asRole("authenticated", ADMIN, "aal2");
     await db.query("update listings set status = 'hidden' where id = $1", [listingId]);

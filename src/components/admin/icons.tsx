@@ -13,7 +13,12 @@ export type IconName =
   | "moon"
   | "shield"
   | "back"
-  | "more";
+  | "more"
+  | "check"
+  | "clock"
+  | "alert"
+  | "search"
+  | "download";
 
 export function Icon({ name }: { name: IconName }) {
   return (
@@ -102,6 +107,36 @@ function paths(name: IconName): ReactNode {
           <circle cx="6" cy="12" r="1.2" fill="currentColor" stroke="none" />
           <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
           <circle cx="18" cy="12" r="1.2" fill="currentColor" stroke="none" />
+        </>
+      );
+    case "check":
+      return <path d="M5 12.5 9.5 17 19 7.5" />;
+    case "clock":
+      return (
+        <>
+          <circle cx="12" cy="12" r="8" />
+          <path d="M12 7.5V12l3 2" />
+        </>
+      );
+    case "alert":
+      return (
+        <>
+          <path d="M12 4.5 21 19.5H3L12 4.5z" />
+          <path d="M12 10v4.5M12 17.2v.6" />
+        </>
+      );
+    case "search":
+      return (
+        <>
+          <circle cx="10.5" cy="10.5" r="5.5" />
+          <path d="M14.8 14.8 19 19" />
+        </>
+      );
+    case "download":
+      return (
+        <>
+          <path d="M12 4.5v10M8 11.5l4 4 4-4" />
+          <path d="M5 19.5h14" />
         </>
       );
   }

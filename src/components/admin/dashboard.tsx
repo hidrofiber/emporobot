@@ -1,8 +1,10 @@
 import type { FormEvent } from "react";
 import type { Locale } from "@/i18n/routing";
 import type { VisitorModel } from "@/lib/admin/analytics";
-import type { AdminCopy } from "@/lib/admin/copy";
+import { formatExact, type AdminCopy } from "@/lib/admin/copy";
 import { formatDay, type RangeError, type RangePreset } from "@/lib/admin/dates";
+import type { OverviewCounts } from "@/lib/admin/ops";
+import { opsCopy } from "@/lib/admin/ops-copy";
 import type { AdminView } from "./shell";
 import { Icon } from "./icons";
 
@@ -23,6 +25,8 @@ export function AdminDashboard({
   errorText,
   errorDetail,
   errorAlert,
+  counts,
+  countsStatus,
   onView,
   onPreset,
   onDraftFrom,
@@ -43,6 +47,8 @@ export function AdminDashboard({
   errorText: string;
   errorDetail: string;
   errorAlert: boolean;
+  counts: OverviewCounts | null;
+  countsStatus: "loading" | "ready" | "error";
   onView: (view: AdminView) => void;
   onPreset: (preset: RangePreset) => void;
   onDraftFrom: (value: string) => void;
@@ -98,7 +104,7 @@ export function AdminDashboard({
       ) : null}
       {figureStatus === "ready" && model ? (
         view === "overview" ? (
-          <Overview copy={copy} model={model} errorText={errorText} errorDetail={errorDetail} errorAlert={errorAlert} />
+          <Overview copy={copy} locale={locale} model={model} errorText={errorText} errorDetail={errorDetail} errorAlert={errorAlert} counts={counts} countsStatus={countsStatus} />
         ) : (
           <Visitors copy={copy} model={model} />
         )
@@ -110,31 +116,46 @@ export function AdminDashboard({
 
 function Overview({
   copy,
+  locale,
   model,
   errorText,
   errorDetail,
   errorAlert,
+  counts,
+  countsStatus,
 }: {
   copy: AdminCopy;
+  locale: Locale;
   model: VisitorModel;
   errorText: string;
   errorDetail: string;
   errorAlert: boolean;
+  counts: OverviewCounts | null;
+  countsStatus: "loading" | "ready" | "error";
 }) {
+  const ops = opsCopy(locale);
+  const ready = countsStatus === "ready" && counts;
+  const value = (number: number) => (ready ? formatExact(number, locale) : "—");
+  const unread = countsStatus === "error" ? copy.errorsUnread : copy.loadingFigures;
   return (
     <section className="kpis" aria-label={copy.overview}>
       <Kpi k={copy.visitorsToday} value={model.todayText} detail={model.todayDelta?.text} direction={model.todayDelta?.direction} />
       <Kpi k={copy.viewsInRange} value={model.viewsText} detail={copy.visitorsHint} />
       <Kpi k={copy.visitorsInRange} value={model.visitorsText} detail={copy.visitorsHint} />
       <Kpi k={copy.errors} value={errorText} detail={errorDetail} direction={errorAlert ? "down" : errorText === "0" ? "up" : undefined} alert={errorAlert} />
-      <SoonKpi k={copy.registrations} soon={copy.unavailable} />
-      <SoonKpi k={copy.activeListings} soon={copy.unavailable} />
-      <SoonKpi k={copy.inquiries} soon={copy.unavailable} />
-      <SoonKpi k={copy.waitlist} soon={copy.unavailable} />
-      <SoonKpi k={copy.openReports} soon={copy.unavailable} />
+      <Kpi k={copy.registrations} value={value(counts?.registrations ?? 0)} detail={ready ? registrationDetail(ops, counts) : unread} direction={ready && counts.registrations > counts.registrationsPrior ? "up" : ready && counts.registrations < counts.registrationsPrior ? "down" : undefined} />
+      <Kpi k={copy.activeListings} value={value(counts?.activeListings ?? 0)} detail={ready ? (counts.inReview > 0 ? ops.inReviewDetail(counts.inReview) : ops.noneInReview) : unread} />
+      <Kpi k={copy.inquiries} value={value(counts?.inquiries ?? 0)} detail={ready ? ops.inquiriesDetail : unread} />
+      <Kpi k={copy.waitlist} value={value(counts?.waitlist ?? 0)} detail={ready ? (counts.waitlist === 0 ? ops.waitlistEmptyTitle : `${formatExact(counts.waitlistDe, locale)} DE · ${formatExact(counts.waitlistEn, locale)} EN`) : unread} />
+      <Kpi k={copy.openReports} value={value(counts?.openReports ?? 0)} detail={ready ? (counts.overdueReports > 0 ? ops.overdue : ops.noneOpen) : unread} direction={ready && counts.openReports > 0 ? "down" : undefined} alert={Boolean(ready && counts.openReports > 0)} />
       <SoonKpi k={copy.system} soon={copy.unavailable} />
     </section>
   );
+}
+
+function registrationDetail(ops: ReturnType<typeof opsCopy>, counts: OverviewCounts) {
+  if (counts.registrations === 0 && counts.registrationsPrior === 0) return ops.noNewAccounts;
+  return ops.vsPrior(counts.registrations - counts.registrationsPrior);
 }
 
 function Visitors({ copy, model }: { copy: AdminCopy; model: VisitorModel }) {

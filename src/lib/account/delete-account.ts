@@ -98,12 +98,19 @@ export function createAccountPurge(config: ServiceConfig): AccountPurge {
       return collected;
     },
     async removeStorage(paths) {
-      const response = await fetchImpl(`${root(config)}/storage/v1/object/listing-images`, {
-        method: "DELETE",
-        headers: serviceHeaders(config),
-        body: JSON.stringify(paths),
-      });
-      if (!response.ok) throw new Error("storage_failed");
+      // DELETE /object/{bucket} requires {"prefixes":[...]}, at least one and at most 1000 per request.
+      const batchSize = 1000;
+      for (let offset = 0; offset < paths.length; offset += batchSize) {
+        const prefixes = paths.slice(offset, offset + batchSize);
+        const response = await fetchImpl(`${root(config)}/storage/v1/object/listing-images`, {
+          method: "DELETE",
+          headers: serviceHeaders(config),
+          body: JSON.stringify({ prefixes }),
+        });
+        if (!response.ok) throw new Error("storage_failed");
+        const deleted = await storageJson(response);
+        if (!Array.isArray(deleted)) throw new Error("storage_failed");
+      }
     },
     async listingIds(userId) {
       const url = new URL(`${root(config)}/rest/v1/listings`);
@@ -193,6 +200,14 @@ export async function handleDeleteAccount(request: Request, deps: DeleteAccountD
 
 export function deleteAccountOrigins(extra: string | undefined) {
   return allowedOriginSet(extra);
+}
+
+async function storageJson(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    throw new Error("storage_failed");
+  }
 }
 
 function root(config: ServiceConfig) {

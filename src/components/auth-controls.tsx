@@ -24,7 +24,7 @@ export function AuthControls({
           <span className="hdr-initials" title={label} aria-label={label}>
             {initials}
           </span>
-          <button type="button" className="btn btn-ghost" onClick={() => void auth.signOut()}>
+          <button type="button" className="btn btn-ghost login" onClick={() => void auth.signOut()}>
             {t("logout")}
           </button>
         </span>

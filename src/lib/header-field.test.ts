@@ -90,7 +90,7 @@ test.skipIf(!chrome || !built)(
             const measured = await evaluate(page);
             const where = `${item.path} ${width} ${theme}`;
             expect(measured.visible, where).toBe(1);
-            expect(measured.field, where).toBeGreaterThanOrEqual(width >= 1280 ? 120 : 180);
+            expect(measured.field, where).toBeGreaterThanOrEqual(width >= 1280 ? 160 : 180);
             expect(measured.overflow, where).toBe(false);
             const expected = measured.field >= 300 ? item.long : item.short;
             expect(measured.placeholder, `${where} ${measured.field}`).toBe(expected);

@@ -1,0 +1,215 @@
+import { allowedOriginSet, allowedRequestOrigin } from "@/lib/analytics/origin";
+import { readLimitedBody } from "@/lib/analytics/http";
+import type { ServiceConfig } from "@/lib/analytics/service-role";
+
+const ANONYMOUS_EMAIL = "anonymized@deleted.invalid";
+const ANONYMOUS_NAME = "Anonym";
+
+export type DeleteConfirmation = { confirm?: unknown; acknowledged?: unknown };
+
+export function deleteConfirmationAccepted(body: DeleteConfirmation | null) {
+  if (!body) return false;
+  const confirm = typeof body.confirm === "string" ? body.confirm.trim() : "";
+  return (confirm === "LÖSCHEN" || confirm === "DELETE") && body.acknowledged === true;
+}
+
+export type StorageEntry = { name: string; folder: boolean };
+
+export type AccountPurge = {
+  listStorage(prefix: string): Promise<StorageEntry[]>;
+  removeStorage(paths: string[]): Promise<void>;
+  listingIds(userId: string): Promise<string[]>;
+  deletePurchaseRequests(userId: string, listingIds: string[]): Promise<void>;
+  anonymizeReports(email: string): Promise<void>;
+  deleteListings(userId: string): Promise<void>;
+  deleteAuthUser(userId: string): Promise<void>;
+};
+
+export async function collectStoragePaths(list: (prefix: string) => Promise<StorageEntry[]>, userId: string) {
+  const paths: string[] = [];
+  async function walk(prefix: string, depth: number) {
+    if (depth > 4) return;
+    const rows = await list(prefix);
+    for (const row of rows) {
+      const name = row.name.replace(/^\/+|\/+$/g, "");
+      if (!name || name.includes("..")) continue;
+      const next = `${prefix}${name}`;
+      if (row.folder) await walk(`${next}/`, depth + 1);
+      else paths.push(next);
+    }
+  }
+  await walk(`${userId}/`, 0);
+  return paths;
+}
+
+export async function purgeAccount(user: { id: string; email: string }, purge: AccountPurge) {
+  const paths = await collectStoragePaths((prefix) => purge.listStorage(prefix), user.id);
+  if (paths.length > 0) await purge.removeStorage(paths);
+  const listings = await purge.listingIds(user.id);
+  await purge.deletePurchaseRequests(user.id, listings);
+  if (user.email) await purge.anonymizeReports(user.email);
+  await purge.deleteListings(user.id);
+  await purge.deleteAuthUser(user.id);
+}
+
+export function createAccountPurge(config: ServiceConfig): AccountPurge {
+  const fetchImpl = config.fetchImpl ?? fetch;
+  return {
+    async listStorage(prefix) {
+      const response = await fetchImpl(`${root(config)}/storage/v1/object/list/listing-images`, {
+        method: "POST",
+        headers: serviceHeaders(config),
+        body: JSON.stringify({ prefix, limit: 1000, offset: 0 }),
+      });
+      if (!response.ok) throw new Error("storage_failed");
+      const rows = (await response.json()) as { name?: unknown; id?: unknown }[];
+      if (!Array.isArray(rows)) throw new Error("storage_failed");
+      return rows
+        .filter((row): row is { name: string; id?: unknown } => typeof row.name === "string" && row.name.length > 0)
+        .map((row) => ({ name: row.name, folder: row.id == null }));
+    },
+    async removeStorage(paths) {
+      const response = await fetchImpl(`${root(config)}/storage/v1/object/listing-images`, {
+        method: "DELETE",
+        headers: serviceHeaders(config),
+        body: JSON.stringify(paths),
+      });
+      if (!response.ok) throw new Error("storage_failed");
+    },
+    async listingIds(userId) {
+      const url = new URL(`${root(config)}/rest/v1/listings`);
+      url.searchParams.set("select", "id");
+      url.searchParams.set("seller_id", `eq.${userId}`);
+      const response = await fetchImpl(url, { headers: serviceHeaders(config) });
+      if (!response.ok) throw new Error("db_failed");
+      const rows = (await response.json()) as { id?: unknown }[];
+      if (!Array.isArray(rows)) throw new Error("db_failed");
+      return rows.filter((row): row is { id: string } => typeof row.id === "string").map((row) => row.id);
+    },
+    async deletePurchaseRequests(userId, listingIds) {
+      await restDelete(config, fetchImpl, "purchase_requests", `buyer_id=eq.${userId}`);
+      if (listingIds.length === 0) return;
+      const list = listingIds.map((id) => `"${id}"`).join(",");
+      await restDelete(config, fetchImpl, "purchase_requests", `listing_id=in.(${list})`);
+    },
+    async anonymizeReports(email) {
+      const url = new URL(`${root(config)}/rest/v1/content_reports`);
+      url.searchParams.set("reporter_email", `eq.${email}`);
+      const response = await fetchImpl(url, {
+        method: "PATCH",
+        headers: { ...serviceHeaders(config), prefer: "return=minimal" },
+        body: JSON.stringify({ reporter_name: ANONYMOUS_NAME, reporter_email: ANONYMOUS_EMAIL }),
+      });
+      if (!response.ok && response.status !== 404) throw new Error("db_failed");
+    },
+    async deleteListings(userId) {
+      await restDelete(config, fetchImpl, "listings", `seller_id=eq.${userId}`);
+    },
+    async deleteAuthUser(userId) {
+      const response = await fetchImpl(`${root(config)}/auth/v1/admin/users/${userId}`, {
+        method: "DELETE",
+        headers: serviceHeaders(config),
+      });
+      if (!response.ok) throw new Error("auth_failed");
+    },
+  };
+}
+
+export type DeleteAccountDeps = {
+  origins: ReadonlySet<string>;
+  config: ServiceConfig | null;
+  readUser(jwt: string): Promise<{ id: string; email: string } | null>;
+  purge?: AccountPurge;
+};
+
+export async function handleDeleteAccount(request: Request, deps: DeleteAccountDeps): Promise<Response> {
+  const origin = allowedRequestOrigin(request.headers, deps.origins);
+  if (request.method === "OPTIONS") return empty(204, origin);
+  if (request.method !== "POST") return json(405, "method", origin);
+  if (!deps.config) return json(503, "unavailable", origin);
+
+  const header = request.headers.get("authorization") ?? "";
+  const jwt = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
+  if (!jwt) return json(401, "unauthorized", origin);
+
+  const body = await readLimitedBody(request);
+  if (!body.ok) return json(400, "confirm", origin);
+  let parsed: DeleteConfirmation | null = null;
+  try {
+    const text = new TextDecoder().decode(body.bytes);
+    parsed = text.trim() ? (JSON.parse(text) as DeleteConfirmation) : null;
+  } catch {
+    return json(400, "confirm", origin);
+  }
+  if (!deleteConfirmationAccepted(parsed)) return json(400, "confirm", origin);
+
+  try {
+    const user = await deps.readUser(jwt);
+    if (!user?.id) return json(401, "unauthorized", origin);
+    await purgeAccount(
+      { id: user.id, email: user.email },
+      deps.purge ?? createAccountPurge(deps.config),
+    );
+  } catch {
+    return json(500, "unavailable", origin);
+  }
+  return json(200, null, origin, { ok: true });
+}
+
+export function deleteAccountOrigins(extra: string | undefined) {
+  return allowedOriginSet(extra);
+}
+
+function root(config: ServiceConfig) {
+  return config.url.replace(/\/$/, "");
+}
+
+function serviceHeaders(config: ServiceConfig): Record<string, string> {
+  return {
+    accept: "application/json",
+    apikey: config.serviceRoleKey,
+    authorization: `Bearer ${config.serviceRoleKey}`,
+    "content-type": "application/json",
+  };
+}
+
+async function restDelete(
+  config: ServiceConfig,
+  fetchImpl: typeof fetch,
+  table: string,
+  filter: string,
+) {
+  const response = await fetchImpl(`${root(config)}/rest/v1/${table}?${filter}`, {
+    method: "DELETE",
+    headers: { ...serviceHeaders(config), prefer: "return=minimal" },
+  });
+  if (!response.ok) throw new Error("db_failed");
+}
+
+function empty(status: number, origin: string | null) {
+  return withCors(new Response(null, { status, headers: { "cache-control": "no-store" } }), origin);
+}
+
+function json(status: number, code: string | null, origin: string | null, body?: { ok: true }) {
+  const payload = body ?? { error: code };
+  return withCors(
+    new Response(JSON.stringify(payload), {
+      status,
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+      },
+    }),
+    origin,
+  );
+}
+
+function withCors(response: Response, origin: string | null) {
+  const headers = new Headers(response.headers);
+  headers.set("access-control-allow-methods", "POST, OPTIONS");
+  headers.set("access-control-allow-headers", "authorization, content-type, apikey");
+  headers.set("access-control-max-age", "86400");
+  headers.set("vary", "Origin");
+  if (origin) headers.set("access-control-allow-origin", origin);
+  return new Response(response.body, { status: response.status, headers });
+}

@@ -209,8 +209,8 @@ test("a dealer or new account publish waits for review, an admin decision is aud
       expect.arrayContaining([
         { id: veteran, status: "published" },
         { id: again, status: "published" },
-        { id: first, status: "paused" },
-        { id: dealerListing, status: "paused" },
+        { id: first, status: "pending_review" },
+        { id: dealerListing, status: "pending_review" },
       ]),
     );
 

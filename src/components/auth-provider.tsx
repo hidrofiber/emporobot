@@ -11,6 +11,7 @@ type AuthState = {
   enabled: boolean;
   ready: boolean;
   email: string | null;
+  userId: string | null;
   name: string | null;
   signInWithGoogle: (locale: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -32,6 +33,7 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const enabled = isSupabaseConfigured();
   const [email, setEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
   const [name, setName] = useState<string | null>(null);
   const [ready, setReady] = useState(!enabled);
 
@@ -52,9 +54,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (cancel) return;
         if (decision.action === "keep" || decision.action === "start") {
           setEmail(session?.user.email ?? null);
+          setUserId(session?.user.id ?? null);
           setName(profileName(session));
+          const profileId = session?.user.id;
+          if (profileId) {
+            const profile = await supabase.from("profiles").select("display_name").eq("id", profileId).maybeSingle();
+            if (!cancel && profile.data?.display_name) setName(profile.data.display_name);
+          }
         } else {
           setEmail(null);
+          setUserId(null);
           setName(null);
         }
         setReady(true);
@@ -90,12 +99,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const supabase = getSupabaseBrowserClient();
     await signOutAndForget(window.localStorage, () => supabase?.auth.signOut() ?? Promise.resolve());
     setEmail(null);
+    setUserId(null);
     setName(null);
   }, []);
 
   const value = useMemo(
-    () => ({ enabled, ready, email, name, signInWithGoogle, signOut }),
-    [enabled, ready, email, name, signInWithGoogle, signOut],
+    () => ({ enabled, ready, email, userId, name, signInWithGoogle, signOut }),
+    [enabled, ready, email, userId, name, signInWithGoogle, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

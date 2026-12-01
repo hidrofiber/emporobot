@@ -2,6 +2,7 @@
 @import "../styles/tokens.css";
 @import "../styles/marketplace.css";
 @import "../styles/mockup.css";
+@import "../styles/account.css";
 
 /* next/font names the files. :root matches the specificity in tokens.css. */
 :root {
@@ -938,6 +939,11 @@ button.chip.clear {
   min-width: 0;
 }
 
+a.hdr-initials {
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
 .hdr-initials {
   display: inline-flex;
   align-items: center;
@@ -1002,6 +1008,12 @@ button.chip.clear {
   .hdr-row > .search.hdr-search .search-input,
   .hdr-search .ph-select {
     white-space: nowrap;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1535px) {
+  .hdr-nav:has(.hdr-account) .hdr-locale {
+    display: none;
   }
 }
 

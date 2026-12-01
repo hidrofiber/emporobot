@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { emailProblem } from "@/lib/auth/form";
+import { AUTH_NEXT_KEY, safeNextPath } from "@/lib/auth/redirect";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { AuthCard } from "./auth-card";
 import { GoogleMark } from "./google-mark";
@@ -77,7 +78,7 @@ function SignInFields() {
       return;
     }
     setFailed(0);
-    router.replace("/");
+    router.replace(currentNext());
   }
 
   const credentialsFailed = failed > 0;
@@ -139,7 +140,16 @@ function SignInFields() {
         <p className="auth-or" role="separator">
           <span>{t("or")}</span>
         </p>
-        <button className="btn btn-ghost shape-ctrl auth-google" type="button" onClick={() => void auth.signInWithGoogle(locale)}>
+        <button
+          className="btn btn-ghost shape-ctrl auth-google"
+          type="button"
+          onClick={() => {
+            const next = currentNext();
+            if (next === "/") window.sessionStorage.removeItem(AUTH_NEXT_KEY);
+            else window.sessionStorage.setItem(AUTH_NEXT_KEY, next);
+            void auth.signInWithGoogle(locale);
+          }}
+        >
           <GoogleMark />
           <span>{t("googleSignIn")}</span>
         </button>
@@ -149,4 +159,9 @@ function SignInFields() {
       </p>
     </AuthCard>
   );
+}
+
+function currentNext() {
+  const params = new URLSearchParams(window.location.search);
+  return safeNextPath(params.get("next")) ?? "/";
 }

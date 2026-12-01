@@ -8,6 +8,7 @@ import { newPasswordProblem, PASSWORD_MIN_LENGTH } from "@/lib/auth/form";
 import {
   PASSWORD_SAVED_KEY,
   RECOVERY_READY_KEY,
+  hasRecoveryLinkArtifacts,
   readRecoveryLink,
   recoveryCleanHref,
   type RecoveryLink,
@@ -63,6 +64,12 @@ function exchangeRecovery(link: Exclude<RecoveryLink, { kind: "none" }>) {
   })();
 }
 
+function stripRecoveryArtifacts() {
+  const href = window.location.href;
+  if (!hasRecoveryLinkArtifacts(href)) return;
+  window.history.replaceState(window.history.state, "", recoveryCleanHref(href));
+}
+
 function startRecovery(): Promise<ResetView> | null {
   const fromUrl = readRecoveryLink(window.location.href);
   if (fromUrl.kind !== "none") {
@@ -77,12 +84,20 @@ function startRecovery(): Promise<ResetView> | null {
     });
     return recoveryExchange;
   }
+  stripRecoveryArtifacts();
   return stashedLink ? recoveryExchange : null;
 }
 
 export function ResetPasswordForm() {
   const t = useTranslations("auth");
   const auth = useAuth();
+  useLayoutEffect(() => {
+    // Auch ohne Konfiguration und bei unvollständigem Hash: Tokens sofort aus Adresse und History.
+    const href = window.location.href;
+    if (hasRecoveryLinkArtifacts(href)) {
+      window.history.replaceState(window.history.state, "", recoveryCleanHref(href));
+    }
+  }, []);
   if (!auth.enabled) {
     return (
       <AuthCard title={t("resetTitle")}>

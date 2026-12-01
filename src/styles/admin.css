@@ -8,6 +8,7 @@
 .admin-app {
   min-height: 100vh;
   max-width: 100%;
+  overflow-x: clip;
   color: var(--color-text-primary);
   background: var(--color-bg-base);
   font-family: var(--font-body);
@@ -109,6 +110,7 @@ html[data-theme="light"] .admin-app .brand-lockup--light { display: block; }
 .admin-app .login {
   min-height: 100vh; display: flex; flex-direction: column;
   align-items: center; justify-content: center;
+  max-width: 100%; min-width: 0; overflow-x: clip;
   padding: var(--space-6) var(--space-4) var(--space-8);
   background:
     radial-gradient(ellipse 80% 50% at 50% -10%, var(--color-accent-glow), transparent 60%),
@@ -116,6 +118,7 @@ html[data-theme="light"] .admin-app .brand-lockup--light { display: block; }
 }
 .admin-app .login-card {
   width: min(26.5rem, 100%);
+  min-width: 0;
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border-default);
   padding: var(--space-8) var(--space-6);
@@ -134,9 +137,9 @@ html[data-theme="light"] .admin-app .brand-lockup--light { display: block; }
 }
 .admin-app .step-dot span.is-on { background: var(--color-accent-text); }
 .admin-app .step-dot span.is-done { background: var(--color-text-tertiary); }
-.admin-app .otp { display: flex; gap: 0.4rem; justify-content: space-between; }
+.admin-app .otp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; min-width: 0; }
 .admin-app .otp input {
-  width: 2.6rem; min-height: 3rem; text-align: center;
+  width: 100%; min-width: 0; min-height: 2.75rem; text-align: center;
   font-family: var(--font-mono); font-size: 1.35rem; font-weight: 600;
   background: var(--color-bg-input); border: 1px solid var(--color-border-default);
   color: var(--color-text-primary); border-radius: 10px;
@@ -149,10 +152,30 @@ html[data-theme="light"] .admin-app .brand-lockup--light { display: block; }
 .admin-app .login-foot p { margin: 0.3rem 0; }
 .admin-app .backlink {
   display: inline-flex; align-items: center; gap: 0.35rem;
-  min-height: 2.5rem; font-size: var(--text-sm); font-weight: 600;
+  min-height: 2.75rem; font-size: var(--text-sm); font-weight: 600;
   color: var(--color-accent-text); margin-bottom: var(--space-2);
 }
 .admin-app .backlink svg { width: 1.1rem; height: 1.1rem; }
+.admin-app .qr-well {
+  display: flex; justify-content: center;
+  margin: 0 0 var(--space-4); padding: var(--space-3);
+  background: #ffffff;
+  border: 1px solid var(--color-border-strong);
+}
+.admin-app .qr-well img {
+  width: min(12.5rem, 100%); height: auto; background: #ffffff;
+}
+.admin-app .secret-block { min-width: 0; margin: 0 0 var(--space-4); }
+.admin-app .secret-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0;
+}
+.admin-app .secret-code {
+  flex: 1 1 10rem; min-width: 0; margin: 0; padding: 0.7rem 0.8rem;
+  font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.4;
+  word-break: break-all; color: var(--color-text-primary);
+  background: var(--color-bg-input); border: 1px solid var(--color-border-default);
+}
+.admin-app .secret-row .btn { flex: none; }
 
 .admin-app .shell {
   display: grid;

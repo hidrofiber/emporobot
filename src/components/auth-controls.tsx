@@ -21,9 +21,9 @@ export function AuthControls({
     if (variant === "header") {
       return (
         <span className="hdr-account">
-          <span className="hdr-initials" title={label} aria-label={label}>
+          <Link href="/konto" className="hdr-initials" title={label} aria-label={label}>
             {initials}
-          </span>
+          </Link>
           <button type="button" className="btn btn-ghost login" onClick={() => void auth.signOut()}>
             {t("logout")}
           </button>
@@ -32,9 +32,9 @@ export function AuthControls({
     }
     return (
       <div className="auth-menu">
-        <span className="hdr-initials" title={label} aria-label={label}>
+        <Link href="/konto" className="hdr-initials" title={label} aria-label={label} onClick={onNavigate}>
           {initials}
-        </span>
+        </Link>
         <button type="button" onClick={() => void auth.signOut()}>
           {t("logout")}
         </button>

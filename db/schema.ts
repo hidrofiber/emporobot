@@ -37,6 +37,7 @@ export const listingStatus = pgEnum("listing_status", [
   "sold",
   "expired",
   "paused",
+  "pending_review",
 ]);
 export const inspectionStatus = pgEnum("inspection_status", ["none", "coming_soon"]);
 export const paymentMode = pgEnum("payment_mode", ["off_platform"]);
@@ -141,9 +142,23 @@ export const listings = pgTable(
     priceCurrency: char("price_currency", { length: 3 }).notNull(),
     locationCountry: text("location_country").notNull(),
     locationCity: text("location_city").notNull(),
+    postalCode: text("postal_code"),
     shippingOptions: jsonb("shipping_options").notNull().default(sql`'[]'::jsonb`),
+    manufacturer: text("manufacturer"),
+    model: text("model"),
+    year: integer("year"),
+    operatingHours: integer("operating_hours"),
+    isNew: boolean("is_new").notNull().default(false),
+    vatMode: text("vat_mode").notNull().default("private_no_vat"),
+    viewingAvailable: boolean("viewing_available").notNull().default(false),
+    payload: text("payload"),
+    reachRuntime: text("reach_runtime"),
+    controllerAccessories: text("controller_accessories"),
+    maintenanceProof: text("maintenance_proof"),
+    defectsDisclosure: text("defects_disclosure"),
     customsNote: text("customs_note"),
     status: listingStatus("status").notNull().default("draft"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
     knownDefects: text("known_defects"),
     selfDisclosureConfirmed: boolean("self_disclosure_confirmed").notNull().default(false),
     inspectionStatus: inspectionStatus("inspection_status").notNull().default("none"),
@@ -155,6 +170,9 @@ export const listings = pgTable(
     check("listings_price_nonnegative", sql`${table.priceAmountMinor} >= 0`),
     check("listings_price_currency_iso", isoCurrency(table.priceCurrency)),
     check("listings_fee_bps_zero", sql`${table.feeBps} = 0`),
+    check("listings_vat_mode_known", sql`${table.vatMode} in ('private_no_vat', 'margin_scheme', 'plus_vat')`),
+    check("listings_year_range", sql`${table.year} is null or ${table.year} between 1950 and 2100`),
+    check("listings_operating_hours_nonnegative", sql`${table.operatingHours} is null or ${table.operatingHours} >= 0`),
     index("listings_seller_id_idx").on(table.sellerId),
     index("listings_category_id_idx").on(table.categoryId),
     index("listings_status_idx").on(table.status),
@@ -180,6 +198,26 @@ export const listingMedia = pgTable(
     check("listing_media_width_positive", sql`${table.width} is null or ${table.width} > 0`),
     check("listing_media_height_positive", sql`${table.height} is null or ${table.height} > 0`),
     index("listing_media_listing_id_idx").on(table.listingId),
+  ],
+).enableRLS();
+
+export const listingImages = pgTable(
+  "listing_images",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => listings.id, { onDelete: "cascade" }),
+    storagePath: text("storage_path").notNull(),
+    fileName: text("file_name").notNull().default(""),
+    position: integer("position").notNull().default(0),
+    isCover: boolean("is_cover").notNull().default(false),
+    ...timestamps(),
+  },
+  (table) => [
+    check("listing_images_position_nonnegative", sql`${table.position} >= 0`),
+    check("listing_images_storage_path_not_empty", sql`char_length(btrim(${table.storagePath})) > 0`),
+    index("listing_images_listing_id_idx").on(table.listingId),
   ],
 ).enableRLS();
 

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/components/auth-provider";
+import { readStoredNext } from "@/lib/auth/redirect";
 import { hasRecoveryLinkArtifacts, readRecoveryLink, recoveryCleanHref } from "@/lib/auth/recovery";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -39,7 +40,7 @@ export function AuthCallback() {
 
   useEffect(() => {
     if (!auth.enabled || !auth.ready || !auth.email) return;
-    router.replace("/");
+    router.replace(readStoredNext(window.sessionStorage) ?? "/");
   }, [auth.email, auth.enabled, auth.ready, router]);
 
   useEffect(() => {

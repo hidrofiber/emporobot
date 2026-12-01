@@ -32,3 +32,38 @@ begin
   end if;
 end
 $$;
+
+-- storage existiert in Supabase. Im Test legt der Shim ein Minimum an,
+-- damit die Bucket-Migration idempotent läuft und Policies prüfbar sind.
+create schema if not exists storage;
+grant usage on schema storage to emporobot_migrator, anon, authenticated, service_role;
+
+create table if not exists storage.buckets (
+  id text primary key,
+  name text not null,
+  public boolean not null default false,
+  file_size_limit bigint,
+  allowed_mime_types text[]
+);
+
+create table if not exists storage.objects (
+  id uuid primary key default gen_random_uuid(),
+  bucket_id text,
+  name text,
+  owner uuid
+);
+
+alter table storage.buckets owner to emporobot_migrator;
+alter table storage.objects owner to emporobot_migrator;
+alter table storage.objects enable row level security;
+
+create or replace function storage.foldername(name text)
+returns text[]
+language sql
+immutable
+as $$
+  select string_to_array(name, '/');
+$$;
+
+alter function storage.foldername(text) owner to emporobot_migrator;
+grant execute on function storage.foldername(text) to emporobot_migrator, anon, authenticated, service_role;

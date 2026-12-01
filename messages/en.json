@@ -20,7 +20,7 @@
     "messages": "Messages",
     "login": "Sign in",
     "register": "Sign up",
-    "loginUnavailable": "Sign-in not yet available",
+    "loginUnavailable": "Sign-in not available yet",
     "loginGoogle": "Sign in with Google",
     "logout": "Sign out",
     "account": "Account",
@@ -33,6 +33,10 @@
       "dark": "Dark",
       "light": "Light"
     }
+  },
+  "konto": {
+    "statusSold": "Sold",
+    "statusHidden": "Hidden"
   },
   "market": {
     "sampleLabel": "Sample data",
@@ -266,7 +270,7 @@
       },
       "report": {
         "title": "Seller disclosure",
-        "text": "Operating hours, completeness and visible faults, stated by the seller against fixed criteria. An optional partner inspection is planned but not yet available."
+        "text": "Operating hours, completeness and visible faults, stated by the seller against fixed criteria. An optional partner inspection is planned but not available yet."
       },
       "sellers": {
         "title": "Seller profiles",

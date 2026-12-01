@@ -125,6 +125,7 @@ test("row level security is enabled and the policy set is complete", async () =>
     "content_reports",
     "error_log",
     "fx_rates",
+    "listing_images",
     "listing_media",
     "listing_reviews",
     "listings",
@@ -150,6 +151,10 @@ test("row level security is enabled and the policy set is complete", async () =>
     "content_reports_select",
     "error_log_select",
     "fx_rates_select_public",
+    "listing_images_delete",
+    "listing_images_insert",
+    "listing_images_select",
+    "listing_images_update",
     "listing_media_delete",
     "listing_media_insert",
     "listing_media_select",
@@ -574,8 +579,8 @@ test("the seller cannot set inspection status, republish a hidden listing, or ma
        from listings where id = $1`,
       [listingId],
     );
-    // Händler-Inserat aus dem Entwurf bleibt in der Prüfung (paused) und ist ohne aal2 nicht sichtbar.
-    expect(unchanged.rows[0]).toEqual({ status: "paused", inspection_status: "none" });
+    // Händler-Inserat aus dem Entwurf bleibt in der Prüfung und ist ohne aal2 nicht sichtbar.
+    expect(unchanged.rows[0]).toEqual({ status: "pending_review", inspection_status: "none" });
 
     await asRole("authenticated", ADMIN, "aal2");
     await db.query("update listings set status = 'hidden' where id = $1", [listingId]);
@@ -654,7 +659,12 @@ test("a seller cannot move a listing out of hidden by any status", async () => {
 
 test("the owner may set a sold listing back to published, another user may not", async () => {
   await scenario(async () => {
-    await insertUser(SELLER, "Ada", "user", "haendler");
+    await insertUser(SELLER, "Ada");
+    await db.query(
+      "update profiles set created_at = now() - interval '40 days' where id = $1",
+      [SELLER],
+    );
+    await insertListing({ sellerId: SELLER, status: "published", title: "Bestand" });
     await insertUser(OTHER, "Cem");
     const listing = await insertListing({ sellerId: SELLER, status: "sold", title: "Verkauft" });
     const listingId = listing.rows[0].id;

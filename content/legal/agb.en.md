@@ -233,7 +233,7 @@ Users indemnify Emporobot against third-party claims asserted due to a culpable 
 
 19.1 During a preview or beta phase, functions may be limited, change or be discontinued. We indicate this on the Platform.
 
-19.2 **Announced features are not a commitment.** Notices on the Platform about planned features (e.g. "not yet available", "planned"), in particular regarding partner inspection (Section 7), a payment function (Section 8.3) and partner and merchant offers (Section 14a), merely describe plans. They create no entitlement to introduction, to a specific date or to a specific scope. Only what is actually activated on the Platform is decisive. <!-- *(⚖️ REVIEW: compatibility of visible notices about future services with Section 5 UWG.)* -->
+19.2 **Announced features are not a commitment.** Notices on the Platform about planned features (e.g. "not available yet", "planned"), in particular regarding partner inspection (Section 7), a payment function (Section 8.3) and partner and merchant offers (Section 14a), merely describe plans. They create no entitlement to introduction, to a specific date or to a specific scope. Only what is actually activated on the Platform is decisive. <!-- *(⚖️ REVIEW: compatibility of visible notices about future services with Section 5 UWG.)* -->
 
 19.3 **Sample data.** Offers shown in the preview are sample data and not binding offers.
 

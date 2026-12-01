@@ -34,6 +34,10 @@
       "light": "Hell"
     }
   },
+  "konto": {
+    "statusSold": "Verkauft",
+    "statusHidden": "Ausgeblendet"
+  },
   "market": {
     "sampleLabel": "Beispieldaten",
     "sampleText": "Alle Angebote, Hersteller, Preise und Bilder sind Beispieldaten.",

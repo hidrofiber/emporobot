@@ -167,7 +167,7 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
               </div>
             </div>
             <ul className="sig">
-              <li className="off">{tx(locale, "Partner-Inspektion: noch nicht verfügbar", "Partner inspection: not yet available")}</li>
+              <li className="off">{tx(locale, "Partner-Inspektion: noch nicht verfügbar", "Partner inspection: not available yet")}</li>
             </ul>
           </div>
         </div>

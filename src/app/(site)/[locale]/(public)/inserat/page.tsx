@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
 import { ListingWizard } from "@/components/listing-wizard";
-import { illustrationMarkup } from "@/components/robot-art";
 import { isLocale } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/site";
 
@@ -31,8 +31,8 @@ export default async function ListingPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
 
   return (
-    <main id="inhalt" className="wrap" style={{ paddingTop: "var(--space-4)" }}>
-      <ListingWizard locale={locale} svg={illustrationMarkup("humanoid", "wiz-preview")} />
-    </main>
+    <Suspense fallback={<main id="inhalt" className="wiz" />}>
+      <ListingWizard locale={locale} />
+    </Suspense>
   );
 }

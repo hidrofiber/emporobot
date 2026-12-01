@@ -21,6 +21,8 @@ function snapshot(patch: Partial<EntrySnapshot> = {}): EntrySnapshot {
     assuranceError: false,
     factorId: null,
     factorError: false,
+    staff: "none",
+    staffError: false,
     isAdmin: null,
     adminError: false,
     isOwner: false,
@@ -32,10 +34,16 @@ function snapshot(patch: Partial<EntrySnapshot> = {}): EntrySnapshot {
 test("the gate stays closed without a session, aal2 or an admin role", () => {
   expect(phaseFromEntry(snapshot())).toEqual({ kind: "signed-out", notice: null });
   expect(phaseFromEntry(snapshot({ signedIn: true, assurance: "aal1", email: "a@example.com" }))).toEqual({
-    kind: "missing-2fa",
+    kind: "not-admin",
     email: "a@example.com",
   });
-  expect(phaseFromEntry(snapshot({ signedIn: true, assurance: "aal1", factorId: "factor-1" })).kind).toBe("totp");
+  expect(phaseFromEntry(snapshot({ signedIn: true, assurance: "aal1", staff: "owner", email: "a@example.com" }))).toEqual({
+    kind: "needs-enroll",
+    email: "a@example.com",
+  });
+  expect(phaseFromEntry(snapshot({ signedIn: true, assurance: "aal1", staff: "admin", factorId: "factor-1" })).kind).toBe("totp");
+  expect(phaseFromEntry(snapshot({ signedIn: true, assurance: "aal1", staff: "owner", staffError: true })).kind).toBe("unreachable");
+  expect(phaseFromEntry(snapshot({ signedIn: true, assurance: "aal1", staff: "owner", factorError: true })).kind).toBe("unreachable");
   expect(phaseFromEntry(snapshot({ signedIn: true, assuranceError: true })).kind).toBe("unreachable");
   expect(phaseFromEntry(snapshot({ signedIn: true, assurance: "aal2", isAdmin: false })).kind).toBe("not-admin");
   expect(phaseFromEntry(snapshot({ signedIn: true, assurance: "aal2", adminError: true })).kind).toBe("unreachable");
@@ -57,8 +65,11 @@ test("sign-in, a rejected code and a missing admin role never open the shell", a
   expect((await api.signIn("a@example.com", "wrong")).kind).toBe("password-error");
   db.passwordOk = true;
   db.level = "aal1";
-  expect((await api.signIn("a@example.com", "secret")).kind).toBe("missing-2fa");
-  db.factorId = "factor-1";
+  expect((await api.signIn("a@example.com", "secret")).kind).toBe("not-admin");
+  expect(db.enrollCalls).toBe(0);
+  db.staff = "owner";
+  expect((await api.signIn("a@example.com", "secret")).kind).toBe("needs-enroll");
+  db.factors = [{ id: "factor-1", status: "verified" }];
   const totp = await api.signIn("a@example.com", "secret");
   expect(totp.kind).toBe("totp");
   if (totp.kind !== "totp") return;
@@ -70,6 +81,121 @@ test("sign-in, a rejected code and a missing admin role never open the shell", a
   db.admin = true;
   db.owner = true;
   expect(await api.verifyCode(totp.factorId, "123456", totp.email)).toMatchObject({ kind: "ready", role: "owner" });
+});
+
+test("invite and recovery links set a password, then open totp setup only for staff", async () => {
+  const invite = fakeDb();
+  invite.staff = "owner";
+  const api = createAdminApiFrom(invite);
+  const setup = await api.consumeLink({
+    kind: "implicit",
+    accessToken: "access-token",
+    refreshToken: "refresh-token",
+    type: "invite",
+  });
+  expect(setup).toMatchObject({ kind: "set-password", error: null });
+  expect(invite.setSessionCalls).toBe(1);
+  expect(invite.signOutCalls).toBe(0);
+  expect(invite.enrollCalls).toBe(0);
+
+  expect(await api.setPassword("short-pass", "short-pass")).toMatchObject({ kind: "set-password", error: "short" });
+  expect(await api.setPassword("long-enough-pw", "other-password")).toMatchObject({ kind: "set-password", error: "mismatch" });
+  expect(invite.updatedPassword).toBeNull();
+
+  const enrolled = await api.setPassword("long-enough-pw", "long-enough-pw");
+  expect(invite.updatedPassword).toBe("long-enough-pw");
+  expect(enrolled).toMatchObject({
+    kind: "enroll-2fa",
+    qrCode: "data:image/svg+xml;utf-8,%3Csvg%3E%3C/svg%3E",
+    secret: "NB2W45DFOIZA",
+    invalid: false,
+  });
+  if (enrolled.kind !== "enroll-2fa") return;
+  expect(invite.enrollCalls).toBe(1);
+
+  const invalid = await api.confirmEnroll(enrolled.factorId, "000000", enrolled.email, enrolled.qrCode, enrolled.secret);
+  expect(invalid).toMatchObject({ kind: "enroll-2fa", invalid: true, secret: enrolled.secret });
+  expect(invite.verifyCalls).toBe(1);
+
+  invite.codeOk = true;
+  invite.admin = true;
+  invite.owner = true;
+  expect(await api.confirmEnroll(enrolled.factorId, "123456", enrolled.email, enrolled.qrCode, enrolled.secret)).toMatchObject({
+    kind: "ready",
+    role: "owner",
+  });
+
+  const recovery = fakeDb();
+  recovery.staff = "admin";
+  recovery.factors = [{ id: "factor-kept", status: "verified" }];
+  const recoveryApi = createAdminApiFrom(recovery);
+  expect(await recoveryApi.consumeLink({ kind: "pkce", code: "pkce-code", type: "recovery" })).toMatchObject({ kind: "set-password" });
+  expect(recovery.exchangedCode).toBe("pkce-code");
+  expect(await recoveryApi.setPassword("long-enough-pw", "long-enough-pw")).toMatchObject({ kind: "totp", factorId: "factor-kept" });
+  expect(recovery.enrollCalls).toBe(0);
+
+  const event = fakeDb();
+  event.staff = "owner";
+  event.recoveryOnExchange = true;
+  const eventApi = createAdminApiFrom(event);
+  expect(await eventApi.consumeLink({ kind: "pkce", code: "bare-code", type: "email_change" })).toMatchObject({ kind: "set-password" });
+
+  const magic = fakeDb();
+  magic.staff = "owner";
+  const magicApi = createAdminApiFrom(magic);
+  expect((await magicApi.consumeLink({ kind: "pkce", code: "magic-code", type: "magiclink" })).kind).toBe("needs-enroll");
+  expect(magic.updatedPassword).toBeNull();
+
+  const expired = fakeDb();
+  expired.sessionOk = false;
+  const expiredApi = createAdminApiFrom(expired);
+  expect((await expiredApi.consumeLink({ kind: "implicit", accessToken: "old", refreshToken: "old", type: "recovery" })).kind).toBe("link-error");
+  expect((await expiredApi.consumeLink({ kind: "pkce", code: "old-code", type: "invite" })).kind).toBe("link-error");
+  expect((await expiredApi.consumeLink({ kind: "error" })).kind).toBe("link-error");
+  expect(expired.enrollCalls).toBe(0);
+  expect(expired.signOutCalls).toBe(0);
+
+  const stranger = fakeDb();
+  stranger.staff = "none";
+  stranger.signedIn = true;
+  stranger.level = "aal1";
+  const strangerApi = createAdminApiFrom(stranger);
+  expect((await strangerApi.consumeLink({ kind: "implicit", accessToken: "access-token", refreshToken: "refresh-token", type: "invite" })).kind).toBe("not-admin");
+  expect(stranger.signOutCalls).toBe(1);
+  expect(stranger.signedIn).toBe(false);
+  stranger.signedIn = true;
+  const pkceStranger = fakeDb();
+  pkceStranger.staff = "none";
+  expect((await createAdminApiFrom(pkceStranger).consumeLink({ kind: "pkce", code: "pkce-code", type: "invite" })).kind).toBe("not-admin");
+  expect(pkceStranger.signOutCalls).toBe(1);
+  expect(pkceStranger.signedIn).toBe(false);
+  expect((await strangerApi.beginEnroll()).kind).toBe("not-admin");
+  expect(await strangerApi.setPassword("long-enough-pw", "long-enough-pw")).toMatchObject({ kind: "not-admin" });
+  expect(await strangerApi.confirmEnroll("factor-new", "123456", null, "data:image/svg+xml,x", "SECRET")).toMatchObject({ kind: "not-admin" });
+  expect(stranger.enrollCalls).toBe(0);
+  expect(stranger.verifyCalls).toBe(0);
+  expect(stranger.updatedPassword).toBeNull();
+  expect(stranger.listCalls).toBe(0);
+});
+
+test("totp enrollment clears an unverified factor and retries a friendly-name clash", async () => {
+  const db = fakeDb();
+  db.signedIn = true;
+  db.level = "aal1";
+  db.staff = "owner";
+  db.factors = [{ id: "stale-factor", status: "unverified", friendly_name: "Emporobot Admin" }];
+  db.enrollFailFirst = true;
+  const api = createAdminApiFrom(db);
+  const phase = await api.beginEnroll();
+  expect(phase).toMatchObject({
+    kind: "enroll-2fa",
+    factorId: "factor-new",
+    qrCode: "data:image/svg+xml;utf-8,%3Csvg%3E%3C/svg%3E",
+    secret: "NB2W45DFOIZA",
+  });
+  expect(db.unenrollIds).toContain("stale-factor");
+  expect(db.enrollCalls).toBe(2);
+  expect(db.factors.some((factor) => factor.id === "stale-factor")).toBe(false);
 });
 
 test("visitor figures censor groups under 5 and stay empty without rows", () => {
@@ -191,10 +317,20 @@ test("admin links, robots and the literal public env stay free of secrets", () =
   expect(texts).toContain("Not available yet");
   expect(texts).not.toMatch(/sb_secret_|service_role/);
   expect(texts).not.toMatch(/plausible|posthog|fonts\.google|cdn/i);
+  expect(texts).not.toMatch(/qrserver|chart\.googleapis|goqr\.me/i);
+  expect(texts).toContain("updateUser({ password })");
+  expect(texts).toContain("exchangeCodeForSession");
+  expect(texts).toContain("Emporobot Admin");
   expect(joined).toBeTruthy();
-  expect(readFileSync("src/styles/admin.css", "utf8")).toMatch(/\.admin-app \.nav-off[\s\S]*opacity:\s*1/);
-  expect(readFileSync("src/styles/admin.css", "utf8")).not.toMatch(/\.nav-off[^{]*\{[^}]*opacity:\s*0?\.[0-9]/);
-  for (const hue of hues(readFileSync("src/styles/admin.css", "utf8"))) {
+  const css = readFileSync("src/styles/admin.css", "utf8");
+  expect(css).toMatch(/\.admin-app \.nav-off[\s\S]*opacity:\s*1/);
+  expect(css).not.toMatch(/\.nav-off[^{]*\{[^}]*opacity:\s*0?\.[0-9]/);
+  expect(css).toContain("overflow-x: clip");
+  const white = `#${"ffffff"}`;
+  expect(css).toContain(`.qr-well`);
+  expect(css).toContain(`background: ${white}`);
+  expect(css).toMatch(/\.otp[\s\S]*minmax\(0,\s*1fr\)/);
+  for (const hue of hues(css)) {
     expect(hue <= 170 || hue >= 300).toBe(true);
   }
 });
@@ -225,7 +361,9 @@ function hexHue(hex: string) {
   return (hue * 60 + 360) % 360;
 }
 
-function chain() {
+type Factor = { id: string; status: string; friendly_name?: string | null };
+
+function chainFor(table: string, state: { staff: "owner" | "admin" | "none"; roleError: boolean }) {
   const query = {
     gte: () => query,
     lte: () => query,
@@ -233,21 +371,62 @@ function chain() {
     is: () => query,
     in: () => query,
     order: () => query,
-    range: async () => ({ data: [], error: null }),
+    range: async () => {
+      if (table !== "user_roles") return { data: [], error: null };
+      if (state.roleError) return { data: null, error: { message: "role", status: 0 } };
+      return { data: state.staff === "none" ? [] : [{ role: state.staff }], error: null };
+    },
   };
   return query;
 }
 
-function fakeDb(): AdminDatabase & { passwordOk: boolean; codeOk: boolean; level: string | null; factorId: string | null; admin: boolean; owner: boolean } {
+function fakeDb(): AdminDatabase & {
+  passwordOk: boolean;
+  codeOk: boolean;
+  level: string | null;
+  factors: Factor[];
+  admin: boolean;
+  owner: boolean;
+  staff: "owner" | "admin" | "none";
+  roleError: boolean;
+  enrollCalls: number;
+  enrollFailFirst: boolean;
+  unenrollIds: string[];
+  updatedPassword: string | null;
+  passwordUpdateOk: boolean;
+  sessionOk: boolean;
+  setSessionCalls: number;
+  signOutCalls: number;
+  exchangedCode: string | null;
+  recoveryOnExchange: boolean;
+  listCalls: number;
+  verifyCalls: number;
+  signedIn: boolean;
+} {
   const state = {
     passwordOk: false,
     codeOk: false,
     level: null as string | null,
-    factorId: null as string | null,
+    factors: [] as Factor[],
     admin: false,
     owner: false,
     signedIn: false,
     email: null as string | null,
+    staff: "none" as "owner" | "admin" | "none",
+    roleError: false,
+    enrollCalls: 0,
+    enrollFailFirst: false,
+    unenrollIds: [] as string[],
+    updatedPassword: null as string | null,
+    passwordUpdateOk: true,
+    sessionOk: true,
+    setSessionCalls: 0,
+    signOutCalls: 0,
+    exchangedCode: null as string | null,
+    recoveryOnExchange: false,
+    listeners: [] as ((event: string) => void)[],
+    listCalls: 0,
+    verifyCalls: 0,
   };
   const db = Object.assign(state, {
     auth: {
@@ -259,23 +438,83 @@ function fakeDb(): AdminDatabase & { passwordOk: boolean; codeOk: boolean; level
         return { error: null };
       },
       signOut: async () => {
+        state.signOutCalls += 1;
         state.signedIn = false;
         return { error: null };
       },
+      setSession: async () => {
+        state.setSessionCalls += 1;
+        if (!state.sessionOk) return { error: { message: "expired", status: 400 } };
+        state.signedIn = true;
+        state.email = "a@example.com";
+        if (!state.level) state.level = "aal1";
+        return { error: null };
+      },
+      exchangeCodeForSession: async (code: string) => {
+        state.exchangedCode = code;
+        if (!state.sessionOk) return { error: { message: "expired", status: 400 } };
+        state.signedIn = true;
+        state.email = "a@example.com";
+        if (!state.level) state.level = "aal1";
+        if (state.recoveryOnExchange) {
+          for (const listener of [...state.listeners]) listener("PASSWORD_RECOVERY");
+        }
+        return { error: null };
+      },
+      updateUser: async (attributes: { password: string }) => {
+        if (!state.passwordUpdateOk) return { error: { message: "weak", status: 422 } };
+        state.updatedPassword = attributes.password;
+        return { error: null };
+      },
+      onAuthStateChange: (callback: (event: string) => void) => {
+        state.listeners.push(callback);
+        return {
+          data: {
+            subscription: {
+              unsubscribe: () => {
+                state.listeners = state.listeners.filter((item) => item !== callback);
+              },
+            },
+          },
+        };
+      },
       mfa: {
         getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: state.level }, error: null }),
-        listFactors: async () => ({ data: { totp: state.factorId ? [{ id: state.factorId, status: "verified" }] : [] }, error: null }),
+        listFactors: async () => {
+          state.listCalls += 1;
+          return { data: { totp: state.factors }, error: null };
+        },
+        enroll: async () => {
+          state.enrollCalls += 1;
+          if (state.enrollFailFirst) {
+            state.enrollFailFirst = false;
+            return { data: null, error: { message: "friendly name already exists", status: 422 } };
+          }
+          const factor = { id: "factor-new", status: "unverified", friendly_name: "Emporobot Admin" };
+          state.factors = [...state.factors.filter((item) => item.status === "verified"), factor];
+          return {
+            data: { id: factor.id, totp: { qr_code: "data:image/svg+xml;utf-8,%3Csvg%3E%3C/svg%3E", secret: "NB2W45DFOIZA" } },
+            error: null,
+          };
+        },
+        unenroll: async ({ factorId }: { factorId: string }) => {
+          state.unenrollIds.push(factorId);
+          state.factors = state.factors.filter((factor) => factor.id !== factorId);
+          return { error: null };
+        },
         challenge: async () => ({ data: { id: "challenge-1" }, error: null }),
-        verify: async ({ code }: { factorId: string; challengeId: string; code: string }) => {
+        verify: async ({ factorId, code }: { factorId: string; challengeId: string; code: string }) => {
+          state.verifyCalls += 1;
           if (!state.codeOk || code !== "123456") return { error: { message: "Invalid TOTP", status: 400 } };
           state.level = "aal2";
+          state.factors = state.factors.map((factor) => (factor.id === factorId ? { ...factor, status: "verified" } : factor));
           return { error: null };
         },
       },
     },
     rpc: async (fn: string) => ({ data: fn === "is_admin" ? state.admin : fn === "has_role" ? state.owner : null, error: null }),
-    from: () => ({
-      select: () => chain(),
+    from: (table: string) => ({
+      select: () => chainFor(table, state),
     }),
   });
   return db;

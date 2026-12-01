@@ -54,6 +54,144 @@ test("login renders the closed states without a network form when Supabase is ab
   );
   expect(denied).toContain("does not have admin access");
   expect(denied).toContain("Sign out");
+  expect(denied).not.toContain("Set up two-factor sign-in");
+  expect(denied).not.toContain("qr-well");
+});
+
+test("password setup and totp enrollment render in the admin login", () => {
+  const de = adminCopy("de");
+  const en = adminCopy("en");
+  const setup = renderToStaticMarkup(
+    <LoginPanel
+      copy={de}
+      phase={{ kind: "set-password", email: null, error: null }}
+      notice={null}
+      pending={false}
+      onPassword={noop}
+      onCode={noop}
+      onOtherAccount={noop}
+      onSignOut={noop}
+    />,
+  );
+  expect(setup).toContain("Passwort festlegen");
+  expect(setup).toContain('autoComplete="new-password"');
+  expect(setup).toContain('minLength="12"');
+  expect(setup).toContain("Passwort bestätigen");
+  expect(setup).toContain("Anderes Konto");
+  expect(setup).toContain("Abmelden");
+  expect(setup).not.toContain("qr-well");
+
+  const short = renderToStaticMarkup(
+    <LoginPanel
+      copy={de}
+      phase={{ kind: "set-password", email: null, error: "short" }}
+      notice={null}
+      pending={false}
+      onPassword={noop}
+      onCode={noop}
+      onOtherAccount={noop}
+      onSignOut={noop}
+    />,
+  );
+  expect(short).toContain('id="admin-new-password"');
+  expect(short).toContain('aria-invalid="true"');
+  expect(short).toContain('role="status"');
+  expect(short).toContain("Das Passwort braucht mindestens 12 Zeichen.");
+  expect(short).toContain('aria-describedby="admin-new-password-error"');
+
+  const mismatch = renderToStaticMarkup(
+    <LoginPanel
+      copy={en}
+      phase={{ kind: "set-password", email: null, error: "mismatch" }}
+      notice={null}
+      pending={false}
+      onPassword={noop}
+      onCode={noop}
+      onOtherAccount={noop}
+      onSignOut={noop}
+    />,
+  );
+  expect(mismatch).toContain('id="admin-confirm-password"');
+  expect(mismatch).toContain('aria-invalid="true"');
+  expect(mismatch).toContain('role="status"');
+  expect(mismatch).toContain("The two passwords do not match.");
+  expect(mismatch).toContain('aria-describedby="admin-confirm-password-error"');
+
+  const qr = "data:image/svg+xml;utf-8,%3Csvg%3E%3C/svg%3E";
+  const enroll = renderToStaticMarkup(
+    <LoginPanel
+      copy={de}
+      phase={{ kind: "enroll-2fa", email: null, factorId: "factor-new", qrCode: qr, secret: "NB2W45DFOIZA", invalid: false }}
+      notice={null}
+      pending={false}
+      onPassword={noop}
+      onCode={noop}
+      onOtherAccount={noop}
+      onSignOut={noop}
+    />,
+  );
+  expect(enroll).toContain("Zwei-Faktor-Einrichtung");
+  expect(enroll).toContain(`src="${qr}"`);
+  expect(enroll).toContain("NB2W45DFOIZA");
+  expect(enroll).toContain("secret-code");
+  expect(enroll).toContain("Kopieren");
+  expect(enroll).toContain('aria-label="Ziffer 1"');
+  expect(enroll).toContain("Abmelden");
+  expect(enroll).toContain("Anderes Konto");
+  expect(enroll).not.toMatch(/https?:\/\//);
+  expect(enroll).not.toMatch(/qrserver|chart\.googleapis|goqr\.me/i);
+
+  const invalid = renderToStaticMarkup(
+    <LoginPanel
+      copy={en}
+      phase={{ kind: "enroll-2fa", email: null, factorId: "factor-new", qrCode: qr, secret: "NB2W45DFOIZA", invalid: true }}
+      notice={null}
+      pending={false}
+      onPassword={noop}
+      onCode={noop}
+      onOtherAccount={noop}
+      onSignOut={noop}
+    />,
+  );
+  expect(invalid).toContain('aria-invalid="true"');
+  expect(invalid).toContain('role="status"');
+  expect(invalid).toContain("Code invalid or expired. Enter a new code.");
+  expect(invalid).toContain("Different account");
+  expect(invalid).toContain("Sign out");
+
+  const link = renderToStaticMarkup(
+    <LoginPanel
+      copy={de}
+      phase={{ kind: "link-error" }}
+      notice={null}
+      pending={false}
+      onPassword={noop}
+      onCode={noop}
+      onOtherAccount={noop}
+      onSignOut={noop}
+    />,
+  );
+  expect(link).toContain("Link ungültig");
+  expect(link).toContain("Zur Anmeldung");
+  expect(link).toContain('role="status"');
+  expect(link).not.toContain("<form");
+
+  const preparing = renderToStaticMarkup(
+    <LoginPanel
+      copy={en}
+      phase={{ kind: "needs-enroll", email: null }}
+      notice={null}
+      pending={false}
+      onPassword={noop}
+      onCode={noop}
+      onOtherAccount={noop}
+      onSignOut={noop}
+    />,
+  );
+  expect(preparing).toContain("Preparing two-factor setup.");
+  expect(preparing).toContain("Sign out");
+  expect(preparing).not.toContain("qr-well");
+  expect(preparing).not.toContain("<form");
 });
 
 test("the shell marks later sections and the dashboard has an honest empty state", () => {

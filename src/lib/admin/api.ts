@@ -2,22 +2,34 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DailyRow, FunnelRow } from "./analytics";
 import { classifyAuthFailure, phaseFromEntry, type AdminPhase, type AssuranceLevel, type EntrySnapshot } from "./gate";
 import type { DateRange } from "./dates";
+import { ADMIN_TOTP_NAME, isOnboardingLink, staffRoleFromRows, validateNewPassword, type AuthLink } from "./onboarding";
 import { mapOps, type AdminOps } from "./ops";
 import { auditFromRow, errorFromRow, type AuditRow, type ErrorRow } from "./protocol";
 
 type AuthError = { message: string; status?: number } | null;
+
+type TotpFactor = { id: string; status: string; friendly_name?: string | null };
 
 export type AdminDatabase = {
   auth: {
     getSession(): Promise<{ data: { session: { user: { id?: string; email?: string | null } } | null }; error: AuthError }>;
     signInWithPassword(credentials: { email: string; password: string }): Promise<{ error: AuthError }>;
     signOut(): Promise<{ error: AuthError }>;
+    setSession(tokens: { access_token: string; refresh_token: string }): Promise<{ error: AuthError }>;
+    exchangeCodeForSession(code: string): Promise<{ error: AuthError }>;
+    updateUser(attributes: { password: string }): Promise<{ error: AuthError }>;
+    onAuthStateChange(callback: (event: string) => void): { data: { subscription: { unsubscribe(): void } } };
     mfa: {
       getAuthenticatorAssuranceLevel(): Promise<{
         data: { currentLevel?: string | null } | null;
         error: AuthError;
       }>;
-      listFactors(): Promise<{ data: { totp: { id: string; status: string }[] } | null; error: AuthError }>;
+      listFactors(): Promise<{ data: { totp: TotpFactor[] } | null; error: AuthError }>;
+      enroll(args: { factorType: "totp"; friendlyName: string }): Promise<{
+        data: { id: string; totp?: { qr_code?: string; secret?: string } | null } | null;
+        error: AuthError;
+      }>;
+      unenroll(args: { factorId: string }): Promise<{ error: AuthError }>;
       challenge(args: { factorId: string }): Promise<{ data: { id: string } | null; error: AuthError }>;
       verify(args: { factorId: string; challengeId: string; code: string }): Promise<{ error: AuthError }>;
     };
@@ -42,6 +54,10 @@ export type AdminApi = {
   readEntry(): Promise<AdminPhase>;
   signIn(email: string, password: string): Promise<AdminPhase>;
   verifyCode(factorId: string, code: string, email: string | null): Promise<AdminPhase>;
+  consumeLink(link: AuthLink): Promise<AdminPhase>;
+  setPassword(password: string, confirmation: string): Promise<AdminPhase>;
+  beginEnroll(): Promise<AdminPhase>;
+  confirmEnroll(factorId: string, code: string, email: string | null, qrCode: string, secret: string): Promise<AdminPhase>;
   signOut(): Promise<void>;
   loadDaily(range: DateRange): Promise<DailyRow[]>;
   loadFunnels(range: DateRange): Promise<FunnelRow[]>;
@@ -63,6 +79,10 @@ export function createAdminApiFrom(db: AdminDatabase): AdminApi {
     readEntry: () => readEntry(db),
     signIn: (email, password) => signIn(db, email, password),
     verifyCode: (factorId, code, email) => verifyCode(db, factorId, code, email),
+    consumeLink: (link) => consumeLink(db, link),
+    setPassword: (password, confirmation) => setPassword(db, password, confirmation),
+    beginEnroll: () => beginEnroll(db),
+    confirmEnroll: (factorId, code, email, qrCode, secret) => confirmEnroll(db, factorId, code, email, qrCode, secret),
     signOut: async () => {
       await db.auth.signOut();
     },
@@ -86,17 +106,173 @@ async function signIn(db: AdminDatabase, email: string, password: string): Promi
 }
 
 async function verifyCode(db: AdminDatabase, factorId: string, code: string, email: string | null): Promise<AdminPhase> {
+  const staff = await requireStaff(db);
+  if (!staff.ok) return staff.phase;
+  const shown = email ?? staff.email;
   const challenge = await db.auth.mfa.challenge({ factorId });
   if (challenge.error || !challenge.data?.id) {
     if (challenge.error && classifyAuthFailure(challenge.error) === "unreachable") return { kind: "unreachable" };
-    return { kind: "totp", email, factorId, invalid: true };
+    return { kind: "totp", email: shown, factorId, invalid: true };
   }
   const verified = await db.auth.mfa.verify({ factorId, challengeId: challenge.data.id, code });
   if (verified.error) {
     if (classifyAuthFailure(verified.error) === "unreachable") return { kind: "unreachable" };
-    return { kind: "totp", email, factorId, invalid: true };
+    return { kind: "totp", email: shown, factorId, invalid: true };
   }
   return readEntry(db);
+}
+
+async function consumeLink(db: AdminDatabase, link: AuthLink): Promise<AdminPhase> {
+  if (link.kind === "none") return readEntry(db);
+  if (link.kind === "error") return { kind: "link-error" };
+  if (link.kind === "implicit") {
+    const session = await db.auth.setSession({ access_token: link.accessToken, refresh_token: link.refreshToken });
+    if (session.error) return { kind: "link-error" };
+    return releaseForeignSession(db, await passwordGate(db));
+  }
+  let recovery = false;
+  const subscription = db.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") recovery = true;
+  });
+  try {
+    const exchanged = await db.auth.exchangeCodeForSession(link.code);
+    if (exchanged.error) return { kind: "link-error" };
+  } finally {
+    subscription.data.subscription.unsubscribe();
+  }
+  const next = !isOnboardingLink(link.type, recovery) ? await readEntry(db) : await passwordGate(db);
+  return releaseForeignSession(db, next);
+}
+
+/** Eine übernommene Sitzung ohne Admin-Rolle darf nicht im Client liegen bleiben. */
+async function releaseForeignSession(db: AdminDatabase, phase: AdminPhase): Promise<AdminPhase> {
+  if (phase.kind !== "not-admin") return phase;
+  try {
+    await db.auth.signOut();
+  } catch {
+    // Die Ablehnung bleibt sichtbar, auch wenn die Abmeldung nicht antwortet.
+  }
+  return phase;
+}
+
+async function setPassword(db: AdminDatabase, password: string, confirmation: string): Promise<AdminPhase> {
+  const staff = await requireStaff(db);
+  if (!staff.ok) return staff.phase;
+  const invalid = validateNewPassword(password, confirmation);
+  if (invalid) return { kind: "set-password", email: staff.email, error: invalid };
+  const updated = await db.auth.updateUser({ password });
+  if (updated.error) {
+    if (classifyAuthFailure(updated.error) === "unreachable") return { kind: "unreachable" };
+    return { kind: "set-password", email: staff.email, error: "failed" };
+  }
+  return nextFactorStep(db, staff.email);
+}
+
+async function beginEnroll(db: AdminDatabase): Promise<AdminPhase> {
+  const staff = await requireStaff(db);
+  if (!staff.ok) return staff.phase;
+  const listed = await db.auth.mfa.listFactors();
+  if (listed.error) return { kind: "unreachable" };
+  const totp = listed.data?.totp ?? [];
+  const verified = totp.find((factor) => factor.status === "verified");
+  if (verified) return { kind: "totp", email: staff.email, factorId: verified.id, invalid: false };
+  await unenrollUnverified(db, totp);
+  const enrolled = await enrollAdminTotp(db);
+  if (!enrolled) return { kind: "unreachable" };
+  return {
+    kind: "enroll-2fa",
+    email: staff.email,
+    factorId: enrolled.id,
+    qrCode: enrolled.qrCode,
+    secret: enrolled.secret,
+    invalid: false,
+  };
+}
+
+async function confirmEnroll(
+  db: AdminDatabase,
+  factorId: string,
+  code: string,
+  email: string | null,
+  qrCode: string,
+  secret: string,
+): Promise<AdminPhase> {
+  const staff = await requireStaff(db);
+  if (!staff.ok) return staff.phase;
+  const challenge = await db.auth.mfa.challenge({ factorId });
+  if (challenge.error || !challenge.data?.id) {
+    if (challenge.error && classifyAuthFailure(challenge.error) === "unreachable") return { kind: "unreachable" };
+    return { kind: "enroll-2fa", email: email ?? staff.email, factorId, qrCode, secret, invalid: true };
+  }
+  const verified = await db.auth.mfa.verify({ factorId, challengeId: challenge.data.id, code });
+  if (verified.error) {
+    if (classifyAuthFailure(verified.error) === "unreachable") return { kind: "unreachable" };
+    return { kind: "enroll-2fa", email: email ?? staff.email, factorId, qrCode, secret, invalid: true };
+  }
+  return readEntry(db);
+}
+
+async function passwordGate(db: AdminDatabase): Promise<AdminPhase> {
+  const staff = await requireStaff(db);
+  if (!staff.ok) return staff.phase.kind === "signed-out" ? { kind: "link-error" } : staff.phase;
+  return { kind: "set-password", email: staff.email, error: null };
+}
+
+async function nextFactorStep(db: AdminDatabase, email: string | null): Promise<AdminPhase> {
+  const staff = await requireStaff(db);
+  if (!staff.ok) return staff.phase;
+  const listed = await db.auth.mfa.listFactors();
+  if (listed.error) return { kind: "unreachable" };
+  const verified = listed.data?.totp?.find((factor) => factor.status === "verified");
+  if (verified) return { kind: "totp", email, factorId: verified.id, invalid: false };
+  return beginEnroll(db);
+}
+
+async function enrollAdminTotp(db: AdminDatabase): Promise<{ id: string; qrCode: string; secret: string } | null> {
+  let enrolled = await db.auth.mfa.enroll({ factorType: "totp", friendlyName: ADMIN_TOTP_NAME });
+  if (!usableEnroll(enrolled)) {
+    const again = await db.auth.mfa.listFactors();
+    await unenrollUnverified(db, again.data?.totp ?? []);
+    enrolled = await db.auth.mfa.enroll({ factorType: "totp", friendlyName: ADMIN_TOTP_NAME });
+  }
+  return usableEnroll(enrolled);
+}
+
+function usableEnroll(result: {
+  data: { id: string; totp?: { qr_code?: string; secret?: string } | null } | null;
+  error: AuthError;
+}): { id: string; qrCode: string; secret: string } | null {
+  const qrCode = result.data?.totp?.qr_code ?? "";
+  const secret = result.data?.totp?.secret ?? "";
+  if (result.error || !result.data?.id || !qrCode || !secret) return null;
+  return { id: result.data.id, qrCode, secret };
+}
+
+async function unenrollUnverified(db: AdminDatabase, factors: TotpFactor[]) {
+  for (const factor of factors) {
+    if (factor.status === "verified") continue;
+    await db.auth.mfa.unenroll({ factorId: factor.id });
+  }
+}
+
+type StaffGate = { ok: true; email: string | null; role: "owner" | "admin" } | { ok: false; phase: AdminPhase };
+
+/** Rolle aus der eigenen user_roles-Zeile. is_admin() ist vor aal2 immer falsch. */
+async function requireStaff(db: AdminDatabase): Promise<StaffGate> {
+  const session = await db.auth.getSession();
+  if (session.error || !session.data.session) return { ok: false, phase: { kind: "signed-out", notice: null } };
+  const email = session.data.session.user.email ?? null;
+  const staff = await readStaff(db);
+  if (staff.error) return { ok: false, phase: { kind: "unreachable" } };
+  if (staff.role !== "owner" && staff.role !== "admin") return { ok: false, phase: { kind: "not-admin", email } };
+  return { ok: true, email, role: staff.role };
+}
+
+async function readStaff(db: AdminDatabase): Promise<{ role: "owner" | "admin" | "none"; error: boolean }> {
+  const result = await db.from("user_roles").select("role").in("role", ["owner", "admin"]).range(0, 20);
+  if (result.error) return { role: "none", error: true };
+  const rows = Array.isArray(result.data) ? result.data : [];
+  return { role: staffRoleFromRows(rows), error: false };
 }
 
 async function readEntry(db: AdminDatabase): Promise<AdminPhase> {
@@ -106,11 +282,20 @@ async function readEntry(db: AdminDatabase): Promise<AdminPhase> {
   const userId = session.data.session?.user.id ?? null;
   if (!session.data.session) return { kind: "signed-out", notice: null };
   const assurance = await db.auth.mfa.getAuthenticatorAssuranceLevel();
-  const factors = assurance.error || assurance.data?.currentLevel === "aal2" ? null : await db.auth.mfa.listFactors();
+  const current = assurance.error ? null : assurance.data?.currentLevel;
+  let factors: { data: { totp: TotpFactor[] } | null; error: AuthError } | null = null;
+  let staff: EntrySnapshot["staff"] = "none";
+  let staffError = false;
+  if (!assurance.error && current !== "aal2") {
+    const role = await readStaff(db);
+    staff = role.role;
+    staffError = role.error;
+    if (!role.error && role.role !== "none") factors = await db.auth.mfa.listFactors();
+  }
   let isAdmin: boolean | null = null;
   let isOwner = false;
   let adminError = false;
-  if (!assurance.error && assurance.data?.currentLevel === "aal2") {
+  if (!assurance.error && current === "aal2") {
     const admin = await db.rpc("is_admin");
     const owner = await db.rpc("has_role", { requested_role: "owner" });
     adminError = Boolean(admin.error);
@@ -120,10 +305,12 @@ async function readEntry(db: AdminDatabase): Promise<AdminPhase> {
   const snapshot: EntrySnapshot = {
     signedIn: true,
     email,
-    assurance: level(assurance.error ? null : assurance.data?.currentLevel),
+    assurance: level(current),
     assuranceError: Boolean(assurance.error),
-    factorId: factors?.data?.totp.find((factor) => factor.status === "verified")?.id ?? null,
+    factorId: factors?.data?.totp?.find((factor) => factor.status === "verified")?.id ?? null,
     factorError: Boolean(factors?.error),
+    staff,
+    staffError,
     isAdmin,
     adminError,
     isOwner,

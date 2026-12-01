@@ -15,6 +15,8 @@ import { loadPublicListing } from "@/lib/live-catalog-client";
 import { conditionRank } from "@/lib/sample-catalog";
 import { ListingMissing } from "./catalog-empty";
 import { ListingPhoto } from "./live-offer-card";
+import { PurchaseEnquiry } from "./purchase-enquiry";
+import { ReportListing } from "./report-listing";
 import { SellerDisclosure } from "./seller-disclosure";
 
 function subscribe(onStoreChange: () => void) {
@@ -148,7 +150,9 @@ export function LiveListing({ locale }: { locale: Locale }) {
                 {[listing.manufacturer, listing.model].filter(Boolean).join(" ")}
               </p>
             ) : null}
+            <PurchaseEnquiry locale={locale} listingId={listing.id} sellerId={listing.seller.userId} />
           </div>
+          <ReportListing locale={locale} listingId={listing.id} />
           <SellerDisclosure
             seller={listing.seller}
             location={sellerLocation(listing.seller, listing.city, listing.country)}

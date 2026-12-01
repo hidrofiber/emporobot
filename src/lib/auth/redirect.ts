@@ -42,6 +42,17 @@ export function safeNextPath(raw: string | null | undefined): string | null {
   if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\") || value.includes("://") || value.includes("\0")) {
     return null;
   }
+  const offer = value.match(/^\/(?:(?:de|en)\/)?angebot\/?(\?[^#]*)?$/);
+  if (offer) {
+    const query = offer[1] ?? "";
+    if (!query) return null;
+    const params = new URLSearchParams(query.slice(1));
+    const keys = [...params.keys()];
+    if (keys.length !== 1 || keys[0] !== "slug") return null;
+    const slug = params.get("slug") ?? "";
+    if (!NEXT_UUID.test(slug)) return null;
+    return `/angebot/?slug=${slug.toLowerCase()}`;
+  }
   const match = value.match(/^\/(?:(?:de|en)\/)?(konto(?:\/(?:anfragen|daten))?|inserat)\/?(\?[^#]*)?$/);
   if (!match) return null;
   const path = `/${match[1]}/`;

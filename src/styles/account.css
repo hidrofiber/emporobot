@@ -407,7 +407,13 @@ html[data-theme="light"] .konto .badge-aktiv {
 .account-form .field,
 .confirm-dialog .field,
 .wiz .field,
-.konto .field {
+.konto .field,
+.buy-enquiry .field,
+.buy-form .field,
+.report-layer .field,
+.report-dialog .field,
+.enquiry-inbox .field,
+.enquiry-card .field {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -427,6 +433,10 @@ html[data-theme="light"] .konto .badge-aktiv {
 
 .wiz .flabel,
 .konto .flabel,
+.buy-enquiry .flabel,
+.buy-form .flabel,
+.report-layer .flabel,
+.enquiry-inbox .flabel,
 .wiz legend,
 .konto legend {
   display: block;
@@ -443,7 +453,15 @@ html[data-theme="light"] .konto .badge-aktiv {
 .konto select.input,
 .account-layer .input,
 .account-layer .textarea,
-.confirm-dialog .input {
+.confirm-dialog .input,
+.buy-enquiry .input,
+.buy-enquiry .textarea,
+.buy-form .input,
+.buy-form .textarea,
+.report-layer .input,
+.report-layer .textarea,
+.enquiry-inbox .input,
+.enquiry-card .input {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.65rem var(--space-3);
@@ -453,19 +471,27 @@ html[data-theme="light"] .konto .badge-aktiv {
 }
 
 .wiz .textarea,
-.konto .textarea {
+.konto .textarea,
+.buy-form .textarea,
+.report-layer .textarea {
   min-height: 6.5rem;
   resize: vertical;
 }
 
 .wiz .input[aria-invalid="true"],
 .wiz .textarea[aria-invalid="true"],
-.konto .input[aria-invalid="true"] {
+.konto .input[aria-invalid="true"],
+.buy-form .input[aria-invalid="true"],
+.buy-form .textarea[aria-invalid="true"],
+.report-layer .input[aria-invalid="true"],
+.report-layer .textarea[aria-invalid="true"] {
   border-color: var(--color-danger);
 }
 
 .wiz .ferr,
-.konto .ferr {
+.konto .ferr,
+.buy-form .ferr,
+.report-layer .ferr {
   margin: var(--space-2) 0 0;
   color: var(--color-danger);
   font-size: var(--text-xs);
@@ -473,7 +499,9 @@ html[data-theme="light"] .konto .badge-aktiv {
 }
 
 .wiz .fhint,
-.konto .fhint {
+.konto .fhint,
+.report-layer .fhint,
+.buy-form .fhint {
   margin: var(--space-2) 0 0;
   color: var(--color-text-tertiary);
   font-size: var(--text-xs);
@@ -608,7 +636,9 @@ html[data-theme="light"] .konto .badge-aktiv {
 
 .wiz .checkline,
 .konto .checkline,
-.account-layer .checkline {
+.account-layer .checkline,
+.buy-form .checkline,
+.report-layer .checkline {
   display: flex;
   gap: var(--space-3);
   align-items: flex-start;
@@ -617,7 +647,9 @@ html[data-theme="light"] .konto .badge-aktiv {
 
 .wiz .checkline input,
 .konto .checkline input,
-.account-layer .checkline input {
+.account-layer .checkline input,
+.buy-form .checkline input,
+.report-layer .checkline input {
   width: 1.5rem;
   height: 1.5rem;
   flex: none;
@@ -682,7 +714,210 @@ html[data-theme="light"] .konto .badge-aktiv {
   .wiz .ph-acts .btn,
   .wiz .drop .btn,
   .konto .danger-zone .btn,
-  .account-layer .dialog-foot .btn {
+  .account-layer .dialog-foot .btn,
+  .buy-enquiry .btn,
+  .buy-form .btn,
+  .report-layer .dialog-foot .btn {
     min-height: 2.75rem;
+    height: auto;
+    white-space: normal;
   }
+}
+
+.buy-enquiry,
+.buy-form,
+.report-listing,
+.enquiry-inbox,
+.enquiry-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.buy-enquiry,
+.buy-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.buy-enquiry .btn,
+.buy-form .form-actions .btn {
+  width: 100%;
+  height: auto;
+  min-height: 2.75rem;
+  white-space: normal;
+  text-align: center;
+}
+
+.buy-form h2,
+.enquiry-card h3 {
+  margin: 0;
+  font-size: var(--text-md);
+  overflow-wrap: anywhere;
+}
+
+.own-listing {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+
+.price-box .off-note,
+.report-listing .off-note {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  opacity: 1;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.report-listing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.report-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.report-contact {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+@media (min-width: 1024px) {
+  .report-link {
+    min-height: 24px;
+  }
+}
+
+.report-layer .dialog {
+  width: min(32rem, 100%);
+  max-width: 100%;
+}
+
+.report-layer .dialog-head {
+  background: var(--color-bg-raised);
+}
+
+.report-layer .dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.report-layer form,
+.enquiry-inbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.enquiry-tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  max-width: 100%;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.enquiry-tabs button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.enquiry-tabs button[aria-selected="true"] {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-accent-text);
+}
+
+.enquiry-tabs .count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  margin-left: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.enquiry-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-default);
+}
+
+.enquiry-card p,
+.enquiry-card time {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.enquiry-card .k {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.enquiry-card .enquiry-message {
+  white-space: pre-wrap;
+}
+
+.konto .badge-open {
+  color: var(--color-cond-3);
+  background: var(--color-cond-3-bg);
+}
+
+.konto .badge-replied {
+  color: var(--color-cond-1);
+  background: var(--color-cond-1-bg);
+}
+
+html[data-theme="light"] .konto .badge-replied {
+  color: #184d24;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .konto .badge-replied {
+    color: #184d24;
+  }
+}
+
+.konto .badge-closed {
+  color: var(--color-text-secondary);
+  background: var(--color-bg-raised);
 }

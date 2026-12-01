@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requestAccountDeletion } from "@/lib/account/delete-client";
+import { EnquiryInbox } from "./enquiry-inbox";
 import { liveListingPath } from "@/lib/live-catalog";
 import { formatListingPrice } from "@/lib/listings/form";
 import { deleteOwnedListing, listOwnedListings, setOwnedStatus, type OwnedListing } from "@/lib/listings/store";
@@ -308,28 +309,7 @@ function BadgeIcon({ status }: { status: string }) {
 }
 
 function Enquiries({ locale }: { locale: Locale }) {
-  return (
-    <div className="split-2">
-      <section className="panel shape-card">
-        <h2>{tx(locale, "Eingehend", "Incoming")}</h2>
-        <div className="off-box shape-card">
-          <p className="off-note">{tx(locale, "Noch nicht verfügbar", "Not available yet")}</p>
-          <p className="lead">
-            {tx(locale, "Hier siehst du später die Anfragen, die Käufer zu deinen Inseraten schicken.", "This is where you will later see enquiries that buyers send about your listings.")}
-          </p>
-        </div>
-      </section>
-      <section className="panel shape-card">
-        <h2>{tx(locale, "Ausgehend", "Outgoing")}</h2>
-        <div className="off-box shape-card">
-          <p className="off-note">{tx(locale, "Noch nicht verfügbar", "Not available yet")}</p>
-          <p className="lead">
-            {tx(locale, "Hier siehst du später die Anfragen, die du zu anderen Angeboten geschickt hast.", "This is where you will later see enquiries you have sent on other offers.")}
-          </p>
-        </div>
-      </section>
-    </div>
-  );
+  return <EnquiryInbox locale={locale} />;
 }
 
 function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string; onDeleted: () => void }) {

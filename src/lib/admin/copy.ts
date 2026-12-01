@@ -239,6 +239,10 @@ export function adminCopy(locale: Locale): AdminCopy {
   return copy[locale] as AdminCopy;
 }
 
+export function formatExact(value: number, locale: Locale) {
+  return new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-GB").format(value);
+}
+
 export function formatCount(value: number, locale: Locale) {
   if (value > 0 && value < 5) return "<5";
   return new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-GB").format(value);

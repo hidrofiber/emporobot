@@ -39,6 +39,19 @@ export function eachDay(from: string, to: string) {
   return days;
 }
 
+export function formatStamp(iso: string, locale: "de" | "en") {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-GB", {
+    timeZone: "Europe/Berlin",
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
 export function formatDay(iso: string, locale: "de" | "en") {
   const [year, month, day] = iso.split("-").map(Number);
   return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-GB", {

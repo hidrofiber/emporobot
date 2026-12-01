@@ -2,12 +2,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DailyRow, FunnelRow } from "./analytics";
 import { classifyAuthFailure, phaseFromEntry, type AdminPhase, type AssuranceLevel, type EntrySnapshot } from "./gate";
 import type { DateRange } from "./dates";
+import { mapOps, type AdminOps } from "./ops";
 
 type AuthError = { message: string; status?: number } | null;
 
 export type AdminDatabase = {
   auth: {
-    getSession(): Promise<{ data: { session: { user: { email?: string | null } } | null }; error: AuthError }>;
+    getSession(): Promise<{ data: { session: { user: { id?: string; email?: string | null } } | null }; error: AuthError }>;
     signInWithPassword(credentials: { email: string; password: string }): Promise<{ error: AuthError }>;
     signOut(): Promise<{ error: AuthError }>;
     mfa: {
@@ -20,23 +21,19 @@ export type AdminDatabase = {
       verify(args: { factorId: string; challengeId: string; code: string }): Promise<{ error: AuthError }>;
     };
   };
-  rpc(fn: "is_admin" | "has_role", args?: { requested_role: string }): Promise<{ data: boolean | null; error: AuthError }>;
-  from(table: "analytics_daily" | "analytics_funnel_daily" | "error_log"): TableQuery;
+  rpc(fn: string, args?: Record<string, unknown>): Promise<{ data: unknown; error: AuthError }>;
+  from(table: string): { select(columns: string): AdminQuery };
 };
 
-type TableQuery = {
-  select(columns: string): {
-    gte(column: string, value: string): FilterChain;
-  };
-};
+type Page = { data: Record<string, unknown>[] | null; error: AuthError };
 
-type FilterChain = {
-  lte(column: string, value: string): RangeChain;
-  range(from: number, to: number): Promise<{ data: Record<string, unknown>[] | null; error: AuthError }>;
-};
-
-type RangeChain = {
-  range(from: number, to: number): Promise<{ data: Record<string, unknown>[] | null; error: AuthError }>;
+export type AdminQuery = {
+  gte(column: string, value: string): AdminQuery;
+  lte(column: string, value: string): AdminQuery;
+  eq(column: string, value: string): AdminQuery;
+  in(column: string, values: string[]): AdminQuery;
+  order(column: string, options?: { ascending?: boolean }): AdminQuery;
+  range(from: number, to: number): Promise<Page>;
 };
 
 export type AdminApi = {
@@ -47,6 +44,8 @@ export type AdminApi = {
   loadDaily(range: DateRange): Promise<DailyRow[]>;
   loadFunnels(range: DateRange): Promise<FunnelRow[]>;
   loadErrors(sinceIso: string): Promise<{ count: number }[]>;
+  loadOps(now?: number): Promise<AdminOps>;
+  call(fn: string, args: Record<string, unknown>): Promise<unknown>;
 };
 
 const PAGE = 1000;
@@ -66,6 +65,8 @@ export function createAdminApiFrom(db: AdminDatabase): AdminApi {
     loadDaily: (range) => loadDaily(db, range),
     loadFunnels: (range) => loadFunnels(db, range),
     loadErrors: (sinceIso) => loadErrors(db, sinceIso),
+    loadOps: (now) => loadOps(db, now),
+    call: (fn, args) => callRpc(db, fn, args),
   };
 }
 
@@ -96,6 +97,7 @@ async function readEntry(db: AdminDatabase): Promise<AdminPhase> {
   const session = await db.auth.getSession();
   if (session.error) return { kind: "signed-out", notice: null };
   const email = session.data.session?.user.email ?? null;
+  const userId = session.data.session?.user.id ?? null;
   if (!session.data.session) return { kind: "signed-out", notice: null };
   const assurance = await db.auth.mfa.getAuthenticatorAssuranceLevel();
   const factors = assurance.error || assurance.data?.currentLevel === "aal2" ? null : await db.auth.mfa.listFactors();
@@ -119,6 +121,7 @@ async function readEntry(db: AdminDatabase): Promise<AdminPhase> {
     isAdmin,
     adminError,
     isOwner,
+    userId,
   };
   return phaseFromEntry(snapshot);
 }
@@ -165,7 +168,28 @@ async function loadErrors(db: AdminDatabase, sinceIso: string) {
   });
 }
 
-async function pages(load: RangeChain["range"] | FilterChain["range"]) {
+async function loadOps(db: AdminDatabase, now = Date.now()): Promise<AdminOps> {
+  const [signups, profiles, states, roles, listings, reviews, requests, reports, pending] = await Promise.all([
+    pages((from, to) => db.from("waitlist_signups").select("id,email,locale,status,doi_state,source,consent_at,confirmed_at,created_at").order("created_at", { ascending: false }).range(from, to)),
+    pages((from, to) => db.from("profiles").select("id,display_name,seller_type,country,locale,role,created_at").order("created_at", { ascending: false }).range(from, to)),
+    pages((from, to) => db.from("account_states").select("user_id,status,merchant_verified_at").range(from, to)),
+    pages((from, to) => db.from("user_roles").select("user_id,role").range(from, to)),
+    pages((from, to) => db.from("listings").select("id,seller_id,title,status,location_country,location_city,price_amount_minor,price_currency,offer_type,condition_code,known_defects,self_disclosure_confirmed,created_at").range(from, to)),
+    pages((from, to) => db.from("listing_reviews").select("id,listing_id,reason,status,opened_at,decision_reason").order("opened_at", { ascending: false }).range(from, to)),
+    pages((from, to) => db.from("purchase_requests").select("id,listing_id,buyer_id,created_at").range(from, to)),
+    pages((from, to) => db.from("content_reports").select("id,created_at,listing_id,subject,statement,reporter_name,reporter_email,good_faith,urgent,status,decision_reason").order("created_at", { ascending: false }).range(from, to)),
+    pages((from, to) => db.from("admin_pending_actions").select("id,actor_id,action,target_id,reason,confirm_after,status").eq("status", "pending").range(from, to)),
+  ]);
+  return mapOps({ signups, profiles, states, roles, listings, reviews, requests, reports, pending }, now);
+}
+
+async function callRpc(db: AdminDatabase, fn: string, args: Record<string, unknown>) {
+  const result = await db.rpc(fn, args);
+  if (result.error) throw new Error(result.error.message || "admin-action-failed");
+  return result.data;
+}
+
+async function pages(load: AdminQuery["range"]) {
   const rows: Record<string, unknown>[] = [];
   for (let start = 0; start < 20_000; start += PAGE) {
     const result = await load(start, start + PAGE - 1);

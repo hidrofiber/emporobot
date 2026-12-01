@@ -8,14 +8,13 @@ import { getBasePath } from "@/lib/site";
 import { writeThemeChoice } from "@/lib/theme";
 import { Icon, type IconName } from "./icons";
 
-export type AdminView = "overview" | "visitors";
+export type AdminView = "overview" | "visitors" | "users" | "listings" | "reports" | "waitlist";
 
-const SOON: { id: string; label: (copy: AdminCopy) => string; icon: IconName }[] = [
+const LIVE: { id: AdminView; label: (copy: AdminCopy) => string; icon: IconName }[] = [
   { id: "users", label: (copy) => copy.users, icon: "users" },
   { id: "listings", label: (copy) => copy.listings, icon: "tag" },
   { id: "reports", label: (copy) => copy.reports, icon: "flag" },
   { id: "waitlist", label: (copy) => copy.waitlist, icon: "inbox" },
-  { id: "audit", label: (copy) => copy.audit, icon: "audit" },
 ];
 
 const LATER: { id: string; label: (copy: AdminCopy) => string; icon: IconName }[] = [
@@ -31,6 +30,7 @@ export function AdminShell({
   remainingMs,
   view,
   theme,
+  counts,
   onView,
   onSignOut,
   children,
@@ -42,6 +42,7 @@ export function AdminShell({
   remainingMs: number;
   view: AdminView;
   theme: "light" | "dark";
+  counts?: { listings: number; reports: number };
   onView: (view: AdminView) => void;
   onSignOut: () => void;
   children: ReactNode;
@@ -61,9 +62,10 @@ export function AdminShell({
           <nav className="nav">
             <ViewButton view={view} id="overview" icon="home" label={copy.overview} onView={onView} />
             <ViewButton view={view} id="visitors" icon="shield" label={copy.visitors} onView={onView} />
-            {SOON.map((item) => (
-              <Soon key={item.id} icon={item.icon} label={item.label(copy)} soon={copy.unavailable} />
+            {LIVE.map((item) => (
+              <ViewButton key={item.id} view={view} id={item.id} icon={item.icon} label={item.label(copy)} count={item.id === "listings" ? counts?.listings : item.id === "reports" ? counts?.reports : undefined} onView={onView} />
             ))}
+            <Soon icon="audit" label={copy.audit} soon={copy.unavailable} />
             <div className="nav-later">
               <p className="klabel">{copy.later}</p>
               {LATER.map((item) => (
@@ -85,17 +87,17 @@ export function AdminShell({
               <Icon name="home" />
               {copy.overview}
             </a>
-            <Soon icon="users" label={copy.users} soon={copy.unavailable} />
-            <Soon icon="tag" label={copy.listings} soon={copy.unavailable} />
-            <Soon icon="inbox" label={copy.waitlist} soon={copy.unavailable} />
-            <button type="button" className={more ? "more-btn is-on" : "more-btn"} aria-expanded={more} aria-controls="admin-more" onClick={() => setMore((open) => !open)}>
+            <ViewButton view={view} id="users" icon="users" label={copy.users} onView={(next) => { onView(next); setMore(false); }} />
+            <ViewButton view={view} id="listings" icon="tag" label={copy.listings} count={counts?.listings} onView={(next) => { onView(next); setMore(false); }} />
+            <ViewButton view={view} id="waitlist" icon="inbox" label={copy.waitlist} onView={(next) => { onView(next); setMore(false); }} />
+            <button type="button" className={more || view === "reports" ? "more-btn is-on" : "more-btn"} aria-expanded={more} aria-controls="admin-more" onClick={() => setMore((open) => !open)}>
               <Icon name="more" />
               {copy.more}
             </button>
           </nav>
           <div className="more-sheet" id="admin-more" role="menu" aria-label={copy.moreMenu}>
             <ViewButton view={view} id="visitors" icon="shield" label={copy.visitors} onView={(next) => { onView(next); setMore(false); }} />
-            <Soon icon="flag" label={copy.reports} soon={copy.unavailable} />
+            <ViewButton view={view} id="reports" icon="flag" label={copy.reports} count={counts?.reports} onView={(next) => { onView(next); setMore(false); }} />
             <Soon icon="audit" label={copy.audit} soon={copy.unavailable} />
             {LATER.map((item) => (
               <Soon key={item.id} icon={item.icon} label={item.label(copy)} soon={copy.unavailable} />
@@ -116,12 +118,14 @@ function ViewButton({
   id,
   icon,
   label,
+  count,
   onView,
 }: {
   view: AdminView;
   id: AdminView;
   icon: IconName;
   label: string;
+  count?: number;
   onView: (view: AdminView) => void;
 }) {
   const on = view === id;
@@ -129,6 +133,7 @@ function ViewButton({
     <button type="button" className={on ? "nav-btn shape-ctrl is-on" : "nav-btn shape-ctrl"} aria-pressed={on} onClick={() => onView(id)}>
       <Icon name={icon} />
       {label}
+      {count && count > 0 ? <span className={id === "reports" ? "ncount is-alert" : "ncount"}>{count}</span> : null}
     </button>
   );
 }

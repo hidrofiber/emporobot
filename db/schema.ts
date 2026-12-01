@@ -476,3 +476,83 @@ export const fxRates = pgTable(
     unique("fx_rates_base_quote_as_of_unique").on(table.base, table.quote, table.asOf),
   ],
 ).enableRLS();
+
+// A8. Policies und Funktionen stehen in der SQL-Migration.
+export const accountStates = pgTable(
+  "account_states",
+  {
+    userId: uuid("user_id").primaryKey(),
+    status: text("status").notNull().default("active"),
+    merchantVerifiedAt: timestamp("merchant_verified_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [check("account_states_status_known", sql`${table.status} in ('active', 'restricted', 'suspended')`)],
+).enableRLS();
+
+export const contentReports = pgTable(
+  "content_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    listingId: uuid("listing_id"),
+    subject: text("subject").notNull(),
+    statement: text("statement").notNull(),
+    reporterName: text("reporter_name").notNull(),
+    reporterEmail: text("reporter_email").notNull(),
+    goodFaith: boolean("good_faith").notNull().default(false),
+    urgent: boolean("urgent").notNull().default(false),
+    status: text("status").notNull().default("open"),
+    decision: text("decision"),
+    decisionReason: text("decision_reason"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+  },
+  (table) => [
+    check("content_reports_status_known", sql`${table.status} in ('open', 'review', 'closed')`),
+    index("content_reports_status_idx").on(table.status, table.createdAt),
+  ],
+).enableRLS();
+
+export const listingReviews = pgTable(
+  "listing_reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listingId: uuid("listing_id").notNull(),
+    reason: text("reason").notNull(),
+    status: text("status").notNull().default("open"),
+    openedAt: timestamp("opened_at", { withTimezone: true }).notNull().defaultNow(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    decisionReason: text("decision_reason"),
+    reportId: uuid("report_id"),
+  },
+  (table) => [
+    check("listing_reviews_reason_known", sql`${table.reason} in ('merchant', 'new_customer', 'reported')`),
+    check("listing_reviews_status_known", sql`${table.status} in ('open', 'approved', 'rejected')`),
+    index("listing_reviews_status_idx").on(table.status, table.openedAt),
+  ],
+).enableRLS();
+
+export const adminPendingActions = pgTable(
+  "admin_pending_actions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    actorId: uuid("actor_id").notNull(),
+    action: text("action").notNull(),
+    targetTable: text("target_table").notNull(),
+    targetId: text("target_id"),
+    reason: text("reason").notNull(),
+    requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+    confirmAfter: timestamp("confirm_after", { withTimezone: true }).notNull(),
+    status: text("status").notNull().default("pending"),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (table) => [
+    check(
+      "admin_pending_actions_action_known",
+      sql`${table.action} in ('waitlist.export', 'profile.export', 'profile.delete')`,
+    ),
+    check(
+      "admin_pending_actions_status_known",
+      sql`${table.status} in ('pending', 'confirmed', 'withdrawn')`,
+    ),
+  ],
+).enableRLS();

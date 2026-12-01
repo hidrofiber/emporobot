@@ -20,6 +20,7 @@ export type EntrySnapshot = {
   isAdmin: boolean | null;
   adminError: boolean;
   isOwner: boolean;
+  userId: string | null;
 };
 
 export type AdminPhase =
@@ -31,7 +32,7 @@ export type AdminPhase =
   | { kind: "totp"; email: string | null; factorId: string; invalid: boolean }
   | { kind: "missing-2fa"; email: string | null }
   | { kind: "not-admin"; email: string | null }
-  | { kind: "ready"; email: string | null; role: AdminRole };
+  | { kind: "ready"; email: string | null; role: AdminRole; userId: string | null };
 
 /** Ohne aal2 oder ohne Admin-Rolle bleibt der Bereich leer. */
 export function phaseFromEntry(snapshot: EntrySnapshot): AdminPhase {
@@ -44,5 +45,5 @@ export function phaseFromEntry(snapshot: EntrySnapshot): AdminPhase {
   }
   if (snapshot.adminError || snapshot.isAdmin == null) return { kind: "unreachable" };
   if (!snapshot.isAdmin) return { kind: "not-admin", email: snapshot.email };
-  return { kind: "ready", email: snapshot.email, role: snapshot.isOwner ? "owner" : "admin" };
+  return { kind: "ready", email: snapshot.email, role: snapshot.isOwner ? "owner" : "admin", userId: snapshot.userId };
 }

@@ -68,14 +68,18 @@ test("only an admin at aal2 can read and delete waitlist rows", async () => {
     await insertUser(OWNER, "Owner");
     await insertUser(PLAIN, "Plain");
     await db.query("insert into user_roles (user_id, role) values ($1, 'owner')", [OWNER]);
-    await db.query("insert into waitlist (email, locale) values ('ada@example.com', 'de')");
+    const inserted = await db.query<{ id: string }>(
+      "insert into waitlist (email, locale) values ('ada@example.com', 'de') returning id",
+    );
+    const id = inserted.rows[0].id;
 
     await asRole("authenticated", PLAIN, "aal2");
     expect((await db.query("select email from waitlist")).rows).toEqual([]);
 
     await asRole("authenticated", OWNER, "aal1");
     expect((await db.query("select email from waitlist")).rows).toEqual([]);
-    await db.query("delete from waitlist where email = 'ada@example.com'");
+    await expectRejected(() => db.query("delete from waitlist where email = 'ada@example.com'"));
+    await expectRejected(() => db.query("select public.admin_delete_waitlist($1, 'aufraeumen')", [id]));
 
     await db.exec("reset role");
     expect((await db.query("select email from waitlist")).rows).toEqual([{ email: "ada@example.com" }]);
@@ -85,10 +89,16 @@ test("only an admin at aal2 can read and delete waitlist rows", async () => {
       { email: "ada@example.com", status: "pending" },
     ]);
     await expectRejected(() => db.query("update waitlist set locale = 'en'"));
-    await db.query("delete from waitlist where email = 'ada@example.com'");
+    await expectRejected(() => db.query("delete from waitlist where email = 'ada@example.com'"));
+    await db.query("select public.admin_delete_waitlist($1, 'aufraeumen')", [id]);
 
     await db.exec("reset role");
     expect((await db.query("select email from waitlist")).rows).toEqual([]);
+    const audit = await db.query<{ action: string }>(
+      "select action from admin_audit_log where target_id = $1",
+      [id],
+    );
+    expect(audit.rows.map((row) => row.action)).toEqual(["waitlist.delete"]);
   });
 });
 

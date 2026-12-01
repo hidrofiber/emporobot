@@ -84,10 +84,12 @@ test("notify refuses a foreign request and a missing row", async () => {
 
 test("smtp that is not configured does not fail the enquiry and does not send", async () => {
   let sent = false;
+  const trace: FetchTrace[] = [];
   const response = await handleNotifyPurchaseRequest(
     post("good", { request_id: REQUEST }),
     fakeDeps({
       smtp: null,
+      trace,
       sendMail: async () => {
         sent = true;
       },
@@ -97,7 +99,43 @@ test("smtp that is not configured does not fail the enquiry and does not send", 
   const body = await response.json();
   expect(body).toEqual({ sent: false, reason: "smtp_not_configured" });
   expect(sent).toBe(false);
+  expect(trace.some((call) => call.method === "PATCH")).toBe(false);
   expect(JSON.stringify(body)).not.toContain(SELLER_EMAIL);
+});
+
+test("a second call does not send another seller email", async () => {
+  let sent = 0;
+  const deps = fakeDeps({
+    sendMail: async () => {
+      sent += 1;
+    },
+  });
+  const first = await handleNotifyPurchaseRequest(post("good", { request_id: REQUEST }), deps);
+  const second = await handleNotifyPurchaseRequest(post("good", { request_id: REQUEST }), deps);
+  expect(first.status).toBe(200);
+  expect(await first.json()).toEqual({ sent: true });
+  expect(second.status).toBe(200);
+  const secondBody = await second.json();
+  expect(secondBody).toEqual({ sent: false, reason: "already_notified" });
+  expect(sent).toBe(1);
+  expect(JSON.stringify(secondBody)).not.toContain(SELLER_EMAIL);
+});
+
+test("a failed send releases the claim so one retry can mail again", async () => {
+  let sent = 0;
+  const deps = fakeDeps({
+    sendMail: async () => {
+      sent += 1;
+      if (sent === 1) throw new Error(`smtp down for ${SELLER_EMAIL}`);
+    },
+  });
+  const failed = await handleNotifyPurchaseRequest(post("good", { request_id: REQUEST }), deps);
+  const retry = await handleNotifyPurchaseRequest(post("good", { request_id: REQUEST }), deps);
+  const failedBody = await failed.json();
+  expect(failedBody).toEqual({ sent: false, reason: "smtp_failed" });
+  expect(JSON.stringify(failedBody)).not.toContain(SELLER_EMAIL);
+  expect(await retry.json()).toEqual({ sent: true });
+  expect(sent).toBe(2);
 });
 
 test("a configured send returns sent true and the response hides the seller email", async () => {
@@ -131,6 +169,8 @@ function post(token: string | null, body: unknown) {
   });
 }
 
+type FetchTrace = { method: string; url: string; body: string; prefer: string };
+
 function fakeDeps(
   patch: {
     buyerId?: string;
@@ -139,9 +179,11 @@ function fakeDeps(
     missing?: boolean;
     smtp?: NotifyDeps["smtp"];
     sendMail?: NotifyDeps["sendMail"];
+    trace?: FetchTrace[];
   } = {},
 ): NotifyDeps {
   const buyerId = patch.buyerId ?? BUYER;
+  let notified = false;
   return {
     origins: allowedOriginSet(undefined),
     config: { url: "https://example.supabase.co", serviceRoleKey: "service-role-test" },
@@ -149,7 +191,10 @@ function fakeDeps(
     sendMail: patch.sendMail ?? (async () => undefined),
     fetchImpl: async (input, init) => {
       const url = String(input);
+      const method = init?.method ?? "GET";
+      const body = typeof init?.body === "string" ? init.body : "";
       const headers = new Headers(init?.headers);
+      patch.trace?.push({ method, url, body, prefer: headers.get("prefer") ?? "" });
       if (url.endsWith("/auth/v1/user")) {
         const auth = headers.get("authorization") ?? "";
         if (auth !== "Bearer good") return json({ message: "bad" }, 401);
@@ -157,6 +202,16 @@ function fakeDeps(
       }
       expect(headers.get("authorization")).toBe("Bearer service-role-test");
       if (url.includes("/purchase_requests")) {
+        if (method === "PATCH" && url.includes("notified_at=is.null")) {
+          expect(headers.get("prefer")).toContain("return=representation");
+          if (notified) return json([]);
+          notified = true;
+          return json([{ id: REQUEST }]);
+        }
+        if (method === "PATCH") {
+          notified = false;
+          return json([]);
+        }
         if (patch.missing) return json([]);
         return json([
           {

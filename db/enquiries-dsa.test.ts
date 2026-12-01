@@ -203,13 +203,91 @@ test("a buyer cannot spam purchase requests", async () => {
 });
 
 test("only the seller changes enquiry status and anon cannot read the inbox", async () => {
-  const privileges = await db.query<{ message: boolean; status: boolean; anon_inbox: boolean }>(
+  const privileges = await db.query<{
+    message: boolean;
+    status: boolean;
+    anon_inbox: boolean;
+    auth_delete: boolean;
+    anon_delete: boolean;
+  }>(
     `select
        has_column_privilege('authenticated', 'public.purchase_requests', 'message', 'UPDATE') as message,
        has_column_privilege('authenticated', 'public.purchase_requests', 'status', 'UPDATE') as status,
-       has_function_privilege('anon', 'public.purchase_request_inbox()', 'execute') as anon_inbox`,
+       has_function_privilege('anon', 'public.purchase_request_inbox()', 'execute') as anon_inbox,
+       has_table_privilege('authenticated', 'public.purchase_requests', 'DELETE') as auth_delete,
+       has_table_privilege('anon', 'public.purchase_requests', 'DELETE') as anon_delete`,
   );
-  expect(privileges.rows[0]).toEqual({ message: false, status: true, anon_inbox: false });
+  expect(privileges.rows[0]).toEqual({
+    message: false,
+    status: true,
+    anon_inbox: false,
+    auth_delete: false,
+    anon_delete: false,
+  });
+});
+
+test("a backdated created_at does not slip past the rate limit", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada");
+    await insertUser(BUYER, "Bea");
+    const listing = await insertListing(SELLER, "published", "Rückdatiert");
+    await asRole("authenticated", BUYER);
+    const forged = await db.query<{ id: string; fresh: boolean; notified_at: string | null }>(
+      `insert into purchase_requests (
+         listing_id, buyer_id, buyer_name, buyer_email, message, created_at, notified_at
+       ) values (
+         $1, $2, 'Bea', 'bea@example.com', 'Alt', now() - interval '2 hours', now()
+       )
+       returning id, created_at > now() - interval '1 minute' as fresh, notified_at`,
+      [listing, BUYER],
+    );
+    expect(forged.rows[0]?.fresh).toBe(true);
+    expect(forged.rows[0]?.notified_at).toBeNull();
+    await expectRejectedMatching(/rate_limited/, () => insertRequest(listing, BUYER, "Trotzdem noch eine"));
+  });
+});
+
+test("buyer and seller cannot set or clear notified_at", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada");
+    await insertUser(BUYER, "Bea");
+    const listing = await insertListing(SELLER, "published", "Benachrichtigt");
+    await asRole("authenticated", BUYER);
+    const created = await insertRequest(listing, BUYER);
+    const requestId = created.rows[0]?.id ?? "";
+
+    await db.exec("reset role");
+    await db.exec("set local role service_role");
+    const stamped = await db.query("update purchase_requests set notified_at = now() where id = $1", [requestId]);
+    expect(stamped.rowCount).toBe(1);
+
+    await asRole("authenticated", SELLER);
+    await expectRejectedMatching(/permission denied|42501|immutable/i, () =>
+      db.query("update purchase_requests set notified_at = null where id = $1", [requestId]),
+    );
+    const kept = await db.query<{ notified_at: string | null }>(
+      "select notified_at from purchase_requests where id = $1",
+      [requestId],
+    );
+    expect(kept.rows[0]?.notified_at).toBeTruthy();
+    const closed = await db.query("update purchase_requests set status = 'closed' where id = $1", [requestId]);
+    expect(closed.rowCount).toBe(1);
+    const still = await db.query<{ notified_at: string | null }>(
+      "select notified_at from purchase_requests where id = $1",
+      [requestId],
+    );
+    expect(String(still.rows[0]?.notified_at)).toBe(String(kept.rows[0]?.notified_at));
+
+    await asRole("authenticated", BUYER);
+    await expectRejectedMatching(/permission denied|42501|immutable/i, () =>
+      db.query("update purchase_requests set notified_at = null where id = $1", [requestId]),
+    );
+    const buyerView = await db.query<{ notified_at: string | null }>(
+      "select notified_at from purchase_requests where id = $1",
+      [requestId],
+    );
+    expect(String(buyerView.rows[0]?.notified_at)).toBe(String(kept.rows[0]?.notified_at));
+  });
 });
 
 test("a listing report lands in the admin queue with a reference", async () => {
@@ -253,3 +331,66 @@ test("a listing report lands in the admin queue with a reference", async () => {
     expect(still.rows[0]?.status).toBe("published");
   });
 });
+
+test("unpublished listings and blocked sellers look like an unknown report target", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada");
+    await insertUser(BUYER, "Bea");
+    const unknown = "99999999-9999-4999-8999-999999999999";
+    const missing = await reportFailure(unknown);
+    for (const status of ["draft", "pending_review", "paused", "sold", "hidden"]) {
+      const listing = await insertListing(SELLER, status, status);
+      expect(await reportFailure(listing), status).toBe(missing);
+    }
+    const published = await insertListing(SELLER, "published", "Gesperrt");
+    await db.query("insert into account_states (user_id, status) values ($1, 'suspended')", [SELLER]);
+    expect(await reportFailure(published)).toBe(missing);
+    await db.query("update account_states set status = 'restricted' where user_id = $1", [SELLER]);
+    expect(await reportFailure(published)).toBe(missing);
+    await db.query("update account_states set status = 'active' where user_id = $1", [SELLER]);
+    await asRole("authenticated", BUYER);
+    const accepted = await db.query<{ id: string }>(
+      `select public.submit_content_report($1, 'Sonstiges', 'Nach der Freigabe ist die Meldung möglich.', 'Bea', 'bea@example.com', true, false) as id`,
+      [published],
+    );
+    expect(accepted.rows[0]?.id).toMatch(/^[0-9a-f-]{36}$/);
+  });
+});
+
+test("a reporter cannot file more than ten reports in an hour", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Ada");
+    await insertUser(BUYER, "Bea");
+    const listing = await insertListing(SELLER, "published", "Oft gemeldet");
+    await asRole("authenticated", BUYER);
+    for (let index = 0; index < 10; index += 1) {
+      await db.query(
+        `select public.submit_content_report($1, 'Sonstiges', $2, 'Bea', 'bea@example.com', true, false)`,
+        [listing, `Hinweis ${index} ist lang genug.`],
+      );
+    }
+    await expectRejectedMatching(/rate_limited/, () =>
+      db.query(
+        `select public.submit_content_report($1, 'Sonstiges', 'Das ist die elfte Meldung in dieser Stunde.', 'Bea', 'other@example.com', true, false)`,
+        [listing],
+      ),
+    );
+  });
+});
+
+async function reportFailure(listingId: string) {
+  await db.exec("savepoint attempt");
+  try {
+    await asRole("authenticated", BUYER);
+    await db.query(
+      `select public.submit_content_report($1, 'Produktfälschung oder Betrug', 'Der Artikel wirkt gefälscht.', 'Bea', 'bea@example.com', true, false)`,
+      [listingId],
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await db.exec("rollback to savepoint attempt");
+    return message.replace(/^error:\s*/i, "").trim();
+  }
+  await db.exec("rollback to savepoint attempt");
+  throw new Error(`report of ${listingId} was accepted`);
+}

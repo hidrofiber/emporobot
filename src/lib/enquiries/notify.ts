@@ -130,18 +130,22 @@ export async function handleNotifyPurchaseRequest(request: Request, deps: Notify
     const sellerEmail = await readSellerEmail(deps, listing.sellerId);
     if (!sellerEmail) return json(200, { sent: false, reason: "seller_email_unavailable" }, origin);
     if (!deps.smtp) return json(200, { sent: false, reason: "smtp_not_configured" }, origin);
-    const locale = await readLocale(deps, listing.sellerId);
-    const mail = buildEnquiryMail({
-      from: deps.smtp.from,
-      to: sellerEmail,
-      locale,
-      title: listing.title,
-      buyerName: row.buyerName,
-      message: row.message,
-    });
+    const claimed = await claimNotification(deps, requestId);
+    if (claimed === "already") return json(200, { sent: false, reason: "already_notified" }, origin);
+    if (claimed !== "claimed") return json(200, { sent: false, reason: "smtp_failed" }, origin);
     try {
+      const locale = await readLocale(deps, listing.sellerId);
+      const mail = buildEnquiryMail({
+        from: deps.smtp.from,
+        to: sellerEmail,
+        locale,
+        title: listing.title,
+        buyerName: row.buyerName,
+        message: row.message,
+      });
       await deps.sendMail(mail);
     } catch {
+      await releaseNotification(deps, requestId);
       return json(200, { sent: false, reason: "smtp_failed" }, origin);
     }
     return json(200, { sent: true }, origin);
@@ -227,6 +231,42 @@ async function readSellerEmail(deps: NotifyDeps, sellerId: string) {
   const body = (await response.json()) as { email?: unknown };
   const email = typeof body.email === "string" ? body.email.trim() : "";
   return EMAIL.test(email) ? email : null;
+}
+
+async function claimNotification(deps: NotifyDeps, id: string): Promise<"claimed" | "already" | "failed"> {
+  const config = deps.config;
+  if (!config) return "failed";
+  const url = new URL(`${root(config)}/rest/v1/purchase_requests`);
+  url.searchParams.set("id", `eq.${id}`);
+  url.searchParams.set("notified_at", "is.null");
+  const response = await deps.fetchImpl(url, {
+    method: "PATCH",
+    headers: {
+      ...serviceHeaders(config),
+      "content-type": "application/json",
+      prefer: "return=representation",
+    },
+    body: JSON.stringify({ notified_at: new Date().toISOString() }),
+  });
+  if (!response.ok) return "failed";
+  const rows = (await response.json()) as unknown;
+  return Array.isArray(rows) && rows.length > 0 ? "claimed" : "already";
+}
+
+async function releaseNotification(deps: NotifyDeps, id: string) {
+  const config = deps.config;
+  if (!config) return;
+  const url = new URL(`${root(config)}/rest/v1/purchase_requests`);
+  url.searchParams.set("id", `eq.${id}`);
+  await deps.fetchImpl(url, {
+    method: "PATCH",
+    headers: {
+      ...serviceHeaders(config),
+      "content-type": "application/json",
+      prefer: "return=minimal",
+    },
+    body: JSON.stringify({ notified_at: null }),
+  }).catch(() => undefined);
 }
 
 async function readLocale(deps: NotifyDeps, sellerId: string) {

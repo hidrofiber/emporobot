@@ -244,6 +244,7 @@ export const purchaseRequests = pgTable(
     message: text("message"),
     mediatorAck: boolean("mediator_ack").notNull().default(false),
     status: purchaseRequestStatus("status").notNull().default("open"),
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
     ...timestamps(),
   },
   (table) => [
@@ -563,6 +564,7 @@ export const contentReports = pgTable(
     statement: text("statement").notNull(),
     reporterName: text("reporter_name").notNull(),
     reporterEmail: text("reporter_email").notNull(),
+    reporterUserId: uuid("reporter_user_id"),
     goodFaith: boolean("good_faith").notNull().default(false),
     urgent: boolean("urgent").notNull().default(false),
     status: text("status").notNull().default("open"),

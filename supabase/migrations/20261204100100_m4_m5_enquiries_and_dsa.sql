@@ -2,9 +2,10 @@
 -- Zugriff nur für die beteiligten Parteien, kein Versand an sich selbst,
 -- nur auf veröffentlichte Inserate aktiver Konten, Status nur durch den
 -- Verkäufer, Grundschutz gegen Anfragen-Spam.
--- M5 nutzt die bestehende Funktion submit_content_report(). Sie nimmt die
--- listing_id entgegen und gibt die Vorgangsnummer (uuid) zurück. Keine
--- zweite Melde-Funktion.
+-- M5 ersetzt submit_content_report() nur additiv: dieselbe Signatur, Meldung
+-- nur zu veröffentlichten Inseraten aktiver Anbieter, gleiche „not found“-
+-- Antwort wie bei einer unbekannten UUID. profiles hat kein account_status;
+-- aktiv ist account_states.status = 'active' oder eine fehlende Zeile.
 
 update public.purchase_requests
 set status = 'open'
@@ -48,6 +49,12 @@ alter table public.purchase_requests
 
 create index if not exists purchase_requests_buyer_created_idx
   on public.purchase_requests (buyer_id, created_at desc);
+
+alter table public.purchase_requests
+  add column if not exists notified_at timestamptz;
+
+comment on column public.purchase_requests.notified_at is
+  'Zeitpunkt der Verkäufer-Mail. Nur service_role setzt oder leert die Spalte. authenticated bleibt beim Einfügen null und kann sie nicht ändern.';
 
 comment on table public.purchase_requests is
   'Kaufanfragen. Die E-Mail des Verkäufers steht hier nicht. buyer_email ist die Kontaktadresse, die der Käufer für diese Anfrage angegeben hat.';
@@ -157,10 +164,14 @@ as $$
 declare
   reason text;
 begin
+  -- Vor der Rate-Limit-Prüfung, sonst zählt ein mitgeschicktes created_at
+  -- in der Vergangenheit nicht zum Stundenfenster.
+  new.created_at := now();
   if current_user not in ('anon', 'authenticated') then
     return new;
   end if;
 
+  new.notified_at := null;
   new.buyer_name := btrim(coalesce(new.buyer_name, ''));
   new.buyer_email := lower(btrim(coalesce(new.buyer_email, '')));
   new.delivery_country := btrim(coalesce(new.delivery_country, ''));
@@ -188,6 +199,8 @@ begin
   if current_user not in ('anon', 'authenticated') then
     return new;
   end if;
+
+  new.notified_at := old.notified_at;
 
   if new.id is distinct from old.id
      or new.listing_id is distinct from old.listing_id
@@ -268,6 +281,7 @@ create policy purchase_requests_update_seller
 
 revoke all on table public.purchase_requests from anon;
 revoke update on table public.purchase_requests from authenticated;
+revoke delete on table public.purchase_requests from authenticated, anon;
 grant update (status) on table public.purchase_requests to authenticated;
 
 revoke all on function public.account_can_trade(uuid) from public, anon, authenticated;
@@ -341,4 +355,90 @@ begin
     execute 'grant execute on function public.account_can_trade(uuid), public.purchase_request_block_reason(uuid, uuid, text), public.purchase_request_insert_allowed(uuid, uuid, text), public.purchase_request_inbox() to service_role';
   end if;
 end
+$$;
+
+alter table public.content_reports
+  add column if not exists reporter_user_id uuid;
+
+create index if not exists content_reports_reporter_created_idx
+  on public.content_reports (reporter_user_id, created_at desc);
+
+-- Dieselbe Signatur wie in A8. Grants bleiben. Nicht öffentliche Inserate
+-- und gesperrte Anbieter sind von einer unbekannten UUID nicht zu unterscheiden.
+create or replace function public.submit_content_report(
+  p_listing_id uuid,
+  p_subject text,
+  p_statement text,
+  p_reporter_name text,
+  p_reporter_email text,
+  p_good_faith boolean,
+  p_urgent boolean
+) returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  new_id uuid;
+  email text;
+  listing_status text;
+  seller_state text;
+begin
+  if auth.uid() is null then
+    raise exception 'sign-in required' using errcode = '42501';
+  end if;
+  if coalesce(p_good_faith, false) is distinct from true then
+    raise exception 'good faith required' using errcode = '42501';
+  end if;
+  email := lower(btrim(coalesce(p_reporter_email, '')));
+  if p_listing_id is not null then
+    select l.status::text, a.status
+      into listing_status, seller_state
+    from public.listings l
+    left join public.account_states a on a.user_id = l.seller_id
+    where l.id = p_listing_id;
+    if listing_status is distinct from 'published'
+       or seller_state in ('restricted', 'suspended') then
+      raise exception 'not found' using errcode = 'P0002';
+    end if;
+  end if;
+  if (
+    select count(*)
+    from public.content_reports
+    where created_at > now() - interval '1 hour'
+      and (
+        reporter_email = email
+        or reporter_user_id = auth.uid()
+      )
+  ) >= 10 then
+    raise exception 'rate_limited' using errcode = '42501';
+  end if;
+
+  insert into public.content_reports (
+    listing_id, subject, statement, reporter_name, reporter_email, good_faith, urgent, reporter_user_id
+  ) values (
+    p_listing_id,
+    btrim(p_subject),
+    btrim(p_statement),
+    btrim(p_reporter_name),
+    email,
+    true,
+    coalesce(p_urgent, false),
+    auth.uid()
+  )
+  returning id into new_id;
+
+  if p_listing_id is not null and not exists (
+    select 1
+    from public.listing_reviews
+    where listing_id = p_listing_id
+      and reason = 'reported'
+      and status = 'open'
+  ) then
+    insert into public.listing_reviews (listing_id, reason, report_id)
+    values (p_listing_id, 'reported', new_id);
+  end if;
+
+  return new_id;
+end;
 $$;

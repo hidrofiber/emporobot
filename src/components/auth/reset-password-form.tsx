@@ -92,15 +92,16 @@ export function ResetPasswordForm() {
   const t = useTranslations("auth");
   const auth = useAuth();
   useLayoutEffect(() => {
-    // Auch ohne Konfiguration und bei unvollständigem Hash: Tokens sofort aus Adresse und History.
+    // Kind-Effekte laufen zuerst. Im ON-Zustand liest ResetFields den Link, bevor hier etwas passiert.
+    if (auth.enabled) return;
     const href = window.location.href;
     if (hasRecoveryLinkArtifacts(href)) {
       window.history.replaceState(window.history.state, "", recoveryCleanHref(href));
     }
-  }, []);
+  }, [auth.enabled]);
   if (!auth.enabled) {
     return (
-      <AuthCard title={t("resetTitle")}>
+      <AuthCard title={t("resetTitle")} stripAuthUrl={false}>
         <p className="auth-off">{t("unavailable")}</p>
       </AuthCard>
     );
@@ -163,7 +164,7 @@ function ResetFields() {
 
   if (view === "checking") {
     return (
-      <AuthCard title={t("resetTitle")}>
+      <AuthCard title={t("resetTitle")} stripAuthUrl={false}>
         <p className="form-lead" role="status">
           {t("resetChecking")}
         </p>
@@ -173,7 +174,7 @@ function ResetFields() {
 
   if (view === "saved") {
     return (
-      <AuthCard title={t("resetSavedTitle")}>
+      <AuthCard title={t("resetSavedTitle")} stripAuthUrl={false}>
         <p className="form-lead" role="status">
           {t("resetSavedBody")}
         </p>
@@ -188,7 +189,7 @@ function ResetFields() {
 
   if (view === "invalid") {
     return (
-      <AuthCard title={t("resetInvalidTitle")}>
+      <AuthCard title={t("resetInvalidTitle")} stripAuthUrl={false}>
         <p className="form-lead" role="status">
           {t("resetInvalidBody")}
         </p>
@@ -200,7 +201,7 @@ function ResetFields() {
   }
 
   return (
-    <AuthCard title={t("resetTitle")}>
+    <AuthCard title={t("resetTitle")} stripAuthUrl={false}>
       <form className="auth-form" noValidate onSubmit={(event) => void onSubmit(event)}>
         <noscript>
           <p className="auth-off">{t("needsScript")}</p>

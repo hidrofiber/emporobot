@@ -28,9 +28,11 @@ function emphasize(label: string, query: string) {
 export function SearchBox({
   initialQuery = "",
   initiallyOpen = false,
+  sampleSuggestions = true,
 }: {
   initialQuery?: string;
   initiallyOpen?: boolean;
+  sampleSuggestions?: boolean;
 }) {
   const t = useTranslations("market");
   const locale = useLocale();
@@ -44,7 +46,7 @@ export function SearchBox({
   const [category, setCategory] = useState<CategoryId | "all">("all");
   const [categoryOpen, setCategoryOpen] = useState(false);
 
-  const hits = useMemo(() => suggestionsFor(query), [query]);
+  const hits = useMemo(() => (sampleSuggestions ? suggestionsFor(query) : []), [query, sampleSuggestions]);
   const showSuggest = open && query.trim().length >= 2;
 
   useEffect(() => {
@@ -185,7 +187,7 @@ export function SearchBox({
           ))}
         </div>
       ) : null}
-      {showSuggest ? (
+      {sampleSuggestions && showSuggest ? (
         <div className="suggest shape-card" id={listId} role="listbox" aria-label={t("suggestions")}>
           {hits.length > 0 ? (
             <div className="suggest-cols">
@@ -230,7 +232,7 @@ export function SearchBox({
           </button>
         </div>
       ) : null}
-      <div className="pop">
+      {sampleSuggestions ? <div className="pop">
         <span>{t("popular")}</span>
         {getHomeCatalog().popular.map((item) => (
           <button
@@ -246,7 +248,7 @@ export function SearchBox({
             {item.query}
           </button>
         ))}
-      </div>
+      </div> : null}
     </form>
   );
 }

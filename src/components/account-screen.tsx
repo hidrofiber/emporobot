@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requestAccountDeletion } from "@/lib/account/delete-client";
+import { liveListingPath } from "@/lib/live-catalog";
 import { formatListingPrice } from "@/lib/listings/form";
 import { deleteOwnedListing, listOwnedListings, setOwnedStatus, type OwnedListing } from "@/lib/listings/store";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -171,6 +172,11 @@ function Listings({ locale, userId }: { locale: Locale; userId: string }) {
                   </div>
                 </div>
                 <div className="acts">
+                  {row.status === "published" && liveListingPath(row.id) ? (
+                    <Link className="btn btn-ghost shape-ctrl" href={liveListingPath(row.id) ?? "/konto"}>
+                      {tx(locale, "Ansehen", "View")}
+                    </Link>
+                  ) : null}
                   <Link className="btn btn-ghost shape-ctrl" href={editHref(row)}>
                     {tx(locale, "Bearbeiten", "Edit")}
                   </Link>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { LiveBrowser } from "@/components/live-browser";
 import { SearchResults } from "@/components/search-results";
 import { SearchStaticList } from "@/components/search-static";
 import { illustrationMarkup } from "@/components/robot-art";
@@ -9,6 +10,7 @@ import { isLocale, type Locale } from "@/i18n/routing";
 import { toSearchCard } from "@/lib/search-hits";
 import { publishedSeedListings, seedToListing, type ConditionCode } from "@/lib/sample-catalog";
 import { getBasePath, pageMetadata } from "@/lib/site";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export async function generateMetadata({
   params,
@@ -22,7 +24,11 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     title: t("searchTitle"),
-    description: t("searchMeta"),
+    description: isSupabaseConfigured()
+      ? locale === "de"
+        ? "Veröffentlichte Inserate durchsuchen."
+        : "Search published listings."
+      : t("searchMeta"),
     path: "/suche",
   });
 }
@@ -35,6 +41,15 @@ export default async function SearchPage({ params }: { params: Promise<{ locale:
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "market" });
   const current: Locale = locale;
+  if (isSupabaseConfigured()) {
+    return (
+      <main id="inhalt" className="wrap">
+        <Suspense fallback={<p className="sec-sub">{t("loadingResults")}</p>}>
+          <LiveBrowser locale={current} category={null} />
+        </Suspense>
+      </main>
+    );
+  }
   const hits = publishedSeedListings().map((row, index) => {
     const listing = seedToListing(row);
     return toSearchCard(listing, index, illustrationMarkup(listing.art, `s-${listing.id}`));

@@ -35,13 +35,13 @@ export async function MarketplaceHome({ locale }: { locale: Locale }) {
               <h2 className="sec-title">{t("categoriesTitle")}</h2>
               <p className="sec-sub">{t("categoriesSub")}</p>
             </div>
-            <a className="sec-link" href="#kategorien">
+            <Link className="sec-link" href="/suche">
               {t("allCategories")}
-            </a>
+            </Link>
           </div>
           <div className="cats">
             {catalog.categories.map((category) => (
-              <a className="cat" href="#angebote" key={category.id}>
+              <Link className="cat" href={`/kategorie/${category.id}`} key={category.id}>
                 <div className="cat-img">
                   <RobotArt art={category.art} idPrefix={`cat-${category.id}`} />
                 </div>
@@ -49,7 +49,7 @@ export async function MarketplaceHome({ locale }: { locale: Locale }) {
                   <b>{t(`categories.${category.id}`)}</b>
                   <span>{formatAmount(locale, category.count)}</span>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         </section>
@@ -60,9 +60,9 @@ export async function MarketplaceHome({ locale }: { locale: Locale }) {
               <h2 className="sec-title">{t("recommendedTitle")}</h2>
               <p className="sec-sub">{t("recommendedSub")}</p>
             </div>
-            <a className="sec-link" href="#angebote">
+            <Link className="sec-link" href="/suche">
               {t("seeAll")}
-            </a>
+            </Link>
           </div>
           <div className="grid bento">
             {catalog.recommended.map((listing) => (

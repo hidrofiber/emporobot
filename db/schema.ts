@@ -77,6 +77,7 @@ export const profiles = pgTable(
     companyName: text("company_name"),
     vatId: text("vat_id"),
     country: text("country").notNull(),
+    city: text("city"),
     locale: text("locale").notNull(),
     displayCurrency: char("display_currency", { length: 3 }).notNull(),
     role: userRole("role").notNull().default("user"),
@@ -84,6 +85,7 @@ export const profiles = pgTable(
   },
   (table) => [
     check("profiles_display_currency_iso", isoCurrency(table.displayCurrency)),
+    check("profiles_city_length", sql`${table.city} is null or char_length(btrim(${table.city})) between 1 and 80`),
   ],
 ).enableRLS();
 
@@ -140,6 +142,8 @@ export const listings = pgTable(
     offerType: offerType("offer_type").notNull(),
     priceAmountMinor: bigint("price_amount_minor", { mode: "number" }).notNull(),
     priceCurrency: char("price_currency", { length: 3 }).notNull(),
+    priceOnRequest: boolean("price_on_request").notNull().default(false),
+    negotiable: boolean("negotiable").notNull().default(false),
     locationCountry: text("location_country").notNull(),
     locationCity: text("location_city").notNull(),
     postalCode: text("postal_code"),

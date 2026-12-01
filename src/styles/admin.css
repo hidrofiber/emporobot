@@ -188,7 +188,8 @@ html[data-theme="light"] .admin-app .brand-lockup--light { display: block; }
   border-color: color-mix(in srgb, var(--color-accent-text) 22%, transparent);
 }
 .admin-app .nav svg,
-.admin-app .nav-off svg { width: 1.2rem; height: 1.2rem; flex: none; }
+.admin-app .nav-off svg,
+.admin-app .more-sheet svg { width: 1.2rem; height: 1.2rem; flex: none; }
 .admin-app .side-foot {
   padding: var(--space-3) var(--space-2) 0;
   border-top: 1px solid var(--color-border-subtle);
@@ -407,13 +408,17 @@ html[data-theme="light"] .admin-app .funnel-step.is-last::before { background: c
 }
 .admin-app .nav-off .soon {
   flex: 1 0 100%;
-  margin: 0 0 0 calc(1.2rem + var(--space-3));
+  box-sizing: border-box;
+  margin: 0;
+  padding-left: calc(1.2rem + var(--space-3));
+  min-width: 0;
+  max-width: 100%;
   font-size: 0.65rem; font-weight: 700;
   letter-spacing: 0.01em;
   white-space: normal; line-height: 1.25;
 }
 .admin-app .bottomnav .nav-off { flex-wrap: nowrap; }
-.admin-app .bottomnav .nav-off .soon { flex: none; margin: 0; }
+.admin-app .bottomnav .nav-off .soon { flex: none; margin: 0; padding-left: 0; max-width: none; }
 
 .admin-app .more-sheet {
   display: none; position: fixed; left: 0; right: 0; bottom: 4.6rem; z-index: 29;

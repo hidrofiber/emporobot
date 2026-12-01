@@ -1,4 +1,6 @@
-import type { FormEvent } from "react";
+"use client";
+
+import { useEffect, useRef, type FormEvent } from "react";
 import { Logo } from "@/components/logo";
 import type { AdminCopy } from "@/lib/admin/copy";
 import type { AdminPhase } from "@/lib/admin/gate";
@@ -86,6 +88,10 @@ function PasswordStep({
   onPassword: (email: string, password: string) => void;
 }) {
   const invalid = phase.kind === "password-error";
+  const passwordRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (invalid && !pending) passwordRef.current?.focus();
+  }, [invalid, pending]);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -108,6 +114,7 @@ function PasswordStep({
         <div>
           <label className="flabel" htmlFor="admin-password">{copy.password}</label>
           <input
+            ref={passwordRef}
             className="input shape-ctrl"
             id="admin-password"
             name="password"
@@ -138,6 +145,10 @@ function TotpStep({
   onCode: (code: string) => void;
   onOtherAccount: () => void;
 }) {
+  const firstDigitRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (phase.invalid && !pending) firstDigitRef.current?.focus();
+  }, [phase.invalid, pending]);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -167,6 +178,7 @@ function TotpStep({
             {[1, 2, 3, 4, 5, 6].map((index) => (
               <input
                 key={index}
+                ref={index === 1 ? firstDigitRef : undefined}
                 className="shape-ctrl"
                 name={`d${index}`}
                 inputMode="numeric"

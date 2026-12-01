@@ -150,7 +150,7 @@ const copy = {
     more: "More",
     moreMenu: "More sections",
     later: "Later",
-    unavailable: "Not yet available",
+    unavailable: "Not available yet",
     overview: "Overview",
     visitors: "Visitors",
     users: "Users",

@@ -122,7 +122,7 @@ test("visitor figures censor groups under 5 and stay empty without rows", () => 
   expect(sumErrors([{ count: 1 }, { count: 2 }])).toBe(3);
   expect(adminCopy("en").cookiefrei).toBe("Cookieless, aggregated");
   expect(adminCopy("de").unavailable).toBe("Noch nicht verfügbar");
-  expect(adminCopy("en").unavailable).toBe("Not yet available");
+  expect(adminCopy("en").unavailable).toBe("Not available yet");
 });
 
 test("ranges stay inside 24 months and the idle clock ends at 30 minutes", () => {
@@ -185,6 +185,8 @@ test("admin links, robots and the literal public env stay free of secrets", () =
     ...files("src/components/admin"),
   ].join("\n");
   expect(texts).not.toMatch(/Demnächst|Coming soon|in Kürze|Youssef|Krämer|FANUC|hidro@/i);
+  expect(texts).not.toContain("Not yet available");
+  expect(texts).toContain("Not available yet");
   expect(texts).not.toMatch(/sb_secret_|service_role/);
   expect(texts).not.toMatch(/plausible|posthog|fonts\.google|cdn/i);
   expect(joined).toBeTruthy();

@@ -589,6 +589,7 @@ declare
   previous text;
   clean text;
   audit_id uuid;
+  owner_others integer;
 begin
   actor := public.require_admin();
   clean := public.require_reason(p_reason);
@@ -600,6 +601,21 @@ begin
   end if;
   if p_user_id = actor and p_status is distinct from 'active' then
     raise exception 'self_lockout' using errcode = '42501';
+  end if;
+  if p_status in ('suspended', 'restricted')
+     and exists (
+       select 1
+       from public.user_roles
+       where user_id = p_user_id
+         and role = 'owner'
+     ) then
+    select count(*) into owner_others
+    from public.user_roles
+    where role = 'owner'
+      and user_id is distinct from p_user_id;
+    if owner_others = 0 then
+      raise exception 'last_owner' using errcode = '42501';
+    end if;
   end if;
 
   select status into previous from public.account_states where user_id = p_user_id;
@@ -711,6 +727,11 @@ begin
     if p_user_id = actor then
       raise exception 'self_lockout' using errcode = '42501';
     end if;
+  end if;
+  if p_user_id = actor
+     and p_role in ('owner', 'admin')
+     and p_enabled is distinct from true then
+    raise exception 'self_lockout' using errcode = '42501';
   end if;
 
   if p_enabled then

@@ -23,6 +23,7 @@ export function ReportsPanel({
   const [status, setStatus] = useState("open");
   const [selected, setSelected] = useState<string | null>(ops.reports.find((row) => row.status !== "closed")?.id ?? null);
   const [text, setText] = useState("");
+  const [templateId, setTemplateId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const rows = useMemo(
     () => ops.reports.filter((row) => status === "all" || row.status === status),
@@ -98,13 +99,42 @@ export function ReportsPanel({
                 <dt>{copy.listing}</dt><dd>{current.listingTitle ?? copy.noSource}</dd>
                 <dt>{copy.reporter}</dt><dd>{current.reporterName}<br />{current.reporterEmail}</dd>
                 <dt>{copy.statement}</dt><dd>{current.statement}</dd>
-                <dt>{copy.goodFaith}</dt><dd>{current.goodFaith ? copy.goodFaith : copy.noGoodFaith}</dd>
+                <dt>{copy.assurance}</dt><dd>{current.goodFaith ? copy.goodFaith : copy.noGoodFaith}</dd>
               </dl>
               {current.status !== "closed" ? (
                 <>
+                  <h3 className="flabel">{copy.noticeToReporter}</h3>
+                  <TemplateRow
+                    label={copy.noticeToReporter}
+                    selected={templateId}
+                    items={[
+                      { id: "reporter-review", label: copy.tplReporterReview, text: copy.tplReporterReviewText },
+                      { id: "reporter-clear", label: copy.tplReporterClear, text: copy.tplReporterClearText },
+                      { id: "reporter-hidden", label: copy.tplReporterHidden, text: copy.tplReporterHiddenText },
+                    ]}
+                    onPick={(id, value) => {
+                      setTemplateId(id);
+                      setText(value);
+                    }}
+                  />
+                  <h3 className="flabel">{copy.noticeToAccount}</h3>
+                  <TemplateRow
+                    label={copy.noticeToAccount}
+                    selected={templateId}
+                    items={[
+                      { id: "account-condition", label: copy.tplAccountCondition, text: copy.tplAccountConditionText },
+                      { id: "account-forbidden", label: copy.templateForbidden, text: copy.tplAccountForbiddenText },
+                      { id: "account-rights", label: copy.tplAccountRights, text: copy.tplAccountRightsText },
+                      { id: "account-other", label: copy.templateOther, text: copy.tplAccountOtherText },
+                    ]}
+                    onPick={(id, value) => {
+                      setTemplateId(id);
+                      setText(value);
+                    }}
+                  />
                   <label className="flabel" htmlFor="report-decision">{copy.decision}</label>
                   <textarea id="report-decision" className="textarea shape-ctrl" value={text} onChange={(event) => setText(event.target.value)} />
-                  <p className="fhint">{copy.rejectHint}</p>
+                  <p className="fhint">{copy.decisionHint}</p>
                   <div className="actions">
                     <button className="btn btn-ghost shape-ctrl" type="button" disabled={busy || text.trim().length === 0} onClick={() => { void decide(current, "review"); }}>{copy.markReview}</button>
                     <button className="btn btn-primary shape-ctrl" type="button" disabled={busy || text.trim().length === 0} onClick={() => { void decide(current, "closed"); }}>{copy.closeReport}</button>
@@ -119,6 +149,33 @@ export function ReportsPanel({
       {ops.reports.length === 0 ? <p className="later-note shape-ctrl">{copy.laterNote}</p> : null}
       {notice ? <p className="status-line" role="status">{notice}</p> : null}
     </>
+  );
+}
+
+function TemplateRow({
+  label,
+  items,
+  selected,
+  onPick,
+}: {
+  label: string;
+  items: { id: string; label: string; text: string }[];
+  selected: string | null;
+  onPick: (id: string, text: string) => void;
+}) {
+  return (
+    <div className="templates" role="group" aria-label={label}>
+      {items.map((item) => (
+        <button
+          key={item.id}
+          className={selected === item.id ? "shape-ctrl is-on" : "shape-ctrl"}
+          type="button"
+          onClick={() => onPick(item.id, item.text)}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
   );
 }
 

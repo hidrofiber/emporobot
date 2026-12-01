@@ -1,4 +1,4 @@
-const FORMULA = /^[=+\-@\t\r]/;
+const FORMULA = /^\s*[=+\-@\t\r]/;
 
 /** Zelle für CSV. Formelzeichen werden entschärft, Anführungszeichen verdoppelt. */
 export function csvCell(value: string): string {

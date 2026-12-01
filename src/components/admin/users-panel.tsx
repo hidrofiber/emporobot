@@ -160,9 +160,11 @@ export function UsersPanel({
                   <button className="btn btn-ghost shape-ctrl" type="button" disabled={self} onClick={() => setDialog("suspend")}>{copy.suspend}</button>
                 )}
                 <button className="btn btn-ghost shape-ctrl" type="button" disabled={self || current.status === "restricted"} onClick={() => setDialog("restrict")}>{copy.restrict}</button>
-                <button className="btn btn-ghost shape-ctrl" type="button" onClick={() => setDialog("verify")}>
-                  {current.merchantVerifiedAt ? copy.unverifyDealer : copy.verifyDealer}
-                </button>
+                {current.sellerType === "haendler" ? (
+                  <button className="btn btn-ghost shape-ctrl" type="button" onClick={() => setDialog("verify")}>
+                    {current.merchantVerifiedAt ? copy.unverifyDealer : copy.verifyDealer}
+                  </button>
+                ) : null}
                 <button className="btn btn-ghost shape-ctrl" type="button" onClick={() => setDialog("role")}>{copy.saveRole}</button>
                 <button className="btn btn-ghost shape-ctrl" type="button" onClick={() => setDialog("export")}>{copy.exportData}</button>
                 <button className="btn btn-danger shape-ctrl" type="button" disabled={self} onClick={() => setDialog("delete")}>{copy.deleteAccount}</button>
@@ -217,6 +219,11 @@ export function UsersPanel({
             void run("admin_request_confirmation", { p_action: "profile.delete", p_target_id: current.id, p_reason: reason.trim() });
           }}
         >
+          <ul className="consequences">
+            {copy.deleteConsequences.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
           <label className="flabel" htmlFor="delete-word">{copy.typeDelete}</label>
           <input id="delete-word" className="input shape-ctrl confirm-box" value={typed} autoComplete="off" onChange={(event) => setTyped(event.target.value)} />
           <label className="checkline">

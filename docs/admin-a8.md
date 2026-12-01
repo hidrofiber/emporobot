@@ -14,7 +14,7 @@ Händler und Neukunden (Konto jünger als 30 Tage oder erstes Inserat) bleiben b
 
 ## Nutzer
 
-`account_states` hält `active`, `restricted`, `suspended` und den Zeitpunkt der Händler-Verifizierung. Rollen schreibt `admin_set_user_role`. Die letzte Inhaber-Rolle bleibt. Das eigene Konto kann sich nicht sperren und nicht löschen. Export und Löschen eines anderen Kontos warten 24 Stunden. Löschen ersetzt den Anzeigenamen durch `deleted` und blendet offene Inserate aus.
+`account_states` hält `active`, `restricted`, `suspended` und den Zeitpunkt der Händler-Verifizierung. Rollen schreibt `admin_set_user_role`. Die letzte Inhaber-Rolle bleibt: `admin_set_account_state` lehnt `suspended` und `restricted` für den letzten `owner` mit `last_owner` ab, auch wenn ein anderes Admin-Konto aufruft. Der Selbstentzug von `owner` und `admin` endet mit `self_lockout`. Das eigene Konto kann sich nicht sperren und nicht löschen. Export und Löschen eines anderen Kontos warten 24 Stunden. Löschen ersetzt den Anzeigenamen durch `deleted` und blendet offene Inserate aus.
 
 ## Meldungen
 

@@ -305,6 +305,17 @@ test("account actions reject self-lockout and missing aal2, and write the audit 
     await grantRole(OWNER, "owner");
     await grantRole(ADMIN, "admin");
 
+    await asRole("authenticated", ADMIN, "aal2");
+    await expectRejectedMatching(/last_owner/, () =>
+      db.query("select public.admin_set_account_state($1, 'suspended', 'sperre')", [OWNER]),
+    );
+    await expectRejectedMatching(/last_owner/, () =>
+      db.query("select public.admin_set_account_state($1, 'restricted', 'einschraenken')", [OWNER]),
+    );
+    await expectRejectedMatching(/self_lockout/, () =>
+      db.query("select public.admin_set_user_role($1, 'admin', false, 'selbst')", [ADMIN]),
+    );
+
     await asRole("authenticated", OWNER, "aal2");
     await expectRejectedMatching(/self_lockout/, () =>
       db.query("select public.admin_set_account_state($1, 'suspended', 'selbst')", [OWNER]),

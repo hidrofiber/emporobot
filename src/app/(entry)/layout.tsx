@@ -4,38 +4,14 @@ import { ThemeBoot } from "@/components/theme-boot";
 import { ThemeSync } from "@/components/theme-sync";
 import { fontVariables } from "@/lib/fonts";
 import { localeRedirectScript } from "@/lib/locale-preference";
-import { CANONICAL_ORIGIN, canonicalUrl, getOrigin, socialImageUrls } from "@/lib/site";
+import { entryMetadata } from "@/lib/site";
 import "../globals.css";
 
 export const viewport: Viewport = {
   colorScheme: "dark light",
 };
 
-const claim = "Roboter kaufen und verkaufen. Neu und gebraucht. Weltweit, direkt zwischen Käufern und Verkäufern.";
-const images = socialImageUrls();
-
-export const metadata: Metadata = {
-  metadataBase: new URL(getOrigin()),
-  applicationName: "Emporobot",
-  title: "Emporobot",
-  description: claim,
-  openGraph: {
-    siteName: "Emporobot",
-    type: "website",
-    description: claim,
-    images: [{ url: images.openGraph, width: 1200, height: 630, alt: "Emporobot" }],
-  },
-  twitter: { card: "summary_large_image", images: [images.twitter] },
-  robots: { index: true, follow: true },
-  alternates: {
-    canonical: `${CANONICAL_ORIGIN}/`,
-    languages: {
-      de: canonicalUrl("de"),
-      en: canonicalUrl("en"),
-      "x-default": canonicalUrl("de"),
-    },
-  },
-};
+export const metadata: Metadata = entryMetadata();
 
 export default function EntryLayout({ children }: { children: ReactNode }) {
   return (

@@ -9,7 +9,7 @@ import { ThemeBoot } from "@/components/theme-boot";
 import { ThemeSync } from "@/components/theme-sync";
 import { isLocale, routing } from "@/i18n/routing";
 import { fontVariables } from "@/lib/fonts";
-import { getOrigin, socialImageUrls } from "@/lib/site";
+import { getOrigin, socialImages } from "@/lib/site";
 import "../../globals.css";
 
 export const viewport: Viewport = {
@@ -29,7 +29,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "meta" });
-  const images = socialImageUrls();
+  const images = socialImages(locale);
 
   return {
     metadataBase: new URL(getOrigin()),
@@ -40,13 +40,20 @@ export async function generateMetadata({
     },
     description: t("description"),
     openGraph: {
+      title: t("title"),
       siteName: "Emporobot",
       locale: locale === "de" ? "de_DE" : "en_US",
+      alternateLocale: locale === "de" ? ["en_US"] : ["de_DE"],
       type: "website",
       description: t("description"),
-      images: [{ url: images.openGraph, width: 1200, height: 630, alt: "Emporobot" }],
+      images: images.openGraph,
     },
-    twitter: { card: "summary_large_image", images: [images.twitter] },
+    twitter: {
+      card: "summary_large_image",
+      title: t("title"),
+      description: t("description"),
+      images: images.twitter,
+    },
   };
 }
 

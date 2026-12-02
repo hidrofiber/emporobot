@@ -29,23 +29,83 @@ export function getSiteUrl() {
   return `${getOrigin()}${getBasePath()}`;
 }
 
+const SOCIAL_IMAGE_FILE = {
+  de: { openGraph: "opengraph-image.png", twitter: "twitter-image.png" },
+  en: { openGraph: "opengraph-image-en.png", twitter: "twitter-image-en.png" },
+} as const;
+
+const SOCIAL_IMAGE_ALT = {
+  de: "Emporobot — Roboter kaufen und verkaufen. Neu und gebraucht.",
+  en: "Emporobot — Buy and sell robots. New and used.",
+} as const;
+
+/** English homepage copy. Root `/` is the international entry, so it shares this card with `/en`. */
+const ENTRY_TITLE = "Emporobot — Marketplace for new and used robots";
+const ENTRY_DESCRIPTION = "Buy and sell robots. New and used. Worldwide, directly between buyers and sellers.";
+
+export function socialImageUrls(locale: Locale = "de") {
+  const site = getSiteUrl();
+  const files = SOCIAL_IMAGE_FILE[locale];
+  return {
+    openGraph: `${site}/${files.openGraph}`,
+    twitter: `${site}/${files.twitter}`,
+  };
+}
+
+export function socialImages(locale: Locale) {
+  const images = socialImageUrls(locale);
+  const alt = SOCIAL_IMAGE_ALT[locale];
+  return {
+    openGraph: [{ url: images.openGraph, width: 1200, height: 630, alt }],
+    twitter: [{ url: images.twitter, width: 1200, height: 630, alt }],
+  };
+}
+
 export function notFoundMetadata() {
-  const images = socialImageUrls();
+  const images = socialImages("de");
   return {
     metadataBase: new URL(getOrigin()),
     title: "Seite nicht gefunden",
     openGraph: {
-      images: [{ url: images.openGraph, width: 1200, height: 630, alt: "Emporobot" }],
+      images: images.openGraph,
     },
-    twitter: { card: "summary_large_image" as const, images: [images.twitter] },
+    twitter: { card: "summary_large_image" as const, images: images.twitter },
   };
 }
 
-export function socialImageUrls() {
-  const site = getSiteUrl();
+/** Social card for the language chooser at `/`. */
+export function entryMetadata(): Metadata {
+  const images = socialImages("en");
   return {
-    openGraph: `${site}/opengraph-image.png`,
-    twitter: `${site}/twitter-image.png`,
+    metadataBase: new URL(getOrigin()),
+    applicationName: "Emporobot",
+    title: ENTRY_TITLE,
+    description: ENTRY_DESCRIPTION,
+    openGraph: {
+      title: ENTRY_TITLE,
+      description: ENTRY_DESCRIPTION,
+      url: `${CANONICAL_ORIGIN}/`,
+      siteName: "Emporobot",
+      locale: "en_US",
+      alternateLocale: ["de_DE"],
+      type: "website",
+      images: images.openGraph,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ENTRY_TITLE,
+      description: ENTRY_DESCRIPTION,
+      images: images.twitter,
+    },
+    robots: { index: true, follow: true },
+    alternates: {
+      canonical: `${CANONICAL_ORIGIN}/`,
+      languages: {
+        de: canonicalUrl("de"),
+        en: canonicalUrl("en"),
+        "x-default": canonicalUrl("de"),
+      },
+    },
   };
 }
 
@@ -57,7 +117,7 @@ export function pageMetadata(options: {
   absoluteTitle?: boolean;
 }): Metadata {
   const path = options.path ?? "";
-  const images = socialImageUrls();
+  const images = socialImages(options.locale);
   const localized = (locale: Locale) => canonicalUrl(locale, path);
   const pageUrl = localized(options.locale);
 
@@ -81,9 +141,14 @@ export function pageMetadata(options: {
       locale: options.locale === "de" ? "de_DE" : "en_US",
       alternateLocale: options.locale === "de" ? ["en_US"] : ["de_DE"],
       type: "website",
-      images: [{ url: images.openGraph, width: 1200, height: 630, alt: "Emporobot" }],
+      images: images.openGraph,
     },
-    twitter: { card: "summary_large_image", images: [images.twitter] },
+    twitter: {
+      card: "summary_large_image",
+      title: options.title,
+      description: options.description,
+      images: images.twitter,
+    },
     robots: { index: false, follow: false },
   };
 }

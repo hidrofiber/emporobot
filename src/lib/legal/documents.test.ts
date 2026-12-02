@@ -161,14 +161,14 @@ test("privacy and terms use the v3 drafts", () => {
   expect(dePrivacy).not.toContain("Telefon:");
   expect(dePrivacy).not.toContain("[TELEFONNUMMER]");
   expect(dePrivacy).not.toContain("[DATENSCHUTZ-E-MAIL]");
-  expect(dePrivacy).toContain("Stand: 01.12.2026");
+  expect(dePrivacy).toContain("Stand: 02.12.2026");
   expect(dePrivacy).toContain("IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Deutschland");
   expect(enPrivacy).toContain("Hidro Youssef<br/>Sole proprietor<br/>");
   expect(enPrivacy).toContain('Email: <a href="mailto:support@emporobot.com">support@emporobot.com</a>');
   expect(enPrivacy).not.toContain("Phone:");
   expect(enPrivacy).not.toContain("[PHONE NUMBER]");
   expect(enPrivacy).not.toContain("[PRIVACY EMAIL]");
-  expect(enPrivacy).toContain("Last updated: 1 December 2026");
+  expect(enPrivacy).toContain("Last updated: 2 December 2026");
   expect(enPrivacy).toContain("IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Germany");
   expect(dePrivacy).toContain("Supabase");
   expect(dePrivacy).toContain("Social Login");
@@ -433,19 +433,32 @@ function markdownSection(markdown: string, start: string, end: string) {
   return markdown.slice(from, to === -1 ? undefined : to);
 }
 
-test("privacy policy does not describe rate limiting, password mail or a waitlist role as current", () => {
-  const rateOrMail = /ratenbegrenz|begrenzen anfragen|limit requests|rate limit|\bsmtp\b|passwort nur als hash|store the password|smtp-anbieter|smtp provider/i;
+test("privacy policy states current account mail and does not claim an IP rate limit", () => {
+  const ipLimit = /anfragen nach ip-adresse|requests by ip address/i;
   for (const locale of routing.locales) {
     const markdown = readLegalMarkdown(locale, "datenschutz");
     const present = legalSentences(markdown).filter((sentence) => {
-      if (!rateOrMail.test(sentence)) return false;
+      if (!ipLimit.test(sentence)) return false;
       const lower = sentence.toLowerCase();
       return !NOT_CURRENT.some((word) => lower.includes(word));
     });
     expect(present, locale).toEqual([]);
+    expect(markdown, locale).not.toContain("[SMTP-ANBIETER]");
+    expect(markdown, locale).not.toContain("[SMTP PROVIDER]");
   }
-  expect(markdownSection(readLegalMarkdown("de", "datenschutz"), "## 7. Warteliste", "## 8.")).not.toMatch(/\bRolle\b/);
-  expect(markdownSection(readLegalMarkdown("en", "datenschutz"), "## 7. Waitlist", "## 8.")).not.toMatch(/\brole\b/i);
+  const dePrivacy = readLegalMarkdown("de", "datenschutz");
+  const enPrivacy = readLegalMarkdown("en", "datenschutz");
+  expect(dePrivacy).toContain("Das Passwort legen wir nicht im Klartext");
+  expect(dePrivacy).toContain("nur als Hash");
+  expect(dePrivacy).toContain("SMTP");
+  expect(dePrivacy).not.toContain("Weitere Konto-E-Mails versenden wir derzeit nicht");
+  expect(dePrivacy).not.toContain("Derzeit erfolgt die Anmeldung mit Google");
+  expect(enPrivacy).toContain("only as a hash");
+  expect(enPrivacy).toContain("SMTP");
+  expect(enPrivacy).not.toContain("We do not currently send other account emails");
+  expect(enPrivacy).not.toContain("Sign-in is currently with Google");
+  expect(markdownSection(dePrivacy, "## 7. Warteliste", "## 8.")).not.toMatch(/\bRolle\b/);
+  expect(markdownSection(enPrivacy, "## 7. Waitlist", "## 8.")).not.toMatch(/\brole\b/i);
   expect(renderPage("de", "agb").html).toContain("support@emporobot.com");
   expect(renderPage("en", "agb").html).toContain("support@emporobot.com");
   expect(readLegalMarkdown("de", "impressum")).not.toContain("[E-MAIL-ADRESSE]");
@@ -573,6 +586,30 @@ test("privacy policies cover analytics, double opt-in, the error log and the aud
     "Small business owner within the meaning of Section 19 of the German VAT Act (UStG); therefore no VAT is charged. There is no VAT identification number.",
   );
   expect(enImprint).not.toContain("Phone:");
+  expect(readLegalMarkdown("de", "impressum")).not.toContain("Es können noch keine Inserate");
+  expect(readLegalMarkdown("en", "impressum")).not.toContain("Listings and purchases are not yet possible");
+  expect(readLegalMarkdown("de", "impressum")).toContain("reine Vermittlungsplattform");
+  expect(readLegalMarkdown("de", "impressum")).toContain("keinen Treuhandservice");
+  expect(readLegalMarkdown("en", "impressum")).toContain("pure intermediary platform");
+  expect(readLegalMarkdown("en", "impressum")).toContain("does not offer an escrow service");
+  expect(readLegalMarkdown("de", "datenschutz")).toContain("in Ihrem Browser");
+  expect(readLegalMarkdown("de", "datenschutz")).toContain("Auf unserem Server bereiten wir die Fotos nicht auf");
+  expect(readLegalMarkdown("en", "datenschutz")).toContain("in your browser");
+  expect(readLegalMarkdown("en", "datenschutz")).toContain("We do not prepare the photos on our server");
+  expect(readLegalMarkdown("de", "datenschutz")).toContain("notify-purchase-request");
+  expect(readLegalMarkdown("de", "datenschutz")).toContain("delete-account");
+  expect(readLegalMarkdown("de", "datenschutz")).toContain("submit_content_report");
+  expect(readLegalMarkdown("en", "datenschutz")).toContain("notify-purchase-request");
+  expect(readLegalMarkdown("en", "datenschutz")).toContain("delete-account");
+  expect(readLegalMarkdown("en", "datenschutz")).toContain("submit_content_report");
+  expect(readLegalMarkdown("de", "agb")).toContain("## 19. Startbetrieb und angekündigte Funktionen");
+  expect(readLegalMarkdown("de", "agb")).toContain("Kostenlose Startphase");
+  expect(readLegalMarkdown("de", "agb")).toContain("Firmenname und USt-IdNr. freiwillig");
+  expect(readLegalMarkdown("en", "agb")).toContain("## 19. Launch operation and announced features");
+  expect(readLegalMarkdown("en", "agb")).toContain("Free launch phase");
+  expect(readLegalMarkdown("en", "agb")).toContain("company name and VAT identification number are optional");
+  expect(readLegalMarkdown("de", "agb")).not.toContain("Vorschau- und Testphase");
+  expect(readLegalMarkdown("en", "agb")).not.toContain("Preview and test phase");
   expect(readLegalMarkdown("de", "agb")).toContain("Waldburgstr. 32, 53177 Bonn, Deutschland");
   expect(readLegalMarkdown("en", "agb")).toContain("Waldburgstr. 32, 53177 Bonn, Germany");
   expect(readLegalMarkdown("de", "agb")).toContain("support@emporobot.com");

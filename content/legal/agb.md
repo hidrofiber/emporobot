@@ -1,10 +1,10 @@
 # Nutzungsbedingungen (AGB) für den Marktplatz Emporobot
 
 <!--
-> **Entwurf v3 (prüfungsreif), Stand 30.11.2026. Nicht ohne anwaltliche Prüfung als endgültig veröffentlichen.** Keine Rechtsberatung. Diese Bedingungen gelten erst mit dem Start des Marktplatzes (Phase B); für die reine Vorschau mit Warteliste sind sie nicht nötig. Platzhalter `[…]` siehe `liste-platzhalter.md`. **⚖️ PRÜFEN** = anwaltlich prüfen lassen. Gesamter Text sollte vor Go-live anwaltlich geprüft werden, insbesondere wegen weltweiter Ausrichtung, Verbraucher- und P2B-Recht.
+> **Entwurf v3 (prüfungsreif), Stand 02.12.2026. Nicht ohne anwaltliche Prüfung als endgültig veröffentlichen.** Keine Rechtsberatung. Die Bedingungen beschreiben den Startbetrieb: unentgeltliche Vermittlung und echte Inserate nach Abschnitt 19. Platzhalter `[…]` siehe `liste-platzhalter.md`. **⚖️ PRÜFEN** = anwaltlich prüfen lassen. Gesamter Text sollte vor einer endgültigen Veröffentlichung anwaltlich geprüft werden, insbesondere wegen weltweiter Ausrichtung, Verbraucher- und P2B-Recht.
 -->
 
-Stand: 30.11.2026 · Version 1.0
+Stand: 02.12.2026 · Version 1.0
 
 ## 1. Geltungsbereich und Betreiber
 
@@ -37,7 +37,7 @@ Stand: 30.11.2026 · Version 1.0
 
 3.4 Für die Erfüllung, Mängelrechte, Garantie, Widerruf, Versand, Zoll und Steuern des Kaufvertrags ist allein der Verkäufer gegenüber dem Käufer verantwortlich bzw. die Parteien untereinander. Emporobot übernimmt **keine eigene Garantie**, keine Gewährleistung und keine Zusicherung für Zustand, Sicherheit, Rechtmäßigkeit, Herkunft oder Eigenschaften der Waren. *(Eine Garantieversicherung kann später als freiwilliger Zusatz angeboten werden; sie ist dann gesondert geregelt.)*
 
-3.5 Emporobot prüft Inserate nicht vor ihrer Veröffentlichung auf Richtigkeit. Wir handeln jedoch nach Abschnitt 15, wenn wir Kenntnis von rechtswidrigen Inhalten erlangen.
+3.5 Emporobot untersucht die Ware nicht und prüft die Beschreibung nicht auf Richtigkeit. Inserate von Händlern sowie Inserate neuer Konten oder das erste Inserat eines Kontos werden erst nach einer Freigabe veröffentlicht (Abschnitt 19). Diese Freigabe ist keine Zusicherung zu Zustand, Sicherheit oder Rechtmäßigkeit. Werden wir auf rechtswidrige Inhalte aufmerksam, handeln wir nach Abschnitt 15.
 
 ## 4. Registrierung und Nutzerkonto
 
@@ -53,7 +53,7 @@ Stand: 30.11.2026 · Version 1.0
 
 ## 5. Gewerbliche Verkäufer: Nachverfolgbarkeit und Pflichten
 
-5.1 **Nachverfolgbarkeit (Art. 30 DSA):** Gewerbliche Verkäufer, die Verbrauchern in der EU Waren anbieten, müssen vor der Veröffentlichung von Inseraten folgende Angaben machen: Name, Anschrift, Telefonnummer und E-Mail-Adresse; Kopie eines Ausweisdokuments oder sonstigen elektronischen Identitätsnachweises; Zahlungskontodaten; ggf. Handels- oder ähnliches Register und Registernummer; Selbstbescheinigung, nur Produkte anzubieten, die den geltenden Vorschriften des Unionsrechts entsprechen. Wir prüfen diese Angaben mit zumutbarem Aufwand und dürfen Inserate aussetzen, bis die Angaben vollständig und plausibel sind. Name, Anschrift, Telefon, E-Mail, Register und Selbstbescheinigung werden im Verkäuferprofil öffentlich angezeigt. <!-- *(Hinweis: Als Kleinst-/Kleinunternehmen ist Emporobot nach Art. 29 DSA derzeit von Art. 30–32 DSA ausgenommen; die freiwillige Umsetzung wird empfohlen, weil sie Vertrauen schafft und für Produktsicherheit und Verbraucherrecht ohnehin weitgehend gebraucht wird. ⚖️ PRÜFEN.)* -->
+5.1 **Nachverfolgbarkeit (Art. 30 DSA):** Im Profil erfassen wir derzeit den Kontotyp (privat oder Händler), den Anzeigenamen, das Land und die Sprache. Bei Händlern sind Firmenname und USt-IdNr. freiwillig. Diese Angaben können bei einem veröffentlichten Inserat öffentlich erscheinen. Straße, Telefonnummer, E-Mail-Adresse, Ausweiskopie, Zahlungskonto, Handelsregister und eine Selbstbescheinigung fragt das Profil nicht ab und zeigt sie nicht öffentlich an. Weitergehende Nachweise, etwa einen Identitäts- oder Gewerbenachweis nach Art. 30 DSA, können wir auf Anforderung oder im Rahmen der Prüfung verlangen. Solange ein Händler-Inserat in der Prüfung liegt, wird es nicht veröffentlicht. <!-- *(Hinweis: Als Kleinst-/Kleinunternehmen ist Emporobot nach Art. 29 DSA derzeit von Art. 30–32 DSA ausgenommen; die freiwillige Umsetzung wird empfohlen, weil sie Vertrauen schafft und für Produktsicherheit und Verbraucherrecht ohnehin weitgehend gebraucht wird. ⚖️ PRÜFEN.)* -->
 
 5.2 Gewerbliche Verkäufer sind verpflichtet, alle für ihren Verkauf geltenden Gesetze einzuhalten, insbesondere:
 - eine eigene Anbieterkennzeichnung (Impressum) bereitzustellen,
@@ -84,7 +84,7 @@ Stand: 30.11.2026 · Version 1.0
 
 6.5 **Preise und Währung:** Maßgeblich ist der vom Verkäufer angegebene Preis in der Originalwährung. Umgerechnete Beträge in anderen Währungen sind unverbindliche Näherungswerte („ca.“) auf Basis von Referenzkursen mit Angabe des Kursdatums.
 
-6.6 Wir dürfen Inserate formal anpassen (z. B. Kategorie korrigieren, Bilder zuschneiden), ohne den Inhalt zu verändern, und Inserate nach Abschnitt 15 und 16 entfernen oder einschränken.
+6.6 Wir dürfen Inserate nach Abschnitt 15 und 16 entfernen oder einschränken. Fotos bereitet der Browser vor dem Hochladen auf; das beschreibt die Datenschutzerklärung, Abschnitt 14.
 
 6.7 Mit dem Einstellen räumt der Verkäufer Emporobot ein einfaches, weltweites, unentgeltliches, auf die Dauer der Veröffentlichung beschränktes Recht ein, die Inhalte des Inserats zum Betrieb und zur Bewerbung der Plattform zu speichern, zu vervielfältigen, öffentlich zugänglich zu machen und technisch anzupassen. <!-- *(⚖️ PRÜFEN: Umfang, auch für Werbung außerhalb der Plattform.)* -->
 
@@ -100,7 +100,7 @@ Stand: 30.11.2026 · Version 1.0
 
 ## 8. Kaufabwicklung und Zahlungen
 
-8.1 **Derzeitige Phase – nur Vermittlung:** Käufer und Verkäufer vereinbaren Preis, Zahlung, Übergabe, Versand, Versicherung, Zoll und Steuern direkt miteinander (z. B. über die Nachrichtenfunktion). **Emporobot nimmt keine Zahlungen entgegen, verwahrt kein Geld und löst keine Auszahlungen aus.** Die Plattform kann den Vorgang lediglich mit einem Status dokumentieren (z. B. angefragt, vereinbart, erledigt, abgebrochen).
+8.1 **Startbetrieb – nur Vermittlung:** Käufer senden eine Kaufanfrage an den Verkäufer. Preis, Zahlung, Übergabe, Versand, Versicherung, Zoll und Steuern vereinbaren Käufer und Verkäufer direkt miteinander. **Emporobot nimmt keine Zahlungen entgegen, verwahrt kein Geld, bietet keinen Treuhandservice und löst keine Auszahlungen aus.** Die Kaufanfrage hat einen Status: offen, beantwortet oder geschlossen. Einen Chat gibt es nicht.
 
 8.2 **Sicherheitshinweise:** Wir empfehlen, bei hochwertigen Geräten das Gerät vor Zahlung zu besichtigen oder einen unabhängigen Treuhanddienst oder eine unabhängige Begutachtung (z. B. durch einen Sachverständigen) zu nutzen, keine Vorauszahlung per Bargeldtransfer- oder Geschenkkartendienst zu leisten und Kommunikation auf der Plattform zu führen. Emporobot fordert Nutzer niemals per E-Mail oder Nachricht zur Zahlung an Emporobot auf.
 
@@ -153,7 +153,7 @@ Verboten sind insbesondere:
 
 ## 13. Pflichten der Nutzer, Kommunikation
 
-13.1 Nutzer verpflichten sich, die Plattform nicht missbräuchlich zu nutzen, insbesondere keine Inhalte Dritter ohne Berechtigung einzustellen, keine automatisierten Abfragen (Scraping) ohne unsere Zustimmung durchzuführen, keine Schadsoftware zu verbreiten und die Nachrichtenfunktion nicht für Werbung, Spam oder zur Umgehung der Plattform zu Betrugszwecken zu nutzen.
+13.1 Nutzer verpflichten sich, die Plattform nicht missbräuchlich zu nutzen, insbesondere keine Inhalte Dritter ohne Berechtigung einzustellen, keine automatisierten Abfragen (Scraping) ohne unsere Zustimmung durchzuführen, keine Schadsoftware zu verbreiten und Kaufanfragen nicht für Werbung, Spam oder zur Umgehung der Plattform zu Betrugszwecken zu nutzen.
 
 13.2 Kontaktdaten anderer Nutzer dürfen nur zur Abwicklung des jeweiligen Geschäfts verwendet werden.
 
@@ -192,7 +192,7 @@ Verboten sind insbesondere:
 
 ## 15. Meldung rechtswidriger Inhalte und Moderation (DSA)
 
-15.1 **Melde- und Abhilfeverfahren (Art. 16 DSA):** Jede Person oder Einrichtung kann Inhalte, die sie für rechtswidrig oder für einen Verstoß gegen diese Bedingungen hält, über die Schaltfläche „Melden“ am Inserat/Profil oder über https://emporobot.com/de/kontakt/?betreff=dsa oder per E-Mail an support@emporobot.com melden. Die Meldung sollte enthalten: eine Begründung, warum der Inhalt rechtswidrig ist; die genaue Fundstelle (URL); Name und E-Mail-Adresse der meldenden Person (außer bei Meldungen zu bestimmten Straftaten wie Kindesmissbrauch); eine Erklärung, dass die Angaben nach bestem Wissen richtig und vollständig sind. Wir bestätigen den Eingang, bearbeiten Meldungen zeitnah, sorgfältig, frei von Willkür und objektiv und teilen das Ergebnis mit. Soweit wir automatisierte Mittel einsetzen, weisen wir darauf hin.
+15.1 **Melde- und Abhilfeverfahren (Art. 16 DSA):** Inhalte, die jemand für rechtswidrig oder für einen Verstoß gegen diese Bedingungen hält, können über die Schaltfläche „Melden“ an einem veröffentlichten Inserat, über https://emporobot.com/de/kontakt/?betreff=dsa oder per E-Mail an support@emporobot.com gemeldet werden. Die Schaltfläche steht nur angemeldeten Personen zur Verfügung und nur bei einem veröffentlichten Inserat. Sie speichert Meldekategorie, Begründung, Name, E-Mail-Adresse und die Bestätigung, dass die Angaben nach bestem Wissen zutreffen, und zeigt danach eine Vorgangsnummer. Eine Meldung an einem Profil und eine anonyme Meldung über die Schaltfläche gibt es nicht. Der Weg über das Kontaktformular und per E-Mail bleibt daneben offen. Wir bearbeiten Meldungen zeitnah, sorgfältig, frei von Willkür und objektiv und teilen das Ergebnis mit. Soweit wir automatisierte Mittel einsetzen, weisen wir darauf hin. Derzeit setzt die Schaltfläche keine automatisierte Inhaltsprüfung ein.
 
 15.2 **Begründung (Art. 17 DSA):** Schränken wir Inhalte oder Konten ein (z. B. Entfernen, Sperren, Herabstufen eines Inserats, Aussetzen eines Kontos oder von Zahlungen), teilen wir dem betroffenen Nutzer die Gründe klar und spezifisch mit, einschließlich der Tatsachen, der Rechts- oder Vertragsgrundlage, des Einsatzes automatisierter Mittel und der Rechtsbehelfe.
 
@@ -230,13 +230,15 @@ Verboten sind insbesondere:
 
 Nutzer stellen Emporobot von Ansprüchen Dritter frei, die diese wegen einer schuldhaften Verletzung von Rechten Dritter oder gesetzlicher Pflichten durch Inhalte oder Handlungen des Nutzers geltend machen, einschließlich angemessener Kosten der Rechtsverteidigung. Weitergehende Ansprüche bleiben unberührt. <!-- *(⚖️ PRÜFEN: Wirksamkeit gegenüber Verbrauchern.)* -->
 
-## 19. Vorschau- und Testphase, angekündigte Funktionen
+## 19. Startbetrieb und angekündigte Funktionen
 
-19.1 Während einer Vorschau- oder Beta-Phase können Funktionen eingeschränkt sein, sich ändern oder entfallen. Darauf weisen wir auf der Plattform hin.
+19.1 **Kostenlose Startphase.** Die Nutzung ist unentgeltlich (Abschnitt 9). Es können echte Inserate für neue und gebrauchte Roboter eingestellt werden. Emporobot ist dabei nur Vermittler (Abschnitt 3 und Abschnitt 8). Eine Zahlung über Emporobot und einen Treuhandservice gibt es nicht.
 
-19.2 **Angekündigte Funktionen sind keine Zusage.** Hinweise auf der Plattform zu geplanten Funktionen (z. B. „noch nicht verfügbar“, „geplant“), insbesondere zur Partner-Inspektion (Abschnitt 7), zu einer Zahlungsfunktion (Abschnitt 8.3) und zu Partner- und Händlerangeboten (Abschnitt 14a), beschreiben lediglich Vorhaben. Sie begründen keinen Anspruch auf Einführung, auf einen bestimmten Zeitpunkt oder einen bestimmten Umfang. Maßgeblich ist allein, was auf der Plattform tatsächlich freigeschaltet ist. <!-- *(⚖️ PRÜFEN: Vereinbarkeit sichtbarer Hinweise auf künftige Leistungen mit § 5 UWG.)* -->
+19.2 **Freigabe.** Inserate von Händlern sowie Inserate von Konten, die jünger als 30 Tage sind, und das erste Inserat eines Kontos werden erst nach einer Freigabe veröffentlicht. Ein älteres Privatkonto, das bereits ein anderes veröffentlichtes Inserat hat, kann ein weiteres Inserat ohne diese Warteschlange veröffentlichen. Die Freigabe prüft nicht die Ware und ist keine Zusicherung zu Beschreibung, Zustand, Sicherheit oder Rechtmäßigkeit. Maßgeblich ist, was auf der Plattform tatsächlich veröffentlicht ist.
 
-19.3 **Beispieldaten.** In der Vorschau angezeigte Angebote sind Beispieldaten und keine verbindlichen Angebote.
+19.3 **Angekündigte Funktionen sind keine Zusage.** Hinweise auf der Plattform zu geplanten Funktionen (z. B. „noch nicht verfügbar“, „geplant“), insbesondere zur Partner-Inspektion (Abschnitt 7), zu einer Zahlungsfunktion (Abschnitt 8.3) und zu Partner- und Händlerangeboten (Abschnitt 14a), beschreiben lediglich Vorhaben. Sie begründen keinen Anspruch auf Einführung, auf einen bestimmten Zeitpunkt oder einen bestimmten Umfang. Maßgeblich ist allein, was auf der Plattform tatsächlich freigeschaltet ist. <!-- *(⚖️ PRÜFEN: Vereinbarkeit sichtbarer Hinweise auf künftige Leistungen mit § 5 UWG.)* -->
+
+19.4 **Beispielkatalog.** Ein gesonderter Beispielkatalog ist als Beispieldaten gekennzeichnet. Diese Einträge sind keine Angebote. Veröffentlichte Inserate auf dem Marktplatz sind davon zu unterscheiden.
 
 ## 20. Datenschutz
 
@@ -244,7 +246,7 @@ Informationen zur Verarbeitung personenbezogener Daten enthält unsere [Datensch
 
 ## 21. Zugang zu Daten (für gewerbliche Verkäufer, Art. 9 P2B-VO)
 
-Gewerbliche Verkäufer können die von ihnen bereitgestellten Inseratsdaten und die zu ihren Inseraten erzeugten Vorgangs- und Nachrichtendaten in ihrem Konto einsehen. <!-- [und exportieren] --> Emporobot greift auf diese Daten nur zum Betrieb der Plattform, zur Missbrauchsbekämpfung, zur Erfüllung gesetzlicher Pflichten und in aggregierter, anonymisierter Form zur Verbesserung des Dienstes zu. Eine Weitergabe an Dritte zu deren eigenen Zwecken erfolgt nicht.
+Gewerbliche Verkäufer können die von ihnen bereitgestellten Inseratsdaten und die zu ihren Inseraten erzeugten Kaufanfragen in ihrem Konto einsehen. <!-- [und exportieren] --> Emporobot greift auf diese Daten nur zum Betrieb der Plattform, zur Missbrauchsbekämpfung, zur Erfüllung gesetzlicher Pflichten und in aggregierter, anonymisierter Form zur Verbesserung des Dienstes zu. Eine Weitergabe an Dritte zu deren eigenen Zwecken erfolgt nicht.
 
 ## 22. Änderungen dieser Bedingungen
 

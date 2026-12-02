@@ -1,12 +1,12 @@
 # Privacy Policy
 
 <!--
-> **Draft v4 (ready for legal review), as of 1 December 2026. Do not publish as final without legal review.** Not legal advice. Based on Hidro's decisions of 29 Nov 2026, Felix's `technik-vorschlag-datenschutz.md` and `supabase-pruefung.md`, QA on PR #7 and the live state after PR #10 (commit f8e1557, 30 Nov 2026). Supplement of 1 December 2026: cookieless reach measurement, waitlist with double opt-in, error log and log of administrative actions, each aligned with the implemented code. Sections are marked **[Phase A]** = preview on GitHub Pages, **[Phase B]** = marketplace with Supabase (Frankfurt), **[Later]** = planned features. Before publishing, keep only processing that is actually active. Placeholders `[…]`: see `liste-platzhalter.md`. **⚖️ REVIEW** = have a lawyer check. In case of discrepancies, the German version prevails. *(⚖️ REVIEW: whether this precedence clause is effective towards consumers.)*
+> **Draft v4 (ready for legal review), as of 2 December 2026. Do not publish as final without legal review.** Not legal advice. Based on Hidro's decisions of 29 Nov 2026, Felix's `technik-vorschlag-datenschutz.md` and `supabase-pruefung.md`, QA on PR #7 and the live state after PR #10 (commit f8e1557, 30 Nov 2026). Supplement of 1 December 2026: cookieless reach measurement, waitlist with double opt-in, error log and log of administrative actions, each aligned with the implemented code. Supplement of 2 December 2026: email-and-password account and Google, account mail and purchase enquiries via IONOS, image preparation in the browser, account deletion and notices aligned with the implemented code. Sections are marked **[Phase A]** = static export on GitHub Pages, **[Phase B]** = marketplace with Supabase (Frankfurt), **[Later]** = planned features. Before publishing, keep only processing that is actually active. Placeholders `[…]`: see `liste-platzhalter.md`. **⚖️ REVIEW** = have a lawyer check. In case of discrepancies, the German version prevails. *(⚖️ REVIEW: whether this precedence clause is effective towards consumers.)*
 -->
 In case of discrepancies, the German version prevails.
 <!-- Legal review: whether this precedence clause is effective towards consumers. -->
 
-Last updated: 1 December 2026
+Last updated: 2 December 2026
 
 ## 1. Controller
 
@@ -42,19 +42,19 @@ Emporobot is a worldwide online marketplace for new and used robots. We process 
 
 ## 4. Hosting and infrastructure
 
-### 4.1 Preview on GitHub Pages
+### 4.1 Static export on GitHub Pages
 
-The preview website is served via GitHub Pages, provided by GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA.
+A static export of the interface can be served via GitHub Pages, provided by GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. The marketplace at emporobot.com is described separately in Section 4.3.
 
 When a GitHub Pages site is visited, **GitHub logs and stores the visitor's IP address for security purposes**, regardless of whether you are signed in to GitHub. GitHub also processes technically necessary connection data (date and time, page requested, browser information) to deliver the page. GitHub's documentation does not state how long these logs are kept; retention is determined by GitHub. We do not receive these logs.
 
-- Legal basis: Art. 6(1)(f) GDPR (legitimate interest in reliable, free provision of the preview).
+- Legal basis: Art. 6(1)(f) GDPR (legitimate interest in reliable, free provision of the static export).
 - Third-country transfer: GitHub may process this data in the USA. GitHub, Inc. is certified (via Microsoft) under the EU-U.S. Data Privacy Framework (Commission adequacy decision of 10 July 2023, Art. 45 GDPR). <!-- *(⚖️ REVIEW: confirm certification status on dataprivacyframework.gov before publication.)* -->
-- Cookies: GitHub sets no cookies when the preview is accessed (checked on 30 Nov 2026 without a GitHub login). The preview loads no third-party content. Our preview itself sets no cookies; for local storage of the display setting see Section 6, and for the session see Section 6b.
+- Cookies: GitHub sets no cookies when the static export is accessed (checked on 30 Nov 2026 without a GitHub login). That export loads no third-party content. It sets no cookies itself; for local storage of the display setting see Section 6, and for the session see Section 6b.
 - GitHub privacy statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
 <!-- *(⚖️ REVIEW: whether a data processing agreement with GitHub covers Pages visitor data for a free public repository, or whether GitHub should be presented as an independent controller.)* -->
 
-The offers are sample data. The preview's enquiry form and listing wizard neither store nor send anything; your input stays in your browser and is lost when you leave the page. The waitlist stores data only when we switch it on: then the email address, language and consent at Supabase, effective only after confirmation (Section 7 and Section 4.2). While it is off, the form stores nothing. Signing in with Google creates a user account (Section 11); the session is kept in the browser's localStorage, not in cookies (Section 6b). Reach measurement and the error log run only when we switch them on, and not on `/admin` (Section 6c and Section 8a).
+On the marketplace at emporobot.com we store accounts, listings, purchase enquiries and reports, as described in Sections 10, 13 and 14. The static export on GitHub Pages, without a connected database, shows only an example catalogue labelled as sample data; that form then neither stores nor sends anything. A separate example catalogue is otherwise also labelled as sample data and is not an offer. The waitlist stores data only when we switch it on: then the email address, language and consent at Supabase, effective only after confirmation (Section 7 and Section 4.2). While it is off, the form stores nothing. Sign-in is with email and password and, in addition, with Google (Sections 10 and 11); the session is kept in the browser's localStorage, not in cookies (Section 6b). Reach measurement and the error log run only when we switch them on, and not on `/admin` (Section 6c and Section 8a).
 
 ### 4.2 Database, login and file storage: Supabase (Frankfurt)
 
@@ -93,7 +93,7 @@ We use the fonts "Space Grotesk" and "IBM Plex Sans" (SIL Open Font License), de
 
 We only store information on your device or read it from there where strictly necessary for a service you have explicitly requested (Section 25(2) no. 2 TDDDG). No consent is required for this. We do not use analytics, marketing or tracking cookies, so we do not show a consent banner. Reach measurement (Section 6c) and the error log (Section 8a) use neither cookies nor `localStorage` or `sessionStorage`.
 
-**Local storage (preview and marketplace):**
+**Local storage:**
 
 | Name | Type | Purpose | Retention |
 | --- | --- | --- | --- |
@@ -107,11 +107,11 @@ Language and display currency are stored in your user profile or in the address,
 
 ## 6a. Search and filters
 
-Search terms and filters (e.g. category, condition, maker, price, payload, shipping, sorting, page) are kept **in the address of the search page** (e.g. `/en/suche?q=gripper&zustand=gut`). The search runs in your browser over the sample offers delivered with the page. We use neither cookies nor local storage for it. When you switch language, search term and filters stay in the address.
+Search terms and filters (e.g. category, condition, maker, price, payload, shipping, sorting, page) are kept **in the address of the search page** (e.g. `/en/suche?q=gripper&zustand=gut`). On the marketplace we load published listings from the database into your browser and apply search and filters there. We do not send the search term as a database query. We use neither cookies nor local storage for it. When you switch language, search term and filters stay in the address. A separate example catalogue is labelled as sample data and is not an offer.
 
 When reach measurement is switched on (Section 6c), the search term may also be stored as an event. Before storing it we filter it against personal data. We do not store the filter values in that measurement.
 
-If you open a search address directly, reload it, bookmark it or share it, it is part of the request to the server and may appear in its logs (for the preview at GitHub, Section 4.1; later at the app host, Section 4.3). Please therefore do not enter personal data in the search field. Legal basis: Art. 6(1)(f) GDPR (user-friendly, shareable search).
+If you open a search address directly, reload it, bookmark it or share it, it is part of the request to the server and may appear in its logs (for the static export at GitHub, Section 4.1; on the marketplace at the app host, Section 4.3). Please therefore do not enter personal data in the search field. Legal basis: Art. 6(1)(f) GDPR (user-friendly, shareable search).
 
 ## 6b. Session after sign-in
 
@@ -131,14 +131,14 @@ For this we store technically necessary sign-in data in the browser's localStora
 
 > Draft – not yet legally reviewed
 
-We measure use of the website ourselves. This is not tracking by a third party. Measurement stays off until we switch it on. While it is off, the browser sends nothing. It is also off on the administration pages: `/admin`, `/de/admin` and `/en/admin`, including a preview path in front and a trailing slash.
+We measure use of the website ourselves. This is not tracking by a third party. Measurement stays off until we switch it on. While it is off, the browser sends nothing. It is also off on the administration pages: `/admin`, `/de/admin` and `/en/admin`, including a static-export path in front and a trailing slash.
 
 The measurement sets **no cookies**, writes nothing to `localStorage` or `sessionStorage` and stores **no IP address**.
 
 **Data recorded** once measurement is switched on. The browser then sends page views on its own. Search terms and funnel steps are sent only when that page reports the event:
 
 - the page or path visited
-- the referrer: only the hostname of the previous website, without path and without parameters. Our own addresses (`emporobot.com`, `www.emporobot.com` and the preview on GitHub Pages) are not counted as a referrer
+- the referrer: only the hostname of the previous website, without path and without parameters. Our own addresses (`emporobot.com`, `www.emporobot.com` and the static export on GitHub Pages) are not counted as a referrer
 - campaign parameters from the address (`utm_source`, `utm_medium`, `utm_campaign`), where present. We do not keep values that contain an @ sign
 - the country as a two-letter country code. We determine the code in memory: public IPv4 addresses are looked up in a table shipped with the software (DB-IP Country Lite, IPv4 only, "IP Geolocation by DB-IP", https://db-ip.com, licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). The table is not fetched from the internet when you visit. If there is no public IPv4 address, or it is private, IPv6 or not in the table, we use the browser time zone (IANA time zone database). We store only the country code, or nothing. We do not store the time zone itself
 - the coarse device type: mobile, tablet, desktop or unknown. Derived from the user agent, or from the window width if the user agent does not say. We do not store the user agent or the window width
@@ -222,28 +222,34 @@ Location: Supabase, Frankfurt am Main (`eu-central-1`, Section 4.2).
 
 ## 9. Contacting us
 
-If you contact us by email or contact form, we process your details (name, email address, message content) to handle your enquiry. Legal basis: Art. 6(1)(b) GDPR where the enquiry relates to a contract, otherwise Art. 6(1)(f) GDPR. We delete the data once the enquiry is resolved unless statutory retention obligations apply. Emails, including waitlist emails (Section 7), are processed by IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Germany.
+If you contact us by email or contact form, we process your details (name, email address, message content) to handle your enquiry. Legal basis: Art. 6(1)(b) GDPR where the enquiry relates to a contract, otherwise Art. 6(1)(f) GDPR. We delete the data once the enquiry is resolved unless statutory retention obligations apply. Emails, including waitlist emails (Section 7), account emails for confirmation and password reset (Section 10) and the notification of a purchase enquiry (Section 14), are processed by IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Germany. The sender is support@emporobot.com.
 
 ## 10. User account and login
 
-A user account is required to post listings and send messages. Sign-in is currently with Google (Section 11). We process: email address, display name, role (buyer/seller/both), account type (private/business), country and city, language, preferred display currency, time zone, unit system, sign-in method, date of registration and last login.
+A user account is required to post listings and send purchase enquiries. Registration and sign-in use an email address and a password via **Supabase Auth** (Section 4.2). You can also sign in with Google (Section 11).
 
-If we offer sign-in with email and password in the future, we store the password only as a hash. Waitlist emails are sent as described in Section 7. We do not currently send other account emails.
+We process: email address, the password only as a hash at Supabase Auth, display name, account type (private or business), country, language, preferred display currency and the time of registration. For businesses, if you enter them, company name and VAT identification number as well. Both are optional. The profile does not ask for a street, telephone number, copy of an identity document, payment account or trade register. The profile form does not ask for a city.
 
-Login runs on **Supabase Auth** (Section 4.2). The app ends the session in your browser after at most **7 days** (Section 6b).
+We do not store the password in plain text in our application database. Supabase Auth stores it only as a hash.
+
+To confirm the email address and to reset the password, Supabase Auth sends an email. The sender is support@emporobot.com. Sending runs through the SMTP service of IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, Germany. We use the same sender address for the waitlist (Section 7) and for the notification of a purchase enquiry (Section 14).
+
+The app ends the session in your browser after at most **7 days** (Section 6b).
+
+**Account deletion (Art. 17 GDPR):** You can request deletion in the account. You confirm the word “DELETE” and the consequences. The function `delete-account` then carries out the deletion. The last owner account cannot be deleted. Otherwise we delete the photos of your listings in file storage, the purchase enquiries in which you are the buyer or which belong to your listings, your listings, the profile and the auth account. We do not delete reports; we replace the name and email address where they match the account email (Section 13). No additional waiting period after deletion is implemented. Statutory retention duties remain unaffected.
 
 - Legal basis: Art. 6(1)(b) GDPR.
-- Retention: until account deletion; thereafter deletion within **30 days** unless statutory retention obligations (e.g. Section 147 German Fiscal Code, Section 257 German Commercial Code) or DSA obligations (Section 13) apply.
+- Retention: until deletion of the account as described above. Statutory retention duties (e.g. Section 147 of the German Fiscal Code, Section 257 of the German Commercial Code) and duties under the Digital Services Act (Section 13) remain unaffected.
 
 ## 11. Sign in with Google (Social Login)
 
 > Draft – not yet legally reviewed
 
-You can sign in with your Google account and create a user account. Sign-in is voluntary.
+You can also sign in with your Google account and create a user account. Sign-in with Google is voluntary. Sign-in with email and password is described in Section 10.
 
 **Provider:** Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Privacy policy: https://policies.google.com/privacy
 
-**Data transmitted:** name, email address, profile picture and a technical user identifier.
+**Data transmitted:** email address, a name where Google provides one, and a technical user identifier. We do not store a profile picture.
 
 **Purpose:** sign-in and user account.
 
@@ -275,9 +281,9 @@ In addition to our users' listings, we will show offers from partner shops in th
 
 ## 13. Digital Services Act obligations and verification of business sellers
 
-**Traceability of traders (Art. 30 DSA):** From traders selling to consumers in the EU via Emporobot we collect name, address, telephone number, email address, a copy of an identity document or other proof of identity, payment account details, trade register and number where applicable, and a self-certification committing to offer only products that comply with EU law. We make reasonable efforts to verify this information, including via freely accessible official databases. Legal basis: Art. 6(1)(c) GDPR in conjunction with Art. 30 DSA; where we do this voluntarily as a small enterprise (Art. 29 DSA), Art. 6(1)(f) GDPR. Retention: for the duration of the contractual relationship and six months thereafter (Art. 30(5) DSA); identity document copies only as long as needed for verification.
+**Traceability of traders (Art. 30 DSA):** In the profile we record the account type (private or business), the display name, the country and the language. Businesses may optionally enter a company name and a VAT identification number. On a published listing, display name, account type, country and, for businesses, company name and VAT identification number can appear publicly. We do not publish email, telephone, street or role beyond that. The profile form does not ask for further evidence, such as proof of identity or of a business under Art. 30 DSA. We may request such evidence on demand or as part of reviewing a listing. The profile does not store a copy of an identity document, payment-account details or a register certificate. Where we actually receive information under Art. 30 DSA, the legal basis is Art. 6(1)(c) GDPR where that provision applies to us, otherwise Art. 6(1)(f) GDPR. Emporobot is a micro enterprise; Art. 30 to 32 DSA are not mandatory under Art. 29 DSA. Review of a listing is not an inspection of the goods. <!-- *(⚖️ REVIEW: scope of any later identity check, redaction, and whether an external identification service is used. Art. 30(5) DSA names the contractual term plus six months for information actually collected; no such period is implemented in the system.)* -->
 
-**Notices and moderation (Art. 16–18 DSA):** If you report content, we process your details (name and email if provided, explanation, content concerned). We inform the affected person of our decision and its reasons (Art. 17 DSA) without disclosing your name, except for reported intellectual property infringements where necessary. Where we suspect criminal offences involving a threat to life or safety, we are obliged to inform law enforcement (Art. 18 DSA). Legal basis: Art. 6(1)(c) GDPR, additionally (f).
+**Notices and moderation (Art. 16–18 DSA):** A report about a published listing is possible only when signed in. We store the listing identifier, the report category, the statement, your name, your email address, your confirmation that the information is accurate to the best of your knowledge, and your account identifier. The function is called `submit_content_report`. You receive a reference number. We inform the affected person of our decision and its reasons (Art. 17 DSA) without disclosing your name, except for reported intellectual property infringements where necessary. When your account is deleted, we replace, in reports whose email address matches the account email, the name with the fixed value “Anonym” and the email address with an undeliverable substitute address. We do not delete the report itself. If the listing concerned is deleted, the report remains stored and the link to the listing is removed. No automatic deletion period for reports is implemented. Where we suspect criminal offences involving a threat to life or safety, we are obliged to inform law enforcement (Art. 18 DSA). Legal basis: Art. 6(1)(c) GDPR, additionally (f).
 
 **Authority requests:** We disclose data on orders of authorities or courts where legally required (Art. 6(1)(c) GDPR, Art. 9 and 10 DSA).
 
@@ -285,20 +291,20 @@ In addition to our users' listings, we will show offers from partner shops in th
 
 ## 14. Listings, messages and intermediation
 
-**Listings:** The content of your listings (title, description, photos, condition grade and self-declaration such as operating hours, year of manufacture, firmware, defects, battery condition, price and currency, location at city level, shipping options), your display name and – for business sellers – the mandatory trader identification details are **publicly visible worldwide**. We do not display your exact address unless you are a business seller legally required to provide it.
+**Listings:** The content of your listings (title, description, photos, condition grade and self-declaration such as operating hours, year of manufacture, defects, price and currency, country and place, shipping option), your display name and – for businesses – company name and VAT identification number where you entered them, are **publicly visible worldwide** once the listing is published. We do not display a street. A postal code may be stored on the listing; the public catalogue does not show it.
 
-**Photos without location data:** We re-process uploaded photos on our server before storing them. In doing so we remove **all metadata (EXIF), in particular GPS coordinates**, camera data and capture time, and check the result. Only the cleaned image is stored in Supabase Storage (Frankfurt). We still recommend not showing people, licence plates or addresses.
+**Photos without location data:** We prepare photos **in your browser** before they are uploaded to Supabase Storage. In doing so we remove metadata (EXIF), in particular location data, and bake the visible pixels to the capture orientation. A 90-degree rotation also happens in your browser. We do not prepare the photos on our server. Only the file produced in this way is stored in Supabase Storage (Frankfurt). We still recommend not showing people, licence plates or addresses.
 
-**Messages:** We store messages between buyers and sellers to enable communication. We do not read messages without cause and currently use no automated content filters. We only access messages if a message is reported, there is a specific suspicion of fraud or illegal content, or we are legally required to do so.
+**Purchase enquiries and inbox:** A purchase enquiry is possible only when signed in and only for a published listing of another person. We store the listing identifier, your account identifier, the contact name, the contact email, the message and your confirmation that Emporobot only introduces the parties. The form does not ask for a delivery country or a separate price proposal. The purpose is to introduce buyer and seller. Buyer and seller see the enquiry in their inbox, including contact name, contact email, message, status and listing. The seller can set the status to open, replied or closed. The seller's email address is not stored on the purchase enquiry. There is no chat. The same account can store a purchase enquiry for the same listing at most every 10 minutes and at most 10 purchase enquiries in one hour.
 
-**Intermediated deals:** We store a deal status (e.g. requested, agreed, marked as completed, cancelled). In the current phase buyers and sellers handle payment themselves; we receive no payment data.
+The function `notify-purchase-request` notifies the seller by email where sending is configured. The email states the listing title, the contact name and the message and links to the inbox. The sender is support@emporobot.com. Sending runs encrypted via SMTP on port 465 at IONOS SE. If sending fails or is not configured, the purchase enquiry remains stored. No payment processing arises.
 
-**Disclosure to the other party:** When you initiate a purchase, buyer and seller see the details you share in the chat or deal.
+**No payment:** We do not store payment data and we do not offer an escrow service. Contract, payment and handover remain between buyer and seller.
 
-**Exchange rates:** Converted prices are displayed using European Central Bank rates retrieved by our server. No personal data is transmitted.
+**Exchange rates:** The marketplace does not convert prices by retrieving rates from the European Central Bank. Fixed sample rates belong to the labelled example catalogue. We do not transmit personal data to a rate source for this.
 
-- Legal basis: Art. 6(1)(b) GDPR; for security and abuse checks Art. 6(1)(f) GDPR.
-- Retention: listings until you delete them or **12 months** after expiry or sale; messages until account deletion or **24 months** after the last exchange.
+- Legal basis: Art. 6(1)(b) GDPR; for limiting abuse Art. 6(1)(f) GDPR.
+- Retention: listings and photos until you delete the listing or the account. Purchase enquiries until account deletion removes them (Section 10). Automatic deletion after a fixed number of months is not implemented.
 
 ## 15. Partner inspection
 
@@ -321,7 +327,7 @@ If we process payments via Emporobot in the future, that would be done by a paym
 
 Recipients of your data are only the service providers named (processors), other users as described, and authorities where legally required. We do not sell personal data.
 
-Transfers outside the EEA take place only on the basis of an adequacy decision (e.g. EU-U.S. Data Privacy Framework for certified companies) or appropriate safeguards (EU Standard Contractual Clauses, Art. 46 GDPR). This concerns in particular GitHub (USA<!--, Phase A -->). For Supabase Inc. a third-country transfer is still to be reviewed (Section 4.2). When you sign in with Google, the provider may process data (Section 11). We process reach measurement, the error log, the log of administrative actions and the waitlist at Supabase in Frankfurt (Sections 4.2, 6c, 7, 8a and 8b). Waitlist emails are sent by IONOS SE in Germany (Section 7).
+Transfers outside the EEA take place only on the basis of an adequacy decision (e.g. EU-U.S. Data Privacy Framework for certified companies) or appropriate safeguards (EU Standard Contractual Clauses, Art. 46 GDPR). This concerns in particular GitHub (USA<!--, Phase A -->). For Supabase Inc. a third-country transfer is still to be reviewed (Section 4.2). When you sign in with Google, the provider may process data (Section 11). We process reach measurement, the error log, the log of administrative actions, accounts, listings, purchase enquiries, reports and the waitlist at Supabase in Frankfurt (Sections 4.2, 6c, 7, 8a, 8b, 10, 13 and 14). Waitlist emails, account emails and the purchase-enquiry notification are sent by IONOS SE in Germany (Sections 7, 10 and 14).
 
 As Emporobot is a worldwide marketplace, public listings are accessible worldwide and messages may go to users in third countries; this happens at your request for the performance of a contract (Art. 49(1)(b) GDPR). <!-- *(⚖️ REVIEW.)* -->
 
@@ -342,10 +348,10 @@ As Emporobot is a worldwide marketplace, public listings are accessible worldwid
 | Search term and filters in the address | not kept as a separate file. The search term may also be kept in reach measurement when that measurement is switched on (Section 6c) |
 | Display mode (`emporobot-theme`) | in your browser until you change or delete it |
 | Supabase backups | created according to Supabase's own information |
-| User account after deletion | 30 days, subject to statutory or DSA obligations |
-| Business seller details (Art. 30 DSA) | contract duration plus 6 months |
-| Listings | until deletion or 12 months after expiry or sale |
-| Messages | until account deletion or 24 months after last exchange |
+| User account after deletion | with the function `delete-account`: auth account, profile, listings, photos and purchase enquiries. No additional waiting period. Reports remain with the name and email replaced. Statutory duties remain unaffected |
+| Business seller profile details | until account deletion. The form stores account type, country, optional company name and optional VAT identification number. It does not store further evidence under Art. 30 DSA |
+| Listings and photos | until you delete the listing or the account. An automatic period in months is not implemented |
+| Purchase enquiries | until account deletion removes them. An automatic period in months is not implemented |
 | Click data for partner/merchant offers in the future | 13 months, then aggregated figures only |
 | Accounting records (payment/commission phase only) | 6 years (Section 257 HGB) or 8/10 years (Section 147 AO) |
 
@@ -363,7 +369,7 @@ Contact: support@emporobot.com.
 
 ## 20. Obligation to provide data, minimum age
 
-Providing data is necessary to use the account and marketplace; without it you cannot use these functions. Joining the waitlist and using social login are voluntary. Use of the marketplace is permitted only from the age of 18.
+Providing data is necessary to use the account and marketplace; without it you cannot use these functions. Joining the waitlist is voluntary. Sign-in with Google is an additional voluntary option alongside email and password. Use of the marketplace is permitted only from the age of 18.
 
 ## 21. No automated decision-making
 
@@ -371,7 +377,7 @@ We do not make decisions based solely on automated processing, including profili
 
 ## 22. Data security
 
-We use TLS encryption (HTTPS), protect the database with row-level access rules, separate test and production data and remove metadata from photos. We transmit waitlist emails encrypted via SMTPS (Section 7). If we store passwords in the future, we store them only as a hash. According to its own information, Supabase creates backups (Art. 32 GDPR).
+We use TLS encryption (HTTPS), protect the database with row-level access rules, separate test and production data and remove metadata from photos in the browser before they are uploaded (Section 14). We transmit waitlist emails, account emails and the purchase-enquiry notification encrypted (Sections 7, 10 and 14). Supabase Auth stores passwords only as a hash. According to its own information, Supabase creates backups (Art. 32 GDPR).
 
 ## 23. Users outside the EU
 
@@ -385,4 +391,4 @@ Emporobot is accessible worldwide. We apply the principles and rights under the 
 
 ## 24. Changes
 
-We will update this privacy policy when our service or the law changes, in particular when we switch on reach measurement or the waitlist, when moving from the preview to the marketplace, when introducing partner and merchant offers in the future, and when introducing the payment function. The version published here applies.
+We will update this privacy policy when our service or the law changes, in particular for reach measurement, the waitlist, accounts and purchase enquiries, and when introducing partner and merchant offers or a payment function in the future. The version published here applies.

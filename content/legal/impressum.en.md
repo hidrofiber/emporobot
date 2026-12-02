@@ -32,7 +32,7 @@ Not registered in the commercial register.
 - **For Member State authorities, the European Commission and the European Board for Digital Services (Art. 11 DSA):** support@emporobot.com
 - **For users (Art. 12 DSA):** support@emporobot.com or https://emporobot.com/en/kontakt/. Communication is possible quickly, directly and not solely by automated means.
 - **Languages:** German and English.
-- **Reporting illegal content:** via the "Report" function on every listing or profile, or via https://emporobot.com/en/kontakt/?betreff=dsa or by email to support@emporobot.com (Art. 16 DSA; details in the Terms of Use, Section 15).
+- **Reporting illegal content:** via the "Report" function on a published listing (only when signed in), or via https://emporobot.com/en/kontakt/?betreff=dsa or by email to support@emporobot.com (Art. 16 DSA; details in the Terms of Use, Section 15). There is no report function on a profile.
 
 ## Product safety – single point of contact (Art. 22 Regulation (EU) 2023/988, GPSR)
 
@@ -44,12 +44,8 @@ We are neither willing nor obliged to participate in dispute resolution proceedi
 
 ## Role as intermediary
 
-Emporobot is an online marketplace. Purchase contracts for the robots offered are concluded exclusively between the respective buyers and sellers. Emporobot is neither the seller nor a party to these contracts. Sellers are responsible for their listings; their identification details are available in the seller profile or on the listing.
+Emporobot is an independent online marketplace and a pure intermediary platform for new and used robots. Purchase contracts and payments are made exclusively and directly between the respective buyers and sellers. Emporobot is neither the seller nor a party to these contracts, does not process payments and does not offer an escrow service. Sellers are responsible for their listings; the public details stored in the profile are available on the listing.
 
 ## Liability for links
 
 Our pages may contain links to third-party websites whose content we do not control. The respective provider is always responsible for such content. We will remove such links promptly upon becoming aware of any infringement.
-
-## Preview notice
-
-This site is a preview of Emporobot and not yet the live marketplace. Listings and purchases are not yet possible.

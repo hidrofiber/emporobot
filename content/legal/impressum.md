@@ -35,7 +35,7 @@ Keine Eintragung im Handelsregister. <!-- *(⚖️ PRÜFEN: Bei Eintragung als �
 - **Für Behörden der Mitgliedstaaten, die EU-Kommission und das Gremium für digitale Dienste (Art. 11 DSA):** support@emporobot.com<!-- z. B. dsa@emporobot.com -->
 - **Für Nutzerinnen und Nutzer (Art. 12 DSA):** support@emporobot.com oder https://emporobot.com/de/kontakt/. Die Kommunikation ist schnell, direkt und nicht ausschließlich automatisiert möglich.
 - **Sprachen:** Deutsch und Englisch.
-- **Rechtswidrige Inhalte melden:** Über die Funktion „Melden“ an jedem Inserat bzw. Profil oder über https://emporobot.com/de/kontakt/?betreff=dsa oder per E-Mail an support@emporobot.com (Art. 16 DSA, Einzelheiten in den Nutzungsbedingungen, Abschnitt 15).
+- **Rechtswidrige Inhalte melden:** Über die Funktion „Melden“ an einem veröffentlichten Inserat (nur mit Anmeldung) oder über https://emporobot.com/de/kontakt/?betreff=dsa oder per E-Mail an support@emporobot.com (Art. 16 DSA, Einzelheiten in den Nutzungsbedingungen, Abschnitt 15). Eine Meldung an einem Profil gibt es nicht.
 
 ## Produktsicherheit – zentrale Kontaktstelle (Art. 22 Verordnung (EU) 2023/988, GPSR)
 
@@ -50,12 +50,8 @@ Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor e
 
 ## Rolle als Vermittler
 
-Emporobot ist ein Online-Marktplatz. Kaufverträge über die angebotenen Roboter kommen ausschließlich zwischen den jeweiligen Käufern und Verkäufern zustande. Emporobot ist weder Verkäufer noch Vertragspartei dieser Kaufverträge. Für Inserate sind die jeweiligen Verkäufer verantwortlich; ihre Anbieterkennzeichnung ist im Verkäuferprofil bzw. am Inserat abrufbar.
+Emporobot ist ein unabhängiger Online-Marktplatz und eine reine Vermittlungsplattform für neue und gebrauchte Roboter. Kaufverträge und Zahlungen kommen ausschließlich direkt zwischen den jeweiligen Käufern und Verkäufern zustande. Emporobot ist weder Verkäufer noch Vertragspartei dieser Kaufverträge, wickelt keine Zahlungen ab und bietet keinen Treuhandservice. Für Inserate sind die jeweiligen Verkäufer verantwortlich; die im Profil hinterlegten öffentlichen Angaben sind am Inserat abrufbar.
 
 ## Haftung für Links
 
 Unsere Seiten können Links zu externen Websites Dritter enthalten, auf deren Inhalte wir keinen Einfluss haben. Für diese Inhalte ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Bei Bekanntwerden von Rechtsverletzungen entfernen wir solche Links umgehend.
-
-## Hinweis zur Vorschau
-
-Diese Seite ist eine Vorschau von Emporobot und noch nicht der produktive Marktplatz. Es können noch keine Inserate eingestellt oder Käufe angebahnt werden.

@@ -1,10 +1,10 @@
 # Terms of Use for the Emporobot Marketplace
 
 <!--
-> **Draft v3 (ready for legal review), as of 30 Nov 2026. Do not publish as final without legal review.** Not legal advice. These terms apply only once the marketplace launches (Phase B); they are not needed for the preview with waitlist. Placeholders `[…]`: see `liste-platzhalter.md`. **⚖️ REVIEW** = have a lawyer check. Full text should be reviewed by a lawyer before go-live.
+> **Draft v3 (ready for legal review), as of 2 Dec 2026. Do not publish as final without legal review.** Not legal advice. These terms describe the launch operation: free intermediation and real listings under Section 19. Placeholders `[…]`: see `liste-platzhalter.md`. **⚖️ REVIEW** = have a lawyer check. Full text should be reviewed by a lawyer before final publication.
 -->
 
-Last updated: 30 November 2026 · Version 1.0
+Last updated: 2 December 2026 · Version 1.0
 
 ## 1. Scope and operator
 
@@ -37,7 +37,7 @@ Last updated: 30 November 2026 · Version 1.0
 
 3.4 The seller alone is responsible to the buyer, or the parties among themselves, for performance, defect rights, guarantees, withdrawal, shipping, customs and taxes of the purchase contract. Emporobot gives **no guarantee of its own**, no warranty and no assurance as to the condition, safety, legality, origin or characteristics of the goods. *(A warranty insurance may be offered later as an optional add-on under separate terms.)*
 
-3.5 Emporobot does not check listings for accuracy before publication. However, we act under Section 15 when we become aware of illegal content.
+3.5 Emporobot does not inspect the goods and does not check the description for accuracy. Listings by businesses, listings by new accounts and an account's first listing are published only after a release (Section 19). That release is not an assurance of condition, safety or legality. When we become aware of illegal content, we act under Section 15.
 
 ## 4. Registration and user account
 
@@ -53,7 +53,7 @@ Last updated: 30 November 2026 · Version 1.0
 
 ## 5. Business sellers: traceability and obligations
 
-5.1 **Traceability (Art. 30 DSA):** Business sellers offering goods to consumers in the EU must provide, before publishing listings: name, address, telephone number and email address; a copy of an identity document or other electronic identification; payment account details; where applicable, trade or similar register and registration number; a self-certification committing to offer only products that comply with applicable Union law. We make reasonable efforts to verify this information and may suspend listings until it is complete and plausible. Name, address, phone, email, register and self-certification are displayed publicly in the seller profile.
+5.1 **Traceability (Art. 30 DSA):** The profile currently records the account type (private or business), the display name, the country and the language. For businesses, company name and VAT identification number are optional. These details can appear publicly on a published listing. The profile does not ask for, and does not publicly display, a street, telephone number, email address, copy of an identity document, payment account, trade register or a self-certification. We may request further evidence, such as proof of identity or of a business under Art. 30 DSA, on demand or as part of a review. While a business listing is in review, it is not published. <!-- *(Note: as a micro or small enterprise, Emporobot is currently exempt from Art. 30–32 DSA under Art. 29 DSA. Voluntary implementation is recommended. ⚖️ REVIEW.)* -->
 
 5.2 Business sellers must comply with all laws applicable to their sales, in particular:
 - provide their own legal notice (imprint),
@@ -84,7 +84,7 @@ Last updated: 30 November 2026 · Version 1.0
 
 6.5 **Prices and currency:** The price stated by the seller in the original currency is decisive. Converted amounts in other currencies are non-binding approximations ("approx.") based on reference rates with the rate date shown.
 
-6.6 We may make formal adjustments to listings (e.g. correct the category, crop images) without changing their content, and remove or restrict listings under Sections 15 and 16.
+6.6 We may remove or restrict listings under Sections 15 and 16. The browser prepares photos before upload; the Privacy Policy, Section 14, describes that.
 
 6.7 By posting, the seller grants Emporobot a non-exclusive, worldwide, royalty-free right, limited to the duration of publication, to store, reproduce, make publicly available and technically adapt the listing content for operating and promoting the Platform.
 
@@ -100,7 +100,7 @@ Last updated: 30 November 2026 · Version 1.0
 
 ## 8. Transactions and payments
 
-8.1 **Current phase – intermediation only:** Buyer and seller agree price, payment, handover, shipping, insurance, customs and taxes directly with each other (e.g. via the messaging function). **Emporobot does not accept payments, hold funds or trigger payouts.** The Platform may merely record a status for the deal (e.g. requested, agreed, completed, cancelled).
+8.1 **Launch operation – intermediation only:** Buyers send a purchase enquiry to the seller. Buyer and seller agree price, payment, handover, shipping, insurance, customs and taxes directly with each other. **Emporobot does not accept payments, hold funds, offer an escrow service or trigger payouts.** A purchase enquiry has a status: open, replied or closed. There is no chat.
 
 8.2 **Safety tips:** For high-value devices we recommend inspecting the device before payment or using an independent escrow service or an independent assessment (e.g. by an expert), not paying in advance via money transfer or gift card services, and keeping communication on the Platform. Emporobot never asks users by email or message to pay Emporobot.
 
@@ -152,7 +152,7 @@ Prohibited in particular are:
 
 ## 13. User obligations, communication
 
-13.1 Users undertake not to misuse the Platform, in particular not to post third-party content without authorisation, not to carry out automated queries (scraping) without our consent, not to spread malware and not to use the messaging function for advertising, spam or circumventing the Platform for fraudulent purposes.
+13.1 Users undertake not to misuse the Platform, in particular not to post third-party content without authorisation, not to carry out automated queries (scraping) without our consent, not to spread malware and not to use purchase enquiries for advertising, spam or circumventing the Platform for fraudulent purposes.
 
 13.2 Other users' contact details may only be used to complete the respective transaction.
 
@@ -191,7 +191,7 @@ Prohibited in particular are:
 
 ## 15. Reporting illegal content and moderation (DSA)
 
-15.1 **Notice and action (Art. 16 DSA):** Any person or entity may report content they consider illegal or in breach of these terms via the "Report" button on the listing/profile or via https://emporobot.com/en/kontakt/?betreff=dsa or by email to support@emporobot.com. The notice should contain: an explanation of why the content is illegal; the exact location (URL); name and email address of the notifier (except for notices concerning certain offences such as child sexual abuse); a statement that the information is accurate and complete to the best of their knowledge. We confirm receipt, process notices in a timely, diligent, non-arbitrary and objective manner and communicate the outcome. Where we use automated means, we say so.
+15.1 **Notice and action (Art. 16 DSA):** Content that someone considers illegal or in breach of these terms can be reported via the "Report" button on a published listing, via https://emporobot.com/en/kontakt/?betreff=dsa or by email to support@emporobot.com. The button is available only to signed-in users and only on a published listing. It stores the report category, the statement, the name, the email address and the confirmation that the information is accurate to the best of the notifier's knowledge, and then shows a reference number. There is no report function on a profile and no anonymous report via the button. The contact form and email remain available alongside it. We process notices in a timely, diligent, non-arbitrary and objective manner and communicate the outcome. Where we use automated means, we say so. The button does not currently run an automated content check.
 
 15.2 **Statement of reasons (Art. 17 DSA):** If we restrict content or accounts (e.g. removal, blocking, demotion of a listing, suspension of an account or of payments), we inform the affected user of the reasons clearly and specifically, including the facts, the legal or contractual ground, the use of automated means and available redress.
 
@@ -229,13 +229,15 @@ Prohibited in particular are:
 
 Users indemnify Emporobot against third-party claims asserted due to a culpable infringement of third-party rights or legal obligations by the user's content or actions, including reasonable legal defence costs. Further claims remain unaffected.
 
-## 19. Preview and test phase, announced features
+## 19. Launch operation and announced features
 
-19.1 During a preview or beta phase, functions may be limited, change or be discontinued. We indicate this on the Platform.
+19.1 **Free launch phase.** Use is free of charge (Section 9). Real listings for new and used robots can be posted. Emporobot acts only as an intermediary (Section 3 and Section 8). There is no payment through Emporobot and no escrow service.
 
-19.2 **Announced features are not a commitment.** Notices on the Platform about planned features (e.g. "not available yet", "planned"), in particular regarding partner inspection (Section 7), a payment function (Section 8.3) and partner and merchant offers (Section 14a), merely describe plans. They create no entitlement to introduction, to a specific date or to a specific scope. Only what is actually activated on the Platform is decisive. <!-- *(⚖️ REVIEW: compatibility of visible notices about future services with Section 5 UWG.)* -->
+19.2 **Release.** Listings by businesses, listings by accounts younger than 30 days, and an account's first listing are published only after a release. An older private account that already has another published listing can publish a further listing without that queue. The release does not inspect the goods and is not an assurance of the description, condition, safety or legality. Only what is actually published on the Platform is decisive.
 
-19.3 **Sample data.** Offers shown in the preview are sample data and not binding offers.
+19.3 **Announced features are not a commitment.** Notices on the Platform about planned features (e.g. "not available yet", "planned"), in particular regarding partner inspection (Section 7), a payment function (Section 8.3) and partner and merchant offers (Section 14a), merely describe plans. They create no entitlement to introduction, to a specific date or to a specific scope. Only what is actually activated on the Platform is decisive. <!-- *(⚖️ REVIEW: compatibility of visible notices about future services with Section 5 UWG.)* -->
+
+19.4 **Example catalogue.** A separate example catalogue is labelled as sample data. Those entries are not offers. Published listings on the marketplace are distinct from them.
 
 ## 20. Data protection
 
@@ -243,7 +245,7 @@ Information on the processing of personal data is provided in our [Privacy Polic
 
 ## 21. Access to data (business sellers, Art. 9 P2B Regulation)
 
-Business sellers can view the listing data they provide <!-- [and export] --> and the deal and message data generated for their listings in their account. Emporobot accesses this data only to operate the Platform, combat abuse, comply with legal obligations and, in aggregated anonymised form, to improve the service. It is not passed to third parties for their own purposes.
+Business sellers can view the listing data they provide <!-- [and export] --> and the purchase enquiries for their listings in their account. Emporobot accesses this data only to operate the Platform, combat abuse, comply with legal obligations and, in aggregated anonymised form, to improve the service. It is not passed to third parties for their own purposes.
 
 ## 22. Changes to these terms
 

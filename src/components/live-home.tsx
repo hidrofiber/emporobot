@@ -127,6 +127,17 @@ export function LiveHome({ locale }: { locale: Locale }) {
             </>
           ) : null}
         </section>
+        <section className="section" id="vertrauen">
+          <div className="trust">
+            {(["free", "grades", "direct", "world"] as const).map((id, index) => (
+              <article key={id} className="shape-card">
+                <span className="k">{String(index + 1).padStart(2, "0")}</span>
+                <h3>{t(`usp.${id}.title`)}</h3>
+                <p>{t(`usp.${id}.text`)}</p>
+              </article>
+            ))}
+          </div>
+        </section>
         <section className="section" id="inserieren">
           <div className="cta shape-card">
             <div>

@@ -269,9 +269,9 @@ export function SiteHeader() {
         </nav>
       </div>
       <nav className="catnav" aria-label={market("categoriesLabel")}>
-        <a href="#kategorien" aria-current={activeCategory === "all" ? "page" : undefined}>
+        <Link href="/#kategorien" aria-current={activeCategory === "all" ? "page" : undefined}>
           {market("allCategories")}
-        </a>
+        </Link>
         {CATEGORY_ORDER.map((id) => (
           <a
             key={id}

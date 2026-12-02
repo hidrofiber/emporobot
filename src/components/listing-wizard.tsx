@@ -170,6 +170,7 @@ function ListingWizardForm({
   const loaded = useRef<string | null>(null);
   const imagesRef = useRef(images);
   const rotateFocus = useRef<string | null>(null);
+  const rotateLock = useRef(false);
 
   useEffect(() => {
     imagesRef.current = images;
@@ -344,13 +345,16 @@ function ListingWizardForm({
   }
 
   async function rotateImage(localKey: string) {
-    if (rotatingKey || busy) return;
-    const image = imagesRef.current.find((item) => item.localKey === localKey);
-    if (!image) return;
-    rotateFocus.current = localKey;
-    setRotatingKey(localKey);
-    setFileNote("");
+    // Das Ref kippt vor setState. Ein zweiter Klick in derselben Runde startet
+    // keine weitere Drehung, bevor React den Button deaktiviert.
+    if (rotateLock.current || rotatingKey || busy) return;
+    rotateLock.current = true;
     try {
+      const image = imagesRef.current.find((item) => item.localKey === localKey);
+      if (!image) return;
+      rotateFocus.current = localKey;
+      setRotatingKey(localKey);
+      setFileNote("");
       let source = image.bytes;
       let type = image.contentType;
       if (!source || !type) {
@@ -387,6 +391,7 @@ function ListingWizardForm({
     } catch {
       setFileNote(tx(locale, "Das Foto konnte nicht gedreht werden.", "The photo could not be rotated."));
     } finally {
+      rotateLock.current = false;
       setRotatingKey(null);
     }
   }

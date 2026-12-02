@@ -36,6 +36,11 @@ test("the short category label is in the markup before matchMedia runs", () => {
   expect(header).toContain('market("allCategoriesShort")');
 });
 
+test("all categories links home with the locale prefix, and the header has no bare hash", () => {
+  expect(header).toContain('href="/#kategorien"');
+  expect(header).not.toMatch(/href=["']#/);
+});
+
 test("the header category select keeps its name and submits kategorie", () => {
   expect(header).toContain('name="kategorie"');
   expect(header).toContain('className="search-cat"');

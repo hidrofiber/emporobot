@@ -48,6 +48,11 @@ jobs:
           REQUIRE_LEGAL_EXPORT: "1"
         run: npx vitest run src/lib/legal/export-editorial.test.ts
 
+      - name: Check Pages social cards
+        env:
+          REQUIRE_SOCIAL_EXPORT: "1"
+        run: npx vitest run src/lib/social-export.test.ts
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:

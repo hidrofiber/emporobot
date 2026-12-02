@@ -22,6 +22,9 @@ test("there is no app/icon.svg, so the 16px favicon stays the raster file", () =
   for (const file of ["favicon.ico", "icon.png", "apple-icon.png", "opengraph-image.png", "twitter-image.png"]) {
     expect(existsSync(path.join(root, "src/app", file)), file).toBe(true);
   }
+  for (const file of ["opengraph-image-en.png", "twitter-image-en.png"]) {
+    expect(existsSync(path.join(root, "public", file)), file).toBe(true);
+  }
   expect(existsSync(path.join(root, "public/brand/lockup-dunkel.svg"))).toBe(true);
   expect(existsSync(path.join(root, "public/brand/lockup-hell.svg"))).toBe(true);
 });

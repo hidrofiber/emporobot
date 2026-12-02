@@ -238,6 +238,37 @@ test("storage removal sends a prefixes object, skips an empty list, and batches 
   expect(sent.flat()).toEqual(paths);
 });
 
+test("storage removal drops blank paths and duplicates before it batches", async () => {
+  const calls: string[] = [];
+  const fetchImpl: typeof fetch = async (_input, init) => {
+    const body = typeof init?.body === "string" ? init.body : "";
+    calls.push(body);
+    const parsed = JSON.parse(body) as { prefixes?: unknown };
+    const prefixes = Array.isArray(parsed.prefixes) ? parsed.prefixes : [];
+    return new Response(
+      JSON.stringify(prefixes.map((name) => ({ name }))),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  };
+  const purge = createAccountPurge({
+    url: "https://example.supabase.co",
+    serviceRoleKey: "service-role-test",
+    fetchImpl,
+  });
+
+  await purge.removeStorage(["", "  ", "a.jpg", "a.jpg", " a.jpg "]);
+  expect(calls).toEqual([JSON.stringify({ prefixes: ["a.jpg"] })]);
+
+  calls.length = 0;
+  await purge.removeStorage(["", " ", "\t"]);
+  expect(calls).toEqual([]);
+
+  const noisy = ["", "  ", ...Array.from({ length: 1001 }, () => "a.jpg"), "  b.jpg  ", "b.jpg"];
+  await purge.removeStorage(noisy);
+  expect(calls).toHaveLength(1);
+  expect(JSON.parse(calls[0] ?? "null")).toEqual({ prefixes: ["a.jpg", "b.jpg"] });
+});
+
 test("storage removal accepts the object array and rejects storage error objects without leaking them", async () => {
   const origins = allowedOriginSet(undefined);
   const seen: string[] = [];

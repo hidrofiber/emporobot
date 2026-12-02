@@ -99,13 +99,15 @@ export function createAccountPurge(config: ServiceConfig): AccountPurge {
     },
     async removeStorage(paths) {
       // DELETE /object/{bucket} requires {"prefixes":[...]}, at least one and at most 1000 per request.
+      const prefixes = uniqueStoragePaths(paths);
+      if (prefixes.length === 0) return;
       const batchSize = 1000;
-      for (let offset = 0; offset < paths.length; offset += batchSize) {
-        const prefixes = paths.slice(offset, offset + batchSize);
+      for (let offset = 0; offset < prefixes.length; offset += batchSize) {
+        const batch = prefixes.slice(offset, offset + batchSize);
         const response = await fetchImpl(`${root(config)}/storage/v1/object/listing-images`, {
           method: "DELETE",
           headers: serviceHeaders(config),
-          body: JSON.stringify({ prefixes }),
+          body: JSON.stringify({ prefixes: batch }),
         });
         if (!response.ok) throw new Error("storage_failed");
         const deleted = await storageJson(response);
@@ -208,6 +210,18 @@ async function storageJson(response: Response): Promise<unknown> {
   } catch {
     throw new Error("storage_failed");
   }
+}
+
+function uniqueStoragePaths(paths: string[]) {
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const path of paths) {
+    const trimmed = path.trim();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    unique.push(trimmed);
+  }
+  return unique;
 }
 
 function root(config: ServiceConfig) {

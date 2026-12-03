@@ -4,7 +4,7 @@ Coming-soon-Seite für emporobot.com, den weltweiten Marktplatz für neue und ge
 
 Die Vorschau ist für GitHub Pages gedacht, als Projektseite unter `/emporobot` im öffentlichen Repo `hidrofiber/emporobot`. Es wird hier nichts veröffentlicht: der Workflow in `.github/workflows/pages.yml` läuft erst, wenn der Code in diesem Repo auf `main` liegt.
 
-Sprachen: Deutsch (`/de/`) und Englisch (`/en/`). Die Wurzel `/` ist eine statische Seite. Ein kurzes Skript liest `navigator.languages` und leitet auf die passende Sprache weiter. Ohne JavaScript setzt ein Meta-Refresh auf Deutsch, und beide Sprachen sind als Links erreichbar.
+Sprachen: Deutsch (`/de/`) und Englisch (`/en/`). Die Wurzel `/` ist eine statische Seite. Ein kurzes Skript liest `navigator.languages` und leitet auf die erste genannte Sprache weiter, Deutsch oder Englisch. Steht keine der beiden darin, geht es nach Englisch. Ohne JavaScript setzt ein Meta-Refresh auf Englisch, und beide Sprachen sind als Links erreichbar.
 
 ## Start
 

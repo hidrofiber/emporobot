@@ -1,5 +1,5 @@
 import { routing } from "@/i18n/routing";
-import { localeHref } from "@/lib/locale-preference";
+import { localeHref, rootFallbackLocale } from "@/lib/locale-preference";
 
 const labels = {
   de: "Deutsch",
@@ -20,7 +20,7 @@ export default function EntryPage() {
         ))}
       </nav>
       <noscript>
-        <meta httpEquiv="refresh" content={`0; url=${localeHref(routing.defaultLocale)}`} />
+        <meta httpEquiv="refresh" content={`0; url=${localeHref(rootFallbackLocale)}`} />
       </noscript>
     </main>
   );

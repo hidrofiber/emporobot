@@ -40,7 +40,7 @@ Gegen die eigene Domain, nach dem Upload:
 
 - `http://` leitet auf `https://` (301).
 - `www.emporobot.com` leitet auf `https://emporobot.com` (301).
-- `/` leitet nach `Accept-Language` auf `/de/` oder `/en/` (302). Englisch nur, wenn der Browser Englisch vor Deutsch nennt, sonst Deutsch.
+- `/` leitet nach `Accept-Language` auf `/de/` oder `/en/` (302). Deutsch nur, wenn der Browser Deutsch vor Englisch nennt. Alle anderen Sprachen und ein fehlender Header gehen nach Englisch.
 - `/de/` und `/en/` laden.
 - `/de/agb` wird zu `/de/agb/`.
 - Eine unbekannte Adresse zeigt die eigene 404-Seite.

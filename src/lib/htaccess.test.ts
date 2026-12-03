@@ -4,37 +4,53 @@ import { expect, test } from "vitest";
 
 const htaccess = readFileSync(path.join(process.cwd(), "deploy", "ionos", ".htaccess"), "utf8");
 
-const ENGLISH_TAG = /(^|[,\s])en(-[A-Za-z0-9]+)?(;q=[0-9.]+)?($|[,\s])/i;
-const GERMAN_BEFORE_ENGLISH = /(^|[,\s])de(-[A-Za-z0-9]+)?(;q=[0-9.]+)?.*(^|[,\s])en(-[A-Za-z0-9]+)?/i;
+const GERMAN_TAG = /(^|[,\s])de(-[A-Za-z0-9]+)?(;q=[0-9.]+)?($|[,\s])/i;
+const ENGLISH_BEFORE_GERMAN = /(^|[,\s])en(-[A-Za-z0-9]+)?(;q=[0-9.]+)?.*(^|[,\s])de(-[A-Za-z0-9]+)?/i;
 
-function prefersEnglish(header: string) {
-  return ENGLISH_TAG.test(header) && !GERMAN_BEFORE_ENGLISH.test(header);
+/** Named order decides, not q-values. Missing and non-German headers go to English. */
+function rootLocale(header: string) {
+  const german = GERMAN_TAG.test(header) && !ENGLISH_BEFORE_GERMAN.test(header);
+  return german ? "/de/" : "/en/";
 }
 
-test("the language redirect follows the order named in Accept-Language", () => {
-  expect(prefersEnglish("en")).toBe(true);
-  expect(prefersEnglish("en-US,en;q=0.9,de;q=0.8")).toBe(true);
-  expect(prefersEnglish("en,de")).toBe(true);
-  expect(prefersEnglish("EN")).toBe(true);
-  expect(prefersEnglish("fr-FR,fr;q=0.9,en;q=0.8")).toBe(true);
-  expect(prefersEnglish("da, en-GB")).toBe(true);
-  expect(prefersEnglish("en;q=0.1,de;q=0.9")).toBe(true);
-  expect(prefersEnglish("de")).toBe(false);
-  expect(prefersEnglish("de-DE,de;q=0.9,en;q=0.8")).toBe(false);
-  expect(prefersEnglish("de,en")).toBe(false);
-  expect(prefersEnglish("de;q=0.1,en;q=0.9")).toBe(false);
-  expect(prefersEnglish("fr-FR,fr;q=0.9")).toBe(false);
-  expect(prefersEnglish("")).toBe(false);
-  expect(prefersEnglish("den")).toBe(false);
+test("the language redirect sends German to /de/ and everything else to /en/", () => {
+  expect(rootLocale("de")).toBe("/de/");
+  expect(rootLocale("de-DE")).toBe("/de/");
+  expect(rootLocale("de,en")).toBe("/de/");
+  expect(rootLocale("de-DE,de;q=0.9,en;q=0.8")).toBe("/de/");
+  expect(rootLocale("de;q=0.1,en;q=0.9")).toBe("/de/");
+  expect(rootLocale("fr,de;q=0.8")).toBe("/de/");
+  expect(rootLocale("DE")).toBe("/de/");
+
+  expect(rootLocale("en")).toBe("/en/");
+  expect(rootLocale("en,de")).toBe("/en/");
+  expect(rootLocale("en-US")).toBe("/en/");
+  expect(rootLocale("en-US,en;q=0.9,de;q=0.8")).toBe("/en/");
+  expect(rootLocale("EN")).toBe("/en/");
+  expect(rootLocale("en;q=0.1,de;q=0.9")).toBe("/en/");
+  expect(rootLocale("fr-FR")).toBe("/en/");
+  expect(rootLocale("fr-FR,fr;q=0.9")).toBe("/en/");
+  expect(rootLocale("fr-FR,fr;q=0.9,en;q=0.8")).toBe("/en/");
+  expect(rootLocale("fr,en;q=0.8")).toBe("/en/");
+  expect(rootLocale("ja")).toBe("/en/");
+  expect(rootLocale("zh-CN")).toBe("/en/");
+  expect(rootLocale("da, en-GB")).toBe("/en/");
+  expect(rootLocale("")).toBe("/en/");
+  expect(rootLocale("den")).toBe("/en/");
 });
 
 test("the apache file contains those language patterns and the export rules", () => {
   expect(htaccess).toContain(
-    String.raw`RewriteCond %{HTTP:Accept-Language} (^|[,\s])en(-[A-Za-z0-9]+)?(;q=[0-9.]+)?($|[,\s]) [NC]`,
+    String.raw`RewriteCond %{HTTP:Accept-Language} (^|[,\s])de(-[A-Za-z0-9]+)?(;q=[0-9.]+)?($|[,\s]) [NC]`,
   );
   expect(htaccess).toContain(
-    String.raw`RewriteCond %{HTTP:Accept-Language} !(^|[,\s])de(-[A-Za-z0-9]+)?(;q=[0-9.]+)?.*(^|[,\s])en(-[A-Za-z0-9]+)? [NC]`,
+    String.raw`RewriteCond %{HTTP:Accept-Language} !(^|[,\s])en(-[A-Za-z0-9]+)?(;q=[0-9.]+)?.*(^|[,\s])de(-[A-Za-z0-9]+)? [NC]`,
   );
+  expect(htaccess).not.toContain("HTTP_USER_AGENT");
+  const germanRule = htaccess.indexOf("RewriteRule ^$ /de/ [R=302,L]");
+  const englishRule = htaccess.indexOf("RewriteRule ^$ /en/ [R=302,L]");
+  expect(germanRule).toBeGreaterThan(-1);
+  expect(englishRule).toBeGreaterThan(germanRule);
   expect(htaccess).toContain("RewriteCond %{HTTP_HOST} ^www\\.emporobot\\.com$ [NC]");
   expect(htaccess).toContain("RewriteRule ^ https://emporobot.com%{REQUEST_URI} [R=301,L]");
   expect(htaccess).toContain("RewriteCond %{HTTPS} !=on");

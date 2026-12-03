@@ -44,14 +44,17 @@ ErrorDocument 404 /404.html
   RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}index.html !-f
   RewriteRule ^(de|en)/angebot/[^/]+/$ /$1/angebot/index.html [L]
 
-  # / → /en/, wenn der Browser Englisch vor Deutsch nennt, sonst /de/. 302, weil die Wahl vom Header abhängt.
+  # / → /de/, wenn Accept-Language Deutsch vor Englisch nennt (oder nur Deutsch).
+  # Sonst /en/: andere Sprachen und ein fehlender Header. 302, weil die Wahl vom Header abhängt.
+  # Keine User-Agent-Ausnahme. Social-Crawler ohne Accept-Language folgen diesem Redirect
+  # auf /en/ und sehen dort die englischen OG-Tags; die Wurzel selbst trägt dieselben Tags.
   RewriteCond %{REQUEST_URI} ^/$
-  RewriteCond %{HTTP:Accept-Language} (^|[,\s])en(-[A-Za-z0-9]+)?(;q=[0-9.]+)?($|[,\s]) [NC]
-  RewriteCond %{HTTP:Accept-Language} !(^|[,\s])de(-[A-Za-z0-9]+)?(;q=[0-9.]+)?.*(^|[,\s])en(-[A-Za-z0-9]+)? [NC]
-  RewriteRule ^$ /en/ [R=302,L]
+  RewriteCond %{HTTP:Accept-Language} (^|[,\s])de(-[A-Za-z0-9]+)?(;q=[0-9.]+)?($|[,\s]) [NC]
+  RewriteCond %{HTTP:Accept-Language} !(^|[,\s])en(-[A-Za-z0-9]+)?(;q=[0-9.]+)?.*(^|[,\s])de(-[A-Za-z0-9]+)? [NC]
+  RewriteRule ^$ /de/ [R=302,L]
 
   RewriteCond %{REQUEST_URI} ^/$
-  RewriteRule ^$ /de/ [R=302,L]
+  RewriteRule ^$ /en/ [R=302,L]
 </IfModule>
 
 <IfModule mod_headers.c>

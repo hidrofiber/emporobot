@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { isAdminSitemapCandidate } from "@/lib/admin/indexing";
 import { isDraftLegalPath } from "@/lib/legal/content";
-import { CANONICAL_ORIGIN } from "@/lib/site";
+import { CANONICAL_ORIGIN, languageAlternates } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -24,11 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     paths.map((path) => ({
       url: `${CANONICAL_ORIGIN}/${locale}${path}/`,
       alternates: {
-        languages: {
-          de: `${CANONICAL_ORIGIN}/de${path}/`,
-          en: `${CANONICAL_ORIGIN}/en${path}/`,
-          "x-default": `${CANONICAL_ORIGIN}/de${path}/`,
-        },
+        languages: languageAlternates(path),
       },
     })),
   );

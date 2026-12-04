@@ -62,9 +62,13 @@ test("the apache file contains those language patterns and the export rules", ()
   expect(htaccess).toContain("DirectoryIndex index.html");
   expect(htaccess).toContain("ErrorDocument 404 /404.html");
   expect(htaccess).toContain("RewriteRule ^(.+[^/])$ /$1/ [R=301,L]");
-  expect(htaccess).toContain("RewriteCond %{REQUEST_URI} ^/(de|en)/angebot/[^/]+/$");
-  expect(htaccess).toContain("RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}index.html !-f");
-  expect(htaccess).toContain("RewriteRule ^(de|en)/angebot/[^/]+/$ /$1/angebot/index.html [L]");
+  expect(htaccess).toContain("RewriteCond %{REQUEST_URI} ^/(de|en)/angebot/[^/]+/?(\\?.*)?$");
+  expect(htaccess).toContain("RewriteCond %{REQUEST_FILENAME} !-f");
+  expect(htaccess).toContain("RewriteCond %{REQUEST_FILENAME} !-d");
+  expect(htaccess).toContain("RewriteCond %{REQUEST_FILENAME}index.html !-f");
+  expect(htaccess).toContain("RewriteCond %{REQUEST_FILENAME}/index.html !-f");
+  expect(htaccess).toContain("RewriteRule ^(de|en)/angebot/[^/]+/?$ /$1/angebot/index.html [L]");
+  expect(htaccess).not.toMatch(/^\s*(RewriteCond|RewriteRule)[^\n]*DOCUMENT_ROOT/m);
   expect(htaccess).toContain('Header set Cache-Control "public, max-age=31536000, immutable"');
   expect(htaccess).toContain('Header always set Cache-Control "no-cache"');
   expect(htaccess).toContain('Header always set X-Content-Type-Options "nosniff"');
@@ -79,4 +83,87 @@ test("the apache file contains those language patterns and the export rules", ()
   expect(htaccess).toContain('"%{REQUEST_URI} =~ m#^/_next/static/#"');
   expect(htaccess).toContain('Header always set X-Robots-Tag "noindex, nofollow"');
   expect(htaccess).toContain('"%{REQUEST_URI} =~ m#^/admin(/|$)# || %{REQUEST_URI} =~ m#^/[^/]+/admin(/|$)#"');
+});
+
+const DOCROOT = "/var/www/emporobot";
+
+/**
+ * IONOS resolves %{REQUEST_FILENAME} in two ways for a trailing-slash URL:
+ * some Apache builds keep the slash (…/foo/), others strip it (…/foo).
+ * A URL without a slash never has one. directoryStat false covers the case
+ * where -d misses a real folder and only the index.html checks can save it.
+ */
+function requestFilename(uriPath: string, keepSlash: boolean) {
+  const pathOnly = uriPath.split("?")[0] ?? uriPath;
+  if (!keepSlash || !pathOnly.endsWith("/")) return `${DOCROOT}${pathOnly.replace(/\/+$/, "")}`;
+  return `${DOCROOT}${pathOnly}`;
+}
+
+function relative(abs: string) {
+  return abs.slice(DOCROOT.length).replace(/^\/+/, "").replace(/\/{2,}/g, "/");
+}
+
+function isFile(files: Set<string>, abs: string) {
+  const name = relative(abs);
+  return name.length > 0 && !name.endsWith("/") && files.has(name);
+}
+
+function isDir(files: Set<string>, abs: string) {
+  const name = relative(abs).replace(/\/$/, "");
+  if (!name) return true;
+  const prefix = `${name}/`;
+  for (const file of files) {
+    if (file.startsWith(prefix)) return true;
+  }
+  return false;
+}
+
+type Route = "static" | "slash" | "shell";
+
+function routeAngebot(uri: string, files: Set<string>, keepSlash: boolean, directoryStat = true): Route {
+  const path = uri.split("?")[0] ?? uri;
+  const filename = requestFilename(path, keepSlash);
+  const file = isFile(files, filename);
+  const dir = directoryStat && isDir(files, filename);
+
+  if (!path.endsWith("/") && !file && !dir) {
+    if (isFile(files, `${filename}/index.html`) || isFile(files, `${filename}index.html`)) return "slash";
+  }
+  if (!path.endsWith("/") && dir) return "slash";
+
+  if (/^\/(de|en)\/angebot\/[^/]+\/?$/.test(path)) {
+    const joined = isFile(files, `${filename}index.html`);
+    const slashed = isFile(files, `${filename}/index.html`);
+    if (!file && !dir && !joined && !slashed) return "shell";
+  }
+  return "static";
+}
+
+test("static offer pages stay put and missing live ids fall through to the shell", () => {
+  const files = new Set([
+    "de/angebot/sample-id/index.html",
+    "en/angebot/sample-id/index.html",
+    "de/angebot/index.html",
+    "en/angebot/index.html",
+    "de/agb/index.html",
+  ]);
+  const live = "/de/angebot/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const samplePaths = ["/de/angebot/sample-id/", "/de/angebot/sample-id", "/en/angebot/sample-id/", "/en/angebot/sample-id"];
+
+  for (const keepSlash of [true, false]) {
+    for (const directoryStat of [true, false]) {
+      for (const sample of samplePaths) {
+        expect(routeAngebot(sample, files, keepSlash, directoryStat), `${sample} slash=${keepSlash} dir=${directoryStat}`).not.toBe(
+          "shell",
+        );
+      }
+      expect(routeAngebot(`${live}/`, files, keepSlash, directoryStat)).toBe("shell");
+      expect(routeAngebot(live, files, keepSlash, directoryStat)).toBe("shell");
+      expect(routeAngebot("/en/angebot/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/", files, keepSlash, directoryStat)).toBe("shell");
+    }
+    expect(routeAngebot("/de/agb/", files, keepSlash)).toBe("static");
+    expect(routeAngebot("/de/agb", files, keepSlash)).not.toBe("shell");
+    expect(routeAngebot("/de/angebot/", files, keepSlash)).toBe("static");
+    expect(routeAngebot("/de/angebot/sample-id/index.html", files, keepSlash)).toBe("static");
+  }
 });

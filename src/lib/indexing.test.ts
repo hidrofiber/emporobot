@@ -1,8 +1,9 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import sitemap, { publicSitemapPaths } from "@/app/sitemap";
 import robots from "@/app/robots";
 import { isDraftLegalPath, LEGAL_DRAFT, LEGAL_ROBOTS } from "@/lib/legal/content";
-import { canonicalUrl, getSiteUrl, notFoundMetadata, pageMetadata } from "./site";
+import { canonicalUrl, entryMetadata, getSiteUrl, languageAlternates, notFoundMetadata, pageMetadata } from "./site";
 
 test("sample pages are kept out of the index", () => {
   for (const path of ["", "/suche", "/angebot/example", "/anfrage/example", "/inserat", "/karte"]) {
@@ -60,7 +61,7 @@ test("canonical and hreflang stay on emporobot.com when the build URL is GitHub 
       languages: {
         de: "https://emporobot.com/de/kontakt/",
         en: "https://emporobot.com/en/kontakt/",
-        "x-default": "https://emporobot.com/de/kontakt/",
+        "x-default": "https://emporobot.com/en/kontakt/",
       },
     });
   } finally {
@@ -69,6 +70,19 @@ test("canonical and hreflang stay on emporobot.com when the build URL is GitHub 
     if (base === undefined) delete process.env.NEXT_PUBLIC_BASE_PATH;
     else process.env.NEXT_PUBLIC_BASE_PATH = base;
   }
+});
+
+test("x-default follows the English homepage, including the sitemap helper", () => {
+  expect(languageAlternates()).toEqual({
+    de: "https://emporobot.com/de/",
+    en: "https://emporobot.com/en/",
+    "x-default": "https://emporobot.com/en/",
+  });
+  expect(languageAlternates("/kontakt")["x-default"]).toBe("https://emporobot.com/en/kontakt/");
+  expect(entryMetadata().alternates?.languages).toEqual(languageAlternates());
+  const sitemap = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");
+  expect(sitemap).toContain("languageAlternates(path)");
+  expect(sitemap).not.toContain("/de${path}");
 });
 
 test("the global not-found page has a metadata base", () => {

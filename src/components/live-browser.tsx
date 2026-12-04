@@ -46,17 +46,7 @@ export function LiveBrowser({ locale, category }: { locale: Locale; category: Ca
 
   return (
     <div data-live-browser={category ?? "search"}>
-      <div className="crumbs">
-        <a href={localePath(locale, "/")}>{t("crumbHome")}</a>
-        <span aria-hidden="true">›</span>
-        <b>{category ? t(`categories.${category}`) : t("searchTitle")}</b>
-      </div>
-      <div className="sec-head">
-        <div>
-          <h1 className="sec-title">{category ? t(`categories.${category}`) : t("resultsHeading")}</h1>
-          {state === "ready" ? <p className="sec-sub">{t("liveCount", { count: hits.length })}</p> : null}
-        </div>
-      </div>
+      {state === "ready" ? <p className="sec-sub">{t("liveCount", { count: hits.length })}</p> : null}
       {state === "loading" ? <p className="sec-sub">{t("loadingResults")}</p> : null}
       {state === "error" ? (
         <CatalogEmpty

@@ -11,6 +11,12 @@ test("the pages path prefix is not the emporobot.com host", () => {
   expect(hasProjectPathPrefix('src="/emporobot/_next/static/chunk.js"')).toBe(true);
 });
 
+function alternateHref(html: string, lang: string) {
+  const tags = html.match(/<link\b[^>]*>/gi) ?? [];
+  const tag = tags.find((item) => new RegExp(`hreflang="${lang}"`, "i").test(item));
+  return tag?.match(/href="([^"]+)"/i)?.[1] ?? "";
+}
+
 const out = path.join(process.cwd(), "out");
 const marker = path.join(out, ".htaccess");
 const required = process.env.REQUIRE_IONOS_EXPORT === "1";
@@ -26,6 +32,9 @@ test.skipIf(!required && !existsSync(marker))("the IONOS export has no /emporobo
   expect(head).toContain('hreflang="de"');
   expect(head).toContain('hreflang="en"');
   expect(head).toContain('hreflang="x-default"');
+  expect(alternateHref(home, "x-default")).toBe("https://emporobot.com/en/");
+  const entry = readFileSync(path.join(out, "index.html"), "utf8");
+  expect(alternateHref(entry, "x-default")).toBe("https://emporobot.com/en/");
   const robots = readFileSync(path.join(out, "robots.txt"), "utf8");
   expect(robots).toContain("Sitemap: https://emporobot.com/sitemap.xml");
   const sitemap = readFileSync(path.join(out, "sitemap.xml"), "utf8");

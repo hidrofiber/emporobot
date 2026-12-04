@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { CATEGORY_ORDER, type CategoryId } from "@/lib/catalog";
-import { categoryCounts, localePath, type LiveListing } from "@/lib/live-catalog";
+import { categoryCounts, type LiveListing } from "@/lib/live-catalog";
 import { loadPublicCatalog } from "@/lib/live-catalog-client";
 import { formatAmount } from "@/lib/sample-catalog";
-import { CatalogEmpty } from "./catalog-empty";
-import { LiveOfferCard } from "./live-offer-card";
 import { SearchBox } from "./search-box";
+import { LiveOfferCard } from "./live-offer-card";
 import { WaitlistForm } from "./waitlist-form";
 
 const ART: Record<CategoryId, string> = {
@@ -21,7 +20,9 @@ const ART: Record<CategoryId, string> = {
   drone: "drone",
 };
 
-export function LiveHome({ locale }: { locale: Locale }) {
+const CTA_STEPS = ["category", "basics", "condition", "price", "preview"] as const;
+
+export function LiveHome({ locale, prelaunch }: { locale: Locale; prelaunch: ReactNode }) {
   const t = useTranslations("market");
   const [state, setState] = useState<"loading" | "error" | "ready">("loading");
   const [listings, setListings] = useState<LiveListing[]>([]);
@@ -44,7 +45,8 @@ export function LiveHome({ locale }: { locale: Locale }) {
 
   const counts = categoryCounts(listings);
   const newest = [...listings].sort((left, right) => right.createdAt.localeCompare(left.createdAt));
-  const empty = state === "ready" && listings.length === 0;
+  const showLive = state === "ready" && listings.length > 0;
+  const ctaLabel = showLive ? t("ctaTitle") : t("liveEmptyCta");
 
   return (
     <>
@@ -64,51 +66,8 @@ export function LiveHome({ locale }: { locale: Locale }) {
         </div>
       </section>
       <div className="wrap">
-        <section className="section" id="kategorien" style={{ paddingTop: "var(--space-8)" }}>
-          <div className="sec-head">
-            <div>
-              <h2 className="sec-title">{t("categoriesTitle")}</h2>
-              <p className="sec-sub">{t("categoryNote")}</p>
-            </div>
-            <Link className="sec-link" href="/suche">
-              {t("allCategories")}
-            </Link>
-          </div>
-          <div className="cats">
-            {CATEGORY_ORDER.map((id) => (
-              <Link className="cat" href={`/kategorie/${id}`} key={id}>
-                <div className="cat-img" data-art={ART[id]} />
-                <div className="cat-txt">
-                  <b>{t(`categories.${id}`)}</b>
-                  <span>{formatAmount(locale, counts[id])}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
         <section className="section" id="angebote" tabIndex={-1}>
-          {state === "loading" ? <p className="sec-sub">{t("loadingResults")}</p> : null}
-          {state === "error" ? (
-            <CatalogEmpty
-              title={t("liveError")}
-              text={t("liveMissingText")}
-              cta={t("liveEmptyCta")}
-              ctaHref={localePath(locale, "/inserat")}
-              examples={t("liveEmptyExamples")}
-              examplesHref={localePath(locale, "/beispiele")}
-            />
-          ) : null}
-          {empty ? (
-            <CatalogEmpty
-              title={t("liveEmptyTitle")}
-              text={t("liveEmptyText")}
-              cta={t("liveEmptyCta")}
-              ctaHref={localePath(locale, "/inserat")}
-              examples={t("liveEmptyExamples")}
-              examplesHref={localePath(locale, "/beispiele")}
-            />
-          ) : null}
-          {state === "ready" && listings.length > 0 ? (
+          {showLive ? (
             <>
               <div className="sec-head">
                 <div>
@@ -125,7 +84,62 @@ export function LiveHome({ locale }: { locale: Locale }) {
                 ))}
               </div>
             </>
-          ) : null}
+          ) : (
+            <>
+              {state === "error" ? <p className="sec-sub">{t("liveError")}</p> : null}
+              {prelaunch}
+            </>
+          )}
+        </section>
+        <section className="section" id="inserieren">
+          <div className="cta shape-card">
+            <div>
+              <span className="overline">{t("ctaKicker")}</span>
+              <h2>{ctaLabel}</h2>
+              <p>{t("ctaText")}</p>
+              <div className="cta-steps">
+                {CTA_STEPS.map((step, index) => (
+                  <span key={step}>
+                    {index + 1} {t(`ctaSteps.${step}`)}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="cta-actions">
+              <Link className="btn btn-primary btn-lg shape-ctrl" href="/inserat">
+                {ctaLabel}
+              </Link>
+              <small>{t("ctaTime")}</small>
+            </div>
+          </div>
+        </section>
+      </div>
+      <WaitlistForm />
+      <div className="wrap">
+        <section className="section" id="kategorien" style={{ paddingTop: "var(--space-8)" }}>
+          <div className="sec-head">
+            <div>
+              <h2 className="sec-title">{t("categoriesTitle")}</h2>
+              <p className="sec-sub">{t("categoryNote")}</p>
+            </div>
+            <Link className="sec-link" href="/suche">
+              {t("allCategories")}
+            </Link>
+          </div>
+          <div className="cats">
+            {CATEGORY_ORDER.map((id) => {
+              const count = counts[id];
+              return (
+                <Link className="cat" href={`/kategorie/${id}`} key={id}>
+                  <div className="cat-img" data-art={ART[id]} />
+                  <div className="cat-txt">
+                    <b>{t(`categories.${id}`)}</b>
+                    {count > 0 ? <span>{formatAmount(locale, count)}</span> : null}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         </section>
         <section className="section" id="vertrauen">
           <div className="trust">
@@ -138,22 +152,7 @@ export function LiveHome({ locale }: { locale: Locale }) {
             ))}
           </div>
         </section>
-        <section className="section" id="inserieren">
-          <div className="cta shape-card">
-            <div>
-              <span className="overline">{t("ctaKicker")}</span>
-              <h2>{t("ctaTitle")}</h2>
-              <p>{t("ctaText")}</p>
-            </div>
-            <div className="cta-actions">
-              <Link className="btn btn-primary btn-lg shape-ctrl" href="/inserat">
-                {t("ctaTitle")}
-              </Link>
-            </div>
-          </div>
-        </section>
       </div>
-      <WaitlistForm />
     </>
   );
 }

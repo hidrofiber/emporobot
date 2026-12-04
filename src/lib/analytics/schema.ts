@@ -15,6 +15,7 @@ const TRACK_KEYS = new Set([
   "viewport_width",
   "search_term",
   "tz",
+  "result_count",
 ]);
 
 const ERROR_KEYS = new Set(["source", "level", "code", "message", "path", "release", "fingerprint"]);
@@ -36,6 +37,7 @@ export type TrackBody = {
   viewport_width: number | null;
   search_term: string | null;
   tz: string | null;
+  result_count: number | null;
 };
 
 export type ErrorBody = {
@@ -75,6 +77,8 @@ export function parseTrackBody(value: unknown): { ok: true; value: TrackBody } |
   if (tz && !TIME_ZONE.test(tz)) return { ok: false };
   const viewport = viewportWidth(value.viewport_width);
   if (viewport === false) return { ok: false };
+  const results = resultCount(value.result_count, value.event);
+  if (results === false) return { ok: false };
   return {
     ok: true,
     value: {
@@ -88,6 +92,7 @@ export function parseTrackBody(value: unknown): { ok: true; value: TrackBody } |
       viewport_width: viewport,
       search_term: searchTerm,
       tz,
+      result_count: results,
     },
   };
 }
@@ -164,6 +169,13 @@ function optionalToken(value: unknown, max: number, pattern: RegExp): string | n
   if (trimmed.includes("@")) return null;
   if (!pattern.test(trimmed)) return false;
   return trimmed;
+}
+
+function resultCount(value: unknown, event: string): number | null | false {
+  if (value == null) return null;
+  if (event !== "search" && event !== "zero_result_search") return false;
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > 1_000_000) return false;
+  return value;
 }
 
 function viewportWidth(value: unknown): number | null | false {

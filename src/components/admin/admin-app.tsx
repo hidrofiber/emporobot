@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Locale } from "@/i18n/routing";
 import { createAdminApi, type AdminApi } from "@/lib/admin/api";
-import { buildVisitorModel, type VisitorModel } from "@/lib/admin/analytics";
+import { buildVisitorModel, type DailyRow, type FunnelRow, type VisitorModel } from "@/lib/admin/analytics";
+import { buildAnalyticsSuite, type EventDailyRow, type LiveSnapshot, type PathEventRow, type SearchDailyRow, type SuiteModel } from "@/lib/admin/analytics-suite";
 import { adminCopy, formatExact } from "@/lib/admin/copy";
 import { berlinToday, customRange, presetRange, queryWindow, type DateRange, type RangeError, type RangePreset } from "@/lib/admin/dates";
 import { readAdminPublicEnv } from "@/lib/admin/env";
@@ -41,6 +42,20 @@ export function AdminApp({ locale }: { locale: Locale }) {
   const [applied, setApplied] = useState<DateRange | null>(null);
   const [rangeError, setRangeError] = useState<RangeError | null>(null);
   const [model, setModel] = useState<VisitorModel | null>(null);
+  const [bundle, setBundle] = useState<{
+    daily: DailyRow[];
+    funnels: FunnelRow[];
+    events: EventDailyRow[];
+    searches: SearchDailyRow[];
+    paths: PathEventRow[];
+    range: DateRange;
+    preset: RangePreset;
+    today: string;
+  } | null>(null);
+  const [live, setLive] = useState<LiveSnapshot | null>(null);
+  const [compare, setCompare] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [figureReload, setFigureReload] = useState(0);
   const [figureStatus, setFigureStatus] = useState<"loading" | "ready" | "error">("loading");
   const [auditRows, setAuditRows] = useState<AuditRow[]>([]);
   const [errorRows, setErrorRows] = useState<ErrorRow[]>([]);
@@ -130,29 +145,54 @@ export function AdminApp({ locale }: { locale: Locale }) {
     if (!api) return;
     const today = berlinToday();
     const range = preset === "custom" ? applied ?? presetRange("30", today) : presetRange(preset, today);
-    const windowRange = queryWindow(range, today);
+    const windowRange = queryWindow(range, today, preset);
     let cancel = false;
-    setFigureStatus("loading");
-    setModel(null);
-    void Promise.allSettled([
+    setFigureStatus((current) => (current === "ready" ? "ready" : "loading"));
+    void Promise.all([
       api.loadDaily(windowRange),
       api.loadFunnels(windowRange),
-    ]).then(([daily, funnels]) => {
+      api.loadEventDaily(windowRange),
+      api.loadSearchDaily(windowRange),
+      api.loadPathDaily(windowRange),
+    ]).then(([daily, funnels, events, searches, paths]) => {
       if (cancel) return;
-      if (daily.status === "rejected" || funnels.status === "rejected") {
-        setFigureStatus("error");
-        return;
-      }
-      setModel(buildVisitorModel({ rows: daily.value, funnels: funnels.value, range, today, locale }));
+      setBundle({ daily, funnels, events, searches, paths, range, preset, today });
+      setModel(buildVisitorModel({ rows: daily, funnels, range, today, locale }));
       setFigureStatus("ready");
     }).catch(() => {
       if (cancel) return;
-      setFigureStatus("error");
+      setFigureStatus((current) => (current === "ready" ? "ready" : "error"));
     });
     return () => {
       cancel = true;
     };
-  }, [phase.kind, preset, applied, locale]);
+  }, [phase.kind, preset, applied, locale, figureReload]);
+
+  useEffect(() => {
+    if (phase.kind !== "ready") return;
+    const api = apiRef.current;
+    if (!api) return;
+    let cancel = false;
+    const load = () => {
+      if (document.hidden) return;
+      void api.loadLive().then((next) => {
+        if (!cancel) setLive(next);
+      }).catch(() => {
+        if (!cancel) setLive(null);
+      });
+    };
+    load();
+    const timer = window.setInterval(load, 60_000);
+    const onVisible = () => {
+      if (!document.hidden) load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancel = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [phase.kind, figureReload]);
 
   useEffect(() => {
     if (phase.kind !== "ready") return;
@@ -209,6 +249,24 @@ export function AdminApp({ locale }: { locale: Locale }) {
 
   const today = berlinToday();
   const range = preset === "custom" ? applied ?? presetRange("30", today) : presetRange(preset, today);
+  const suite: SuiteModel | null = useMemo(() => {
+    if (!bundle) return null;
+    return buildAnalyticsSuite({
+      rows: bundle.daily,
+      funnels: bundle.funnels,
+      events: bundle.events,
+      searches: bundle.searches,
+      paths: bundle.paths,
+      range: bundle.range,
+      preset: bundle.preset,
+      today: bundle.today,
+      locale,
+      compare,
+      inquiryAt: ops?.inquiryAt ?? [],
+      titles: ops?.titles ?? {},
+      lastSeen: live?.lastSeen ?? {},
+    });
+  }, [bundle, locale, compare, ops, live]);
 
   const run = async (task: () => Promise<AdminPhase>) => {
     setPending(true);
@@ -353,8 +411,8 @@ export function AdminApp({ locale }: { locale: Locale }) {
         locale={locale}
         view={view}
         preset={preset}
-        rangeFrom={range.from}
-        rangeTo={range.to}
+        rangeFrom={suite?.range.from ?? range.from}
+        rangeTo={suite?.range.to ?? range.to}
         draftFrom={draftFrom}
         draftTo={draftTo}
         rangeError={rangeError}
@@ -379,6 +437,27 @@ export function AdminApp({ locale }: { locale: Locale }) {
         }}
         onDraftFrom={setDraftFrom}
         onDraftTo={setDraftTo}
+        suite={suite}
+        live={live}
+        compare={compare}
+        refreshing={refreshing}
+        onCompare={() => setCompare((value) => !value)}
+        onRefresh={() => {
+          const api = apiRef.current;
+          if (!api || refreshing) return;
+          setRefreshing(true);
+          void api.call("admin_analytics_refresh", {}).then(() => {
+            setFigureReload((value) => value + 1);
+          }).catch(() => {
+            setFigureStatus((current) => (current === "ready" ? "ready" : "error"));
+          }).finally(() => {
+            setRefreshing(false);
+          });
+        }}
+        onOpenAnalysis={() => {
+          setPreset("7");
+          setView("visitors");
+        }}
         onApplyRange={() => {
           const result = customRange(draftFrom, draftTo, berlinToday());
           if ("error" in result) {

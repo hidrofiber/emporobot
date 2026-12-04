@@ -99,6 +99,8 @@ export type AdminOps = {
   reports: ReportRow[];
   pending: PendingAction[];
   counts: OverviewCounts;
+  titles: Record<string, string>;
+  inquiryAt: string[];
 };
 
 export type RawOps = {
@@ -154,6 +156,12 @@ export function mapOps(raw: RawOps, now = Date.now()): AdminOps {
   const accounts = raw.profiles.flatMap((row) => accountRow(row, states, roles, listingCount, requestCount, reportCount))
     .sort((a, b) => a.displayName.localeCompare(b.displayName));
   const pending = raw.pending.flatMap(pendingRow);
+  const titles: Record<string, string> = {};
+  for (const row of listings) titles[row.id] = row.title;
+  const inquiryAt = raw.requests.flatMap((row) => {
+    const at = text(row.created_at);
+    return at ? [at] : [];
+  });
   return {
     signups,
     accounts,
@@ -161,6 +169,8 @@ export function mapOps(raw: RawOps, now = Date.now()): AdminOps {
     reports,
     pending,
     counts: summarize({ signups, accounts, listings, reviews, requests: raw.requests, reports, now }),
+    titles,
+    inquiryAt,
   };
 }
 

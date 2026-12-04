@@ -38,6 +38,7 @@ export type TrackFields = {
   locale?: string;
   viewport_width?: number;
   search_term?: string;
+  result_count?: number;
   tz?: string;
 };
 
@@ -91,7 +92,19 @@ function pagePayload(
   const tz = fields.tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   if (tz && tz.length <= 64 && /^[A-Za-z0-9_+-]{1,32}(?:\/[A-Za-z0-9_+-]{1,32}){0,2}$/.test(tz)) payload.tz = tz;
   const search = fields.search_term?.trim();
-  if (event === "search" && search && search.length <= 80 && !search.includes("@")) payload.search_term = search;
+  if ((event === "search" || event === "zero_result_search") && search && search.length <= 80 && !search.includes("@")) {
+    payload.search_term = search;
+  }
+  const results = fields.result_count;
+  if (
+    (event === "search" || event === "zero_result_search") &&
+    typeof results === "number" &&
+    Number.isInteger(results) &&
+    results >= 0 &&
+    results <= 1_000_000
+  ) {
+    payload.result_count = results;
+  }
   return payload;
 }
 

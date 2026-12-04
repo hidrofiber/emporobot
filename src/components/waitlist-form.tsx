@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { trackEvent } from "@/lib/analytics/beacon";
 import { isWaitlistDoiEnabled, postWaitlistSignup } from "@/lib/waitlist/client";
 import { CONSENT_VERSION, consentTextSha256 } from "@/lib/waitlist/consent";
 import { validateWaitlist, type FieldErrors } from "@/lib/waitlist/validate";
@@ -14,6 +15,25 @@ export function WaitlistForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [done, setDone] = useState<"created" | null>(null);
   const [pending, setPending] = useState(false);
+  const viewed = useRef(false);
+
+  function markViewed() {
+    if (viewed.current) return;
+    viewed.current = true;
+    trackEvent("waitlist_view");
+  }
+
+  useEffect(() => {
+    const node = document.getElementById("warteliste");
+    if (!node || typeof IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5)) return;
+      markViewed();
+      observer.disconnect();
+    }, { threshold: 0.5 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,6 +76,7 @@ export function WaitlistForm() {
     }
     setErrors({});
     setDone("created");
+    trackEvent("waitlist_submit");
   }
 
   const status = done === "created" ? t("thanksStored") : open ? t("noteOpen") : t("note");
@@ -85,6 +106,7 @@ export function WaitlistForm() {
                     autoComplete="email"
                     required
                     placeholder={t("emailPlaceholder")}
+                    onFocus={markViewed}
                     aria-invalid={errors.email ? true : undefined}
                     aria-describedby={errors.email ? "email-error" : undefined}
                   />

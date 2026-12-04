@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ListingGallery } from "@/components/listing-gallery";
+import { TrackOnce } from "@/components/track-once";
 import { OfferCard } from "@/components/offer-card";
 import { illustrationMarkup } from "@/components/robot-art";
 import { SaveButton } from "@/components/save-button";
@@ -55,6 +56,7 @@ export default async function DetailPage({
   const t = await getTranslations({ locale, namespace: "market" });
   return (
     <main id="inhalt" className="wrap" data-active-category={listing.category}>
+      <TrackOnce event="listing_view" />
       <div className="crumbs">
         <Link href="/">{t("crumbHome")}</Link>
         <span>›</span>

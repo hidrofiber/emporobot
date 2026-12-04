@@ -70,11 +70,28 @@ export function formatDay(iso: string, locale: "de" | "en") {
 
 export type DateRange = { from: string; to: string };
 
-export type RangePreset = "7" | "30" | "90" | "custom";
+export type RangePreset = "today" | "yesterday" | "7" | "30" | "90" | "month" | "custom";
 
 export function presetRange(preset: Exclude<RangePreset, "custom">, today: string): DateRange {
+  if (preset === "today") return { from: today, to: today };
+  if (preset === "yesterday") {
+    const day = addDays(today, -1);
+    return { from: day, to: day };
+  }
+  if (preset === "month") return { from: `${today.slice(0, 7)}-01`, to: today };
   const days = preset === "7" ? 7 : preset === "30" ? 30 : 90;
   return { from: addDays(today, -(days - 1)), to: today };
+}
+
+/** Gleich lange Spanne davor. „Dieser Monat“ vergleicht den kompletten Vormonat. */
+export function previousRange(range: DateRange, preset: RangePreset = "30"): DateRange {
+  if (preset === "month") {
+    const end = addDays(range.from, -1);
+    return { from: `${end.slice(0, 7)}-01`, to: end };
+  }
+  const days = inclusiveDays(range.from, range.to);
+  const to = addDays(range.from, -1);
+  return { from: addDays(to, -(days - 1)), to };
 }
 
 export type RangeError = "invalid" | "order" | "future" | "span";
@@ -88,10 +105,12 @@ export function customRange(from: string, to: string, today: string): { range: D
   return { range: { from, to } };
 }
 
-/** Heute und der Vergleichstag liegen immer im Abfragefenster, auch bei einem älteren Zeitraum. */
-export function queryWindow(range: DateRange, today: string): DateRange {
-  const previous = addDays(today, -7);
-  const from = range.from < previous ? range.from : previous;
+/** Zeitraum, Vorperiode, die 7-Tage-Sparkline und die Übersichts-Karte. */
+export function queryWindow(range: DateRange, today: string, preset: RangePreset = "30"): DateRange {
+  const prior = previousRange(range, preset);
+  const from = [range.from, prior.from, addDays(range.to, -6), addDays(today, -13)].reduce((left, right) =>
+    left < right ? left : right,
+  );
   const to = range.to > today ? range.to : today;
   return { from, to };
 }

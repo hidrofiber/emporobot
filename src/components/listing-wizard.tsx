@@ -6,6 +6,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { ListingPhotoStep } from "@/components/listing-photo-step";
 import { CATEGORY_ORDER, type CategoryId } from "@/lib/catalog";
+import { trackEvent } from "@/lib/analytics/beacon";
 import { liveListingPath } from "@/lib/live-catalog";
 import { conditionMeterOn } from "@/lib/condition-meter";
 import {
@@ -177,6 +178,11 @@ function ListingWizardForm({
   }, [images]);
 
   useEffect(() => {
+    if (!ready || !email || !userId) return;
+    trackEvent("listing_create_start");
+  }, [ready, email, userId]);
+
+  useEffect(() => {
     if (rotatingKey) return;
     const key = rotateFocus.current;
     if (!key) return;
@@ -293,7 +299,10 @@ function ListingWizardForm({
       setStatus(saved.status);
       const query = saved.status === "draft" ? `entwurf=${saved.id}` : `bearbeiten=${saved.id}`;
       router.replace(`/inserat/?${query}`);
-      if (mode === "publish") setDone(saved.status);
+      if (mode === "publish") {
+        if (saved.status === "published") trackEvent("listing_published");
+        setDone(saved.status);
+      }
       else setNotice(tx(locale, "Entwurf gespeichert.", "Draft saved."));
     } catch {
       setNotice(tx(locale, "Das Inserat konnte nicht gespeichert werden.", "The listing could not be saved."));

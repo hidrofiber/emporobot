@@ -110,6 +110,15 @@ export class HeadlessSession {
     await this.cdp.send("Page.addScriptToEvaluateOnNewDocument", { source });
   }
 
+  async setViewport(width: number, height: number): Promise<void> {
+    await this.cdp.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: width < 800,
+    });
+  }
+
   async goto(url: string): Promise<void> {
     const navigated = (await this.cdp.send("Page.navigate", { url })) as { errorText?: string };
     if (navigated.errorText) throw new Error(navigated.errorText);

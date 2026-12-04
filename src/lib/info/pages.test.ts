@@ -100,7 +100,7 @@ test("info pages keep the shared slug, the marketplace robots and the spec metad
         languages: {
           de: `https://emporobot.com/de${copy.path}/`,
           en: `https://emporobot.com/en${copy.path}/`,
-          "x-default": `https://emporobot.com/de${copy.path}/`,
+          "x-default": `https://emporobot.com/en${copy.path}/`,
         },
       });
       expect(languageSwitchHref(copy.path, false), copy.path).toBe(copy.path);

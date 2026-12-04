@@ -215,6 +215,8 @@
     "liveEmptyText": "A listing shows up here once it has been approved.",
     "liveEmptyCta": "List the first robot",
     "liveEmptyExamples": "View example listings",
+    "sampleBadge": "Sample",
+    "browseLead": "Published listings appear here once they are approved.",
     "liveMissingTitle": "Listing not found",
     "liveMissingText": "This listing is not published, or the link is not valid.",
     "liveMissingSearch": "Back to search",

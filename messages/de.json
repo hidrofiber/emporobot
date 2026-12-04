@@ -215,6 +215,8 @@
     "liveEmptyText": "Sobald ein Inserat freigegeben ist, erscheint es hier.",
     "liveEmptyCta": "Ersten Roboter inserieren",
     "liveEmptyExamples": "Beispiel-Inserate ansehen",
+    "sampleBadge": "Beispiel",
+    "browseLead": "Veröffentlichte Inserate erscheinen hier nach der Freigabe.",
     "liveMissingTitle": "Inserat nicht gefunden",
     "liveMissingText": "Dieses Inserat ist nicht veröffentlicht oder der Link ist ungültig.",
     "liveMissingSearch": "Zur Suche",

@@ -30,6 +30,12 @@ const titles = {
   },
 } as const;
 
+function alternateHref(html: string, lang: string) {
+  const tags = html.match(/<link\b[^>]*>/gi) ?? [];
+  const tag = tags.find((item) => new RegExp(`hreflang="${lang}"`, "i").test(item));
+  return tag?.match(/href="([^"]+)"/i)?.[1] ?? "";
+}
+
 test.skipIf(!built)("built info pages expose the spec titles, hreflang and footer links", () => {
   const sample = readFileSync(builtPage, "utf8");
   const pagesPrefix = sample.includes("/emporobot/_next");
@@ -48,6 +54,7 @@ test.skipIf(!built)("built info pages expose the spec titles, hreflang and foote
       expect(head, where).toContain('hreflang="de"');
       expect(head, where).toContain('hreflang="en"');
       expect(head, where).toContain('hreflang="x-default"');
+      expect(alternateHref(html, "x-default"), where).toBe(`https://emporobot.com/en/${slug}/`);
       expect(head, where).toContain("noindex");
       const main = sliceTag(html, "main");
       const footer = sliceTag(html, "footer");

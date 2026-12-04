@@ -118,12 +118,7 @@ export function ListingWizard({ locale }: { locale: Locale }) {
   const params = useSearchParams();
   useRecoveryCleanup();
   if (!auth.enabled) {
-    return (
-      <main id="inhalt" className="wiz account-page">
-        <h1>{tx(locale, "Inserat aufgeben", "Create a listing")}</h1>
-        <p className="off-note">{tx(locale, "Noch nicht verfügbar", "Not available yet")}</p>
-      </main>
-    );
+    return <p className="off-note">{tx(locale, "Noch nicht verfügbar", "Not available yet")}</p>;
   }
   return (
     <ListingWizardForm
@@ -232,23 +227,18 @@ function ListingWizardForm({
 
   if (!ready) {
     return (
-      <main id="inhalt" className="wiz account-page">
-        <p className="off-note" role="status">
-          {tx(locale, "Inserat wird geladen.", "Loading the listing.")}
-        </p>
-      </main>
+      <p className="off-note" role="status">
+        {tx(locale, "Inserat wird geladen.", "Loading the listing.")}
+      </p>
     );
   }
   if (!email || !userId) {
     const next = `/inserat/${draftId ? `?entwurf=${draftId}` : editId ? `?bearbeiten=${editId}` : ""}`;
     return (
-      <main id="inhalt" className="wiz account-page">
-        <h1>{tx(locale, "Inserat aufgeben", "Create a listing")}</h1>
-        <p className="sign-in-note">
-          {tx(locale, "Melde dich an, um ein Inserat aufzugeben.", "Sign in to create a listing.")}{" "}
-          <Link href={`/anmelden/?next=${encodeURIComponent(next)}`}>{tx(locale, "Anmelden", "Sign in")}</Link>
-        </p>
-      </main>
+      <p className="sign-in-note">
+        {tx(locale, "Melde dich an, um ein Inserat aufzugeben.", "Sign in to create a listing.")}{" "}
+        <Link href={`/anmelden/?next=${encodeURIComponent(next)}`}>{tx(locale, "Anmelden", "Sign in")}</Link>
+      </p>
     );
   }
 
@@ -399,8 +389,8 @@ function ListingWizardForm({
   if (done) {
     const online = done === "published";
     return (
-      <main id="inhalt" className="wiz account-page">
-        <h1>{online ? tx(locale, "Inserat ist online", "Listing is online") : tx(locale, "Inserat in Prüfung", "Listing in review")}</h1>
+      <div className="wiz-done">
+        <h2>{online ? tx(locale, "Inserat ist online", "Listing is online") : tx(locale, "Inserat in Prüfung", "Listing in review")}</h2>
         <p className="lead">
           {online
             ? tx(locale, "Das Inserat ist veröffentlicht.", "The listing is published.")
@@ -414,25 +404,12 @@ function ListingWizardForm({
             {tx(locale, "Inserat ansehen", "View listing")}
           </Link>
         ) : null}
-      </main>
+      </div>
     );
   }
 
   return (
-    <main id="inhalt" className="wiz account-page">
-      <div className="crumbs">
-        <Link href="/">{tx(locale, "Startseite", "Home")}</Link>
-        <span aria-hidden="true">›</span>
-        <Link href="/konto">{tx(locale, "Konto", "Account")}</Link>
-        <span aria-hidden="true">›</span>
-        <b>{tx(locale, "Inserieren", "List")}</b>
-      </div>
-      <div className="wiz-head">
-        <h1>{tx(locale, "Inserat aufgeben", "Create a listing")}</h1>
-        <p className="lead">
-          {tx(locale, "Zum Start kostenlos. Emporobot vermittelt nur, es gibt keinen Checkout. Zustand und Mängel sind Selbstauskunft.", "Free at launch. Emporobot only introduces the parties, there is no checkout. Condition and faults are self-reported.")}
-        </p>
-      </div>
+    <>
       <p id={kickerId} className="step-kicker">
         {kicker}
       </p>
@@ -518,7 +495,7 @@ function ListingWizardForm({
           {tx(locale, "Eine optionale Partner-Inspektion ist geplant, aber noch nicht verfügbar. Ob und wann sie kommt, steht noch nicht fest.", "An optional partner inspection is planned but not available yet. Whether and when it will come has not been decided.")}
         </p>
       </div>
-    </main>
+    </>
   );
 }
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { BrowseIntro } from "@/components/browse-intro";
 import { LiveBrowser } from "@/components/live-browser";
 import { SearchResults } from "@/components/search-results";
 import { SearchStaticList } from "@/components/search-static";
@@ -44,7 +45,8 @@ export default async function SearchPage({ params }: { params: Promise<{ locale:
   if (isSupabaseConfigured()) {
     return (
       <main id="inhalt" className="wrap">
-        <Suspense fallback={<p className="sec-sub">{t("loadingResults")}</p>}>
+        <BrowseIntro home={t("crumbHome")} title={t("resultsHeading")} lead={t("browseLead")} />
+        <Suspense fallback={null}>
           <LiveBrowser locale={current} category={null} />
         </Suspense>
       </main>

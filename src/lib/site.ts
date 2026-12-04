@@ -73,6 +73,18 @@ export function notFoundMetadata() {
   };
 }
 
+/**
+ * hreflang set for one path. `/` falls back to English worldwide, so
+ * `x-default` is the English URL, not the German one.
+ */
+export function languageAlternates(path = "") {
+  return {
+    de: canonicalUrl("de", path),
+    en: canonicalUrl("en", path),
+    "x-default": canonicalUrl("en", path),
+  };
+}
+
 /** Social card for the language chooser at `/`. */
 export function entryMetadata(): Metadata {
   const images = socialImages("en");
@@ -100,11 +112,7 @@ export function entryMetadata(): Metadata {
     robots: { index: true, follow: true },
     alternates: {
       canonical: `${CANONICAL_ORIGIN}/`,
-      languages: {
-        de: canonicalUrl("de"),
-        en: canonicalUrl("en"),
-        "x-default": canonicalUrl("de"),
-      },
+      languages: languageAlternates(),
     },
   };
 }
@@ -118,8 +126,7 @@ export function pageMetadata(options: {
 }): Metadata {
   const path = options.path ?? "";
   const images = socialImages(options.locale);
-  const localized = (locale: Locale) => canonicalUrl(locale, path);
-  const pageUrl = localized(options.locale);
+  const pageUrl = canonicalUrl(options.locale, path);
 
   return {
     metadataBase: new URL(getOrigin()),
@@ -127,11 +134,7 @@ export function pageMetadata(options: {
     description: options.description,
     alternates: {
       canonical: pageUrl,
-      languages: {
-        de: localized("de"),
-        en: localized("en"),
-        "x-default": localized("de"),
-      },
+      languages: languageAlternates(path),
     },
     openGraph: {
       title: options.title,

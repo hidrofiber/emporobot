@@ -28,6 +28,10 @@ ErrorDocument 404 /404.html
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
   # /de/agb → /de/agb/, wenn der Export das Verzeichnis bzw. index.html hat.
+  # %{DOCUMENT_ROOT} ist auf IONOS unzuverlässig. %{REQUEST_FILENAME} ist der
+  # bereits gemappte Pfad. Ohne Trailing-Slash hat er nie einen Slash:
+  # /de/angebot/foo → …/foo. Mit Slash behält Apache ihn oft (…/foo/), manche
+  # IONOS-Setups streichen ihn (…/foo). Beide index.html-Verkettungen prüfen.
   RewriteCond %{REQUEST_URI} !/$
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
@@ -35,14 +39,19 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_URI} !/$
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}/index.html -f
+  RewriteCond %{REQUEST_FILENAME}/index.html -f [OR]
+  RewriteCond %{REQUEST_FILENAME}index.html -f
   RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
 
   # Live-Inserate gibt es beim Export nicht als eigenen Ordner.
-  # Ein vorhandenes Beispielverzeichnis (index.html) bleibt unangetastet.
-  RewriteCond %{REQUEST_URI} ^/(de|en)/angebot/[^/]+/$
-  RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}index.html !-f
-  RewriteRule ^(de|en)/angebot/[^/]+/$ /$1/angebot/index.html [L]
+  # Ein vorhandenes Beispiel (Datei, Verzeichnis oder index.html) bleibt stehen.
+  # Nur eine UUID ohne statische Datei geht intern auf die Live-Shell.
+  RewriteCond %{REQUEST_URI} ^/(de|en)/angebot/[^/]+/?(\?.*)?$
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}index.html !-f
+  RewriteCond %{REQUEST_FILENAME}/index.html !-f
+  RewriteRule ^(de|en)/angebot/[^/]+/?$ /$1/angebot/index.html [L]
 
   # / → /de/, wenn Accept-Language Deutsch vor Englisch nennt (oder nur Deutsch).
   # Sonst /en/: andere Sprachen und ein fehlender Header. 302, weil die Wahl vom Header abhängt.

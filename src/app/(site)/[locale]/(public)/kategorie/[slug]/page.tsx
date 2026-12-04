@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { BrowseIntro } from "@/components/browse-intro";
 import { LiveBrowser } from "@/components/live-browser";
 import { OfferCard } from "@/components/offer-card";
 import { isCategoryId, CATEGORY_ORDER } from "@/lib/catalog";
@@ -47,8 +48,9 @@ export default async function CategoryPage({
   const current: Locale = locale;
   if (isSupabaseConfigured()) {
     return (
-      <main id="inhalt" className="wrap" data-active-category={slug}>
-        <Suspense fallback={<p className="sec-sub">{t("loadingResults")}</p>}>
+      <main id="inhalt" className="wrap" data-active-category={slug} style={{ paddingTop: "var(--space-6)" }}>
+        <BrowseIntro home={t("crumbHome")} title={t(`categories.${slug}`)} lead={t("browseLead")} />
+        <Suspense fallback={null}>
           <LiveBrowser locale={current} category={slug} />
         </Suspense>
       </main>

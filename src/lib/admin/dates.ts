@@ -58,6 +58,16 @@ export function formatStamp(iso: string, locale: "de" | "en") {
   }).format(date);
 }
 
+/** Kurztick der Chart-Achse: `5.11.` auf Deutsch, `05/11` auf Englisch. */
+export function formatAxisDay(iso: string, locale: "de" | "en") {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return iso;
+  const day = Number(match[3]);
+  const month = Number(match[2]);
+  if (locale === "de") return `${day}.${month}.`;
+  return `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}`;
+}
+
 export function formatDay(iso: string, locale: "de" | "en") {
   const [year, month, day] = iso.split("-").map(Number);
   return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-GB", {

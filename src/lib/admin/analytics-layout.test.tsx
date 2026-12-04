@@ -114,7 +114,7 @@ test("the analytics suite stays inside 390 and 1280 in both themes", async (ctx)
         for (const theme of ["light", "dark"] as const) {
           await session.setViewport(width, width === 390 ? 844 : 800);
           await session.goto(`http://127.0.0.1:${server.port}/${tab}.html`);
-          const box = await session.evaluate<{ client: number; scroll: number; hue: number; axis: number }>(`
+          const box = await session.evaluate<{ client: number; scroll: number; hue: number; axis: number; overlap: number }>(`
             (() => {
               document.documentElement.dataset.theme = '${theme}';
               const root = document.documentElement;
@@ -143,12 +143,23 @@ test("the analytics suite stays inside 390 and 1280 in both themes", async (ctx)
                 const units = chart.viewBox.baseVal.width || 1;
                 axis = font * (drawn / units);
               }
-              return { client, scroll, hue, axis };
+              const ticks = [...(chart ? chart.querySelectorAll('text.axis-x') : [])].map((node) => {
+                const rect = node.getBoundingClientRect();
+                return { left: rect.left, right: rect.right };
+              }).sort((a, b) => a.left - b.left);
+              let overlap = 0;
+              for (let index = 1; index < ticks.length; index += 1) {
+                if (ticks[index].left < ticks[index - 1].right - 0.5) overlap += 1;
+              }
+              return { client, scroll, hue, axis, overlap };
             })()
           `);
           expect(box.scroll, `${tab} ${theme} ${width}`).toBeLessThanOrEqual(box.client + 1);
           if (box.hue !== 0) expect(box.hue < 170 || box.hue > 300, `${theme} hue ${box.hue}`).toBe(true);
-          if (tab === "overview" && width === 390) expect(box.axis, "axis label px").toBeGreaterThanOrEqual(10);
+          if (tab === "overview") {
+            expect(box.overlap, `x labels ${width}`).toBe(0);
+            if (width === 390) expect(box.axis, "axis label px").toBeGreaterThanOrEqual(10);
+          }
           if (tab === "events") {
             const violations = await session.evaluate<string[]>(`axe.run(document, { runOnly: { type: "rule", values: ["color-contrast", "scrollable-region-focusable"] }, resultTypes: ["violations"] }).then((report) => report.violations.map((item) => item.id + " " + item.nodes.map((node) => node.target.join(" ")).join(",")))`);
             expect(violations, `${theme} ${width}`).toEqual([]);

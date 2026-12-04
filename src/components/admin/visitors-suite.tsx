@@ -21,7 +21,7 @@ import {
 } from "@/lib/admin/analytics-suite";
 import { formatCount, formatExact, type AdminCopy } from "@/lib/admin/copy";
 import { downloadCsv, toCsv } from "@/lib/admin/csv";
-import { formatStamp, type RangeError, type RangePreset } from "@/lib/admin/dates";
+import { formatAxisDay, formatStamp, type RangeError, type RangePreset } from "@/lib/admin/dates";
 import { Icon } from "./icons";
 
 export type SuiteTab = "overview" | "acquisition" | "marketplace" | "events";
@@ -583,12 +583,13 @@ function ChartFrame({
         })}
         {points.map((item, at) => {
           const stride = Math.max(1, Math.ceil(points.length / plot.labelBudget));
-          if (at % stride !== 0 && at !== points.length - 1) return null;
           const last = at === points.length - 1;
+          if (at % stride !== 0 && !last) return null;
+          if (!last && points.length - 1 - at < stride / 2) return null;
           const first = at === 0;
           return (
-            <text key={item.key} x={views[at]?.x ?? plot.left} y={plot.bottom + 16} textAnchor={last ? "end" : first ? "start" : "middle"} fill="currentColor" fontSize={plot.font} fontFamily="Geist Mono, ui-monospace, monospace" opacity="0.7">
-              {item.label}
+            <text className="axis-x" key={item.key} x={views[at]?.x ?? plot.left} y={plot.bottom + 16} textAnchor={last ? "end" : first ? "start" : "middle"} fill="currentColor" fontSize={plot.font} fontFamily="Geist Mono, ui-monospace, monospace" opacity="0.7">
+              {/^\d{4}-\d{2}-\d{2}$/.test(item.key) ? formatAxisDay(item.key, locale) : item.label}
             </text>
           );
         })}

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { toCsv } from "./csv";
-import { addDays, presetRange, previousRange, queryWindow } from "./dates";
+import { addDays, formatAxisDay, presetRange, previousRange, queryWindow } from "./dates";
 import type { DailyRow } from "./analytics";
 import { buildAnalyticsSuite, moveIndex, periodDelta, rollupSeries } from "./analytics-suite";
 import de from "../../../messages/de.json";
@@ -8,7 +8,9 @@ import en from "../../../messages/en.json";
 
 const today = "2026-12-04";
 
-test("presets and the previous period follow the Berlin calendar", () => {
+test("axis ticks use a short day and the previous period follows Berlin", () => {
+  expect(formatAxisDay("2026-11-05", "de")).toBe("5.11.");
+  expect(formatAxisDay("2026-11-05", "en")).toBe("05/11");
   expect(presetRange("today", today)).toEqual({ from: today, to: today });
   expect(presetRange("yesterday", today)).toEqual({ from: "2026-12-03", to: "2026-12-03" });
   expect(presetRange("7", today)).toEqual({ from: "2026-11-28", to: today });

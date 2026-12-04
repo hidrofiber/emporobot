@@ -546,6 +546,8 @@ html[data-theme="light"] .admin-app .funnel-step.is-last::before { background: c
   white-space: nowrap;
 }
 .admin-app table.data td { padding: 0.7rem; border-bottom: 1px solid var(--color-border-subtle); vertical-align: middle; min-width: 0; overflow-wrap: break-word; }
+.admin-app table.data td.num,
+.admin-app table.data .delta { white-space: nowrap; }
 .admin-app table.data tr.is-on td { background: var(--color-accent-muted); }
 .admin-app .mono { font-family: var(--font-mono); font-size: var(--text-xs); display: block; }
 .admin-app td.when, .admin-app th.when { font-family: var(--font-mono); font-size: 0.75rem; }

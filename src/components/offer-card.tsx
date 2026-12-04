@@ -64,10 +64,12 @@ export async function OfferCard({
         </span>
         <RobotArt art={listing.art} idPrefix={listing.id} fit={listing.highlight ? "meet" : "slice"} />
         <span className="ex-tag">{t("exampleImage")}</span>
-        {sampleCallout ? <span className="sample-badge">{t("sampleBadge")}</span> : null}
         {listing.highlight && !sampleCallout ? <span className="hl-tag">{t("highlight")}</span> : null}
       </Link>
-      <ConditionBadge listing={listing} label={t(`conditionShort.${listing.condition}`)} title={t("conditionTitle", { label: full })} />
+      <div className="card-flags">
+        {sampleCallout ? <span className="sample-badge">{t("sampleBadge")}</span> : null}
+        <ConditionBadge listing={listing} label={t(`conditionShort.${listing.condition}`)} title={t("conditionTitle", { label: full })} />
+      </div>
       <SaveButton initiallySaved={listing.saved} label={t("save")} savedLabel={t("saved")} />
       <div className="card-body">
         <div className="card-meta">

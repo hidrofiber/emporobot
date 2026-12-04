@@ -47,7 +47,7 @@ jobs:
         run: npm run build
 
       - name: Check first paint and font preloads
-        run: npx vitest run src/lib/fonts.test.ts src/lib/ssr-shell.test.ts
+        run: npx vitest run src/lib/fonts.test.ts src/lib/ssr-shell.test.ts src/lib/sample-badge-layout.test.ts
 
       - name: Check built legal pages
         env:
@@ -68,7 +68,7 @@ jobs:
         run: npm run build:ionos
 
       - name: Check IONOS first paint and font preloads
-        run: npx vitest run src/lib/fonts.test.ts src/lib/ssr-shell.test.ts
+        run: npx vitest run src/lib/fonts.test.ts src/lib/ssr-shell.test.ts src/lib/sample-badge-layout.test.ts
 
       - name: Check IONOS export paths
         env:

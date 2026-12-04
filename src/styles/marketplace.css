@@ -1019,12 +1019,24 @@
   display: none;
 }
 
-.sample-badge {
+.card-flags {
   position: absolute;
   top: 8px;
   left: 8px;
-  z-index: 2;
-  max-width: calc(100% - 4.5rem);
+  right: 4.5rem;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.sample-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--color-accent);
@@ -1034,6 +1046,18 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.2;
+  white-space: nowrap;
+}
+
+.card-flags .sample-badge,
+.card-flags .cond {
+  position: static;
+  top: auto;
+  left: auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  pointer-events: auto;
 }
 
 .prelaunch-head {

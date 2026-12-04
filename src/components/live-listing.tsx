@@ -15,6 +15,7 @@ import { loadPublicListing } from "@/lib/live-catalog-client";
 import { conditionRank } from "@/lib/sample-catalog";
 import { ListingMissing } from "./catalog-empty";
 import { ListingPhoto } from "./live-offer-card";
+import { TrackOnce } from "./track-once";
 import { PurchaseEnquiry } from "./purchase-enquiry";
 import { ReportListing } from "./report-listing";
 import { SellerDisclosure } from "./seller-disclosure";
@@ -87,6 +88,7 @@ export function LiveListing({ locale }: { locale: Locale }) {
 
   return (
     <article data-active-category={listing.category} data-live-listing={listing.id}>
+      <TrackOnce event="listing_view" fields={{ path: `/${locale}/angebot/${listing.id}/` }} />
       <div className="crumbs">
         <a href={localePath(locale, "/")}>{t("crumbHome")}</a>
         <span aria-hidden="true">›</span>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { trackEvent } from "@/lib/analytics/beacon";
 import { localeHome, postWaitlistToken, type WaitlistTokenKind } from "@/lib/waitlist/client";
 
 export function WaitlistAction({ kind }: { kind: WaitlistTokenKind }) {
@@ -11,6 +12,10 @@ export function WaitlistAction({ kind }: { kind: WaitlistTokenKind }) {
   const [state, setState] = useState<"working" | "ok" | "failed" | "unconfigured">(
     configured ? "working" : "unconfigured",
   );
+
+  useEffect(() => {
+    if (kind === "confirm" && state === "ok") trackEvent("waitlist_confirmed");
+  }, [kind, state]);
 
   useEffect(() => {
     if (!configured) return;

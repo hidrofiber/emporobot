@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DailyRow, FunnelRow } from "./analytics";
+import type { EventDailyRow, LiveSnapshot, PathEventRow, SearchDailyRow } from "./analytics-suite";
 import { classifyAuthFailure, phaseFromEntry, type AdminPhase, type AssuranceLevel, type EntrySnapshot } from "./gate";
 import type { DateRange } from "./dates";
 import { ADMIN_TOTP_NAME, isOnboardingLink, staffRoleFromRows, validateNewPassword, type AuthLink } from "./onboarding";
@@ -61,6 +62,10 @@ export type AdminApi = {
   signOut(): Promise<void>;
   loadDaily(range: DateRange): Promise<DailyRow[]>;
   loadFunnels(range: DateRange): Promise<FunnelRow[]>;
+  loadEventDaily(range: DateRange): Promise<EventDailyRow[]>;
+  loadSearchDaily(range: DateRange): Promise<SearchDailyRow[]>;
+  loadPathDaily(range: DateRange): Promise<PathEventRow[]>;
+  loadLive(): Promise<LiveSnapshot>;
   loadErrors(sinceIso: string): Promise<{ count: number }[]>;
   loadAudit(): Promise<AuditRow[]>;
   loadErrorLog(): Promise<ErrorRow[]>;
@@ -88,6 +93,10 @@ export function createAdminApiFrom(db: AdminDatabase): AdminApi {
     },
     loadDaily: (range) => loadDaily(db, range),
     loadFunnels: (range) => loadFunnels(db, range),
+    loadEventDaily: (range) => loadEventDaily(db, range),
+    loadSearchDaily: (range) => loadSearchDaily(db, range),
+    loadPathDaily: (range) => loadPathDaily(db, range),
+    loadLive: () => loadLive(db),
     loadErrors: (sinceIso) => loadErrors(db, sinceIso),
     loadAudit: () => loadAudit(db),
     loadErrorLog: () => loadErrorLog(db),
@@ -351,6 +360,88 @@ async function loadFunnels(db: AdminDatabase, range: DateRange): Promise<FunnelR
     if (!day || !funnel || !step || visitors == null) return [];
     return [{ day, funnel, step, visitors }];
   });
+}
+
+async function loadEventDaily(db: AdminDatabase, range: DateRange): Promise<EventDailyRow[]> {
+  const rows = await pages((from, to) =>
+    db.from("analytics_event_daily").select("day,event,events,visitors,last_ts").gte("day", range.from).lte("day", range.to).range(from, to),
+  );
+  return rows.flatMap((row) => {
+    const day = typeof row.day === "string" ? row.day.slice(0, 10) : "";
+    const event = typeof row.event === "string" ? row.event : "";
+    const events = numberOrNull(row.events);
+    const visitors = numberOrNull(row.visitors);
+    if (!day || !event || events == null || visitors == null) return [];
+    const lastTs = typeof row.last_ts === "string" ? row.last_ts : null;
+    return [{ day, event, events, visitors, lastTs }];
+  });
+}
+
+async function loadSearchDaily(db: AdminDatabase, range: DateRange): Promise<SearchDailyRow[]> {
+  const rows = await pages((from, to) =>
+    db
+      .from("analytics_search_daily")
+      .select("day,term,searches,visitors,result_sum,measured,zero_searches")
+      .gte("day", range.from)
+      .lte("day", range.to)
+      .range(from, to),
+  );
+  return rows.flatMap((row) => {
+    const day = typeof row.day === "string" ? row.day.slice(0, 10) : "";
+    const term = typeof row.term === "string" ? row.term : "";
+    const searches = numberOrNull(row.searches);
+    const visitors = numberOrNull(row.visitors);
+    const resultSum = numberOrNull(row.result_sum);
+    const measured = numberOrNull(row.measured);
+    const zeroSearches = numberOrNull(row.zero_searches);
+    if (!day || !term || searches == null || visitors == null || resultSum == null || measured == null || zeroSearches == null) return [];
+    return [{ day, term, searches, visitors, resultSum, measured, zeroSearches }];
+  });
+}
+
+async function loadPathDaily(db: AdminDatabase, range: DateRange): Promise<PathEventRow[]> {
+  const rows = await pages((from, to) =>
+    db.from("analytics_event_path_daily").select("day,event,path,events,visitors").gte("day", range.from).lte("day", range.to).range(from, to),
+  );
+  return rows.flatMap((row) => {
+    const day = typeof row.day === "string" ? row.day.slice(0, 10) : "";
+    const event = typeof row.event === "string" ? row.event : "";
+    const path = typeof row.path === "string" ? row.path : "";
+    const events = numberOrNull(row.events);
+    const visitors = numberOrNull(row.visitors);
+    if (!day || !event || !path || events == null || visitors == null) return [];
+    return [{ day, event, path, events, visitors }];
+  });
+}
+
+async function loadLive(db: AdminDatabase): Promise<LiveSnapshot> {
+  const data = await callRpc(db, "admin_analytics_live", {});
+  const row = asRecord(data);
+  const active5 = numberOrNull(row?.active_5min);
+  const active15 = numberOrNull(row?.active_15min);
+  const asOf = typeof row?.as_of === "string" ? row.as_of : "";
+  if (!row || active5 == null || active15 == null || !asOf) throw new Error("admin-read-failed");
+  const lastSeen: Record<string, string> = {};
+  const seen = asRecord(row.last_seen);
+  if (seen) {
+    for (const [key, value] of Object.entries(seen)) {
+      if (typeof value === "string" && value) lastSeen[key] = value;
+    }
+  }
+  return { active5, active15, asOf, lastSeen };
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value) return null;
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value) as unknown;
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  }
+  return typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 async function loadErrors(db: AdminDatabase, sinceIso: string) {

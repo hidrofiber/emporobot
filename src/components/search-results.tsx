@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { CategoryId } from "@/lib/catalog";
 import { conditionMeterOn } from "@/lib/condition-meter";
+import { trackEvent } from "@/lib/analytics/beacon";
 import { cardImageLabel, categoryPressed } from "@/lib/search-a11y";
 import type { SearchCard } from "@/lib/search-hits";
 import {
@@ -348,6 +349,13 @@ export function SearchResults({ hits }: { hits: SearchCard[] }) {
     if (canonical === query) return;
     router.replace(canonical ? { pathname: "/suche", query: canonical } : "/suche", { scroll: false });
   }, [canonical, query, router]);
+
+  useEffect(() => {
+    const term = state.q.trim();
+    if (term.length < 1 || term.length > 50 || term.includes("@")) return;
+    trackEvent("search", { search_term: term, result_count: result.total });
+    if (result.total === 0) trackEvent("zero_result_search", { search_term: term, result_count: 0 });
+  }, [state.q, result.total]);
 
   function commit(next: SearchState) {
     const qs = serializeSearch(next).toString();

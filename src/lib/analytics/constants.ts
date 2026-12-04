@@ -9,6 +9,8 @@ export const ANALYTICS_EVENTS = [
   "listing_view",
   "listing_create_start",
   "listing_published",
+  "inquiry_submit",
+  "zero_result_search",
 ] as const;
 
 export type AnalyticsEventName = (typeof ANALYTICS_EVENTS)[number];
@@ -43,6 +45,7 @@ export type AnalyticsRecord = {
   p_device: DeviceType;
   p_locale: string | null;
   p_search_term: string | null;
+  p_result_count: number | null;
 };
 
 export type StoredError = {

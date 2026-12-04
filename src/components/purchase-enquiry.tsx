@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import type { Locale } from "@/i18n/routing";
+import { trackEvent } from "@/lib/analytics/beacon";
 import { enquiryCopy, unavailableLabel } from "@/lib/enquiries/copy";
 import { localePath } from "@/lib/live-catalog";
 import {
@@ -142,6 +143,7 @@ export function PurchaseEnquiry({
       );
       return;
     }
+    trackEvent("inquiry_submit", { path: `/${locale}/angebot/${listingId}/` });
     setSaved(true);
   }
 

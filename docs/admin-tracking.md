@@ -13,7 +13,7 @@ Ohne das Flag gibt es keinen Aufruf, keinen `error`-Listener und keinen Untersch
 
 `POST` und `OPTIONS`. Erlaubte Origins: `https://emporobot.com`, `https://www.emporobot.com`, `https://hidrofiber.github.io`. Weitere Origins für die lokale Entwicklung stehen kommasepariert in `ANALYTICS_ALLOWED_ORIGINS`, zum Beispiel `http://127.0.0.1:3847`. Ein `*` wird ignoriert.
 
-Der Body darf höchstens 2048 Byte haben. `event` ist einer der Werte aus `analytics_events`: `pageview`, `search`, `waitlist_view`, `waitlist_submit`, `waitlist_confirmed`, `listing_view`, `listing_create_start`, `listing_published`. Weitere Felder: `path`, `referrer`, `utm_source`, `utm_medium`, `utm_campaign`, `locale`, `viewport_width`, `search_term`, `tz`. Unbekannte Felder werden abgelehnt.
+Der Body darf höchstens 2048 Byte haben. `event` ist einer der Werte aus `analytics_events`: `pageview`, `search`, `waitlist_view`, `waitlist_submit`, `waitlist_confirmed`, `listing_view`, `listing_create_start`, `listing_published`, `inquiry_submit`, `zero_result_search`. Weitere Felder: `path`, `referrer`, `utm_source`, `utm_medium`, `utm_campaign`, `locale`, `viewport_width`, `search_term`, `result_count`, `tz`. `result_count` gilt nur für `search` und `zero_result_search`. Unbekannte Felder werden abgelehnt.
 
 Ein Bot-User-Agent bekommt `204`. Es wird nichts geschrieben. Ein leerer User-Agent ist kein Bot. `robot` allein auch nicht.
 
@@ -41,7 +41,7 @@ Gleicher `fingerprint` am selben UTC-Tag erhöht `count` und setzt `last_seen_at
 
 Kein Tracking auf `/admin`, `/de/admin` und `/en/admin`, auch mit `basePath` und Slash am Ende.
 
-Ein `pageview` pro Seitenansicht, auch beim Wechsel der Route. `trackEvent` in `src/lib/analytics/beacon.ts` ist für Suche, Warteliste und Inserat da und noch nicht angebunden. `window.onerror` und `onunhandledrejection` melden höchstens acht verschiedene Fehler pro Seitenlauf, und nur bei aktivem Flag.
+Ein `pageview` pro Seitenansicht, auch beim Wechsel der Route. `trackEvent` in `src/lib/analytics/beacon.ts` ist an Suche, Warteliste, Inserat und Kaufanfrage angebunden und bleibt ohne Flag ein No-op. Absprungrate und Verweildauer werden nicht geschätzt. `window.onerror` und `onunhandledrejection` melden höchstens acht verschiedene Fehler pro Seitenlauf, und nur bei aktivem Flag.
 
 ## IP-Länder-Tabelle
 

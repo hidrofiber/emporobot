@@ -171,6 +171,25 @@ test("search events and the fetch fallback stay within the schema", async () => 
   expect(browser.fetches[0]!.url).toBe(`${SUPABASE}/functions/v1/track`);
 });
 
+test("listing and enquiry beacons keep the offer slug in the path", () => {
+  process.env[FLAG] = "1";
+  process.env[URL_KEY] = SUPABASE;
+  const browser = installBrowser("/de/angebot/", "?slug=kuka-1");
+  browser.setBeacon(false);
+  trackEvent("listing_view", { path: "/de/angebot/kuka-1/" });
+  trackEvent("inquiry_submit", { path: "/en/angebot/kuka-1/" });
+  const listing = JSON.parse(String(browser.fetches[0]!.init.body)) as Record<string, unknown>;
+  const enquiry = JSON.parse(String(browser.fetches[1]!.init.body)) as Record<string, unknown>;
+  expect(listing).toMatchObject({ event: "listing_view", path: "/de/angebot/kuka-1/" });
+  expect(enquiry).toMatchObject({ event: "inquiry_submit", path: "/en/angebot/kuka-1/" });
+  expect(listing.path).not.toBe("/de/angebot/");
+  expect(JSON.stringify(listing)).not.toContain("slug=");
+  const live = readFileSync("src/components/live-listing.tsx", "utf8");
+  const purchase = readFileSync("src/components/purchase-enquiry.tsx", "utf8");
+  expect(live).toContain("path: `/${locale}/angebot/${listing.id}/`");
+  expect(purchase).toContain("path: `/${locale}/angebot/${listingId}/`");
+});
+
 test("the global reporter is throttled and the client code touches no storage", () => {
   process.env[FLAG] = "1";
   process.env[URL_KEY] = SUPABASE;

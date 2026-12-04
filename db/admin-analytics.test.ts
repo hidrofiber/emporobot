@@ -9,7 +9,7 @@ const LEGACY = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
 const ROTATE = "public.rotate_analytics_salt(date)";
 const RECORD =
-  "public.record_analytics_event(text,text,text,text,text,text,text,text,text,text,text)";
+  "public.record_analytics_event(text,text,text,text,text,text,text,text,text,text,text,integer)";
 const AGGREGATE = "public.aggregate_analytics(date)";
 const PURGE = "public.purge_analytics()";
 
@@ -168,6 +168,7 @@ test("the migration names no person and stores no address columns", async () => 
     "device",
     "locale",
     "search_term",
+    "result_count",
   ]);
 
   const indexes = await db.query<{ indexname: string }>(
@@ -602,10 +603,12 @@ test("aggregate_analytics builds daily totals and funnels and is idempotent", as
       { dimension: "locale", value: "de", pageviews: 4, visitors: 2 },
       { dimension: "path", value: "/de", pageviews: 3, visitors: 2 },
       { dimension: "path", value: "/en", pageviews: 1, visitors: 1 },
+      { dimension: "referrer_host", value: "(direct)", pageviews: 1, visitors: 1 },
       { dimension: "referrer_host", value: "example.com", pageviews: 3, visitors: 1 },
       { dimension: "search_term", value: "roboter arm", pageviews: 2, visitors: 2 },
       { dimension: "total", value: "all", pageviews: 4, visitors: 2 },
       { dimension: "utm_campaign", value: "spring", pageviews: 3, visitors: 1 },
+      { dimension: "utm_combo", value: "google\u001fcpc\u001fspring", pageviews: 3, visitors: 1 },
       { dimension: "utm_medium", value: "cpc", pageviews: 3, visitors: 1 },
       { dimension: "utm_source", value: "google", pageviews: 3, visitors: 1 },
     ]);
@@ -618,6 +621,7 @@ test("aggregate_analytics builds daily totals and funnels and is idempotent", as
        order by funnel, step`,
     );
     expect(funnels.rows).toEqual([
+      { funnel: "inquiry", step: "listing_view", visitors: 2 },
       { funnel: "listing", step: "listing_create_start", visitors: 1 },
       { funnel: "listing", step: "listing_published", visitors: 1 },
       { funnel: "listing", step: "listing_view", visitors: 2 },
@@ -644,6 +648,7 @@ test("aggregate_analytics builds daily totals and funnels and is idempotent", as
     expect(yesterday.rows).toEqual([
       { value: "tablet", pageviews: 1 },
       { value: "/gestern", pageviews: 1 },
+      { value: "(direct)", pageviews: 1 },
       { value: "all", pageviews: 1 },
     ]);
     const search = await db.query<{ pageviews: number }>(
@@ -915,8 +920,26 @@ test("analytics grants stay closed for clients and open for service_role", async
       qual: "is_admin()",
     },
     {
+      tablename: "analytics_event_daily",
+      policyname: "analytics_event_daily_select",
+      cmd: "SELECT",
+      qual: "is_admin()",
+    },
+    {
+      tablename: "analytics_event_path_daily",
+      policyname: "analytics_event_path_daily_select",
+      cmd: "SELECT",
+      qual: "is_admin()",
+    },
+    {
       tablename: "analytics_funnel_daily",
       policyname: "analytics_funnel_daily_select",
+      cmd: "SELECT",
+      qual: "is_admin()",
+    },
+    {
+      tablename: "analytics_search_daily",
+      policyname: "analytics_search_daily_select",
       cmd: "SELECT",
       qual: "is_admin()",
     },

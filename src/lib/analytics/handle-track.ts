@@ -63,6 +63,7 @@ export async function handleTrack(request: Request, deps: TrackDeps): Promise<Re
       p_device: deviceType(ua, parsed.value.viewport_width),
       p_locale: parsed.value.locale,
       p_search_term: withoutEmail(parsed.value.search_term),
+      p_result_count: parsed.value.result_count,
     };
     await deps.record(record);
     return empty(204, origin);

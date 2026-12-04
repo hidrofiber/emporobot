@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -61,7 +62,7 @@ function model() {
 }
 
 function page(body: string, theme: "light" | "dark") {
-  return `<!DOCTYPE html><html lang="de" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/admin.css"></head><body style="margin:0"><div class="admin-app"><div class="shell"><aside class="sidebar"></aside><div><main class="main">${body}</main></div></div></div></body></html>`;
+  return `<!DOCTYPE html><html lang="de" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/tokens.css"><link rel="stylesheet" href="/admin.css"></head><body style="margin:0"><div class="admin-app"><div class="shell"><aside class="sidebar"></aside><div><main class="main">${body}</main></div></div></div><script src="/axe.min.js"></script></body></html>`;
 }
 
 test("the analytics suite stays inside 390 and 1280 in both themes", async (ctx) => {
@@ -74,6 +75,7 @@ test("the analytics suite stays inside 390 and 1280 in both themes", async (ctx)
   const { copyFile } = await import("node:fs/promises");
   await copyFile(path.join(repo, "tokens.css"), path.join(root, "tokens.css"));
   await copyFile(path.join(repo, "admin.css"), path.join(root, "admin.css"));
+  await writeFile(path.join(root, "axe.min.js"), readFileSync("node_modules/axe-core/axe.min.js"));
   const suite = model();
   const copy = adminCopy("de");
   const tabs: SuiteTab[] = ["overview", "acquisition", "marketplace", "events"];
@@ -112,7 +114,7 @@ test("the analytics suite stays inside 390 and 1280 in both themes", async (ctx)
         for (const theme of ["light", "dark"] as const) {
           await session.setViewport(width, width === 390 ? 844 : 800);
           await session.goto(`http://127.0.0.1:${server.port}/${tab}.html`);
-          const box = await session.evaluate<{ client: number; scroll: number; hue: number }>(`
+          const box = await session.evaluate<{ client: number; scroll: number; hue: number; axis: number }>(`
             (() => {
               document.documentElement.dataset.theme = '${theme}';
               const root = document.documentElement;
@@ -132,11 +134,25 @@ test("the analytics suite stays inside 390 and 1280 in both themes", async (ctx)
                   hue = Math.round(((h * 60) + 360) % 360);
                 }
               }
-              return { client, scroll, hue };
+              const chart = [...document.querySelectorAll('.chart')].find((node) => node.getBoundingClientRect().width > 0);
+              const label = chart?.querySelector('text');
+              let axis = 0;
+              if (label && chart) {
+                const font = Number(label.getAttribute('font-size')) || 0;
+                const drawn = chart.getBoundingClientRect().width;
+                const units = chart.viewBox.baseVal.width || 1;
+                axis = font * (drawn / units);
+              }
+              return { client, scroll, hue, axis };
             })()
           `);
           expect(box.scroll, `${tab} ${theme} ${width}`).toBeLessThanOrEqual(box.client + 1);
           if (box.hue !== 0) expect(box.hue < 170 || box.hue > 300, `${theme} hue ${box.hue}`).toBe(true);
+          if (tab === "overview" && width === 390) expect(box.axis, "axis label px").toBeGreaterThanOrEqual(10);
+          if (tab === "events") {
+            const violations = await session.evaluate<string[]>(`axe.run(document, { runOnly: { type: "rule", values: ["color-contrast", "scrollable-region-focusable"] }, resultTypes: ["violations"] }).then((report) => report.violations.map((item) => item.id + " " + item.nodes.map((node) => node.target.join(" ")).join(",")))`);
+            expect(violations, `${theme} ${width}`).toEqual([]);
+          }
         }
       }
     }

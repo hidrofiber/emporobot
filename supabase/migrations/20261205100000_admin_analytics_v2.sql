@@ -471,7 +471,7 @@ create or replace function public.admin_analytics_live()
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   v_5 integer;
@@ -483,37 +483,37 @@ begin
       using errcode = '42501';
   end if;
 
-  select count(distinct visitor_hash)::integer
+  select pg_catalog.count(distinct public.analytics_events.visitor_hash)::integer
   into v_5
   from public.analytics_events
-  where ts >= now() - interval '5 minutes';
+  where public.analytics_events.ts >= pg_catalog.now() - interval '5 minutes';
 
-  select count(distinct visitor_hash)::integer
+  select pg_catalog.count(distinct public.analytics_events.visitor_hash)::integer
   into v_15
   from public.analytics_events
-  where ts >= now() - interval '15 minutes';
+  where public.analytics_events.ts >= pg_catalog.now() - interval '15 minutes';
 
-  select coalesce(jsonb_object_agg(event, last_ts), '{}'::jsonb)
+  select coalesce(pg_catalog.jsonb_object_agg(event, last_ts), '{}'::jsonb)
   into v_last
   from (
-    select event, max(seen) as last_ts
+    select event, pg_catalog.max(seen) as last_ts
     from (
-      select event, max(ts) as seen
+      select public.analytics_events.event, pg_catalog.max(public.analytics_events.ts) as seen
       from public.analytics_events
-      group by event
+      group by public.analytics_events.event
       union all
-      select event, max(last_ts) as seen
+      select public.analytics_event_daily.event, pg_catalog.max(public.analytics_event_daily.last_ts) as seen
       from public.analytics_event_daily
-      where last_ts is not null
-      group by event
+      where public.analytics_event_daily.last_ts is not null
+      group by public.analytics_event_daily.event
     ) as seen_rows
     group by event
   ) as folded;
 
-  return jsonb_build_object(
+  return pg_catalog.jsonb_build_object(
     'active_5min', coalesce(v_5, 0),
     'active_15min', coalesce(v_15, 0),
-    'as_of', now(),
+    'as_of', pg_catalog.now(),
     'last_seen', coalesce(v_last, '{}'::jsonb)
   );
 end;
@@ -523,7 +523,7 @@ create or replace function public.admin_analytics_refresh()
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   v_events integer;
@@ -536,12 +536,12 @@ begin
 
   perform public.aggregate_analytics(current_date);
 
-  select count(*)::integer, count(distinct visitor_hash)::integer
+  select pg_catalog.count(*)::integer, pg_catalog.count(distinct public.analytics_events.visitor_hash)::integer
   into v_events, v_visitors
   from public.analytics_events
-  where day = current_date;
+  where public.analytics_events.day = current_date;
 
-  return jsonb_build_object(
+  return pg_catalog.jsonb_build_object(
     'day', current_date,
     'aggregated', true,
     'events_today', coalesce(v_events, 0),

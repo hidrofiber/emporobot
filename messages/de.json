@@ -784,7 +784,7 @@
     "kpiDuration": "Ø Verweildauer",
     "kpiDurationHint": "Ab Aktivierung erfasst",
     "kpiInquiries": "Kaufanfragen",
-    "kpiInquiriesHint": "Aus dem Anfragen-Bestand, noch kein Analytics-Event",
+    "kpiInquiriesHint": "Aus dem Anfragen-Bestand",
     "chartBoth": "Beide",
     "chartViews": "Seitenaufrufe",
     "chartVisitors": "Besucher",

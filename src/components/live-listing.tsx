@@ -88,7 +88,7 @@ export function LiveListing({ locale }: { locale: Locale }) {
 
   return (
     <article data-active-category={listing.category} data-live-listing={listing.id}>
-      <TrackOnce event="listing_view" />
+      <TrackOnce event="listing_view" fields={{ path: `/${locale}/angebot/${listing.id}/` }} />
       <div className="crumbs">
         <a href={localePath(locale, "/")}>{t("crumbHome")}</a>
         <span aria-hidden="true">›</span>

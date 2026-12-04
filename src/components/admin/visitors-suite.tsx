@@ -292,7 +292,7 @@ function OverviewPanel({
         </div>
       ) : (
         <>
-          <section className="card shape-card" style={{ marginBottom: "var(--space-4)" }}>
+          <section className="card shape-card chart-card" style={{ marginBottom: "var(--space-4)" }}>
             <div className="card-head">
               <h2>{copy.chartHeading}</h2>
               <div className="seg shape-ctrl" role="group" aria-label={copy.chartMetric}>
@@ -385,20 +385,20 @@ function MarketplacePanel({ copy, locale, model, compare }: { copy: AdminCopy; l
   const [segment, setSegment] = useState<"top" | "zero">("top");
   return (
     <>
+      <section className="card shape-card" style={{ marginBottom: "var(--space-4)" }}>
+        <h2>{copy.topListings}</h2>
+        {model.listings.length === 0 ? <EmptyNote title={copy.noGroups} /> : <ListingTable copy={copy} locale={locale} rows={model.listings} compare={compare} />}
+      </section>
       <div className="grid-2">
-        <section className="card shape-card">
-          <h2>{copy.topListings}</h2>
-          {model.listings.length === 0 ? <EmptyNote title={copy.noGroups} /> : <ListingTable copy={copy} locale={locale} rows={model.listings} compare={compare} />}
-        </section>
         <section className="card shape-card">
           <h2>{copy.topCategories}</h2>
           {model.categories.length === 0 ? <EmptyNote title={copy.noGroups} /> : <SimpleBars rows={model.categories} locale={locale} />}
         </section>
+        <section className="card shape-card">
+          <h2>{copy.enquiryPages}</h2>
+          {model.enquiryPages.length === 0 ? <EmptyNote title={copy.noGroups} /> : <SimpleBars rows={model.enquiryPages} locale={locale} count="pageviews" />}
+        </section>
       </div>
-      <section className="card shape-card" style={{ marginBottom: "var(--space-4)" }}>
-        <h2>{copy.enquiryPages}</h2>
-        {model.enquiryPages.length === 0 ? <EmptyNote title={copy.noGroups} /> : <SimpleBars rows={model.enquiryPages} locale={locale} count="pageviews" />}
-      </section>
       <section className="card shape-card">
         <div className="card-head">
           <h2>{segment === "top" ? copy.searchTop : copy.searchZero}</h2>
@@ -408,7 +408,7 @@ function MarketplacePanel({ copy, locale, model, compare }: { copy: AdminCopy; l
           </div>
         </div>
         <p className="fhint">{segment === "top" ? copy.searchHintNew : copy.searchZeroLead}</p>
-        <SearchTable copy={copy} locale={locale} rows={segment === "top" ? model.searches : model.zeroSearches} total={model.searches.reduce((sum, row) => sum + row.searches, 0)} filename={`emporobot-analytics-${segment === "top" ? "search" : "zero"}-${model.range.from}-${model.range.to}.csv`} />
+        <SearchTable copy={copy} locale={locale} label={segment === "top" ? copy.searchTop : copy.searchZero} rows={segment === "top" ? model.searches : model.zeroSearches} total={model.searches.reduce((sum, row) => sum + row.searches, 0)} filename={`emporobot-analytics-${segment === "top" ? "search" : "zero"}-${model.range.from}-${model.range.to}.csv`} />
       </section>
     </>
   );
@@ -422,7 +422,7 @@ function EventsPanel({ copy, locale, model, compare }: { copy: AdminCopy; locale
           <h2>{copy.eventsTitle}</h2>
         </div>
         <p className="fhint">{copy.eventsLead}</p>
-        <div className="table-wrap">
+        <TableScroll label={copy.eventsTitle}>
           <table className="data analytics-table">
             <thead>
               <tr>
@@ -449,7 +449,7 @@ function EventsPanel({ copy, locale, model, compare }: { copy: AdminCopy; locale
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       </section>
       <div className="funnels">
         {model.funnels.map((funnel) => (
@@ -499,7 +499,6 @@ function DualChart({
   locale: Locale;
 }) {
   const [active, setActive] = useState(points.length - 1);
-  const refs = useRef<Array<SVGRectElement | null>>([]);
   const values = points.flatMap((point) => {
     const list = [];
     if (metric !== "visitors") list.push(point.views, compare ? point.prevViews : 0);
@@ -507,53 +506,101 @@ function DualChart({
     return list;
   });
   const max = niceMax(Math.max(...values, 0));
-  const views = coords(points.map((point) => point.views), max);
-  const visitors = coords(points.map((point) => point.visitors), max);
-  const prevViews = coords(points.map((point) => point.prevViews), max);
-  const prevVisitors = coords(points.map((point) => point.prevVisitors), max);
+  const frame = (plot: PlotBox, className: string) => (
+    <ChartFrame
+      className={className}
+      plot={plot}
+      points={points}
+      metric={metric}
+      compare={compare}
+      copy={copy}
+      locale={locale}
+      max={max}
+      active={active}
+      onActive={setActive}
+    />
+  );
+  return (
+    <>
+      {frame(DESKTOP_PLOT, "chart-wide")}
+      {frame(MOBILE_PLOT, "chart-narrow")}
+    </>
+  );
+}
+
+function ChartFrame({
+  className,
+  plot,
+  points,
+  metric,
+  compare,
+  copy,
+  locale,
+  max,
+  active,
+  onActive,
+}: {
+  className: string;
+  plot: PlotBox;
+  points: SeriesPoint[];
+  metric: Metric;
+  compare: boolean;
+  copy: AdminCopy;
+  locale: Locale;
+  max: number;
+  active: number;
+  onActive: (index: number) => void;
+}) {
+  const refs = useRef<Array<SVGRectElement | null>>([]);
+  const views = coords(points.map((point) => point.views), max, plot);
+  const visitors = coords(points.map((point) => point.visitors), max, plot);
+  const prevViews = coords(points.map((point) => point.prevViews), max, plot);
+  const prevVisitors = coords(points.map((point) => point.prevVisitors), max, plot);
   const index = Math.min(Math.max(active, 0), points.length - 1);
   const point = points[index];
-  const focus = views[index] ?? { x: 40, y: 164 };
+  const focus = views[index] ?? { x: plot.left, y: plot.bottom };
 
   function onKey(event: KeyboardEvent<SVGRectElement>, at: number) {
     const next = moveIndex(at, points.length, event.key);
     if (next == null) return;
     event.preventDefault();
-    setActive(next);
+    onActive(next);
     refs.current[next]?.focus();
   }
 
   return (
-    <div className="chart-wrap">
-      <svg className="chart" viewBox="0 0 640 200" role="group" aria-label={copy.chartDualLabel(points[0]?.label ?? "", points[points.length - 1]?.label ?? "")}>
+    <div className={`chart-wrap ${className}`}>
+      <svg className="chart" viewBox={`0 0 ${plot.vbW} ${plot.vbH}`} role="group" aria-label={copy.chartDualLabel(points[0]?.label ?? "", points[points.length - 1]?.label ?? "")}>
         {[0, 1, 2, 3, 4].map((tick) => {
           const value = Math.round((max / 4) * (4 - tick));
-          const y = 16 + ((164 - 16) / 4) * tick;
+          const y = plot.top + ((plot.bottom - plot.top) / 4) * tick;
           return (
             <g key={tick}>
-              <line x1="40" y1={y} x2="624" y2={y} stroke="currentColor" strokeOpacity="0.1" />
-              <text x="34" y={y + 3} textAnchor="end" fill="currentColor" fontSize="9" fontFamily="Geist Mono, ui-monospace, monospace" opacity="0.65">{formatExact(value, locale)}</text>
+              <line x1={plot.left} y1={y} x2={plot.right} y2={y} stroke="currentColor" strokeOpacity="0.1" />
+              <text x={plot.left - 6} y={y + 3} textAnchor="end" fill="currentColor" fontSize={plot.font} fontFamily="Geist Mono, ui-monospace, monospace" opacity="0.65">{formatExact(value, locale)}</text>
             </g>
           );
         })}
         {points.map((item, at) => {
-          const stride = points.length <= 8 ? 1 : Math.ceil(points.length / 7);
+          const stride = Math.max(1, Math.ceil(points.length / plot.labelBudget));
           if (at % stride !== 0 && at !== points.length - 1) return null;
+          const last = at === points.length - 1;
+          const first = at === 0;
           return (
-            <text key={item.key} x={views[at]?.x ?? 40} y="182" textAnchor="middle" fill="currentColor" fontSize="9" fontFamily="Geist Mono, ui-monospace, monospace" opacity="0.7">
+            <text key={item.key} x={views[at]?.x ?? plot.left} y={plot.bottom + 16} textAnchor={last ? "end" : first ? "start" : "middle"} fill="currentColor" fontSize={plot.font} fontFamily="Geist Mono, ui-monospace, monospace" opacity="0.7">
               {item.label}
             </text>
           );
         })}
-        {metric !== "visitors" ? <path d={areaPath(views)} fill="var(--color-accent-text)" fillOpacity="0.12" /> : null}
+        {metric !== "visitors" ? <path d={areaPath(views, plot.bottom)} fill="var(--color-accent-text)" fillOpacity="0.12" /> : null}
         {compare && metric !== "visitors" ? <path d={linePath(prevViews)} fill="none" stroke="var(--color-text-tertiary)" strokeWidth="1.6" strokeDasharray="4 3.5" opacity="0.85" /> : null}
         {compare && metric !== "views" ? <path d={linePath(prevVisitors)} fill="none" stroke="var(--color-sand)" strokeWidth="1.5" strokeDasharray="4 3.5" opacity="0.55" /> : null}
         {metric !== "visitors" ? <path d={linePath(views)} fill="none" stroke="var(--color-accent-text)" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" /> : null}
         {metric !== "views" ? <path d={linePath(visitors)} fill="none" stroke="var(--color-sand)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" /> : null}
-        <line x1={focus.x} y1="16" x2={focus.x} y2="164" stroke="var(--color-accent-text)" strokeOpacity="0.28" />
+        <line x1={focus.x} y1={plot.top} x2={focus.x} y2={plot.bottom} stroke="var(--color-accent-text)" strokeOpacity="0.28" />
         {points.map((item, at) => {
-          const width = points.length === 1 ? 584 : (624 - 40) / (points.length - 1);
-          const x = (views[at]?.x ?? 40) - width / 2;
+          const width = points.length === 1 ? plot.right - plot.left : (plot.right - plot.left) / (points.length - 1);
+          const x = (views[at]?.x ?? plot.left) - width / 2;
           return (
             <rect
               key={item.key}
@@ -561,23 +608,23 @@ function DualChart({
                 refs.current[at] = node;
               }}
               className="hit"
-              x={Math.max(40, x)}
-              y="16"
+              x={Math.max(plot.left, x)}
+              y={plot.top}
               width={Math.max(8, width)}
-              height="148"
+              height={plot.bottom - plot.top}
               fill="transparent"
               tabIndex={at === index ? 0 : -1}
               role="button"
               aria-label={item.label}
-              onMouseEnter={() => setActive(at)}
-              onFocus={() => setActive(at)}
+              onMouseEnter={() => onActive(at)}
+              onFocus={() => onActive(at)}
               onKeyDown={(event) => onKey(event, at)}
             />
           );
         })}
       </svg>
       {point ? (
-        <div className="tooltip shape-card" role="tooltip" style={focus.x > 420 ? { left: "auto", right: `${((640 - focus.x) / 640) * 100}%` } : { left: `${(focus.x / 640) * 100}%` }}>
+        <div className="tooltip shape-card" role="tooltip" style={focus.x > plot.left + (plot.right - plot.left) * 0.62 ? { top: "0.75rem", left: "auto", right: `${((plot.vbW - focus.x) / plot.vbW) * 100}%` } : { top: "0.75rem", left: `${(focus.x / plot.vbW) * 100}%` }}>
           <div className="t-date">{point.label}</div>
           {metric !== "visitors" ? <Tip label={copy.chartViews} value={formatCount(point.views, locale)} /> : null}
           {compare && metric !== "visitors" ? <Tip label={copy.chartPrev} value={formatCount(point.prevViews, locale)} /> : null}
@@ -629,7 +676,7 @@ function MeasureTable({
         </div>
         <button type="button" className="btn btn-ghost shape-ctrl" onClick={exportTable}>{copy.exportTable}</button>
       </div>
-      <div className="table-wrap">
+      <TableScroll label={copy.tabAcquisition}>
         <table className="data analytics-table">
           <thead>
             <tr>
@@ -673,7 +720,7 @@ function MeasureTable({
             })}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       <p className="pager">{visible.length} / {filtered.length}</p>
     </>
   );
@@ -682,7 +729,7 @@ function MeasureTable({
 function ListingTable({ copy, locale, rows, compare }: { copy: AdminCopy; locale: Locale; rows: ListingRow[]; compare: boolean }) {
   const sorted = [...rows].sort((a, b) => b.views - a.views || a.title.localeCompare(b.title, locale));
   return (
-    <div className="table-wrap">
+    <TableScroll label={copy.topListings}>
       <table className="data analytics-table">
         <thead>
           <tr>
@@ -707,19 +754,21 @@ function ListingTable({ copy, locale, rows, compare }: { copy: AdminCopy; locale
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 
 function SearchTable({
   copy,
   locale,
+  label,
   rows,
   total,
   filename,
 }: {
   copy: AdminCopy;
   locale: Locale;
+  label: string;
   rows: SearchRow[];
   total: number;
   filename: string;
@@ -728,7 +777,7 @@ function SearchTable({
   return (
     <>
       {sorted.length === 0 ? <EmptyNote title={copy.noGroups} /> : (
-        <div className="table-wrap">
+        <TableScroll label={label}>
           <table className="data analytics-table">
             <thead>
               <tr>
@@ -749,7 +798,7 @@ function SearchTable({
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       )}
       <button
         type="button"
@@ -893,6 +942,14 @@ function EmptyNote({ title }: { title: string }) {
   return <div className="empty"><h2>{title}</h2></div>;
 }
 
+function TableScroll({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="table-wrap" tabIndex={0} role="region" aria-label={label}>
+      {children}
+    </div>
+  );
+}
+
 function countDelta(current: number, previous: number, locale: Locale, copy: AdminCopy): Delta | null {
   if (!copy || current < 5 || previous < 5 || previous === 0) return null;
   const rounded = Math.round(((current - previous) / previous) * 1000) / 10;
@@ -957,7 +1014,7 @@ function tableFor(
 ) {
   if (tab === "overview") {
     return {
-      headers: [copy.chartDay, copy.chartViews, copy.chartVisitors, copy.chartPrev, copy.chartVisitors],
+      headers: [copy.chartDay, copy.chartViews, copy.chartVisitors, `${copy.chartViews} ${copy.chartPrev}`, `${copy.chartVisitors} ${copy.chartPrev}`],
       rows: model.series.map((point) => [
         point.label,
         formatCount(point.views, locale),
@@ -990,15 +1047,25 @@ function tableFor(
   };
 }
 
-function coords(values: number[], max: number) {
-  const left = 40;
-  const right = 624;
-  const top = 16;
-  const bottom = 164;
-  const step = values.length <= 1 ? 0 : (right - left) / (values.length - 1);
+type PlotBox = {
+  vbW: number;
+  vbH: number;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  font: number;
+  labelBudget: number;
+};
+
+const DESKTOP_PLOT: PlotBox = { vbW: 640, vbH: 210, left: 48, right: 592, top: 16, bottom: 172, font: 11, labelBudget: 7 };
+const MOBILE_PLOT: PlotBox = { vbW: 320, vbH: 228, left: 54, right: 304, top: 14, bottom: 186, font: 14, labelBudget: 4 };
+
+function coords(values: number[], max: number, plot: PlotBox) {
+  const step = values.length <= 1 ? 0 : (plot.right - plot.left) / (values.length - 1);
   return values.map((value, index) => ({
-    x: Math.round((left + step * index) * 10) / 10,
-    y: Math.round((bottom - (max <= 0 ? 0 : (value / max) * (bottom - top))) * 10) / 10,
+    x: Math.round((plot.left + step * index) * 10) / 10,
+    y: Math.round((plot.bottom - (max <= 0 ? 0 : (value / max) * (plot.bottom - plot.top))) * 10) / 10,
   }));
 }
 
@@ -1006,11 +1073,11 @@ function linePath(points: { x: number; y: number }[]) {
   return points.map((point, index) => `${index === 0 ? "M" : "L"}${point.x},${point.y}`).join(" ");
 }
 
-function areaPath(points: { x: number; y: number }[]) {
+function areaPath(points: { x: number; y: number }[], bottom: number) {
   if (points.length === 0) return "";
   const last = points[points.length - 1]!;
   const first = points[0]!;
-  return `${linePath(points)} L${last.x},164 L${first.x},164 Z`;
+  return `${linePath(points)} L${last.x},${bottom} L${first.x},${bottom} Z`;
 }
 
 function niceMax(value: number) {

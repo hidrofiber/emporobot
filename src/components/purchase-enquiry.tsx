@@ -143,7 +143,7 @@ export function PurchaseEnquiry({
       );
       return;
     }
-    trackEvent("inquiry_submit");
+    trackEvent("inquiry_submit", { path: `/${locale}/angebot/${listingId}/` });
     setSaved(true);
   }
 

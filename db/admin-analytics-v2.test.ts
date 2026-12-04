@@ -64,6 +64,22 @@ test("the v2 migration names no person and adds no address columns", async () =>
   expect(text).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
   expect(text.toLowerCase()).not.toMatch(/password|api_key|service_role_key|sb_secret|pg_cron|cron\.schedule/);
   expect(text).not.toMatch(/Geschäftsführ/);
+  expect(text).toMatch(/function public\.admin_analytics_live\(\)[\s\S]*?set search_path = ''/);
+  expect(text).toMatch(/function public\.admin_analytics_refresh\(\)[\s\S]*?set search_path = ''/);
+  expect(text).not.toMatch(/function public\.admin_analytics_(?:live|refresh)\(\)[\s\S]*?set search_path = public/);
+
+  const config = await db.query<{ proname: string; config: string | null }>(
+    `select p.proname, p.proconfig::text as config
+     from pg_proc p
+     join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname in ('admin_analytics_live', 'admin_analytics_refresh')
+     order by p.proname`,
+  );
+  expect(config.rows.map((row) => row.proname)).toEqual(["admin_analytics_live", "admin_analytics_refresh"]);
+  for (const row of config.rows) {
+    expect(row.config ?? "", row.proname).toContain("search_path=");
+    expect(row.config ?? "", row.proname).not.toContain("search_path=public");
+  }
 
   for (const table of ["analytics_event_daily", "analytics_search_daily", "analytics_event_path_daily"]) {
     const columns = await db.query<{ column_name: string }>(

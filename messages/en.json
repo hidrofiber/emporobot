@@ -784,7 +784,7 @@
     "kpiDuration": "Avg. time on site",
     "kpiDurationHint": "Recorded once engagement tracking is on",
     "kpiInquiries": "Purchase enquiries",
-    "kpiInquiriesHint": "From the enquiry inbox, not yet an analytics event",
+    "kpiInquiriesHint": "From the enquiry inbox",
     "chartBoth": "Both",
     "chartViews": "Page views",
     "chartVisitors": "Visitors",

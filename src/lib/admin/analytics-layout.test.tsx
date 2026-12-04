@@ -13,8 +13,8 @@ import { launchHeadlessChrome, serveStatic } from "@/lib/testing/headless-chrome
 const today = "2026-12-04";
 const noop = () => undefined;
 
-function model() {
-  const range = presetRange("7", today);
+function model(span: "7" | "30" = "7") {
+  const range = presetRange(span, today);
   return buildAnalyticsSuite({
     rows: [
       { day: today, dimension: "total", value: "all", pageviews: 120, visitors: 48 },
@@ -51,7 +51,7 @@ function model() {
       { day: today, event: "inquiry_submit", path: "/de/angebot/kuka-kr-agilus/", events: 6, visitors: 6 },
     ],
     range,
-    preset: "7",
+    preset: span,
     today,
     locale: "de",
     compare: true,
@@ -106,6 +106,28 @@ test("the analytics suite stays inside 390 and 1280 in both themes", async (ctx)
     expect(html).not.toContain("Coming soon");
     await writeFile(path.join(root, `${tab}.html`), page(html, "light"));
   }
+  const month = renderToStaticMarkup(
+    <VisitorsSuite
+      copy={copy}
+      locale="de"
+      model={model("30")}
+      preset="30"
+      draftFrom=""
+      draftTo=""
+      rangeError={null}
+      live={{ active5: 14, active15: 31, asOf: "2026-12-04T00:16:00.000Z", lastSeen: {} }}
+      refreshing={false}
+      compare
+      initialTab="overview"
+      onPreset={noop}
+      onDraftFrom={noop}
+      onDraftTo={noop}
+      onApplyRange={noop}
+      onCompare={noop}
+      onRefresh={noop}
+    />,
+  );
+  await writeFile(path.join(root, "overview-30.html"), page(month, "light"));
   const server = await serveStatic(root);
   const session = launch.session;
   try {
@@ -167,6 +189,24 @@ test("the analytics suite stays inside 390 and 1280 in both themes", async (ctx)
         }
       }
     }
+    await session.setViewport(390, 844);
+    await session.goto(`http://127.0.0.1:${server.port}/overview-30.html`);
+    const monthAxis = await session.evaluate<{ labels: string[]; overlap: number }>(`
+      (() => {
+        const chart = [...document.querySelectorAll('.chart')].find((node) => node.getBoundingClientRect().width > 0);
+        const ticks = [...(chart ? chart.querySelectorAll('text.axis-x') : [])].map((node) => {
+          const rect = node.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, text: (node.textContent || '').trim() };
+        }).sort((a, b) => a.left - b.left);
+        let overlap = 0;
+        for (let index = 1; index < ticks.length; index += 1) {
+          if (ticks[index].left < ticks[index - 1].right - 0.5) overlap += 1;
+        }
+        return { labels: ticks.map((tick) => tick.text), overlap };
+      })()
+    `);
+    expect(monthAxis.overlap, "30-day x labels at 390").toBe(0);
+    expect(monthAxis.labels).toEqual(["5.11.", "13.11.", "21.11.", "4.12."]);
   } finally {
     await server.close();
     await session.close();

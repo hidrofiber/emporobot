@@ -585,7 +585,7 @@ function ChartFrame({
           const stride = Math.max(1, Math.ceil(points.length / plot.labelBudget));
           const last = at === points.length - 1;
           if (at % stride !== 0 && !last) return null;
-          if (!last && points.length - 1 - at < stride / 2) return null;
+          if (!last && points.length - 1 - at < stride) return null;
           const first = at === 0;
           return (
             <text className="axis-x" key={item.key} x={views[at]?.x ?? plot.left} y={plot.bottom + 16} textAnchor={last ? "end" : first ? "start" : "middle"} fill="currentColor" fontSize={plot.font} fontFamily="Geist Mono, ui-monospace, monospace" opacity="0.7">

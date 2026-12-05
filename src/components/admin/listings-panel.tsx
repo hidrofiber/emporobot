@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { formatStamp } from "@/lib/admin/dates";
 import { actionError, olderThan24h, type AdminOps, type ReviewReason, type ReviewRow } from "@/lib/admin/ops";
 import { reasonLabel, reviewStatusLabel, type OpsCopy } from "@/lib/admin/ops-copy";
+import { notifyModerationDecision } from "@/lib/reports/notify-client";
 import { Icon } from "./icons";
 import { Badge, EmptyState, FilterSelect, SearchField } from "./ops-ui";
 
@@ -28,6 +29,8 @@ export function ListingsPanel({
   const [status, setStatus] = useState("open");
   const [selected, setSelected] = useState<string | null>(ops.reviews.find((row) => row.status === "open")?.id ?? null);
   const [reject, setReject] = useState("");
+  const [basis, setBasis] = useState("");
+  const [measure, setMeasure] = useState("rejected");
   const [error, setError] = useState<string | null>(null);
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -43,8 +46,16 @@ export function ListingsPanel({
   const decide = async (row: ReviewRow, decision: "approved" | "rejected", text: string) => {
     setError(null);
     try {
-      await onRun("admin_decide_listing", { p_id: row.id, p_decision: decision, p_reason: text });
+      await onRun("admin_decide_listing", {
+        p_id: row.id,
+        p_decision: decision,
+        p_reason: text,
+        p_legal_basis: decision === "rejected" ? basis.trim() : "",
+        p_measure: decision === "rejected" ? measure : null,
+      });
       setReject("");
+      setBasis("");
+      if (decision === "rejected") void notifyModerationDecision({ listing_id: row.listingId });
     } catch (caught) {
       setError(note(copy, caught));
     }
@@ -149,8 +160,17 @@ export function ListingsPanel({
                   <label className="flabel" htmlFor="reject-note">{copy.message}</label>
                   <textarea id="reject-note" className="textarea shape-ctrl" value={reject} onChange={(event) => setReject(event.target.value)} />
                   <p className="fhint">{copy.rejectHint}</p>
+                  <label className="flabel" htmlFor="reject-basis">{copy.legalBasis}</label>
+                  <textarea id="reject-basis" className="textarea shape-ctrl" value={basis} onChange={(event) => setBasis(event.target.value)} required />
+                  <p className="fhint">{copy.legalBasisHint}</p>
+                  <label className="flabel" htmlFor="reject-measure">{copy.measureLabel}</label>
+                  <select id="reject-measure" className="select shape-ctrl" value={measure} onChange={(event) => setMeasure(event.target.value)}>
+                    <option value="rejected">{copy.measureRejected}</option>
+                    <option value="hidden">{copy.measureHidden}</option>
+                    <option value="removed">{copy.measureRemoved}</option>
+                  </select>
                   <div className="actions">
-                    <button className="btn btn-danger shape-ctrl" type="button" disabled={busy || reject.trim().length === 0} onClick={() => { void decide(current, "rejected", reject.trim()); }}>
+                    <button className="btn btn-danger shape-ctrl" type="button" disabled={busy || reject.trim().length === 0 || basis.trim().length === 0} onClick={() => { void decide(current, "rejected", reject.trim()); }}>
                       {copy.rejectSend}
                     </button>
                   </div>
@@ -197,5 +217,6 @@ function money(minor: number, currency: string, locale: Locale) {
 function note(copy: OpsCopy, caught: unknown) {
   const code = actionError(caught instanceof Error ? caught.message : "");
   if (code === "reason") return copy.reasonRequired;
+  if (code === "basis") return copy.basisRequired;
   return copy.failed;
 }

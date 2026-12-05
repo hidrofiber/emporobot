@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { formatStamp } from "@/lib/admin/dates";
 import { actionError, reportClock, type AdminOps, type ReportRow } from "@/lib/admin/ops";
 import { reportStatusLabel, type OpsCopy } from "@/lib/admin/ops-copy";
+import { notifyModerationDecision } from "@/lib/reports/notify-client";
 import { Badge, EmptyState, FilterSelect } from "./ops-ui";
 
 export function ReportsPanel({
@@ -23,6 +24,7 @@ export function ReportsPanel({
   const [status, setStatus] = useState("open");
   const [selected, setSelected] = useState<string | null>(ops.reports.find((row) => row.status !== "closed")?.id ?? null);
   const [text, setText] = useState("");
+  const [basis, setBasis] = useState("");
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const rows = useMemo(
@@ -34,8 +36,10 @@ export function ReportsPanel({
   const decide = async (row: ReportRow, next: "review" | "closed") => {
     setError(null);
     try {
-      await onRun("admin_decide_report", { p_id: row.id, p_status: next, p_reason: text.trim() });
+      await onRun("admin_decide_report", { p_id: row.id, p_status: next, p_reason: text.trim(), p_legal_basis: basis.trim() });
       setText("");
+      setBasis("");
+      if (next === "closed") void notifyModerationDecision({ report_id: row.id });
     } catch (caught) {
       setError(note(copy, caught));
     }
@@ -135,9 +139,12 @@ export function ReportsPanel({
                   <label className="flabel" htmlFor="report-decision">{copy.decision}</label>
                   <textarea id="report-decision" className="textarea shape-ctrl" value={text} onChange={(event) => setText(event.target.value)} />
                   <p className="fhint">{copy.decisionHint}</p>
+                  <label className="flabel" htmlFor="report-basis">{copy.legalBasis}</label>
+                  <textarea id="report-basis" className="textarea shape-ctrl" value={basis} onChange={(event) => setBasis(event.target.value)} />
+                  <p className="fhint">{copy.legalBasisHint}</p>
                   <div className="actions">
                     <button className="btn btn-ghost shape-ctrl" type="button" disabled={busy || text.trim().length === 0} onClick={() => { void decide(current, "review"); }}>{copy.markReview}</button>
-                    <button className="btn btn-primary shape-ctrl" type="button" disabled={busy || text.trim().length === 0} onClick={() => { void decide(current, "closed"); }}>{copy.closeReport}</button>
+                    <button className="btn btn-primary shape-ctrl" type="button" disabled={busy || text.trim().length === 0 || basis.trim().length === 0} onClick={() => { void decide(current, "closed"); }}>{copy.closeReport}</button>
                   </div>
                 </>
               ) : current.decisionReason ? <p className="note shape-ctrl">{current.decisionReason}</p> : null}
@@ -194,5 +201,6 @@ function Clock({ copy, tone, hours, goal }: { copy: OpsCopy; tone: "ok" | "soon"
 function note(copy: OpsCopy, caught: unknown) {
   const code = actionError(caught instanceof Error ? caught.message : "");
   if (code === "reason") return copy.reasonRequired;
+  if (code === "basis") return copy.basisRequired;
   return copy.failed;
 }

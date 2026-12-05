@@ -12,6 +12,7 @@ import {
   type VatMode,
 } from "./form";
 import { storageObjectPath } from "./prepare";
+import type { ProductSafety } from "@/lib/traders/fields";
 
 export type ListingImageContentType = "image/jpeg" | "image/png" | "image/webp";
 
@@ -166,6 +167,7 @@ export async function saveOwnedListing(input: {
   mode: "draft" | "publish";
   form: ListingForm;
   images: ListingImageDraft[];
+  safety?: ProductSafety | null;
 }) {
   await ensureProfile(input.supabase, input.userId, input.locale);
   const categoryId = await categoryIdFor(input.supabase, input.form.category);
@@ -213,6 +215,7 @@ export async function saveOwnedListing(input: {
     if (error) throw new Error("save_failed");
   }
   await syncImages(input.supabase, input.userId, id, input.images);
+  if (input.safety) await saveProductSafety(input.supabase, id, input.safety);
   const nextStatus =
     input.mode === "publish"
       ? "published"
@@ -220,21 +223,61 @@ export async function saveOwnedListing(input: {
         ? "pending_review"
         : "draft";
   const { data, error } = await input.supabase.from("listings").update({ status: nextStatus }).eq("id", id).select("status").single();
-  if (error) throw new Error("save_failed");
+  if (error) throw new Error(error.message || "save_failed");
   return { id, status: String((data as { status?: string }).status ?? nextStatus) };
 }
 
 export async function loadSellerReviewHint(supabase: SupabaseClient, userId: string, listingId: string | null) {
-  const profile = await supabase.from("profiles").select("seller_type, created_at").eq("id", userId).maybeSingle();
+  const profile = await supabase
+    .from("profiles")
+    .select("seller_type, created_at, company_name, legal_form, street, postal_code, city, country, trader_email, offers_lawful_goods")
+    .eq("id", userId)
+    .maybeSingle();
   if (profile.error) throw new Error("profile_failed");
   let query = supabase.from("listings").select("id", { count: "exact", head: true }).eq("seller_id", userId).eq("status", "published");
   if (listingId) query = query.neq("id", listingId);
   const count = await query;
+  const row = profile.data as Record<string, unknown> | null;
   return {
-    sellerType: text(profile.data?.seller_type) || null,
-    createdAt: profile.data?.created_at ? String(profile.data.created_at) : null,
+    sellerType: text(row?.seller_type) || null,
+    createdAt: row?.created_at ? String(row.created_at) : null,
     otherPublished: count.count ?? 0,
+    traderReady: traderRowReady(row),
   };
+}
+
+function traderRowReady(row: Record<string, unknown> | null) {
+  if (!row || text(row.seller_type) !== "haendler") return true;
+  return Boolean(
+    text(row.company_name).trim() &&
+      text(row.legal_form).trim() &&
+      text(row.street).trim() &&
+      text(row.postal_code).trim() &&
+      text(row.city).trim() &&
+      /^[A-Z]{2}$/.test(text(row.country).trim()) &&
+      text(row.trader_email).includes("@") &&
+      row.offers_lawful_goods === true,
+  );
+}
+
+async function saveProductSafety(supabase: SupabaseClient, listingId: string, safety: ProductSafety) {
+  const payload = {
+    listing_id: listingId,
+    manufacturer_name: safety.manufacturerName.trim(),
+    manufacturer_address: safety.manufacturerAddress.trim(),
+    manufacturer_contact: safety.manufacturerContact.trim(),
+    manufacturer_in_eu: safety.manufacturerInEu,
+    eu_responsible_name: safety.euResponsibleName.trim() || null,
+    eu_responsible_address: safety.euResponsibleAddress.trim() || null,
+    eu_responsible_contact: safety.euResponsibleContact.trim() || null,
+    product_identifier: safety.productIdentifier.trim(),
+    safety_warnings: safety.safetyWarnings.trim(),
+    weee_registration: safety.weeeRegistration.trim() || null,
+    lucid_number: safety.lucidNumber.trim() || null,
+    updated_at: new Date().toISOString(),
+  };
+  const saved = await supabase.from("listing_product_safety").upsert(payload, { onConflict: "listing_id" });
+  if (saved.error) throw new Error(saved.error.message || "save_failed");
 }
 
 /**

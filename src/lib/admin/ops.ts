@@ -225,10 +225,11 @@ export function olderThan24h(iso: string, now = Date.now()) {
   return Number.isFinite(at) && now - at >= DAY;
 }
 
-export function actionError(message: string): "self" | "early" | "reason" | "last" | "pending" | "failed" {
+export function actionError(message: string): "self" | "early" | "reason" | "basis" | "last" | "pending" | "failed" {
   if (message.includes("self_lockout")) return "self";
   if (message.includes("too early")) return "early";
   if (message.includes("last_owner")) return "last";
+  if (message.includes("legal basis required")) return "basis";
   if (message.includes("reason required")) return "reason";
   if (message.includes("already pending")) return "pending";
   return "failed";

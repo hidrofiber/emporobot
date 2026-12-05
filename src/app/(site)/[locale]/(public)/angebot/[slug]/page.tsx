@@ -156,6 +156,23 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
               )}
             </p>
           </div>
+          {listing.sellerType === "haendler" ? (
+            <section className="panel shape-card seller-notice" aria-labelledby="seller-notice-title">
+              <h2 id="seller-notice-title">{tx(locale, "Anbieter", "Seller details")}</h2>
+              <dl className="kv">
+                <div>
+                  <dt>{tx(locale, "Name", "Name")}</dt>
+                  <dd>{listing.sellerName ?? tx(locale, "Händler", "Seller")}</dd>
+                </div>
+                <div>
+                  <dt>{tx(locale, "Ort", "Place")}</dt>
+                  <dd>
+                    {listing.city}, {listing.country}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+          ) : null}
           <div className="panel shape-card seller-panel">
             <div className="seller">
               <span className="avatar shape-ctrl" aria-hidden="true">

@@ -103,6 +103,25 @@ async function insertListing(input: {
   );
 }
 
+async function readyDealer(sellerId: string, listingId: string) {
+  await db.query(
+    `update profiles set
+       company_name = 'Ada Handel', legal_form = 'GmbH', street = 'Hafenweg 4',
+       postal_code = '53111', city = 'Bonn', trader_email = 'ada@example.com',
+       offers_lawful_goods = true
+     where id = $1`,
+    [sellerId],
+  );
+  await db.query(
+    `insert into listing_product_safety (
+       listing_id, manufacturer_name, manufacturer_address, manufacturer_contact,
+       manufacturer_in_eu, product_identifier, safety_warnings
+     ) values ($1, 'Werk', 'Hafenweg 4, Bonn', 'safety@example.com', true, 'HX-1', 'Betriebsanleitung beachten.')
+     on conflict (listing_id) do nothing`,
+    [listingId],
+  );
+}
+
 test("row level security is enabled and the policy set is complete", async () => {
   const tables = await db.query<{ relname: string; relrowsecurity: boolean }>(
     `select c.relname, c.relrowsecurity
@@ -130,10 +149,13 @@ test("row level security is enabled and the policy set is complete", async () =>
     "fx_rates",
     "listing_images",
     "listing_media",
+    "listing_product_safety",
     "listing_reviews",
     "listings",
+    "moderation_notices",
     "profiles",
     "purchase_requests",
+    "report_rate_pepper",
     "user_roles",
     "waitlist",
   ]);
@@ -165,11 +187,16 @@ test("row level security is enabled and the policy set is complete", async () =>
     "listing_media_insert",
     "listing_media_select",
     "listing_media_update",
+    "listing_product_safety_delete",
+    "listing_product_safety_insert",
+    "listing_product_safety_select",
+    "listing_product_safety_update",
     "listing_reviews_select",
     "listings_delete",
     "listings_insert",
     "listings_select",
     "listings_update",
+    "moderation_notices_select",
     "profiles_insert_own",
     "profiles_select_own",
     "profiles_update_own",
@@ -545,6 +572,7 @@ test("the seller cannot set inspection status, republish a hidden listing, or ma
     await insertUser(ADMIN, "Admin", "admin");
     const listing = await insertListing({ title: "Cobot", status: "draft" });
     const listingId = listing.rows[0].id;
+    await readyDealer(SELLER, listingId);
 
     await asRole("authenticated", SELLER);
     const published = await db.query("update listings set status = 'published' where id = $1", [listingId]);
@@ -706,6 +734,7 @@ test("a seller can pause and publish again, anon does not see paused", async () 
     await insertUser(SELLER, "Ada", "user", "haendler");
     const listing = await insertListing({ sellerId: SELLER, status: "published", title: "Sichtbar" });
     const listingId = listing.rows[0].id;
+    await readyDealer(SELLER, listingId);
 
     await asRole("authenticated", SELLER);
     const paused = await db.query("update listings set status = 'paused' where id = $1", [listingId]);

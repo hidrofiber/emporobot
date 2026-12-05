@@ -41,6 +41,7 @@ test("the report form requires the DSA fields and the good-faith declaration", (
     p_reporter_email: "bea@example.com",
     p_good_faith: true,
     p_urgent: false,
+    p_category: "counterfeit",
   });
   expect(validReport("en", { ...draft, category: "ip" })?.subject).toBe("Copyright or trademark");
 });
@@ -50,14 +51,20 @@ test("report copy matches the DSA wording and the reference sentence", () => {
     "Produktfälschung oder Betrug",
     "Verbotene oder gefährliche Güter",
     "Urheber- oder Markenrecht",
+    "Kindesmissbrauch",
+    "Produktsicherheit",
     "Sonstiges",
   ]);
   expect(REPORT_CATEGORIES.map((item) => item.en)).toEqual([
     "Counterfeit or fraud",
     "Prohibited or dangerous goods",
     "Copyright or trademark",
+    "Child sexual abuse",
+    "Product safety",
     "Other",
   ]);
+  expect(reportIssues({ ...draft, category: "child_sexual_abuse", name: "", email: "" })).toEqual({});
+  expect(reportIssues({ ...draft, category: "child_sexual_abuse", email: "keine-mail" }).email).toBe("invalid");
   expect(reportCopy("de").goodFaith).toBe(
     "Ich erkläre nach bestem Wissen und Gewissen, dass die Angaben in dieser Meldung zutreffend und vollständig sind (Art. 16 DSA).",
   );

@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
+import { LEGAL_DRAFT } from "@/lib/legal/content";
 
 const PAGES = ["de", "en"].flatMap((locale) =>
   ["impressum", "datenschutz", "agb"].map((slug) => path.join("out", locale, slug, "index.html")),
@@ -83,6 +84,8 @@ test.skipIf(!requireExport && !current)("built legal pages omit editorial notes"
     const country = file.includes(`${path.sep}en${path.sep}`) ? "Germany" : "Deutschland";
     expect(html, file).toMatch(new RegExp(`53177 Bonn(?:<br\\s*\\/?>|, )${country}`));
     expect(html, file).not.toMatch(/\[(?:STRASSE UND HAUSNUMMER|PLZ|STREET AND NUMBER|POSTCODE|USt-IdNr|VAT ID|W-IdNr)[^\]]*\]/);
-    expect(html, file).toMatch(/Entwurf – noch nicht rechtlich geprüft|Draft – not yet legally reviewed/);
+    const draftNotice = /Entwurf – noch nicht rechtlich geprüft|Draft – not yet legally reviewed/;
+    if (LEGAL_DRAFT) expect(html, file).toMatch(draftNotice);
+    else expect(html, file).not.toMatch(draftNotice);
   }
 });

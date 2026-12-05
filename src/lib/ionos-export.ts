@@ -19,11 +19,19 @@ function files(dir: string): string[] {
   return found;
 }
 
+/**
+ * Die Datenschutzerklärung nennt die Vorschau-Adresse ohne weiteren Pfad.
+ * Das ist kein Asset-Präfix des Pages-Builds.
+ */
+export function withoutLegalPreviewMention(text: string) {
+  return text.replace(/github\.io\/emporobot(?!\/)/g, "github.io/preview");
+}
+
 export function projectPathHits(root: string) {
   const hits: string[] = [];
   for (const file of files(root)) {
     if (BINARY.has(path.extname(file).toLowerCase())) continue;
-    const text = readFileSync(file, "utf8");
+    const text = withoutLegalPreviewMention(readFileSync(file, "utf8"));
     if (hasProjectPathPrefix(text)) hits.push(path.relative(root, file));
   }
   return hits;

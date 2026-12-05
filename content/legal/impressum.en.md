@@ -1,13 +1,10 @@
 # Legal Notice (Imprint)
 
-<!--
-> **Draft v3 (ready for legal review), as of 30 Nov 2026. Do not publish as final without legal review.** Not legal advice. Square brackets `[…]` are placeholders to be completed by Hidro Youssef (see `liste-platzhalter.md`). Items marked **⚖️ REVIEW** should be checked by a lawyer.
--->
-> Note: Under German law the German version is the legally required imprint; this English version is a convenience translation.
+> Under German law the German version is the legally required imprint; this English version is a convenience translation.
 
 ## Information pursuant to Section 5 German Digital Services Act (DDG)
 
-**Hidro Youssef**<!-- [OPTIONAL: trading name "Emporobot" – only as an addition to the full name, e.g. "Emporobot – owner Hidro Youssef"] --><br>
+**Hidro Youssef**<br>
 Sole proprietor (Einzelunternehmer)
 
 Waldburgstr. 32<br>
@@ -29,23 +26,23 @@ Not registered in the commercial register.
 
 ## Single points of contact under the Digital Services Act (Art. 11 and 12 Regulation (EU) 2022/2065)
 
-- **For Member State authorities, the European Commission and the European Board for Digital Services (Art. 11 DSA):** support@emporobot.com
-- **For users (Art. 12 DSA):** support@emporobot.com or https://emporobot.com/en/kontakt/. Communication is possible quickly, directly and not solely by automated means.
+- **For authorities of the Member States, the European Commission and the European Board for Digital Services (Art. 11 DSA):** support@emporobot.com
+- **For users (Art. 12 DSA):** support@emporobot.com or via the [contact form](/kontakt). You reach a person; communication is not solely automated.
 - **Languages:** German and English.
-- **Reporting illegal content:** via the "Report" function on a published listing (only when signed in), or via https://emporobot.com/en/kontakt/?betreff=dsa or by email to support@emporobot.com (Art. 16 DSA; details in the Terms of Use, Section 15). There is no report function on a profile.
+- **Reporting illegal content (Art. 16 DSA):** via the "Report" button on every published listing (when signed in), via the notice form at https://emporobot.com/en/kontakt/?betreff=dsa or by email to support@emporobot.com. Details are set out in the Terms of Use, Section 15.
 
-## Product safety – single point of contact (Art. 22 Regulation (EU) 2023/988, GPSR)
+## Product safety: point of contact (Art. 22 Regulation (EU) 2023/988)
 
-For market surveillance authorities and consumers regarding product safety: support@emporobot.com.
+For market surveillance authorities and for consumers on product safety matters: support@emporobot.com (German and English).
 
 ## Consumer dispute resolution
 
-We are neither willing nor obliged to participate in dispute resolution proceedings before a consumer arbitration board.
+We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.
 
 ## Role as intermediary
 
-Emporobot is an independent online marketplace and a pure intermediary platform for new and used robots. Purchase contracts and payments are made exclusively and directly between the respective buyers and sellers. Emporobot is neither the seller nor a party to these contracts, does not process payments and does not offer an escrow service. Sellers are responsible for their listings; the public details stored in the profile are available on the listing.
+Emporobot is an online marketplace where sellers list new and used robots and prospective buyers can send purchase requests. Buyers and sellers agree on the purchase contract, payment and delivery directly with each other. Emporobot is not the seller and not a party to these contracts, does not accept any money and offers no escrow service. Each seller is responsible for the content of their listing. Business sellers state their own provider details on the listing.
 
 ## Liability for links
 
-Our pages may contain links to third-party websites whose content we do not control. The respective provider is always responsible for such content. We will remove such links promptly upon becoming aware of any infringement.
+Our pages may contain links to third-party websites whose content we cannot influence. The respective provider is responsible for that content. If we become aware of legal violations, we remove such links without delay.

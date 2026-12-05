@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { BusinessCustomersNotice } from "@/components/business-customers-notice";
 import { ListingPhotoStep } from "@/components/listing-photo-step";
 import { CATEGORY_ORDER, type CategoryId } from "@/lib/catalog";
 import { trackEvent } from "@/lib/analytics/beacon";
@@ -18,6 +19,7 @@ import {
   majorToMinor,
   SHIPPING_KEYS,
   validateListingStep,
+  vatModesForSeller,
   VAT_MODES,
   withOfferType,
   type FieldErrors,
@@ -160,6 +162,8 @@ function ListingWizardForm({
   const [listingId, setListingId] = useState<string | null>(editId || draftId);
   const [status, setStatus] = useState<string | null>(null);
   const [review, setReview] = useState(false);
+  const [sellerType, setSellerType] = useState<string | null>(null);
+  const [sellerKnown, setSellerKnown] = useState(false);
   const [busy, setBusy] = useState(false);
   const [rotatingKey, setRotatingKey] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -224,7 +228,10 @@ function ListingWizardForm({
     if (!supabase) return;
     let cancel = false;
     void loadSellerReviewHint(supabase, userId, listingId).then((hint) => {
-      if (!cancel) setReview(listingNeedsReview(hint));
+      if (cancel) return;
+      setReview(listingNeedsReview(hint));
+      setSellerType(hint.sellerType);
+      setSellerKnown(true);
     });
     return () => {
       cancel = true;
@@ -249,6 +256,8 @@ function ListingWizardForm({
   }
 
   const kicker = tx(locale, `Schritt ${step} von 5 · ${STEP_LONG[step - 1]![0]}`, `Step ${step} of 5 · ${STEP_LONG[step - 1]![1]}`);
+  const knownSeller = sellerKnown ? sellerType : undefined;
+  const vatModes = sellerKnown && sellerType === "haendler" ? VAT_MODES : vatModesForSeller("privat");
 
   function update<K extends keyof ListingForm>(key: K, value: ListingForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -263,8 +272,14 @@ function ListingWizardForm({
   async function persist(mode: "draft" | "publish") {
     const supabase = getSupabaseBrowserClient();
     if (!supabase || busy || rotatingKey || !userId) return;
+    if (sellerKnown && sellerType !== "haendler" && form.vatMode === "plus_vat") {
+      setErrors({ vatMode: "vat" });
+      setStep(2);
+      setNotice(tx(locale, "zzgl. MwSt. ist nur für Händler möglich.", "Plus VAT is only available to dealers."));
+      return;
+    }
     if (mode === "publish") {
-      const problem = validateListingStep(5, form, images.length);
+      const problem = validateListingStep(5, form, images.length, knownSeller);
       setErrors(problem);
       if (Object.keys(problem).length > 0) {
         setStep(problem.images ? 4 : problem.defects || problem.disclosure ? 3 : problem.price ? 2 : 1);
@@ -302,7 +317,7 @@ function ListingWizardForm({
   }
 
   function goNext() {
-    const problem = validateListingStep(step, form, images.length);
+    const problem = validateListingStep(step, form, images.length, knownSeller);
     setErrors(problem);
     if (Object.keys(problem).length === 0) setStep((value) => Math.min(5, value + 1));
   }
@@ -458,7 +473,7 @@ function ListingWizardForm({
               }}
             />
           ) : null}
-          {step === 2 ? <StepPrice locale={locale} form={form} errors={errors} onChange={update} /> : null}
+          {step === 2 ? <StepPrice locale={locale} form={form} errors={errors} modes={vatModes} onChange={update} /> : null}
           {step === 3 ? <StepSpecs locale={locale} form={form} errors={errors} onChange={update} /> : null}
           {step === 4 ? (
             <ListingPhotoStep
@@ -589,11 +604,13 @@ function StepPrice({
   locale,
   form,
   errors,
+  modes,
   onChange,
 }: {
   locale: Locale;
   form: ListingForm;
   errors: FieldErrors;
+  modes: readonly (typeof VAT_MODES)[number][];
   onChange: <K extends keyof ListingForm>(key: K, value: ListingForm[K]) => void;
 }) {
   return (
@@ -614,13 +631,19 @@ function StepPrice({
       </div>
       <fieldset className="types">
         <legend>{tx(locale, "MwSt.", "VAT")}</legend>
-        {VAT_MODES.map((mode) => (
+        {modes.map((mode) => (
           <label key={mode} className="type-card shape-card">
             <input type="radio" name="vat" value={mode} checked={form.vatMode === mode} onChange={() => onChange("vatMode", mode)} />
             <strong>{tx(locale, VAT_LABELS[mode][0], VAT_LABELS[mode][1])}</strong>
           </label>
         ))}
       </fieldset>
+      {errors.vatMode || !modes.includes(form.vatMode) ? (
+        <p className="ferr">
+          {tx(locale, "zzgl. MwSt. ist nur für Händler möglich. Bitte wählen Sie eine andere Angabe.", "Plus VAT is only available to dealers. Please choose another option.")}
+        </p>
+      ) : null}
+      {form.vatMode === "plus_vat" && modes.includes("plus_vat") ? <BusinessCustomersNotice locale={locale} /> : null}
       <div className="grid-2">
         <Field label={tx(locale, "Land", "Country")} error={errors.country} message="">
           {(id) => (
@@ -718,6 +741,9 @@ function StepPreview({
         <div><dt>{tx(locale, "Hersteller", "Maker")}</dt><dd>{form.manufacturer}</dd></div>
         <div><dt>{tx(locale, "Modell", "Model")}</dt><dd>{form.model}</dd></div>
         <div><dt>{tx(locale, "Preis", "Price")}</dt><dd>{shownPrice(locale, form.price, form.currency)}</dd></div>
+        {form.vatMode === "plus_vat" ? (
+          <div><dt>{tx(locale, "MwSt.", "VAT")}</dt><dd><BusinessCustomersNotice locale={locale} /></dd></div>
+        ) : null}
         <div><dt>{tx(locale, "Ort", "Place")}</dt><dd>{form.country} · {form.place}</dd></div>
         <div><dt>{tx(locale, "Mängel", "Faults")}</dt><dd>{form.defects}</dd></div>
       </dl>

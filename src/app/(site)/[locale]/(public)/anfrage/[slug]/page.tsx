@@ -66,6 +66,7 @@ export default async function InquiryPage({
             : { new: "New", like_new: "Like new", good_used: "Good", used_visible_wear: "Used", for_parts: "For parts" }[listing.condition]
         }
         svg={illustrationMarkup(listing.art, `inq-${slug}`)}
+        privateSeller={listing.sellerType === "privat"}
       />
     </main>
   );

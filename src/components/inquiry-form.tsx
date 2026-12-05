@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { PrivateSaleNotice } from "./private-sale-notice";
 
 function tx(locale: Locale, de: string, en: string) {
   return locale === "de" ? de : en;
@@ -17,6 +18,7 @@ export function InquiryForm({
   currency,
   place,
   condition,
+  privateSeller = false,
 }: {
   locale: Locale;
   slug: string;
@@ -26,6 +28,7 @@ export function InquiryForm({
   currency: string;
   place: string;
   condition: string;
+  privateSeller?: boolean;
 }) {
   const [ok, setOk] = useState(false);
   const [ack, setAck] = useState(false);
@@ -126,6 +129,7 @@ export function InquiryForm({
         }}
       >
         <h1 className="form-title">{tx(locale, "Kaufanfrage", "Purchase enquiry")}</h1>
+        {privateSeller ? <PrivateSaleNotice locale={locale} /> : null}
         <p className="form-lead">
           {tx(
             locale,

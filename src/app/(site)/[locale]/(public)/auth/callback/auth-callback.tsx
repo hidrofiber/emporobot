@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { readStoredNext } from "@/lib/auth/redirect";
+import { clearSignupConsent } from "@/lib/auth/signup-consent";
 import { hasRecoveryLinkArtifacts, readRecoveryLink, recoveryCleanHref } from "@/lib/auth/recovery";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -39,9 +40,28 @@ export function AuthCallback() {
   }, [auth.enabled]);
 
   useEffect(() => {
-    if (!auth.enabled || !auth.ready || !auth.email) return;
-    router.replace(readStoredNext(window.sessionStorage) ?? "/");
-  }, [auth.email, auth.enabled, auth.ready, router]);
+    if (!auth.enabled || !auth.ready || !auth.email || !auth.userId) return;
+    let cancel = false;
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    void supabase
+      .from("profiles")
+      .select("id")
+      .eq("id", auth.userId)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (cancel) return;
+        if (error || !data) {
+          router.replace("/registrieren");
+          return;
+        }
+        clearSignupConsent(window.sessionStorage);
+        router.replace(readStoredNext(window.sessionStorage) ?? "/");
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [auth.email, auth.enabled, auth.ready, auth.userId, router]);
 
   useEffect(() => {
     if (!auth.enabled || !auth.ready || auth.email) return;

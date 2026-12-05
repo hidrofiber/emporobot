@@ -68,9 +68,10 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           <FooterRights rights={t("rights")} sample={t("sample")} />
           <nav aria-label={t("legalNav")}>
             <Link href="/impressum">{t("imprint")}</Link>
-            <Link href="/kontakt">{t("contact")}</Link>
             <Link href="/datenschutz">{t("privacy")}</Link>
             <Link href="/agb">{t("terms")}</Link>
+            <Link href="/kontakt">{t("contact")}</Link>
+            <Link href="/kontakt/?betreff=dsa">{t("report")}</Link>
           </nav>
         </div>
       </div>

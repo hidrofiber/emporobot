@@ -1526,3 +1526,100 @@ a.hdr-initials {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/*
+ * Touch-Ziele mindestens 44×44 px.
+ * mockup.css setzt kleinere Höhen (Icon 40 px, Merken 36 px, Nav-Pillen ~34 px).
+ * Diese Regeln stehen zuletzt und vergrößern nur die Fläche: min-height/min-width,
+ * Innenabstand der Leiste, kein negatives Margin.
+ * Die Titel unter „Ähnliche Angebote“ füllen die Titelzeile. Die ganze Karte
+ * als Link würde das Merken-Herz überdecken.
+ */
+.catnav {
+  box-sizing: border-box;
+  height: auto;
+  /* 44 px Ziel, 4 px Fokusring oben und unten, 1 px Rahmen. overflow-x schneidet sonst den Ring. */
+  min-height: calc(44px + 8px + 1px);
+  padding-block: 4px;
+  align-items: center;
+}
+
+.catnav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.search-bar {
+  /* 44 px Ziel + 6 px Abstand oben und unten + 1 px Rahmen. */
+  min-height: calc(44px + 12px + 2px);
+}
+
+.search-go {
+  box-sizing: border-box;
+  align-self: stretch;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.search-cat {
+  align-self: stretch;
+  min-height: 44px;
+}
+
+.search-cat select {
+  box-sizing: border-box;
+  align-self: center;
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.icon-btn {
+  box-sizing: border-box;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.save {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.price-actions > .btn,
+.price-box .btn:disabled,
+.price-box .btn.is-disabled,
+.buy-enquiry > .btn {
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.similar .card-title {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  overflow: visible;
+}
+
+.similar .card-title a {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  min-width: 44px;
+}

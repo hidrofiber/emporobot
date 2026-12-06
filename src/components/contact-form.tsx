@@ -66,7 +66,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
       <p className="form-lead">
         {tx(
           locale,
-          "Schreiben Sie uns. Die Nachricht öffnet sich in Ihrem E-Mail-Programm.",
+          "Schreib uns. Die Nachricht öffnet sich in deinem E-Mail-Programm.",
           "Write to us. The message opens in your email program.",
         )}
       </p>
@@ -124,7 +124,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
       <p id={dsaId} ref={dsaRef} className="note" hidden>
         {tx(
           locale,
-          "Für eine Meldung nach Art. 16 DSA nennen Sie bitte die genaue URL des Inhalts, eine Begründung, Ihren Namen und Ihre E-Mail-Adresse und bestätigen, dass Ihre Angaben nach bestem Wissen richtig sind.",
+          "Für eine Meldung nach Art. 16 DSA nenne bitte die genaue URL des Inhalts, eine Begründung, deinen Namen und deine E-Mail-Adresse und bestätige, dass deine Angaben nach bestem Wissen richtig sind.",
           "For a notice under Art. 16 DSA, please give the exact URL of the content, a statement of reasons, your name and email address, and confirm that the information is accurate to the best of your knowledge.",
         )}
       </p>
@@ -148,7 +148,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
       <p id={noteId} className="note">
         {tx(
           locale,
-          "Die Nachricht wird über Ihr eigenes E-Mail-Programm gesendet. Auf dieser Website wird nichts gespeichert.",
+          "Die Nachricht wird über dein eigenes E-Mail-Programm gesendet. Auf dieser Website wird nichts gespeichert.",
           "The message is sent through your own email program. Nothing is stored on this website.",
         )}
       </p>
@@ -158,7 +158,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
         </button>
       </div>
       <p className="break-words text-sm text-ink-secondary">
-        {tx(locale, "Oder schreiben Sie direkt an ", "Or email ")}
+        {tx(locale, "Oder schreib direkt an ", "Or email ")}
         <a href={`mailto:${CONTACT_EMAIL}`}>
           {CONTACT_EMAIL}
         </a>

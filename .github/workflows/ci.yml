@@ -86,5 +86,10 @@ jobs:
       - name: Info pages layout
         run: npx vitest run src/lib/info-pages-layout.test.ts
 
+      - name: Consumer notices layout
+        env:
+          REQUIRE_CONSUMER_LAYOUT: "1"
+        run: npx vitest run src/lib/consumer-layout.test.ts
+
       - name: Database tests
         run: npm run db:test

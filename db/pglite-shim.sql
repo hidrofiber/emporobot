@@ -11,7 +11,8 @@ create table if not exists auth.users (
   aud text,
   role text,
   email text,
-  raw_user_meta_data jsonb
+  raw_user_meta_data jsonb,
+  raw_app_meta_data jsonb
 );
 
 create or replace function auth.uid()

@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
+import { PLUS_VAT_PRICE } from "@/lib/consumer-notices";
 import {
   formatLivePrice,
   listingSlugFromLocation,
@@ -18,6 +19,8 @@ import { ListingPhoto } from "./live-offer-card";
 import { TrackOnce } from "./track-once";
 import { PurchaseEnquiry } from "./purchase-enquiry";
 import { ReportListing } from "./report-listing";
+import { BusinessCustomersNotice } from "./business-customers-notice";
+import { PrivateSaleNotice } from "./private-sale-notice";
 import { SellerDisclosure } from "./seller-disclosure";
 
 function subscribe(onStoreChange: () => void) {
@@ -146,13 +149,22 @@ export function LiveListing({ locale }: { locale: Locale }) {
             </span>
           </div>
           <div className="price-box shape-card">
-            <div className={listing.priceOnRequest ? "price-big is-request" : "price-big"}>{price}</div>
+            {listing.vatMode === "plus_vat" ? <BusinessCustomersNotice locale={locale} /> : null}
+            <div className={listing.priceOnRequest ? "price-big is-request" : "price-big"}>
+              {price}
+              {listing.vatMode === "plus_vat" ? <span className="vat-note">{PLUS_VAT_PRICE[locale]}</span> : null}
+            </div>
             {listing.manufacturer || listing.model ? (
               <p className="price-hint">
                 {[listing.manufacturer, listing.model].filter(Boolean).join(" ")}
               </p>
             ) : null}
-            <PurchaseEnquiry locale={locale} listingId={listing.id} sellerId={listing.seller.userId} />
+            <PurchaseEnquiry
+              locale={locale}
+              listingId={listing.id}
+              sellerId={listing.seller.userId}
+              privateSeller={listing.seller.accountType === "private"}
+            />
           </div>
           <ReportListing locale={locale} listingId={listing.id} />
           <SellerDisclosure
@@ -162,6 +174,7 @@ export function LiveListing({ locale }: { locale: Locale }) {
             privateLabel={t("livePrivate")}
             vatLabel={t("liveVat")}
             locationLabel={t("liveSellerLocation")}
+            privateNotice={listing.seller.accountType === "private" ? <PrivateSaleNotice locale={locale} /> : null}
           />
         </div>
         <div className="det-cols">

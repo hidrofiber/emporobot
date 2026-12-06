@@ -60,6 +60,7 @@ function listing(patch: Partial<LiveListing> = {}): LiveListing {
     priceCurrency: "EUR",
     priceOnRequest: false,
     negotiable: false,
+    vatMode: "private_no_vat",
     country: "DE",
     city: "Stuttgart",
     createdAt: "2026-06-02T00:00:00.000Z",

@@ -1,14 +1,18 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { hasProjectPathPrefix, projectPathHits } from "./ionos-export";
+import { hasProjectPathPrefix, projectPathHits, withoutLegalPreviewMention } from "./ionos-export";
 
 test("the pages path prefix is not the emporobot.com host", () => {
   expect(hasProjectPathPrefix("https://emporobot.com/de/")).toBe(false);
   expect(hasProjectPathPrefix("support@emporobot.com")).toBe(false);
   expect(hasProjectPathPrefix("/emporobot/de/")).toBe(true);
   expect(hasProjectPathPrefix("https://hidrofiber.github.io/emporobot")).toBe(true);
+  expect(hasProjectPathPrefix("Unter hidrofiber.github.io/emporobot betreiben wir")).toBe(true);
+  expect(hasProjectPathPrefix("hidrofiber.github.io/emporobot/_next/static/chunk.js")).toBe(true);
   expect(hasProjectPathPrefix('src="/emporobot/_next/static/chunk.js"')).toBe(true);
+  expect(hasProjectPathPrefix(withoutLegalPreviewMention("Unter hidrofiber.github.io/emporobot betreiben wir"))).toBe(false);
+  expect(hasProjectPathPrefix(withoutLegalPreviewMention("https://hidrofiber.github.io/emporobot/_next/static/chunk.js"))).toBe(true);
 });
 
 function alternateHref(html: string, lang: string) {

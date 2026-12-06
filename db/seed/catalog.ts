@@ -185,6 +185,7 @@ export const SAMPLE_SHIPPING = [
 ] as const;
 
 const CUSTOMS_LISTING_NUMBERS = new Set([2, 13, 17]);
+const PLUS_VAT_NUMBERS = new Set([2]);
 
 export type SampleCategorySlug = (typeof CATEGORY_COPY)[number]["slug"];
 export type SampleConditionCode = (typeof CONDITION_COPY)[number]["code"];
@@ -249,6 +250,7 @@ export const SAMPLE_LISTINGS = LISTING_COPY.map((row) => {
     customsNoteDe: CUSTOMS_LISTING_NUMBERS.has(row.n) ? SAMPLE_CUSTOMS.de : null,
     customsNoteEn: CUSTOMS_LISTING_NUMBERS.has(row.n) ? SAMPLE_CUSTOMS.en : null,
     selfDisclosureConfirmed: row.status !== "draft",
+    vatMode: PLUS_VAT_NUMBERS.has(row.n) ? ("plus_vat" as const) : ("private_no_vat" as const),
   };
 });
 

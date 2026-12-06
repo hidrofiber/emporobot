@@ -5,8 +5,9 @@ import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { CategoryId } from "@/lib/catalog";
-import { conditionMeterOn } from "@/lib/condition-meter";
 import { trackEvent } from "@/lib/analytics/beacon";
+import { conditionMeterOn } from "@/lib/condition-meter";
+import { PLUS_VAT_PRICE } from "@/lib/consumer-notices";
 import { cardImageLabel, categoryPressed } from "@/lib/search-a11y";
 import type { SearchCard } from "@/lib/search-hits";
 import {
@@ -29,6 +30,7 @@ import {
   type ShippingFilter,
 } from "@/lib/search-query";
 import { conditionRank, formatAmount, formatSpec, type ConditionCode } from "@/lib/sample-catalog";
+import { BusinessCustomersNotice } from "./business-customers-notice";
 import { SaveButton } from "./save-button";
 
 function Cond({ code, label, title }: { code: ConditionCode; label: string; title: string }) {
@@ -133,7 +135,7 @@ function Filters({
 
   const categoryGroup = (
     <div className="fgroup" key="category">
-        <h3>{t("filterCategory")}</h3>
+        <h2>{t("filterCategory")}</h2>
         <div className="ftree">
           <button type="button" className={state.category == null ? "is-on" : undefined} aria-pressed={categoryPressed(state.category ?? "all", "all")} onClick={() => onCategory(null)}>
             {t("allCategories")}
@@ -155,9 +157,9 @@ function Filters({
 
   const makerGroup = (
     <div className="fgroup" key="makers">
-        <h3>
+        <h2>
           {t("makers")} <small>{t("example")}</small>
-        </h3>
+        </h2>
         <label className="field shape-ctrl maker-query">
           <span className="sr">{t("makerSearch")}</span>
           <input
@@ -184,9 +186,9 @@ function Filters({
 
   const conditionGroup = (
     <div className="fgroup" key="condition">
-      <h3>
+      <h2>
         {t("conditionHeading")} <small>{t("selfReport")}</small>
-      </h3>
+      </h2>
       {conditions.map((code) => {
         const checked = state.conditions.includes(code);
         return (
@@ -207,7 +209,7 @@ function Filters({
 
   const priceGroup = (
     <div className="fgroup" key="price">
-      <h3>{t("price")}</h3>
+      <h2>{t("price")}</h2>
       <p id={priceNoteId} className="scale-note">
         {t("priceNote")}
       </p>
@@ -239,7 +241,7 @@ function Filters({
   const shippingGroup =
     facets.shipping.length === 0 ? null : (
       <div className="fgroup" key="shipping">
-        <h3>{t("shippingFilter")}</h3>
+        <h2>{t("shippingFilter")}</h2>
         <div className="seg">
           {facets.shipping.map((item) => (
             <button
@@ -258,9 +260,9 @@ function Filters({
 
   const payloadGroup = (
     <div className="fgroup" key="payload">
-        <h3>
+        <h2>
           {t("payload")} <small>kg</small>
-        </h3>
+        </h2>
         <div className="frow">
           <BoundInput
             key={`payload-min-${state.payloadMin ?? ""}`}
@@ -553,9 +555,12 @@ export function SearchResults({ hits }: { hits: SearchCard[] }) {
                       <span>{t(`categories.${hit.category}`)}</span>
                       <span className="stype">{t(`seller.${hit.sellerType}`)}</span>
                     </div>
-                    <h3 className="card-title">
+                    <h2 className="card-title">
                       <Link href={`/angebot/${hit.id}`}>{hit.title}</Link>
-                    </h3>
+                    </h2>
+                    {hit.vatMode === "plus_vat" ? (
+                      <BusinessCustomersNotice locale={locale === "en" ? "en" : "de"} compact />
+                    ) : null}
                     <dl className="specs">
                       {hit.specs.map((spec) => (
                         <div key={spec.key}>
@@ -568,6 +573,9 @@ export function SearchResults({ hits }: { hits: SearchCard[] }) {
                       <span className="price">
                         {formatAmount(locale, hit.priceMajor)}
                         <small>{hit.priceCurrency}</small>
+                        {hit.vatMode === "plus_vat" ? (
+                          <span className="vat-note">{PLUS_VAT_PRICE[locale === "en" ? "en" : "de"]}</span>
+                        ) : null}
                       </span>
                       {hit.approxEur != null ? (
                         <span className="conv">≈ {formatAmount(locale, hit.approxEur)} €</span>

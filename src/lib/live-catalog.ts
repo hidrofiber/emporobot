@@ -1,5 +1,5 @@
 import { isCategoryId, type CategoryId } from "@/lib/catalog";
-import { formatListingPrice } from "@/lib/listings/form";
+import { formatListingPrice, type VatMode } from "@/lib/listings/form";
 import { CONDITION_ORDER, type ConditionCode } from "@/lib/sample-catalog";
 import { getBasePath } from "@/lib/site";
 
@@ -36,6 +36,7 @@ export type LiveListing = {
   priceCurrency: string;
   priceOnRequest: boolean;
   negotiable: boolean;
+  vatMode: VatMode;
   country: string;
   city: string;
   createdAt: string;
@@ -305,6 +306,7 @@ function mapListing(value: unknown, sellers: Map<string, PublicSeller>, supabase
     priceCurrency: currency,
     priceOnRequest: row.price_on_request === true,
     negotiable: row.negotiable === true,
+    vatMode: vatModeOf(row.vat_mode),
     country: text(row.location_country).trim().toUpperCase(),
     city: text(row.location_city).trim(),
     createdAt,
@@ -345,6 +347,10 @@ function categorySlug(value: unknown): CategoryId | null {
 
 function isCondition(value: string): value is ConditionCode {
   return (CONDITION_ORDER as readonly string[]).includes(value);
+}
+
+function vatModeOf(value: unknown): VatMode {
+  return value === "plus_vat" || value === "margin_scheme" || value === "private_no_vat" ? value : "private_no_vat";
 }
 
 function text(value: unknown) {

@@ -1,45 +1,153 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import sitemap, { publicSitemapPaths } from "@/app/sitemap";
+import sitemap, { publicSitemapPaths, sitemapCandidates } from "@/app/sitemap";
 import robots from "@/app/robots";
+import { routing } from "@/i18n/routing";
+import { CATEGORY_ORDER } from "@/lib/catalog";
+import {
+  isIndexableListing,
+  LISTING_SHELL_ROBOTS,
+  NOINDEX_ROBOTS,
+  PRIVATE_PREFIXES,
+  PUBLIC_STATIC_PATHS,
+} from "@/lib/indexing";
 import { isDraftLegalPath, LEGAL_DRAFT, LEGAL_ROBOTS } from "@/lib/legal/content";
+import { publishedSeedListings } from "@/lib/sample-catalog";
 import { canonicalUrl, entryMetadata, getSiteUrl, languageAlternates, notFoundMetadata, pageMetadata } from "./site";
 
-test("sample pages are kept out of the index", () => {
-  for (const path of ["", "/suche", "/angebot/example", "/anfrage/example", "/inserat", "/karte"]) {
-    const meta = pageMetadata({
-      locale: "de",
-      title: "Beispiel",
-      description: "Beispieldaten",
-      path,
+const PUBLIC_PATHS = [
+  ...PUBLIC_STATIC_PATHS,
+  ...CATEGORY_ORDER.map((slug) => `/kategorie/${slug}`),
+];
+
+const FUTURE_LISTING = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+
+const PRIVATE_PATHS = [
+  "/admin",
+  "/de/admin/",
+  "/en/admin",
+  "/konto",
+  "/konto/anfragen",
+  "/konto/daten",
+  "/anmelden",
+  "/registrieren",
+  "/passwort-vergessen",
+  "/passwort-zuruecksetzen",
+  "/auth/callback",
+  "/nachrichten",
+  "/inserat",
+  "/waitlist/confirm",
+  "/waitlist/unsubscribe",
+  "/beispiele",
+  "/beispiele/example",
+  "/karte",
+  "/anfrage/example",
+];
+
+test("public pages are indexable and private pages stay noindex", () => {
+  expect(LEGAL_DRAFT).toBe(false);
+  expect(LEGAL_ROBOTS).toBe("index, follow");
+  expect(isDraftLegalPath("/impressum")).toBe(false);
+  expect(entryMetadata().robots).toEqual({ index: true, follow: true });
+  expect(notFoundMetadata().robots).toEqual(NOINDEX_ROBOTS);
+
+  for (const path of PUBLIC_PATHS) {
+    const meta = pageMetadata({ locale: "de", title: "Seite", description: "Öffentlich", path });
+    expect(meta.robots, path).toEqual({ index: true, follow: true });
+    expect(JSON.stringify(meta.robots), path).not.toContain("noindex");
+  }
+
+  for (const path of PRIVATE_PATHS) {
+    const meta = pageMetadata({ locale: "en", title: "Private", description: "Private", path });
+    expect(meta.robots, path).toEqual(NOINDEX_ROBOTS);
+  }
+
+  expect(pageMetadata({ locale: "de", title: "Shell", description: "Shell", path: "/angebot" }).robots).toEqual(
+    LISTING_SHELL_ROBOTS,
+  );
+  expect(isIndexableListing(FUTURE_LISTING)).toBe(true);
+  expect(pageMetadata({ locale: "de", title: "Live", description: "Live", path: `/angebot/${FUTURE_LISTING}` }).robots).toEqual({
+    index: true,
+    follow: true,
+  });
+  expect(publishedSeedListings().length).toBe(24);
+  for (const row of publishedSeedListings()) {
+    expect(isIndexableListing(row.id), row.id).toBe(false);
+    const meta = pageMetadata({ locale: "de", title: row.title, description: "Beispiel", path: `/angebot/${row.id}` });
+    expect(meta.robots, row.id).toEqual(LISTING_SHELL_ROBOTS);
+  }
+});
+
+test("the sitemap lists only locale URLs and robots.txt allows crawlers to read noindex", () => {
+  const entries = sitemap();
+  const urls = entries.map((entry) => entry.url);
+  expect(robots()).toEqual({
+    rules: { userAgent: "*", allow: "/" },
+    sitemap: "https://emporobot.com/sitemap.xml",
+  });
+  expect(urls).not.toContain("https://emporobot.com/");
+  expect(urls).toHaveLength(PUBLIC_PATHS.length * routing.locales.length);
+  for (const path of PUBLIC_PATHS) {
+    for (const locale of routing.locales) {
+      const url = canonicalUrl(locale, path);
+      expect(urls, url).toContain(url);
+      expect(new URL(url).pathname.startsWith(`/${locale}/`) || new URL(url).pathname === `/${locale}/`, url).toBe(true);
+    }
+  }
+  for (const row of publishedSeedListings()) {
+    expect(urls.some((url) => url.includes(`/angebot/${row.id}`)), row.id).toBe(false);
+    expect(sitemapCandidates().includes(`/angebot/${row.id}`), row.id).toBe(false);
+  }
+  expect(sitemapCandidates().includes(`/angebot/${FUTURE_LISTING}`)).toBe(false);
+  for (const prefix of PRIVATE_PREFIXES) {
+    const leaked = urls.filter((url) => {
+      const pathname = new URL(url).pathname;
+      return pathname.includes(`${prefix}/`) || pathname.replace(/\/$/, "").endsWith(prefix);
     });
-    expect(meta.robots).toEqual({ index: false, follow: false });
+    expect(leaked, prefix).toEqual([]);
+  }
+  expect(publicSitemapPaths(["", "/impressum", "/admin", "/konto", "/angebot", "/suche", `/angebot/${publishedSeedListings()[0]?.id}`])).toEqual([
+    "",
+    "/impressum",
+    "/suche",
+  ]);
+  expect(entries.every((entry) => /^https:\/\/emporobot\.com\/(de|en)\//.test(entry.url))).toBe(true);
+});
+
+test("the GitHub Pages build is noindex and ships no emporobot sitemap", () => {
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  const base = process.env.NEXT_PUBLIC_BASE_PATH;
+  process.env.NEXT_PUBLIC_SITE_URL = "https://hidrofiber.github.io/emporobot";
+  process.env.NEXT_PUBLIC_BASE_PATH = "/emporobot";
+  try {
+    expect(sitemap()).toEqual([]);
+    expect(robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
+    expect(entryMetadata().robots).toEqual(NOINDEX_ROBOTS);
+    for (const path of ["", "/suche", "/kategorie/humanoid", "/impressum", "/hilfe"]) {
+      const meta = pageMetadata({ locale: "de", title: "Pages", description: "Vorschau", path });
+      expect(meta.robots, path).toEqual(NOINDEX_ROBOTS);
+    }
+  } finally {
+    if (site === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = site;
+    if (base === undefined) delete process.env.NEXT_PUBLIC_BASE_PATH;
+    else process.env.NEXT_PUBLIC_BASE_PATH = base;
   }
 });
 
-test("sitemap leaves out pages that ask not to be indexed", () => {
-  const urls = sitemap().map((entry) => entry.url);
-  expect(urls).toEqual([]);
-  expect(urls.some((url) => url.endsWith("/de/"))).toBe(false);
-  expect(urls.some((url) => url.includes("/beispiele"))).toBe(false);
-  expect(urls.some((url) => url.includes("/suche"))).toBe(false);
-  expect(urls.some((url) => url.includes("/angebot"))).toBe(false);
-  expect(urls.some((url) => url.includes("/inserat"))).toBe(false);
-  expect(urls.some((url) => /\/(impressum|datenschutz|agb)\//.test(url))).toBe(false);
-  expect(robots().rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/admin", "/*/admin"] });
-  expect(urls.some((url) => url.includes("/admin"))).toBe(false);
-  expect(robots().sitemap).toBe("https://emporobot.com/sitemap.xml");
-});
-
-test("draft legal pages stay noindex and out of the sitemap", () => {
-  expect(LEGAL_DRAFT).toBe(true);
-  expect(LEGAL_ROBOTS).toBe(LEGAL_DRAFT ? "noindex" : "index, follow");
-  for (const path of ["/impressum", "/impressum/", "/datenschutz", "/agb"]) {
-    expect(isDraftLegalPath(path), path).toBe(true);
+test.skipIf(process.env.REQUIRE_PAGES_EXPORT !== "1")("the Pages export files stay noindex", () => {
+  const robotsFile = readFileSync("out/robots.txt", "utf8");
+  expect(robotsFile).toContain("Disallow: /");
+  expect(robotsFile).not.toContain("Sitemap:");
+  expect(robotsFile).not.toContain("emporobot.com");
+  if (existsSync("out/sitemap.xml")) {
+    const xml = readFileSync("out/sitemap.xml", "utf8");
+    expect(xml).not.toContain("emporobot.com");
+    expect(xml).not.toContain("github.io");
   }
-  expect(isDraftLegalPath("/kontakt")).toBe(false);
-  expect(publicSitemapPaths(["", "/impressum", "/datenschutz", "/agb", "/suche"])).toEqual(["", "/suche"]);
-  expect(publicSitemapPaths(["/admin", "/admin/", "/de/admin", "/en/admin/"])).toEqual([]);
+  expect(readFileSync("out/de/index.html", "utf8").toLowerCase()).toContain("noindex");
+  expect(readFileSync("out/de/impressum/index.html", "utf8").toLowerCase()).toContain("noindex");
+  expect(readFileSync("out/index.html", "utf8").toLowerCase()).toContain("noindex");
 });
 
 test("canonical and hreflang stay on emporobot.com when the build URL is GitHub Pages", () => {
@@ -85,8 +193,9 @@ test("x-default follows the English homepage, including the sitemap helper", () 
   expect(sitemap).not.toContain("/de${path}");
 });
 
-test("the global not-found page has a metadata base", () => {
+test("the global not-found page has a metadata base and stays noindex", () => {
   const meta = notFoundMetadata();
   expect(meta.metadataBase).toBeInstanceOf(URL);
   expect(String(meta.metadataBase).startsWith("http")).toBe(true);
+  expect(meta.robots).toEqual(NOINDEX_ROBOTS);
 });

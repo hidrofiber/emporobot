@@ -469,9 +469,9 @@
     "privacyTitle": "Datenschutz",
     "termsTitle": "Nutzungsbedingungen",
     "back": "Zurück zur Startseite",
-    "imprintDescription": "Entwurf des Impressums von Emporobot. Noch nicht rechtlich geprüft.",
-    "privacyDescription": "Entwurf der Datenschutzerklärung von Emporobot. Noch nicht rechtlich geprüft.",
-    "termsDescription": "Entwurf der Nutzungsbedingungen von Emporobot. Noch nicht rechtlich geprüft."
+    "imprintDescription": "Impressum von Emporobot. Wer den Marktplatz betreibt.",
+    "privacyDescription": "Datenschutzerklärung von Emporobot. Welche Daten der Marktplatz verarbeitet.",
+    "termsDescription": "Nutzungsbedingungen von Emporobot. Was für die Nutzung des Marktplatzes gilt."
   },
   "sample": {
     "banner": "Beispieldaten",

@@ -13,18 +13,15 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   setRequestLocale(locale);
-  return {
-    ...pageMetadata({
-      locale,
-      title: locale === "de" ? "E-Mail bestätigen" : "Confirm your email",
-      description:
-        locale === "de"
-          ? "Bestätigungslink der Warteliste. Die Seite wird nicht indexiert."
-          : "Waitlist confirmation link. This page is not indexed.",
-      path: "/waitlist/confirm",
-    }),
-    robots: { index: false, follow: false },
-  };
+  return pageMetadata({
+    locale,
+    title: locale === "de" ? "E-Mail bestätigen" : "Confirm your email",
+    description:
+      locale === "de"
+        ? "Bestätigungslink der Warteliste. Die Seite wird nicht indexiert."
+        : "Waitlist confirmation link. This page is not indexed.",
+    path: "/waitlist/confirm",
+  });
 }
 
 export default async function WaitlistConfirmPage({ params }: { params: Promise<{ locale: string }> }) {

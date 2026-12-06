@@ -76,6 +76,7 @@ export default async function SearchPage({ params }: { params: Promise<{ locale:
               home: t("crumbHome"),
               breadcrumb: t("breadcrumb"),
               exampleImage: t("exampleImage"),
+              sampleBadge: t("sampleBadge"),
               condition,
             }}
           />

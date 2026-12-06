@@ -17,15 +17,12 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "sample" });
-  return {
-    ...pageMetadata({
-      locale,
-      title: t("title"),
-      description: t("metaDescription"),
-      path: "/beispiele",
-    }),
-    robots: { index: false, follow: false },
-  };
+  return pageMetadata({
+    locale,
+    title: t("title"),
+    description: t("metaDescription"),
+    path: "/beispiele",
+  });
 }
 
 function copyFrom(translate: (key: keyof CatalogueCopy) => string): CatalogueCopy {

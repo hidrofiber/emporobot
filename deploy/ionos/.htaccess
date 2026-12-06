@@ -84,8 +84,20 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
 
-  # /admin und /de/admin/ bzw. /en/admin/ bleiben aus dem Index.
-  <If "%{REQUEST_URI} =~ m#^/admin(/|$)# || %{REQUEST_URI} =~ m#^/[^/]+/admin(/|$)#">
+  # PRIVATE_PREFIXES aus src/lib/indexing.ts, ganze Segmente.
+  # ^/(de|en)/konto(/|$) trifft /de/konto, nicht /kontakt, /kategorie oder /deadmin.
+  # Die Shell /angebot bleibt nur per Meta noindex.
+  <If "%{REQUEST_URI} =~ m#^/(de|en)/(admin|konto|anmelden|registrieren|passwort-vergessen|passwort-zuruecksetzen|auth|nachrichten|inserat|waitlist|beispiele|karte|anfrage)(/|$)# || %{REQUEST_URI} =~ m#^/(admin|konto|anmelden|registrieren|passwort-vergessen|passwort-zuruecksetzen|auth|nachrichten|inserat|waitlist|beispiele|karte|anfrage)(/|$)#">
+    Header always set X-Robots-Tag "noindex, nofollow"
+  </If>
+
+  # EXAMPLE_LISTINGS: Beispielkatalog d1000000-…, nie indexierbar. Echte UUIDs nicht.
+  <If "%{REQUEST_URI} =~ m#^/(de|en)/angebot/d1000000-0000-4000-8000-[0-9a-f]{12}(/|$)#">
+    Header always set X-Robots-Tag "noindex, follow"
+  </If>
+
+  # ERROR_PAGES
+  <If "%{REQUEST_URI} =~ m#^/404\.html$|^/404/?$|^/_not-found/?$#">
     Header always set X-Robots-Tag "noindex, nofollow"
   </If>
 

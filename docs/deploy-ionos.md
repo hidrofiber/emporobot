@@ -44,5 +44,5 @@ Gegen die eigene Domain, nach dem Upload:
 - `/de/` und `/en/` laden.
 - `/de/agb` wird zu `/de/agb/`.
 - Eine unbekannte Adresse zeigt die eigene 404-Seite.
-- `/de/impressum/`, `/de/datenschutz/`, `/de/agb/` und die englischen Fassungen sind erreichbar und tragen `noindex`.
+- `/de/impressum/`, `/de/datenschutz/`, `/de/agb/` und die englischen Fassungen sind erreichbar, ohne Entwurfshinweis, und indexierbar.
 - `/de/kontakt/` und `/en/kontakt/` öffnen das Formular. Absenden startet nur das eigene E-Mail-Programm an `support@emporobot.com`.

@@ -21,15 +21,12 @@ export async function generateMetadata({
   const row = publishedSeedListings().find((item) => item.id === id);
   if (!row) return {};
   setRequestLocale(locale);
-  return {
-    ...pageMetadata({
-      locale,
-      title: row.title,
-      description: locale === "de" ? row.descriptionDe : row.descriptionEn,
-      path: `/beispiele/${id}`,
-    }),
-    robots: { index: false, follow: false },
-  };
+  return pageMetadata({
+    locale,
+    title: row.title,
+    description: locale === "de" ? row.descriptionDe : row.descriptionEn,
+    path: `/beispiele/${id}`,
+  });
 }
 
 export default async function SampleDetailPage({

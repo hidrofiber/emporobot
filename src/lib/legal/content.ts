@@ -1,25 +1,10 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Locale } from "@/i18n/routing";
+import { type LegalSlug } from "@/lib/legal/draft";
 
-export const LEGAL_SLUGS = ["impressum", "datenschutz", "agb"] as const;
-
-export type LegalSlug = (typeof LEGAL_SLUGS)[number];
-
-export const DRAFT_NOTICE: Record<Locale, string> = {
-  de: "Entwurf – noch nicht rechtlich geprüft",
-  en: "Draft – not yet legally reviewed",
-};
-
-/** Rechtsseiten bleiben Entwurf, bis das auf false gesetzt wird. */
-export const LEGAL_DRAFT = true;
-
-export const LEGAL_ROBOTS = LEGAL_DRAFT ? "noindex" : "index, follow";
-
-export function isDraftLegalPath(path: string) {
-  const normalized = path.replace(/\/$/, "") || "/";
-  return LEGAL_DRAFT && LEGAL_SLUGS.some((slug) => normalized === `/${slug}`);
-}
+export { DRAFT_NOTICE, isDraftLegalPath, LEGAL_DRAFT, LEGAL_ROBOTS, LEGAL_SLUGS } from "@/lib/legal/draft";
+export type { LegalSlug } from "@/lib/legal/draft";
 
 const FILES: Record<Locale, Record<LegalSlug, string>> = {
   de: {

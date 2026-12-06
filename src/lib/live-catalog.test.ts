@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { showFooterSampleMark } from "./footer-sample";
+import { showSampleNotices } from "./footer-sample";
 import {
   applyLiveQuery,
   catalogMode,
@@ -79,12 +79,8 @@ test("the gallery images fill their frames and the footer sample mark follows th
   const css = readFileSync("src/styles/mockup.css", "utf8");
   expect(css).toContain(".gal-main img,.gal-thumb img{width:100%;height:100%;object-fit:cover;display:block}");
   expect(css).toContain(".catalog-empty a.sec-link{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;padding-block:8px}");
-  expect(showFooterSampleMark(false, "/")).toBe(true);
-  expect(showFooterSampleMark(false, "/beispiele")).toBe(true);
-  expect(showFooterSampleMark(true, "/")).toBe(false);
-  expect(showFooterSampleMark(true, "/suche")).toBe(false);
-  expect(showFooterSampleMark(true, "/beispiele")).toBe(true);
-  expect(showFooterSampleMark(true, "/beispiele/d1000000-0000-4000-8000-000000000002")).toBe(true);
+  expect(showSampleNotices(true)).toBe(true);
+  expect(showSampleNotices(false)).toBe(false);
 });
 
 test("the empty catalog and the seller labels use the required copy", () => {

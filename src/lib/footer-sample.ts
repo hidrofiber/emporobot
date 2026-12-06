@@ -1,6 +1,7 @@
-/** Live mode hides the sample mark except on the example catalogue. */
-export function showFooterSampleMark(live: boolean, pathname: string) {
-  if (!live) return true;
-  const path = pathname.split(/[?#]/)[0] ?? "";
-  return path.split("/").includes("beispiele");
+/**
+ * Footer-Zusatz und Hinweisleiste nur, solange der ausgelieferte Katalog
+ * Beispielinserate ist. Ein echter Katalog schaltet beides von selbst ab.
+ */
+export function showSampleNotices(exampleCatalog: boolean) {
+  return exampleCatalog;
 }

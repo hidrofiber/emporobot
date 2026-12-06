@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
+import { INDEX_ROBOTS, isPagesExport, NOINDEX_ROBOTS, robotsForPath } from "@/lib/indexing";
 
 /** Öffentliche kanonische Origin. Beide Builds zeigen hierhin, damit die Pages-Kopie nicht konkurriert. */
 export const CANONICAL_ORIGIN = "https://emporobot.com";
@@ -70,6 +71,7 @@ export function notFoundMetadata() {
       images: images.openGraph,
     },
     twitter: { card: "summary_large_image" as const, images: images.twitter },
+    robots: NOINDEX_ROBOTS,
   };
 }
 
@@ -109,7 +111,7 @@ export function entryMetadata(): Metadata {
       description: ENTRY_DESCRIPTION,
       images: images.twitter,
     },
-    robots: { index: true, follow: true },
+    robots: isPagesExport() ? NOINDEX_ROBOTS : INDEX_ROBOTS,
     alternates: {
       canonical: `${CANONICAL_ORIGIN}/`,
       languages: languageAlternates(),
@@ -152,6 +154,6 @@ export function pageMetadata(options: {
       description: options.description,
       images: images.twitter,
     },
-    robots: { index: false, follow: false },
+    robots: robotsForPath(path),
   };
 }

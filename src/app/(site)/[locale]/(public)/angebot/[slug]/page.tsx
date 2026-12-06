@@ -14,6 +14,7 @@ import { isLocale, type Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
 import { PLUS_VAT_PRICE } from "@/lib/consumer-notices";
 import { conditionRank, formatAmount, formatSpec, publishedSeedListings, seedToListing, type SampleListing } from "@/lib/sample-catalog";
+import { isSampleListing } from "@/lib/indexing";
 import { pageMetadata } from "@/lib/site";
 
 function tx(locale: Locale, de: string, en: string) {
@@ -95,6 +96,12 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
           groupLabel={tx(locale, "Ansichten", "Views")}
         />
         <div className="det-info">
+          {isSampleListing(listing.id) ? (
+            <p role="note" data-sample-sale-banner="" className="sample-sale-banner">
+              {tx(locale, "Beispielinserat – nicht kaufbar", "Sample listing – not for sale")}
+            </p>
+          ) : null}
+          <div className="det-rest">
           <p className="overline">
             {t(`categories.${listing.category}`)} · {t("sampleLabel")}
           </p>
@@ -128,11 +135,26 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
               </p>
             ) : null}
             <div className="price-actions">
-              <Link className="btn btn-primary shape-ctrl" href={`/anfrage/${listing.id}`}>
-                {tx(locale, "Kaufanfrage senden", "Send a purchase enquiry")}
-              </Link>
+              {isSampleListing(listing.id) ? (
+                <button type="button" className="btn shape-ctrl" disabled aria-describedby="sample-sale-reason">
+                  {tx(locale, "Noch nicht verfügbar", "Not available yet")}
+                </button>
+              ) : (
+                <Link className="btn btn-primary shape-ctrl" href={`/anfrage/${listing.id}`}>
+                  {tx(locale, "Kaufanfrage senden", "Send a purchase enquiry")}
+                </Link>
+              )}
               <SaveButton label={t("save")} savedLabel={t("saved")} text />
             </div>
+            {isSampleListing(listing.id) ? (
+              <p id="sample-sale-reason" className="price-hint">
+                {tx(
+                  locale,
+                  "Das ist ein Beispielinserat. Du kannst hier keine Kaufanfrage senden.",
+                  "This is a sample listing. You can’t send a purchase enquiry here.",
+                )}
+              </p>
+            ) : null}
             <p className="price-hint">
               {tx(
                 locale,
@@ -233,6 +255,7 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
             {defects ? <p className="price-hint">{defects}</p> : null}
             {customs ? <p className="price-hint">{customs}</p> : null}
           </section>
+          </div>
         </div>
       </div>
       {similar.length > 0 ? (
@@ -240,7 +263,7 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
           <h2 className="sec-title">{tx(locale, "Ähnliche Angebote", "Similar offers")}</h2>
           <div className="grid grid--3">
             {similar.map((item) => (
-              <OfferCard key={item.id} listing={item} locale={locale} />
+              <OfferCard key={item.id} listing={item} locale={locale} sampleCallout={isSampleListing(item.id)} />
             ))}
           </div>
         </section>

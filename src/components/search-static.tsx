@@ -1,4 +1,5 @@
 import { PLUS_VAT_PRICE } from "@/lib/consumer-notices";
+import { isSampleListing } from "@/lib/indexing";
 import { conditionMeterOn } from "@/lib/condition-meter";
 import type { SearchCard } from "@/lib/search-hits";
 import { cardImageLabel } from "@/lib/search-a11y";
@@ -21,6 +22,7 @@ export function SearchStaticList({
     home: string;
     breadcrumb: string;
     exampleImage: string;
+    sampleBadge: string;
     condition: Record<ConditionCode, string>;
   };
 }) {
@@ -59,6 +61,7 @@ export function SearchStaticList({
                 {labels.condition[hit.condition]}
               </span>
               <div className="card-body">
+                {isSampleListing(hit.id) ? <span className="sample-badge">{labels.sampleBadge}</span> : null}
                 <h2 className="card-title">
                   <a href={href}>{hit.title}</a>
                 </h2>

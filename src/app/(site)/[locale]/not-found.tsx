@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { PublicFrame } from "@/components/public-frame";
 import { isLocale, routing } from "@/i18n/routing";
+import { NOINDEX_ROBOTS } from "@/lib/indexing";
 import { getHomeCatalog } from "@/lib/sample-catalog";
+import { getOrigin } from "@/lib/site";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(getOrigin()),
+  robots: NOINDEX_ROBOTS,
+};
 
 export default async function NotFound() {
   const current = await getLocale();

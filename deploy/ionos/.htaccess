@@ -84,8 +84,10 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
 
-  # /admin und /de/admin/ bzw. /en/admin/ bleiben aus dem Index.
-  <If "%{REQUEST_URI} =~ m#^/admin(/|$)# || %{REQUEST_URI} =~ m#^/[^/]+/admin(/|$)#">
+  # Dieselbe Liste wie PRIVATE_PREFIXES in src/lib/indexing.ts.
+  # Segmentgrenze, damit /konto nicht /kontakt und /karte nicht /kategorie trifft.
+  # Die Shell /angebot bleibt nur per Meta noindex; /angebot/<id> ist öffentlich.
+  <If "%{REQUEST_URI} =~ m#^/(de|en)?/?(admin|konto|anmelden|registrieren|passwort-vergessen|passwort-zuruecksetzen|auth|nachrichten|inserat|waitlist|beispiele|karte|anfrage)(/|$)#">
     Header always set X-Robots-Tag "noindex, nofollow"
   </If>
 

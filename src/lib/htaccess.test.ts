@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
+import { CATEGORY_ORDER } from "@/lib/catalog";
+import { PRIVATE_PREFIXES } from "@/lib/indexing";
 
 const htaccess = readFileSync(path.join(process.cwd(), "deploy", "ionos", ".htaccess"), "utf8");
 
@@ -82,7 +84,24 @@ test("the apache file contains those language patterns and the export rules", ()
   expect(htaccess).toContain("<IfModule mod_headers.c>");
   expect(htaccess).toContain('"%{REQUEST_URI} =~ m#^/_next/static/#"');
   expect(htaccess).toContain('Header always set X-Robots-Tag "noindex, nofollow"');
-  expect(htaccess).toContain('"%{REQUEST_URI} =~ m#^/admin(/|$)# || %{REQUEST_URI} =~ m#^/[^/]+/admin(/|$)#"');
+  const block = htaccess.slice(htaccess.indexOf("PRIVATE_PREFIXES"), htaccess.indexOf('X-Robots-Tag "noindex, nofollow"'));
+  const rule = block.match(/m#([^#]+)#/)?.[1] ?? "";
+  expect(rule).toContain("admin|konto");
+  const header = new RegExp(rule);
+  for (const prefix of PRIVATE_PREFIXES) {
+    expect(header.test(`/de${prefix}/`), prefix).toBe(true);
+    expect(header.test(`/en${prefix}`), prefix).toBe(true);
+    expect(header.test(`/admin`.replace("/admin", prefix)), prefix).toBe(true);
+  }
+  for (const url of ["/", "/de/", "/en/", "/de/suche/", "/en/kontakt/", "/de/hilfe/", "/de/impressum/", "/en/agb/"]) {
+    expect(header.test(url), url).toBe(false);
+  }
+  for (const slug of CATEGORY_ORDER) {
+    expect(header.test(`/de/kategorie/${slug}/`), slug).toBe(false);
+  }
+  expect(header.test("/de/angebot/d1000000-0000-4000-8000-000000000001/")).toBe(false);
+  expect(header.test("/de/konto/anfragen/")).toBe(true);
+  expect(header.test("/kontakt/")).toBe(false);
 });
 
 const DOCROOT = "/var/www/emporobot";

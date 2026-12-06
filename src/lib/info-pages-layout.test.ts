@@ -55,7 +55,8 @@ test.skipIf(!built)("built info pages expose the spec titles, hreflang and foote
       expect(head, where).toContain('hreflang="en"');
       expect(head, where).toContain('hreflang="x-default"');
       expect(alternateHref(html, "x-default"), where).toBe(`https://emporobot.com/en/${slug}/`);
-      expect(head, where).toContain("noindex");
+      expect(head, where).not.toContain("noindex");
+      expect(head, where).toContain("index, follow");
       const main = sliceTag(html, "main");
       const footer = sliceTag(html, "footer");
       expect(main, where).not.toMatch(/Geschäftsführ/);

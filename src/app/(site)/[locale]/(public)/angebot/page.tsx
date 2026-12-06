@@ -13,18 +13,15 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   setRequestLocale(locale);
-  return {
-    ...pageMetadata({
-      locale,
-      title: locale === "de" ? "Inserat" : "Listing",
-      description:
-        locale === "de"
-          ? "Veröffentlichtes Inserat aus dem Emporobot-Katalog."
-          : "Published listing from the Emporobot catalog.",
-      path: "/angebot",
-    }),
-    robots: { index: false, follow: true },
-  };
+  return pageMetadata({
+    locale,
+    title: locale === "de" ? "Inserat" : "Listing",
+    description:
+      locale === "de"
+        ? "Veröffentlichtes Inserat aus dem Emporobot-Katalog."
+        : "Published listing from the Emporobot catalog.",
+    path: "/angebot",
+  });
 }
 
 export default async function LiveListingPage({ params }: { params: Promise<{ locale: string }> }) {

@@ -13,18 +13,15 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   setRequestLocale(locale);
-  return {
-    ...pageMetadata({
-      locale,
-      title: locale === "de" ? "Von der Warteliste abmelden" : "Leave the waitlist",
-      description:
-        locale === "de"
-          ? "Abmeldelink der Warteliste. Die Seite wird nicht indexiert."
-          : "Waitlist unsubscribe link. This page is not indexed.",
-      path: "/waitlist/unsubscribe",
-    }),
-    robots: { index: false, follow: false },
-  };
+  return pageMetadata({
+    locale,
+    title: locale === "de" ? "Von der Warteliste abmelden" : "Leave the waitlist",
+    description:
+      locale === "de"
+        ? "Abmeldelink der Warteliste. Die Seite wird nicht indexiert."
+        : "Waitlist unsubscribe link. This page is not indexed.",
+    path: "/waitlist/unsubscribe",
+  });
 }
 
 export default async function WaitlistUnsubscribePage({ params }: { params: Promise<{ locale: string }> }) {

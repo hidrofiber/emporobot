@@ -1,31 +1,43 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
-import { isAdminSitemapCandidate } from "@/lib/admin/indexing";
-import { isDraftLegalPath } from "@/lib/legal/content";
-import { CANONICAL_ORIGIN, languageAlternates } from "@/lib/site";
+import { CATEGORY_ORDER } from "@/lib/catalog";
+import { isIndexablePath, PUBLIC_STATIC_PATHS } from "@/lib/indexing";
+import { publishedSeedListings } from "@/lib/sample-catalog";
+import { CANONICAL_ORIGIN, canonicalUrl, languageAlternates } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-/**
- * Every marketplace and sample page is noindex. A sitemap must not advertise
- * pages that ask not to be indexed, so this list stays empty until a page is
- * actually indexable. Draft legal pages stay out even after that.
- */
-const CANDIDATES = [] as const;
+/** Öffentliche Seiten, Kategorien und veröffentlichte Inserate. Die Shell /angebot bleibt draußen. */
+export function sitemapCandidates() {
+  return [
+    ...PUBLIC_STATIC_PATHS,
+    ...CATEGORY_ORDER.map((slug) => `/kategorie/${slug}`),
+    ...publishedSeedListings().map((row) => `/angebot/${row.id}`),
+  ];
+}
 
 export function publicSitemapPaths(candidates: readonly string[]) {
-  return candidates.filter((path) => !isDraftLegalPath(path) && !isAdminSitemapCandidate(path));
+  return candidates.filter((path) => isIndexablePath(path));
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = publicSitemapPaths(CANDIDATES);
-
-  return routing.locales.flatMap((locale) =>
+  const paths = publicSitemapPaths(sitemapCandidates());
+  const localized = routing.locales.flatMap((locale) =>
     paths.map((path) => ({
-      url: `${CANONICAL_ORIGIN}/${locale}${path}/`,
+      url: canonicalUrl(locale, path),
       alternates: {
         languages: languageAlternates(path),
       },
     })),
   );
+
+  return [
+    {
+      url: `${CANONICAL_ORIGIN}/`,
+      alternates: {
+        languages: languageAlternates(),
+      },
+    },
+    ...localized,
+  ];
 }

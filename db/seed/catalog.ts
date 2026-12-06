@@ -187,7 +187,7 @@ export const SAMPLE_SHIPPING = [
 const CUSTOMS_LISTING_NUMBERS = new Set([2, 13, 17]);
 const PLUS_VAT_NUMBERS = new Set([2]);
 
-/** Anbieter- und GPSR-Angaben aus der Katalogwelt. Keine Domains, Telefon-, Register- oder USt-Nummern. */
+/** Anbieter- und GPSR-Angaben aus der Katalogwelt. Optionale Nummern bleiben leer und werden als NULL gespeichert. */
 export const SAMPLE_TRADER_NOTICES = {
   2: {
     legalName: "Kontor Silbernaht",
@@ -196,14 +196,14 @@ export const SAMPLE_TRADER_NOTICES = {
     postalCode: "S-04",
     city: "Silberfurt",
     countryCode: "US",
-    email: "",
+    email: "support@emporobot.com",
     phone: "",
     registerName: "",
     registerNumber: "",
     vatId: "",
     manufacturerName: "Nähwerk",
     manufacturerAddress: "Nebelsteig 2, Nebelstadt",
-    manufacturerContact: "",
+    manufacturerContact: "Nähwerk Kundendienst, Nebelstadt",
     manufacturerInEu: true,
     euResponsibleName: "",
     euResponsibleAddress: "",
@@ -214,6 +214,18 @@ export const SAMPLE_TRADER_NOTICES = {
     lucidNumber: "",
   },
 } as const;
+
+/** Pflichtangaben je Händlerkonto. Die öffentliche Adresse ist die eigene Support-Adresse. */
+export const SAMPLE_DEALER_PROFILES = {
+  2: { legalForm: "SARL", street: "Kieskai 2", postalCode: "K-02", city: "Kieshafen" },
+  3: { legalForm: "Inc.", street: "Silbersteg 4", postalCode: "S-04", city: "Silberfurt" },
+  5: { legalForm: "GK", street: "Klammersteg 5", postalCode: "KK-5", city: "Klammerfeld" },
+  7: { legalForm: "AB", street: "Federsteg 7", postalCode: "F-07", city: "Federholm" },
+  9: { legalForm: "Inc.", street: "Ortsteg 9", postalCode: "O-09", city: "Ortwinkel" },
+  11: { legalForm: "Sp. z o.o.", street: "Binsensteg 11", postalCode: "B-11", city: "Binsenfeld" },
+} as const;
+
+export const SAMPLE_SUPPORT_EMAIL = "support@emporobot.com";
 
 export type SampleCategorySlug = (typeof CATEGORY_COPY)[number]["slug"];
 export type SampleConditionCode = (typeof CONDITION_COPY)[number]["code"];
@@ -319,20 +331,11 @@ export function collectSeedText() {
         notice.city,
         notice.countryCode,
         notice.email,
-        notice.phone,
-        notice.registerName,
-        notice.registerNumber,
-        notice.vatId,
         notice.manufacturerName,
         notice.manufacturerAddress,
         notice.manufacturerContact,
-        notice.euResponsibleName,
-        notice.euResponsibleAddress,
-        notice.euResponsibleContact,
         notice.productIdentifier,
         notice.safetyWarnings,
-        notice.weeeRegistration,
-        notice.lucidNumber,
       );
     }
   }

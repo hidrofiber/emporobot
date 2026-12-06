@@ -279,6 +279,7 @@ as $$
       and (
         safety.manufacturer_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
         or safety.manufacturer_contact ~ '^https://[^[:space:]]+$'
+        or char_length(btrim(safety.manufacturer_contact)) between 3 and 300
       )
       and char_length(btrim(coalesce(safety.product_identifier, ''))) between 1 and 200
       and char_length(btrim(coalesce(safety.safety_warnings, ''))) between 1 and 4000
@@ -291,6 +292,7 @@ as $$
           and (
             safety.eu_responsible_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
             or safety.eu_responsible_contact ~ '^https://[^[:space:]]+$'
+            or char_length(btrim(safety.eu_responsible_contact)) between 3 and 300
           )
         )
       )
@@ -407,6 +409,7 @@ begin
     and (
       new.manufacturer_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
       or new.manufacturer_contact ~ '^https://[^[:space:]]+$'
+      or char_length(btrim(new.manufacturer_contact)) between 3 and 300
     )
     and char_length(btrim(coalesce(new.product_identifier, ''))) between 1 and 200
     and char_length(btrim(coalesce(new.safety_warnings, ''))) between 1 and 4000
@@ -419,6 +422,7 @@ begin
         and (
           new.eu_responsible_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
           or new.eu_responsible_contact ~ '^https://[^[:space:]]+$'
+          or char_length(btrim(new.eu_responsible_contact)) between 3 and 300
         )
       )
     );

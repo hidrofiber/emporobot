@@ -2,18 +2,30 @@ import {
   SAMPLE_AS_OF,
   SAMPLE_CATEGORIES,
   SAMPLE_CONDITIONS,
+  SAMPLE_DEALER_PROFILES,
   SAMPLE_FX_NOTICE,
   SAMPLE_FX_RATES,
   SAMPLE_LISTINGS,
   SAMPLE_SELLERS,
   SAMPLE_SHIPPING,
+  SAMPLE_SUPPORT_EMAIL,
   SAMPLE_TIMESTAMP,
+  SAMPLE_TRADER_NOTICES,
 } from "./catalog.ts";
 
 const STAMP = `timestamptz '${SAMPLE_TIMESTAMP.replace("T", " ").replace(".000Z", "+00")}'`;
 
 function q(value: string) {
   return `'${value.replace(/'/g, "''")}'`;
+}
+
+function sqlText(value: string | null | undefined) {
+  const trimmed = value?.trim() ?? "";
+  return trimmed ? q(trimmed) : "null";
+}
+
+function dealerProfile(n: number) {
+  return SAMPLE_DEALER_PROFILES[n as keyof typeof SAMPLE_DEALER_PROFILES];
 }
 
 function userRows() {
@@ -34,10 +46,10 @@ function conditionValues() {
 }
 
 function profileValues() {
-  return SAMPLE_SELLERS.map(
-    (row) =>
-      `  (${q(row.id)}::uuid, ${q(row.displayName)}, ${q(row.sellerType)}::public.seller_type, ${q(row.country)}, ${q(row.locale)}, ${q(row.displayCurrency)}, 'user'::public.user_role, ${STAMP}, ${STAMP})`,
-  ).join(",\n");
+  return SAMPLE_SELLERS.map((row) => {
+    const dealer = dealerProfile(row.n);
+    return `  (${q(row.id)}::uuid, ${q(row.displayName)}, ${sqlText(dealer ? row.displayName : null)}, ${sqlText(dealer?.legalForm)}, ${sqlText(dealer?.street)}, ${sqlText(dealer?.postalCode)}, ${sqlText(dealer?.city)}, ${dealer ? q(SAMPLE_SUPPORT_EMAIL) : "null"}, ${q(row.sellerType)}::public.seller_type, ${q(row.country)}, ${q(row.locale)}, ${q(row.displayCurrency)}, 'user'::public.user_role, ${dealer ? "true" : "false"}, ${STAMP}, ${STAMP})`;
+  }).join(",\n");
 }
 
 function listingInsert(listing: (typeof SAMPLE_LISTINGS)[number]) {
@@ -143,6 +155,56 @@ where public.listing_media.listing_id is distinct from excluded.listing_id
    or public.listing_media.sort is distinct from excluded.sort;`;
 }
 
+function safetyInsert(listing: (typeof SAMPLE_LISTINGS)[number]) {
+  const seller = SAMPLE_SELLERS.find((row) => row.id === listing.sellerId);
+  if (!seller || seller.sellerType !== "haendler" || listing.status !== "published") return "";
+  const notice = SAMPLE_TRADER_NOTICES[listing.n as keyof typeof SAMPLE_TRADER_NOTICES];
+  const dealer = dealerProfile(seller.n);
+  const name = notice?.manufacturerName ?? seller.displayName;
+  const address = notice?.manufacturerAddress ?? `${dealer?.street ?? ""}, ${dealer?.city ?? listing.city}`;
+  const contact = notice?.manufacturerContact ?? `${seller.displayName} Kundendienst, ${dealer?.city ?? listing.city}`;
+  const identifier = notice?.productIdentifier ?? `KAT-${listing.n}`;
+  const warnings = notice?.safetyWarnings ?? "Nicht ohne Schutzzaun betreiben.";
+  const inEu = notice ? notice.manufacturerInEu : true;
+  return `insert into public.listing_product_safety (
+  listing_id, manufacturer_name, manufacturer_address, manufacturer_contact, manufacturer_in_eu,
+  eu_responsible_name, eu_responsible_address, eu_responsible_contact,
+  product_identifier, safety_warnings, weee_registration, lucid_number, updated_at
+) values (
+  ${q(listing.id)}::uuid,
+  ${sqlText(name)},
+  ${sqlText(address)},
+  ${sqlText(contact)},
+  ${inEu ? "true" : "false"},
+  ${sqlText(notice?.euResponsibleName)},
+  ${sqlText(notice?.euResponsibleAddress)},
+  ${sqlText(notice?.euResponsibleContact)},
+  ${sqlText(identifier)},
+  ${sqlText(warnings)},
+  ${sqlText(notice?.weeeRegistration)},
+  ${sqlText(notice?.lucidNumber)},
+  ${STAMP}
+)
+on conflict (listing_id) do update set
+  manufacturer_name = excluded.manufacturer_name,
+  manufacturer_address = excluded.manufacturer_address,
+  manufacturer_contact = excluded.manufacturer_contact,
+  manufacturer_in_eu = excluded.manufacturer_in_eu,
+  eu_responsible_name = excluded.eu_responsible_name,
+  eu_responsible_address = excluded.eu_responsible_address,
+  eu_responsible_contact = excluded.eu_responsible_contact,
+  product_identifier = excluded.product_identifier,
+  safety_warnings = excluded.safety_warnings,
+  weee_registration = excluded.weee_registration,
+  lucid_number = excluded.lucid_number
+where public.listing_product_safety.manufacturer_name is distinct from excluded.manufacturer_name
+   or public.listing_product_safety.manufacturer_address is distinct from excluded.manufacturer_address
+   or public.listing_product_safety.manufacturer_contact is distinct from excluded.manufacturer_contact
+   or public.listing_product_safety.manufacturer_in_eu is distinct from excluded.manufacturer_in_eu
+   or public.listing_product_safety.product_identifier is distinct from excluded.product_identifier
+   or public.listing_product_safety.safety_warnings is distinct from excluded.safety_warnings;`;
+}
+
 function fxInsert() {
   const values = SAMPLE_FX_RATES.map(
     (row) =>
@@ -229,20 +291,35 @@ end
 $emporobot_seed$;
 
 insert into public.profiles (
-  id, display_name, seller_type, country, locale, display_currency, role, created_at, updated_at
+  id, display_name, company_name, legal_form, street, postal_code, city, trader_email,
+  seller_type, country, locale, display_currency, role, offers_lawful_goods, created_at, updated_at
 ) values
 ${profileValues()}
 on conflict (id) do update set
   display_name = excluded.display_name,
+  company_name = excluded.company_name,
+  legal_form = excluded.legal_form,
+  street = excluded.street,
+  postal_code = excluded.postal_code,
+  city = excluded.city,
+  trader_email = excluded.trader_email,
   seller_type = excluded.seller_type,
   country = excluded.country,
   locale = excluded.locale,
-  display_currency = excluded.display_currency
+  display_currency = excluded.display_currency,
+  offers_lawful_goods = excluded.offers_lawful_goods
 where public.profiles.display_name is distinct from excluded.display_name
+   or public.profiles.company_name is distinct from excluded.company_name
+   or public.profiles.legal_form is distinct from excluded.legal_form
+   or public.profiles.street is distinct from excluded.street
+   or public.profiles.postal_code is distinct from excluded.postal_code
+   or public.profiles.city is distinct from excluded.city
+   or public.profiles.trader_email is distinct from excluded.trader_email
    or public.profiles.seller_type is distinct from excluded.seller_type
    or public.profiles.country is distinct from excluded.country
    or public.profiles.locale is distinct from excluded.locale
-   or public.profiles.display_currency is distinct from excluded.display_currency;
+   or public.profiles.display_currency is distinct from excluded.display_currency
+   or public.profiles.offers_lawful_goods is distinct from excluded.offers_lawful_goods;
 
 insert into public.condition_levels (
   id, code, label_de, label_en, criteria_de, criteria_en, sort_order, created_at, updated_at
@@ -267,6 +344,8 @@ ${fxInsert()}
 ${SAMPLE_LISTINGS.map((listing) => listingInsert(listing)).join("\n\n")}
 
 ${SAMPLE_LISTINGS.map((listing) => mediaInsert(listing)).join("\n\n")}
+
+${SAMPLE_LISTINGS.map((listing) => safetyInsert(listing)).filter(Boolean).join("\n\n")}
 
 commit;
 `;

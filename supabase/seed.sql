@@ -78,32 +78,47 @@ end
 $emporobot_seed$;
 
 insert into public.profiles (
-  id, display_name, seller_type, country, locale, display_currency, role, created_at, updated_at
+  id, display_name, company_name, legal_form, street, postal_code, city, trader_email,
+  seller_type, country, locale, display_currency, role, offers_lawful_goods, created_at, updated_at
 ) values
-  ('c1000000-0000-4000-8000-000000000001'::uuid, 'Werkstatt Nebelrad', 'privat'::public.seller_type, 'DE', 'de', 'EUR', 'user'::public.user_role, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('c1000000-0000-4000-8000-000000000002'::uuid, 'Atelier Lumenkamm', 'haendler'::public.seller_type, 'FR', 'en', 'EUR', 'user'::public.user_role, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('c1000000-0000-4000-8000-000000000003'::uuid, 'Kontor Silbernaht', 'haendler'::public.seller_type, 'US', 'en', 'USD', 'user'::public.user_role, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('c1000000-0000-4000-8000-000000000004'::uuid, 'Hofstelle Brummbein', 'privat'::public.seller_type, 'CH', 'de', 'CHF', 'user'::public.user_role, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('c1000000-0000-4000-8000-000000000005'::uuid, 'Studio Klammergut', 'haendler'::public.seller_type, 'JP', 'en', 'JPY', 'user'::public.user_role, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('c1000000-0000-4000-8000-000000000006'::uuid, 'Laternenhof Waren', 'privat'::public.seller_type, 'GB', 'en', 'GBP', 'user'::public.user_role, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('c1000000-0000-4000-8000-000000000007'::uuid, 'Kiesfeder Handel', 'haendler'::public.seller_type, 'SE', 'en', 'SEK', 'user'::public.user_role, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('c1000000-0000-4000-8000-000000000008'::uuid, 'Quellbach Geräte', 'privat'::public.seller_type, 'AT', 'de', 'EUR', 'user'::public.user_role, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('c1000000-0000-4000-8000-000000000009'::uuid, 'Federhain Depot', 'haendler'::public.seller_type, 'CA', 'en', 'CAD', 'user'::public.user_role, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('c1000000-0000-4000-8000-00000000000a'::uuid, 'Dunstmarkt Lager', 'privat'::public.seller_type, 'AU', 'en', 'AUD', 'user'::public.user_role, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('c1000000-0000-4000-8000-00000000000b'::uuid, 'Binsenkontor', 'haendler'::public.seller_type, 'PL', 'en', 'PLN', 'user'::public.user_role, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('c1000000-0000-4000-8000-00000000000c'::uuid, 'Talfuchs Lager', 'privat'::public.seller_type, 'NL', 'en', 'EUR', 'user'::public.user_role, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
-  ('c1000000-0000-4000-8000-00000000000d'::uuid, 'Moosgelenk Hof', 'privat'::public.seller_type, 'KR', 'en', 'KRW', 'user'::public.user_role, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00')
+  ('c1000000-0000-4000-8000-000000000001'::uuid, 'Werkstatt Nebelrad', null, null, null, null, null, null, 'privat'::public.seller_type, 'DE', 'de', 'EUR', 'user'::public.user_role, false, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
+  ('c1000000-0000-4000-8000-000000000002'::uuid, 'Atelier Lumenkamm', 'Atelier Lumenkamm', 'SARL', 'Kieskai 2', 'K-02', 'Kieshafen', 'support@emporobot.com', 'haendler'::public.seller_type, 'FR', 'en', 'EUR', 'user'::public.user_role, true, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
+  ('c1000000-0000-4000-8000-000000000003'::uuid, 'Kontor Silbernaht', 'Kontor Silbernaht', 'Inc.', 'Silbersteg 4', 'S-04', 'Silberfurt', 'support@emporobot.com', 'haendler'::public.seller_type, 'US', 'en', 'USD', 'user'::public.user_role, true, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
+  ('c1000000-0000-4000-8000-000000000004'::uuid, 'Hofstelle Brummbein', null, null, null, null, null, null, 'privat'::public.seller_type, 'CH', 'de', 'CHF', 'user'::public.user_role, false, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
+  ('c1000000-0000-4000-8000-000000000005'::uuid, 'Studio Klammergut', 'Studio Klammergut', 'GK', 'Klammersteg 5', 'KK-5', 'Klammerfeld', 'support@emporobot.com', 'haendler'::public.seller_type, 'JP', 'en', 'JPY', 'user'::public.user_role, true, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
+  ('c1000000-0000-4000-8000-000000000006'::uuid, 'Laternenhof Waren', null, null, null, null, null, null, 'privat'::public.seller_type, 'GB', 'en', 'GBP', 'user'::public.user_role, false, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
+  ('c1000000-0000-4000-8000-000000000007'::uuid, 'Kiesfeder Handel', 'Kiesfeder Handel', 'AB', 'Federsteg 7', 'F-07', 'Federholm', 'support@emporobot.com', 'haendler'::public.seller_type, 'SE', 'en', 'SEK', 'user'::public.user_role, true, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
+  ('c1000000-0000-4000-8000-000000000008'::uuid, 'Quellbach Geräte', null, null, null, null, null, null, 'privat'::public.seller_type, 'AT', 'de', 'EUR', 'user'::public.user_role, false, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
+  ('c1000000-0000-4000-8000-000000000009'::uuid, 'Federhain Depot', 'Federhain Depot', 'Inc.', 'Ortsteg 9', 'O-09', 'Ortwinkel', 'support@emporobot.com', 'haendler'::public.seller_type, 'CA', 'en', 'CAD', 'user'::public.user_role, true, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
+  ('c1000000-0000-4000-8000-00000000000a'::uuid, 'Dunstmarkt Lager', null, null, null, null, null, null, 'privat'::public.seller_type, 'AU', 'en', 'AUD', 'user'::public.user_role, false, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
+  ('c1000000-0000-4000-8000-00000000000b'::uuid, 'Binsenkontor', 'Binsenkontor', 'Sp. z o.o.', 'Binsensteg 11', 'B-11', 'Binsenfeld', 'support@emporobot.com', 'haendler'::public.seller_type, 'PL', 'en', 'PLN', 'user'::public.user_role, true, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
+  ('c1000000-0000-4000-8000-00000000000c'::uuid, 'Talfuchs Lager', null, null, null, null, null, null, 'privat'::public.seller_type, 'NL', 'en', 'EUR', 'user'::public.user_role, false, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00'),
+  ('c1000000-0000-4000-8000-00000000000d'::uuid, 'Moosgelenk Hof', null, null, null, null, null, null, 'privat'::public.seller_type, 'KR', 'en', 'KRW', 'user'::public.user_role, false, timestamptz '2026-01-15 12:00:00+00', timestamptz '2026-01-15 12:00:00+00')
 on conflict (id) do update set
   display_name = excluded.display_name,
+  company_name = excluded.company_name,
+  legal_form = excluded.legal_form,
+  street = excluded.street,
+  postal_code = excluded.postal_code,
+  city = excluded.city,
+  trader_email = excluded.trader_email,
   seller_type = excluded.seller_type,
   country = excluded.country,
   locale = excluded.locale,
-  display_currency = excluded.display_currency
+  display_currency = excluded.display_currency,
+  offers_lawful_goods = excluded.offers_lawful_goods
 where public.profiles.display_name is distinct from excluded.display_name
+   or public.profiles.company_name is distinct from excluded.company_name
+   or public.profiles.legal_form is distinct from excluded.legal_form
+   or public.profiles.street is distinct from excluded.street
+   or public.profiles.postal_code is distinct from excluded.postal_code
+   or public.profiles.city is distinct from excluded.city
+   or public.profiles.trader_email is distinct from excluded.trader_email
    or public.profiles.seller_type is distinct from excluded.seller_type
    or public.profiles.country is distinct from excluded.country
    or public.profiles.locale is distinct from excluded.locale
-   or public.profiles.display_currency is distinct from excluded.display_currency;
+   or public.profiles.display_currency is distinct from excluded.display_currency
+   or public.profiles.offers_lawful_goods is distinct from excluded.offers_lawful_goods;
 
 insert into public.condition_levels (
   id, code, label_de, label_en, criteria_de, criteria_en, sort_order, created_at, updated_at
@@ -2764,5 +2779,461 @@ where public.listing_media.listing_id is distinct from excluded.listing_id
    or public.listing_media.height is distinct from excluded.height
    or public.listing_media.exif_stripped is distinct from excluded.exif_stripped
    or public.listing_media.sort is distinct from excluded.sort;
+
+insert into public.listing_product_safety (
+  listing_id, manufacturer_name, manufacturer_address, manufacturer_contact, manufacturer_in_eu,
+  eu_responsible_name, eu_responsible_address, eu_responsible_contact,
+  product_identifier, safety_warnings, weee_registration, lucid_number, updated_at
+) values (
+  'd1000000-0000-4000-8000-000000000002'::uuid,
+  'Nähwerk',
+  'Nebelsteig 2, Nebelstadt',
+  'Nähwerk Kundendienst, Nebelstadt',
+  true,
+  null,
+  null,
+  null,
+  'SN-2',
+  'Nicht ohne Schutzzaun betreiben.',
+  null,
+  null,
+  timestamptz '2026-01-15 12:00:00+00'
+)
+on conflict (listing_id) do update set
+  manufacturer_name = excluded.manufacturer_name,
+  manufacturer_address = excluded.manufacturer_address,
+  manufacturer_contact = excluded.manufacturer_contact,
+  manufacturer_in_eu = excluded.manufacturer_in_eu,
+  eu_responsible_name = excluded.eu_responsible_name,
+  eu_responsible_address = excluded.eu_responsible_address,
+  eu_responsible_contact = excluded.eu_responsible_contact,
+  product_identifier = excluded.product_identifier,
+  safety_warnings = excluded.safety_warnings,
+  weee_registration = excluded.weee_registration,
+  lucid_number = excluded.lucid_number
+where public.listing_product_safety.manufacturer_name is distinct from excluded.manufacturer_name
+   or public.listing_product_safety.manufacturer_address is distinct from excluded.manufacturer_address
+   or public.listing_product_safety.manufacturer_contact is distinct from excluded.manufacturer_contact
+   or public.listing_product_safety.manufacturer_in_eu is distinct from excluded.manufacturer_in_eu
+   or public.listing_product_safety.product_identifier is distinct from excluded.product_identifier
+   or public.listing_product_safety.safety_warnings is distinct from excluded.safety_warnings;
+
+insert into public.listing_product_safety (
+  listing_id, manufacturer_name, manufacturer_address, manufacturer_contact, manufacturer_in_eu,
+  eu_responsible_name, eu_responsible_address, eu_responsible_contact,
+  product_identifier, safety_warnings, weee_registration, lucid_number, updated_at
+) values (
+  'd1000000-0000-4000-8000-000000000004'::uuid,
+  'Atelier Lumenkamm',
+  'Kieskai 2, Kieshafen',
+  'Atelier Lumenkamm Kundendienst, Kieshafen',
+  true,
+  null,
+  null,
+  null,
+  'KAT-4',
+  'Nicht ohne Schutzzaun betreiben.',
+  null,
+  null,
+  timestamptz '2026-01-15 12:00:00+00'
+)
+on conflict (listing_id) do update set
+  manufacturer_name = excluded.manufacturer_name,
+  manufacturer_address = excluded.manufacturer_address,
+  manufacturer_contact = excluded.manufacturer_contact,
+  manufacturer_in_eu = excluded.manufacturer_in_eu,
+  eu_responsible_name = excluded.eu_responsible_name,
+  eu_responsible_address = excluded.eu_responsible_address,
+  eu_responsible_contact = excluded.eu_responsible_contact,
+  product_identifier = excluded.product_identifier,
+  safety_warnings = excluded.safety_warnings,
+  weee_registration = excluded.weee_registration,
+  lucid_number = excluded.lucid_number
+where public.listing_product_safety.manufacturer_name is distinct from excluded.manufacturer_name
+   or public.listing_product_safety.manufacturer_address is distinct from excluded.manufacturer_address
+   or public.listing_product_safety.manufacturer_contact is distinct from excluded.manufacturer_contact
+   or public.listing_product_safety.manufacturer_in_eu is distinct from excluded.manufacturer_in_eu
+   or public.listing_product_safety.product_identifier is distinct from excluded.product_identifier
+   or public.listing_product_safety.safety_warnings is distinct from excluded.safety_warnings;
+
+insert into public.listing_product_safety (
+  listing_id, manufacturer_name, manufacturer_address, manufacturer_contact, manufacturer_in_eu,
+  eu_responsible_name, eu_responsible_address, eu_responsible_contact,
+  product_identifier, safety_warnings, weee_registration, lucid_number, updated_at
+) values (
+  'd1000000-0000-4000-8000-000000000006'::uuid,
+  'Binsenkontor',
+  'Binsensteg 11, Binsenfeld',
+  'Binsenkontor Kundendienst, Binsenfeld',
+  true,
+  null,
+  null,
+  null,
+  'KAT-6',
+  'Nicht ohne Schutzzaun betreiben.',
+  null,
+  null,
+  timestamptz '2026-01-15 12:00:00+00'
+)
+on conflict (listing_id) do update set
+  manufacturer_name = excluded.manufacturer_name,
+  manufacturer_address = excluded.manufacturer_address,
+  manufacturer_contact = excluded.manufacturer_contact,
+  manufacturer_in_eu = excluded.manufacturer_in_eu,
+  eu_responsible_name = excluded.eu_responsible_name,
+  eu_responsible_address = excluded.eu_responsible_address,
+  eu_responsible_contact = excluded.eu_responsible_contact,
+  product_identifier = excluded.product_identifier,
+  safety_warnings = excluded.safety_warnings,
+  weee_registration = excluded.weee_registration,
+  lucid_number = excluded.lucid_number
+where public.listing_product_safety.manufacturer_name is distinct from excluded.manufacturer_name
+   or public.listing_product_safety.manufacturer_address is distinct from excluded.manufacturer_address
+   or public.listing_product_safety.manufacturer_contact is distinct from excluded.manufacturer_contact
+   or public.listing_product_safety.manufacturer_in_eu is distinct from excluded.manufacturer_in_eu
+   or public.listing_product_safety.product_identifier is distinct from excluded.product_identifier
+   or public.listing_product_safety.safety_warnings is distinct from excluded.safety_warnings;
+
+insert into public.listing_product_safety (
+  listing_id, manufacturer_name, manufacturer_address, manufacturer_contact, manufacturer_in_eu,
+  eu_responsible_name, eu_responsible_address, eu_responsible_contact,
+  product_identifier, safety_warnings, weee_registration, lucid_number, updated_at
+) values (
+  'd1000000-0000-4000-8000-000000000007'::uuid,
+  'Kiesfeder Handel',
+  'Federsteg 7, Federholm',
+  'Kiesfeder Handel Kundendienst, Federholm',
+  true,
+  null,
+  null,
+  null,
+  'KAT-7',
+  'Nicht ohne Schutzzaun betreiben.',
+  null,
+  null,
+  timestamptz '2026-01-15 12:00:00+00'
+)
+on conflict (listing_id) do update set
+  manufacturer_name = excluded.manufacturer_name,
+  manufacturer_address = excluded.manufacturer_address,
+  manufacturer_contact = excluded.manufacturer_contact,
+  manufacturer_in_eu = excluded.manufacturer_in_eu,
+  eu_responsible_name = excluded.eu_responsible_name,
+  eu_responsible_address = excluded.eu_responsible_address,
+  eu_responsible_contact = excluded.eu_responsible_contact,
+  product_identifier = excluded.product_identifier,
+  safety_warnings = excluded.safety_warnings,
+  weee_registration = excluded.weee_registration,
+  lucid_number = excluded.lucid_number
+where public.listing_product_safety.manufacturer_name is distinct from excluded.manufacturer_name
+   or public.listing_product_safety.manufacturer_address is distinct from excluded.manufacturer_address
+   or public.listing_product_safety.manufacturer_contact is distinct from excluded.manufacturer_contact
+   or public.listing_product_safety.manufacturer_in_eu is distinct from excluded.manufacturer_in_eu
+   or public.listing_product_safety.product_identifier is distinct from excluded.product_identifier
+   or public.listing_product_safety.safety_warnings is distinct from excluded.safety_warnings;
+
+insert into public.listing_product_safety (
+  listing_id, manufacturer_name, manufacturer_address, manufacturer_contact, manufacturer_in_eu,
+  eu_responsible_name, eu_responsible_address, eu_responsible_contact,
+  product_identifier, safety_warnings, weee_registration, lucid_number, updated_at
+) values (
+  'd1000000-0000-4000-8000-000000000008'::uuid,
+  'Federhain Depot',
+  'Ortsteg 9, Ortwinkel',
+  'Federhain Depot Kundendienst, Ortwinkel',
+  true,
+  null,
+  null,
+  null,
+  'KAT-8',
+  'Nicht ohne Schutzzaun betreiben.',
+  null,
+  null,
+  timestamptz '2026-01-15 12:00:00+00'
+)
+on conflict (listing_id) do update set
+  manufacturer_name = excluded.manufacturer_name,
+  manufacturer_address = excluded.manufacturer_address,
+  manufacturer_contact = excluded.manufacturer_contact,
+  manufacturer_in_eu = excluded.manufacturer_in_eu,
+  eu_responsible_name = excluded.eu_responsible_name,
+  eu_responsible_address = excluded.eu_responsible_address,
+  eu_responsible_contact = excluded.eu_responsible_contact,
+  product_identifier = excluded.product_identifier,
+  safety_warnings = excluded.safety_warnings,
+  weee_registration = excluded.weee_registration,
+  lucid_number = excluded.lucid_number
+where public.listing_product_safety.manufacturer_name is distinct from excluded.manufacturer_name
+   or public.listing_product_safety.manufacturer_address is distinct from excluded.manufacturer_address
+   or public.listing_product_safety.manufacturer_contact is distinct from excluded.manufacturer_contact
+   or public.listing_product_safety.manufacturer_in_eu is distinct from excluded.manufacturer_in_eu
+   or public.listing_product_safety.product_identifier is distinct from excluded.product_identifier
+   or public.listing_product_safety.safety_warnings is distinct from excluded.safety_warnings;
+
+insert into public.listing_product_safety (
+  listing_id, manufacturer_name, manufacturer_address, manufacturer_contact, manufacturer_in_eu,
+  eu_responsible_name, eu_responsible_address, eu_responsible_contact,
+  product_identifier, safety_warnings, weee_registration, lucid_number, updated_at
+) values (
+  'd1000000-0000-4000-8000-00000000000e'::uuid,
+  'Studio Klammergut',
+  'Klammersteg 5, Klammerfeld',
+  'Studio Klammergut Kundendienst, Klammerfeld',
+  true,
+  null,
+  null,
+  null,
+  'KAT-14',
+  'Nicht ohne Schutzzaun betreiben.',
+  null,
+  null,
+  timestamptz '2026-01-15 12:00:00+00'
+)
+on conflict (listing_id) do update set
+  manufacturer_name = excluded.manufacturer_name,
+  manufacturer_address = excluded.manufacturer_address,
+  manufacturer_contact = excluded.manufacturer_contact,
+  manufacturer_in_eu = excluded.manufacturer_in_eu,
+  eu_responsible_name = excluded.eu_responsible_name,
+  eu_responsible_address = excluded.eu_responsible_address,
+  eu_responsible_contact = excluded.eu_responsible_contact,
+  product_identifier = excluded.product_identifier,
+  safety_warnings = excluded.safety_warnings,
+  weee_registration = excluded.weee_registration,
+  lucid_number = excluded.lucid_number
+where public.listing_product_safety.manufacturer_name is distinct from excluded.manufacturer_name
+   or public.listing_product_safety.manufacturer_address is distinct from excluded.manufacturer_address
+   or public.listing_product_safety.manufacturer_contact is distinct from excluded.manufacturer_contact
+   or public.listing_product_safety.manufacturer_in_eu is distinct from excluded.manufacturer_in_eu
+   or public.listing_product_safety.product_identifier is distinct from excluded.product_identifier
+   or public.listing_product_safety.safety_warnings is distinct from excluded.safety_warnings;
+
+insert into public.listing_product_safety (
+  listing_id, manufacturer_name, manufacturer_address, manufacturer_contact, manufacturer_in_eu,
+  eu_responsible_name, eu_responsible_address, eu_responsible_contact,
+  product_identifier, safety_warnings, weee_registration, lucid_number, updated_at
+) values (
+  'd1000000-0000-4000-8000-000000000010'::uuid,
+  'Atelier Lumenkamm',
+  'Kieskai 2, Kieshafen',
+  'Atelier Lumenkamm Kundendienst, Kieshafen',
+  true,
+  null,
+  null,
+  null,
+  'KAT-16',
+  'Nicht ohne Schutzzaun betreiben.',
+  null,
+  null,
+  timestamptz '2026-01-15 12:00:00+00'
+)
+on conflict (listing_id) do update set
+  manufacturer_name = excluded.manufacturer_name,
+  manufacturer_address = excluded.manufacturer_address,
+  manufacturer_contact = excluded.manufacturer_contact,
+  manufacturer_in_eu = excluded.manufacturer_in_eu,
+  eu_responsible_name = excluded.eu_responsible_name,
+  eu_responsible_address = excluded.eu_responsible_address,
+  eu_responsible_contact = excluded.eu_responsible_contact,
+  product_identifier = excluded.product_identifier,
+  safety_warnings = excluded.safety_warnings,
+  weee_registration = excluded.weee_registration,
+  lucid_number = excluded.lucid_number
+where public.listing_product_safety.manufacturer_name is distinct from excluded.manufacturer_name
+   or public.listing_product_safety.manufacturer_address is distinct from excluded.manufacturer_address
+   or public.listing_product_safety.manufacturer_contact is distinct from excluded.manufacturer_contact
+   or public.listing_product_safety.manufacturer_in_eu is distinct from excluded.manufacturer_in_eu
+   or public.listing_product_safety.product_identifier is distinct from excluded.product_identifier
+   or public.listing_product_safety.safety_warnings is distinct from excluded.safety_warnings;
+
+insert into public.listing_product_safety (
+  listing_id, manufacturer_name, manufacturer_address, manufacturer_contact, manufacturer_in_eu,
+  eu_responsible_name, eu_responsible_address, eu_responsible_contact,
+  product_identifier, safety_warnings, weee_registration, lucid_number, updated_at
+) values (
+  'd1000000-0000-4000-8000-000000000011'::uuid,
+  'Studio Klammergut',
+  'Klammersteg 5, Klammerfeld',
+  'Studio Klammergut Kundendienst, Klammerfeld',
+  true,
+  null,
+  null,
+  null,
+  'KAT-17',
+  'Nicht ohne Schutzzaun betreiben.',
+  null,
+  null,
+  timestamptz '2026-01-15 12:00:00+00'
+)
+on conflict (listing_id) do update set
+  manufacturer_name = excluded.manufacturer_name,
+  manufacturer_address = excluded.manufacturer_address,
+  manufacturer_contact = excluded.manufacturer_contact,
+  manufacturer_in_eu = excluded.manufacturer_in_eu,
+  eu_responsible_name = excluded.eu_responsible_name,
+  eu_responsible_address = excluded.eu_responsible_address,
+  eu_responsible_contact = excluded.eu_responsible_contact,
+  product_identifier = excluded.product_identifier,
+  safety_warnings = excluded.safety_warnings,
+  weee_registration = excluded.weee_registration,
+  lucid_number = excluded.lucid_number
+where public.listing_product_safety.manufacturer_name is distinct from excluded.manufacturer_name
+   or public.listing_product_safety.manufacturer_address is distinct from excluded.manufacturer_address
+   or public.listing_product_safety.manufacturer_contact is distinct from excluded.manufacturer_contact
+   or public.listing_product_safety.manufacturer_in_eu is distinct from excluded.manufacturer_in_eu
+   or public.listing_product_safety.product_identifier is distinct from excluded.product_identifier
+   or public.listing_product_safety.safety_warnings is distinct from excluded.safety_warnings;
+
+insert into public.listing_product_safety (
+  listing_id, manufacturer_name, manufacturer_address, manufacturer_contact, manufacturer_in_eu,
+  eu_responsible_name, eu_responsible_address, eu_responsible_contact,
+  product_identifier, safety_warnings, weee_registration, lucid_number, updated_at
+) values (
+  'd1000000-0000-4000-8000-000000000012'::uuid,
+  'Kontor Silbernaht',
+  'Silbersteg 4, Silberfurt',
+  'Kontor Silbernaht Kundendienst, Silberfurt',
+  true,
+  null,
+  null,
+  null,
+  'KAT-18',
+  'Nicht ohne Schutzzaun betreiben.',
+  null,
+  null,
+  timestamptz '2026-01-15 12:00:00+00'
+)
+on conflict (listing_id) do update set
+  manufacturer_name = excluded.manufacturer_name,
+  manufacturer_address = excluded.manufacturer_address,
+  manufacturer_contact = excluded.manufacturer_contact,
+  manufacturer_in_eu = excluded.manufacturer_in_eu,
+  eu_responsible_name = excluded.eu_responsible_name,
+  eu_responsible_address = excluded.eu_responsible_address,
+  eu_responsible_contact = excluded.eu_responsible_contact,
+  product_identifier = excluded.product_identifier,
+  safety_warnings = excluded.safety_warnings,
+  weee_registration = excluded.weee_registration,
+  lucid_number = excluded.lucid_number
+where public.listing_product_safety.manufacturer_name is distinct from excluded.manufacturer_name
+   or public.listing_product_safety.manufacturer_address is distinct from excluded.manufacturer_address
+   or public.listing_product_safety.manufacturer_contact is distinct from excluded.manufacturer_contact
+   or public.listing_product_safety.manufacturer_in_eu is distinct from excluded.manufacturer_in_eu
+   or public.listing_product_safety.product_identifier is distinct from excluded.product_identifier
+   or public.listing_product_safety.safety_warnings is distinct from excluded.safety_warnings;
+
+insert into public.listing_product_safety (
+  listing_id, manufacturer_name, manufacturer_address, manufacturer_contact, manufacturer_in_eu,
+  eu_responsible_name, eu_responsible_address, eu_responsible_contact,
+  product_identifier, safety_warnings, weee_registration, lucid_number, updated_at
+) values (
+  'd1000000-0000-4000-8000-000000000014'::uuid,
+  'Federhain Depot',
+  'Ortsteg 9, Ortwinkel',
+  'Federhain Depot Kundendienst, Ortwinkel',
+  true,
+  null,
+  null,
+  null,
+  'KAT-20',
+  'Nicht ohne Schutzzaun betreiben.',
+  null,
+  null,
+  timestamptz '2026-01-15 12:00:00+00'
+)
+on conflict (listing_id) do update set
+  manufacturer_name = excluded.manufacturer_name,
+  manufacturer_address = excluded.manufacturer_address,
+  manufacturer_contact = excluded.manufacturer_contact,
+  manufacturer_in_eu = excluded.manufacturer_in_eu,
+  eu_responsible_name = excluded.eu_responsible_name,
+  eu_responsible_address = excluded.eu_responsible_address,
+  eu_responsible_contact = excluded.eu_responsible_contact,
+  product_identifier = excluded.product_identifier,
+  safety_warnings = excluded.safety_warnings,
+  weee_registration = excluded.weee_registration,
+  lucid_number = excluded.lucid_number
+where public.listing_product_safety.manufacturer_name is distinct from excluded.manufacturer_name
+   or public.listing_product_safety.manufacturer_address is distinct from excluded.manufacturer_address
+   or public.listing_product_safety.manufacturer_contact is distinct from excluded.manufacturer_contact
+   or public.listing_product_safety.manufacturer_in_eu is distinct from excluded.manufacturer_in_eu
+   or public.listing_product_safety.product_identifier is distinct from excluded.product_identifier
+   or public.listing_product_safety.safety_warnings is distinct from excluded.safety_warnings;
+
+insert into public.listing_product_safety (
+  listing_id, manufacturer_name, manufacturer_address, manufacturer_contact, manufacturer_in_eu,
+  eu_responsible_name, eu_responsible_address, eu_responsible_contact,
+  product_identifier, safety_warnings, weee_registration, lucid_number, updated_at
+) values (
+  'd1000000-0000-4000-8000-000000000017'::uuid,
+  'Kiesfeder Handel',
+  'Federsteg 7, Federholm',
+  'Kiesfeder Handel Kundendienst, Federholm',
+  true,
+  null,
+  null,
+  null,
+  'KAT-23',
+  'Nicht ohne Schutzzaun betreiben.',
+  null,
+  null,
+  timestamptz '2026-01-15 12:00:00+00'
+)
+on conflict (listing_id) do update set
+  manufacturer_name = excluded.manufacturer_name,
+  manufacturer_address = excluded.manufacturer_address,
+  manufacturer_contact = excluded.manufacturer_contact,
+  manufacturer_in_eu = excluded.manufacturer_in_eu,
+  eu_responsible_name = excluded.eu_responsible_name,
+  eu_responsible_address = excluded.eu_responsible_address,
+  eu_responsible_contact = excluded.eu_responsible_contact,
+  product_identifier = excluded.product_identifier,
+  safety_warnings = excluded.safety_warnings,
+  weee_registration = excluded.weee_registration,
+  lucid_number = excluded.lucid_number
+where public.listing_product_safety.manufacturer_name is distinct from excluded.manufacturer_name
+   or public.listing_product_safety.manufacturer_address is distinct from excluded.manufacturer_address
+   or public.listing_product_safety.manufacturer_contact is distinct from excluded.manufacturer_contact
+   or public.listing_product_safety.manufacturer_in_eu is distinct from excluded.manufacturer_in_eu
+   or public.listing_product_safety.product_identifier is distinct from excluded.product_identifier
+   or public.listing_product_safety.safety_warnings is distinct from excluded.safety_warnings;
+
+insert into public.listing_product_safety (
+  listing_id, manufacturer_name, manufacturer_address, manufacturer_contact, manufacturer_in_eu,
+  eu_responsible_name, eu_responsible_address, eu_responsible_contact,
+  product_identifier, safety_warnings, weee_registration, lucid_number, updated_at
+) values (
+  'd1000000-0000-4000-8000-000000000018'::uuid,
+  'Binsenkontor',
+  'Binsensteg 11, Binsenfeld',
+  'Binsenkontor Kundendienst, Binsenfeld',
+  true,
+  null,
+  null,
+  null,
+  'KAT-24',
+  'Nicht ohne Schutzzaun betreiben.',
+  null,
+  null,
+  timestamptz '2026-01-15 12:00:00+00'
+)
+on conflict (listing_id) do update set
+  manufacturer_name = excluded.manufacturer_name,
+  manufacturer_address = excluded.manufacturer_address,
+  manufacturer_contact = excluded.manufacturer_contact,
+  manufacturer_in_eu = excluded.manufacturer_in_eu,
+  eu_responsible_name = excluded.eu_responsible_name,
+  eu_responsible_address = excluded.eu_responsible_address,
+  eu_responsible_contact = excluded.eu_responsible_contact,
+  product_identifier = excluded.product_identifier,
+  safety_warnings = excluded.safety_warnings,
+  weee_registration = excluded.weee_registration,
+  lucid_number = excluded.lucid_number
+where public.listing_product_safety.manufacturer_name is distinct from excluded.manufacturer_name
+   or public.listing_product_safety.manufacturer_address is distinct from excluded.manufacturer_address
+   or public.listing_product_safety.manufacturer_contact is distinct from excluded.manufacturer_contact
+   or public.listing_product_safety.manufacturer_in_eu is distinct from excluded.manufacturer_in_eu
+   or public.listing_product_safety.product_identifier is distinct from excluded.product_identifier
+   or public.listing_product_safety.safety_warnings is distinct from excluded.safety_warnings;
 
 commit;

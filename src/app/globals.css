@@ -616,6 +616,14 @@ main.wrap {
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 639px) {
+  .form-card a[href^="mailto:"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 .btn-primary:focus-visible,
 .btn-solid:focus-visible,
 .ftree button:focus-visible,

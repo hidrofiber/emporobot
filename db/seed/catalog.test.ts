@@ -195,6 +195,44 @@ afterAll(async () => {
   await db.close();
 });
 
+test("published dealer seed listings pass the release check", async () => {
+  const released = await db.query<{ id: string; block: string | null }>(
+    `select listing.id::text as id, public.trader_release_block(listing.id, listing.seller_id) as block
+     from listings as listing
+     join profiles as profile on profile.id = listing.seller_id
+     where listing.status = 'published' and profile.seller_type = 'haendler'`,
+  );
+  expect(released.rows.length).toBeGreaterThan(0);
+  for (const row of released.rows) expect(row.block, row.id).toBeNull();
+
+  const silbernaht = "d1000000-0000-4000-8000-000000000002";
+  const notice = await db.query<{ trader_email: string; manufacturer_contact: string }>(
+    `select profile.trader_email, safety.manufacturer_contact
+     from listings as listing
+     join profiles as profile on profile.id = listing.seller_id
+     join listing_product_safety as safety on safety.listing_id = listing.id
+     where listing.id = $1`,
+    [silbernaht],
+  );
+  expect(notice.rows[0]).toEqual({
+    trader_email: "support@emporobot.com",
+    manufacturer_contact: "Nähwerk Kundendienst, Nebelstadt",
+  });
+  const blanks = await db.query(
+    `select 'profile' as src from profiles
+     where trader_email = '' or legal_form = '' or street = '' or postal_code = '' or phone = ''
+        or register_name = '' or register_number = ''
+     union all
+     select 'safety' from listing_product_safety
+     where manufacturer_name = '' or manufacturer_address = '' or manufacturer_contact = ''
+        or product_identifier = '' or safety_warnings = ''
+        or eu_responsible_name = '' or eu_responsible_address = '' or eu_responsible_contact = ''
+        or weee_registration = '' or lucid_number = ''`,
+  );
+  expect(blanks.rows).toEqual([]);
+  expect(await readFile(repoPath("supabase/seed.sql"), "utf8")).not.toContain("@silbernaht.example");
+});
+
 test("the catalog covers categories, conditions, currencies and a fixed example fx date", () => {
   expect(SAMPLE_CATEGORIES.map((row) => row.slug)).toEqual([...CATEGORY_ORDER]);
   expect(SAMPLE_CONDITIONS.map((row) => row.code)).toEqual([

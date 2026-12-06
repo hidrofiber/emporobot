@@ -5,7 +5,7 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { ListingsPanel } from "@/components/admin/listings-panel";
-import { PublicReportForm } from "@/components/public-report-form";
+import { PublicReportForm, ReportRateAlert } from "@/components/public-report-form";
 import { SellerNotice } from "@/components/seller-notice";
 import { opsCopy } from "@/lib/admin/ops-copy";
 import type { AdminOps, ReviewRow } from "@/lib/admin/ops";
@@ -69,7 +69,14 @@ test("DSA surfaces stay inside 390 and 1280 in both themes", async (ctx) => {
   }
   await writeFile(path.join(root, "axe.min.js"), readFileSync("node_modules/axe-core/axe.min.js"));
   const copy = opsCopy("de");
-  const report = renderToStaticMarkup(<PublicReportForm locale="de" onSubject={() => undefined} />);
+  const report = renderToStaticMarkup(
+    <>
+      <PublicReportForm locale="de" onSubject={() => undefined} />
+      <div className="form-card contact-card">
+        <ReportRateAlert locale="de" />
+      </div>
+    </>,
+  );
   const notice = renderToStaticMarkup(
     <SellerNotice
       locale="de"
@@ -163,6 +170,13 @@ test("DSA surfaces stay inside 390 and 1280 in both themes", async (ctx) => {
             })()`);
             expect(stack.align, `${file} ${theme} ${width}`).toBe(width === 390 ? "left" : "right");
             if (width === 390) expect(stack.width, `${file} ${theme}`).toBeGreaterThan(160);
+          }
+          if (file === "report" && width === 390) {
+            const link = await session.evaluate<{ height: number }>(`(() => {
+              const node = document.querySelector('.parts-note a[href^="mailto:"]');
+              return { height: node ? node.getBoundingClientRect().height : 0 };
+            })()`);
+            expect(link.height, `${theme} mailto`).toBeGreaterThanOrEqual(44);
           }
           if (file === "report") {
             const violations = await session.evaluate<string[]>(

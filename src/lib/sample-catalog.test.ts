@@ -51,12 +51,12 @@ test("the sample dealer Silbernaht shows the required seller details without inv
     manufacturerName: "Nähwerk",
     productIdentifier: "SN-2",
     manufacturerInEu: true,
-    email: "",
+    email: "support@emporobot.com",
     phone: "",
     registerName: "",
     registerNumber: "",
     vatId: "",
-    manufacturerContact: "",
+    manufacturerContact: "Nähwerk Kundendienst, Nebelstadt",
     weeeRegistration: "",
     lucidNumber: "",
   });
@@ -67,7 +67,9 @@ test("the sample dealer Silbernaht shows the required seller details without inv
   expect(html).toContain("Silbersteg 4");
   expect(html).toContain("Nähwerk");
   expect(html).toContain("SN-2");
-  expect(html).not.toMatch(/Beispiel|Muster|Demo|\.example|\.invalid|USt-IdNr|WEEE|LUCID|Telefon|Register/);
+  expect(html).toContain("Nähwerk Kundendienst, Nebelstadt");
+  expect(html).toContain("support@emporobot.com");
+  expect(html).not.toMatch(/silbernaht\.example|Beispiel|Muster|Demo|\.invalid|USt-IdNr|WEEE|LUCID|Telefon|Register/);
 });
 
 test("sample suggestions follow seed titles", () => {

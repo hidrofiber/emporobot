@@ -11,6 +11,7 @@ function isSupportEmail(value: string) {
 }
 
 function httpsHref(value: string) {
+  if (!/^https:\/\//i.test(value)) return undefined;
   try {
     const url = new URL(value);
     if (url.protocol === "https:") return url.href;

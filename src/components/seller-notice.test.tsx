@@ -52,6 +52,22 @@ test("manufacturer contact links only a parsed https address", () => {
   }
 });
 
+test("https links require a raw https:// prefix and use the normalized href", () => {
+  const linked = markup("https://fernwerk.example/contact");
+  expect(hrefs(linked)).toContain("https://fernwerk.example/contact");
+
+  const upper = markup("HTTPS://fernwerk.example/contact");
+  expect(hrefs(upper)).toContain("https://fernwerk.example/contact");
+  expect(upper).toContain(">HTTPS://fernwerk.example/contact</a>");
+
+  for (const value of ["https:/\\evil.example", "https:\\\\evil", "https:evil", "https:/evil"]) {
+    const html = markup(value);
+    expect(hrefs(html), value).toEqual(["mailto:hanna@example.com"]);
+    expect(html, value).toContain(value);
+    expect(html, value).not.toContain('href="https:');
+  }
+});
+
 test("mailto links leave out subject, body and bcc", () => {
   const contact = markup("x@y.z?subject=a&body=b");
   expect(hrefs(contact)).toEqual(["mailto:hanna@example.com"]);

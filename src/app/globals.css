@@ -557,6 +557,12 @@ main.wrap {
   grid-template-columns: auto 1fr;
 }
 
+@media (max-width: 639px) {
+  .kv > div {
+    grid-template-columns: 1fr;
+  }
+}
+
 .lvl .lvl-n {
   font-family: var(--font-mono);
 }

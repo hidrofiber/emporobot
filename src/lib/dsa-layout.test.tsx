@@ -155,6 +155,15 @@ test("DSA surfaces stay inside 390 and 1280 in both themes", async (ctx) => {
             return { client: root.clientWidth, scroll: root.scrollWidth };
           })()`);
           expect(box.scroll, `${file} ${theme} ${width}`).toBeLessThanOrEqual(box.client + 1);
+          if (file === "notice") {
+            const stack = await session.evaluate<{ align: string; width: number }>(`(() => {
+              const value = document.querySelector(".seller-notice dd");
+              const box = value ? value.getBoundingClientRect() : { width: 0 };
+              return { align: value ? getComputedStyle(value).textAlign : "", width: box.width };
+            })()`);
+            expect(stack.align, `${file} ${theme} ${width}`).toBe(width === 390 ? "left" : "right");
+            if (width === 390) expect(stack.width, `${file} ${theme}`).toBeGreaterThan(160);
+          }
           if (file === "report") {
             const violations = await session.evaluate<string[]>(
               `axe.run(document, { resultTypes: ["violations"] }).then((result) => result.violations.map((item) => item.id + " " + item.nodes.slice(0, 2).map((node) => node.target.join(" ")).join(",")))`,

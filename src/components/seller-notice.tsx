@@ -1,6 +1,10 @@
 import type { Locale } from "@/i18n/routing";
 import type { TraderNotice } from "@/lib/traders/fields";
 
+function contactClass(value: string) {
+  return value.includes("@") || /^https?:\/\//i.test(value) ? "kv-contact" : undefined;
+}
+
 export function SellerNotice({ locale, notice }: { locale: Locale; notice: TraderNotice }) {
   const de = locale === "de";
   const rows = [
@@ -34,7 +38,7 @@ export function SellerNotice({ locale, notice }: { locale: Locale; notice: Trade
         {rows.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd>{value}</dd>
+            <dd className={contactClass(value)}>{value}</dd>
           </div>
         ))}
       </dl>
@@ -45,7 +49,7 @@ export function SellerNotice({ locale, notice }: { locale: Locale; notice: Trade
             {safety.map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
-                <dd>{value}</dd>
+                <dd className={contactClass(value)}>{value}</dd>
               </div>
             ))}
           </dl>

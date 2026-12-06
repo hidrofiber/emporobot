@@ -1,5 +1,6 @@
 import { sampleCatalog } from "@/data/sample-catalog";
 import { CATEGORY_ORDER, type CategoryId } from "@/lib/catalog";
+import type { TraderNotice } from "@/lib/traders/fields";
 
 /**
  * Fictional homepage catalog.
@@ -78,6 +79,7 @@ export type SampleListing = {
   customsDe?: string | null;
   customsEn?: string | null;
   image?: string;
+  traderNotice?: TraderNotice;
 };
 
 export type SuggestionGroupId = "categories" | "makers" | "queries";
@@ -524,6 +526,7 @@ export function seedToListing(row: SeedRow): SampleListing {
     customsDe: row.customsNoteDe,
     customsEn: row.customsNoteEn,
     image: row.image,
+    traderNotice: "traderNotice" in row ? row.traderNotice : undefined,
   };
 }
 

@@ -79,10 +79,14 @@ export function decisionMail(input: NoticeMailInput, audience: "reporter" | "use
     locale === "de"
       ? "Die Entscheidung wurde nicht mit automatisierten Mitteln getroffen."
       : "The decision was not taken by automated means.";
+  const article17 =
+    locale === "de"
+      ? "Diese Mitteilung ist die Begründung der Maßnahme nach Artikel 17 DSA."
+      : "This message is the statement of reasons for the measure under Article 17 of the DSA.";
   const complaint =
     locale === "de"
-      ? `Du kannst innerhalb von sechs Monaten nach dieser Entscheidung kostenlos Beschwerde einlegen, per E-Mail an ${SUPPORT}.`
-      : `You may complain free of charge within six months of this decision by email to ${SUPPORT}.`;
+      ? `Du kannst innerhalb von sechs Monaten nach dieser Entscheidung kostenlos Beschwerde einlegen, per E-Mail an ${SUPPORT}. Das ist das interne Beschwerdeverfahren nach Artikel 20 DSA.`
+      : `You may complain free of charge within six months of this decision by email to ${SUPPORT}. That is the internal complaint-handling system under Article 20 of the DSA.`;
   const article21 =
     locale === "de"
       ? "Du kannst dich an eine nach Artikel 21 DSA zugelassene außergerichtliche Streitbeilegungsstelle wenden. Die Europäische Kommission veröffentlicht eine Liste dieser Stellen. Der Weg zu den Gerichten bleibt offen."
@@ -118,6 +122,7 @@ export function decisionMail(input: NoticeMailInput, audience: "reporter" | "use
       based,
       automated,
       `${locale === "de" ? "Rechts- oder Vertragsgrundlage" : "Legal or contractual ground"}: ${basis}`,
+      article17,
       "",
       complaint,
       article21,

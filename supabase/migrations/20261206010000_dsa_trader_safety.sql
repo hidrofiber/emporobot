@@ -363,6 +363,82 @@ create trigger listings_z_trader_release
 
 revoke all on function public.listings_require_trader_release() from public, anon, authenticated;
 
+create or replace function public.listing_safety_keep_published()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  listing_status text;
+  seller_kind text;
+  target uuid;
+  complete boolean;
+begin
+  if current_setting('role', true) is distinct from 'authenticated'
+     and current_setting('role', true) is distinct from 'anon' then
+    if tg_op = 'DELETE' then
+      return old;
+    end if;
+    return new;
+  end if;
+
+  target := case when tg_op = 'DELETE' then old.listing_id else new.listing_id end;
+  select listing.status::text, profile.seller_type::text
+    into listing_status, seller_kind
+  from public.listings as listing
+  join public.profiles as profile on profile.id = listing.seller_id
+  where listing.id = target;
+
+  if listing_status is distinct from 'published' or seller_kind is distinct from 'haendler' then
+    if tg_op = 'DELETE' then
+      return old;
+    end if;
+    return new;
+  end if;
+
+  if tg_op = 'DELETE' then
+    raise exception 'product_safety_required' using errcode = '42501';
+  end if;
+
+  complete :=
+    char_length(btrim(coalesce(new.manufacturer_name, ''))) between 1 and 200
+    and char_length(btrim(coalesce(new.manufacturer_address, ''))) between 1 and 500
+    and (
+      new.manufacturer_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
+      or new.manufacturer_contact ~ '^https://[^[:space:]]+$'
+    )
+    and char_length(btrim(coalesce(new.product_identifier, ''))) between 1 and 200
+    and char_length(btrim(coalesce(new.safety_warnings, ''))) between 1 and 4000
+    and new.manufacturer_in_eu is not null
+    and (
+      new.manufacturer_in_eu
+      or (
+        char_length(btrim(coalesce(new.eu_responsible_name, ''))) between 1 and 200
+        and char_length(btrim(coalesce(new.eu_responsible_address, ''))) between 1 and 500
+        and (
+          new.eu_responsible_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
+          or new.eu_responsible_contact ~ '^https://[^[:space:]]+$'
+        )
+      )
+    );
+  if not complete then
+    raise exception 'product_safety_required' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+comment on function public.listing_safety_keep_published() is
+  'Veröffentlichte Händler-Inserate behalten vollständige GPSR-Angaben. Andere Rollen als anon und authenticated bleiben unberührt, ebenso schon veröffentlichte Inserate ohne Zeile.';
+
+revoke all on function public.listing_safety_keep_published() from public, anon, authenticated;
+
+drop trigger if exists listing_product_safety_keep_published on public.listing_product_safety;
+create trigger listing_product_safety_keep_published
+  before insert or update or delete on public.listing_product_safety
+  for each row execute function public.listing_safety_keep_published();
+
 create or replace function public.get_public_trader_notice(p_listing_id uuid)
 returns table (
   listing_id uuid,
@@ -471,6 +547,18 @@ alter table public.content_reports
 alter table public.content_reports
   add constraint content_reports_identity_required check (
     (
+      status = 'closed'
+      and (reporter_name is null or char_length(btrim(reporter_name)) between 1 and 200)
+      and (
+        reporter_email is null
+        or (
+          reporter_email = lower(reporter_email)
+          and char_length(reporter_email) between 3 and 254
+          and reporter_email ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
+        )
+      )
+    )
+    or (
       category = 'child_sexual_abuse'
       and (reporter_name is null or char_length(btrim(reporter_name)) between 1 and 200)
       and (
@@ -517,7 +605,7 @@ create index if not exists content_reports_rate_hash_idx
   on public.content_reports (rate_hash, created_at desc);
 
 comment on column public.content_reports.rate_hash is
-  'SHA-256 aus Pepper und Client-Adresse. Die Adresse selbst wird nicht gespeichert.';
+  'SHA-256 aus Pepper und der vom Edge-Gateway gesetzten Adresse. Die Adresse selbst wird nicht gespeichert.';
 
 create table public.report_rate_pepper (
   id boolean primary key default true check (id),
@@ -620,6 +708,15 @@ begin
     where reporter_email = clean_email
       and created_at > now() - interval '1 hour'
   ) >= 10 then
+    raise exception 'rate_limited' using errcode = '42501';
+  end if;
+  -- Fallback, wenn jemand die Plattform-Adresse rotiert. Zählt nur öffentliche Meldungen.
+  if (
+    select count(*)
+    from public.content_reports
+    where rate_hash is not null
+      and created_at > now() - interval '1 hour'
+  ) >= 30 then
     raise exception 'rate_limited' using errcode = '42501';
   end if;
 
@@ -1174,6 +1271,32 @@ $$;
 revoke all on function public.admin_decide_report(uuid, text, text, text) from public, anon, authenticated;
 grant execute on function public.admin_decide_report(uuid, text, text, text) to authenticated;
 
+create or replace function public.purge_closed_report_identities()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  removed integer;
+begin
+  update public.content_reports
+  set reporter_name = null,
+      reporter_email = null
+  where status = 'closed'
+    and decided_at is not null
+    and decided_at < now() - interval '6 months'
+    and (reporter_name is not null or reporter_email is not null);
+  get diagnostics removed = row_count;
+  return removed;
+end;
+$$;
+
+comment on function public.purge_closed_report_identities() is
+  'Löscht Name und E-Mail sechs Monate nach Abschluss einer Meldung. Die Meldung selbst bleibt. Aufruf durch die Service-Rolle, wie bei den anderen Aufräumfunktionen. Kein Zeitplan in dieser Migration.';
+
+revoke all on function public.purge_closed_report_identities() from public, anon, authenticated;
+
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'service_role') then
@@ -1183,6 +1306,7 @@ begin
     execute 'grant execute on function public.admin_decide_listing(uuid, text, text, text, text) to service_role';
     execute 'grant execute on function public.admin_set_account_state(uuid, text, text, text, boolean) to service_role';
     execute 'grant execute on function public.admin_decide_report(uuid, text, text, text) to service_role';
+    execute 'grant execute on function public.purge_closed_report_identities() to service_role';
     execute 'grant select, update on table public.content_reports, public.moderation_notices, public.profiles, public.listings to service_role';
   end if;
 end

@@ -8,6 +8,7 @@ import { OfferCard } from "@/components/offer-card";
 import { illustrationMarkup } from "@/components/robot-art";
 import { BusinessCustomersNotice } from "@/components/business-customers-notice";
 import { PrivateSaleNotice } from "@/components/private-sale-notice";
+import { SellerNotice } from "@/components/seller-notice";
 import { SaveButton } from "@/components/save-button";
 import { isLocale, type Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
@@ -162,7 +163,9 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
               )}
             </p>
           </div>
-          {listing.sellerType === "haendler" ? (
+          {listing.sellerType === "haendler" && listing.traderNotice ? (
+            <SellerNotice locale={locale} notice={listing.traderNotice} />
+          ) : listing.sellerType === "haendler" ? (
             <section className="panel shape-card seller-notice" aria-labelledby="seller-notice-title">
               <h2 id="seller-notice-title">{tx(locale, "Anbieter", "Seller details")}</h2>
               <dl className="kv">

@@ -12,6 +12,15 @@ export function clientIp(headers: Headers): string | null {
   return null;
 }
 
+/**
+ * Adresse, die das Supabase-Edge-Gateway vor der Function setzt.
+ * Der Stack ersetzt einen vom Aufrufer gesetzten `x-real-ip` oder verwirft ihn.
+ * `cf-connecting-ip` und `x-forwarded-for` kann der Client selbst setzen; sie zählen hier nicht.
+ */
+export function platformClientIp(headers: Headers): string | null {
+  return normalizeIp(headers.get("x-real-ip"));
+}
+
 export function userAgent(headers: Headers): string {
   return (headers.get("user-agent") ?? "").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 300);
 }

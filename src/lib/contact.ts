@@ -15,6 +15,14 @@ export function contactSubjectLabel(locale: Locale, subject: ContactSubject) {
   return locale === "de" ? "Kontakt über emporobot.com" : "Contact via emporobot.com";
 }
 
+/** Kurze Beschriftung für das schmale Betreff-Menü. Die E-Mail behält den langen Betreff. */
+export function contactSubjectMenuLabel(locale: Locale, subject: ContactSubject) {
+  if (subject === "dsa") {
+    return locale === "de" ? "Inhalte melden (DSA)" : "Report content (DSA)";
+  }
+  return locale === "de" ? "Allgemeine Nachricht" : "General message";
+}
+
 export function contactMailto(input: {
   locale: Locale;
   name: string;

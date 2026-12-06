@@ -336,7 +336,31 @@ export const sampleCatalog = {
       "knownDefectsEn": null,
       "customsNoteDe": "Beispielhinweis zur Ausfuhr, kein amtliches Dokument.",
       "customsNoteEn": "Sample export note, not an official document.",
-      "status": "published"
+      "status": "published",
+      "traderNotice": {
+        "legalName": "Kontor Silbernaht Beispielgesellschaft",
+        "legalForm": "Beispiel-GmbH",
+        "street": "Beispielgasse 12",
+        "postalCode": "00000",
+        "city": "Silberfurt",
+        "countryCode": "US",
+        "email": "kontakt@silbernaht.example",
+        "phone": "+1 555 010 0002",
+        "registerName": "Beispielregister Silberfurt",
+        "registerNumber": "HRB-BEISPIEL-2",
+        "vatId": "US-BEISPIEL-0002",
+        "manufacturerName": "Nähwerk Musterbau",
+        "manufacturerAddress": "Musterkai 4, Beispielhafen",
+        "manufacturerContact": "sicherheit@beispiel.invalid",
+        "manufacturerInEu": false,
+        "euResponsibleName": "EU-Stelle Beispiel",
+        "euResponsibleAddress": "Beispielring 1, Musterstadt",
+        "euResponsibleContact": "eu@beispiel.invalid",
+        "productIdentifier": "Beispielserie SN-2",
+        "safetyWarnings": "Beispielhinweis: vor dem Betrieb die Anleitung des Beispielgeräts lesen.",
+        "weeeRegistration": "WEEE-BEISPIEL-0002",
+        "lucidNumber": "LUCID-BEISPIEL-0002"
+      }
     },
     {
       "id": "d1000000-0000-4000-8000-000000000003",

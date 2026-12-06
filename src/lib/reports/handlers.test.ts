@@ -5,7 +5,10 @@ import { decisionMail, reportAckMail } from "./mail";
 import { handlePublicReport } from "./public-handler";
 import { handleReportAck } from "./ack-handler";
 import { handleModerationNotice } from "./moderation-handler";
-import { publicReportIssues } from "./public-report";
+import { platformClientIp } from "@/lib/analytics/ip";
+import { sha256Hex } from "@/lib/analytics/hash";
+import { MAX_BODY_BYTES } from "@/lib/analytics/constants";
+import { PUBLIC_REPORT_BODY_BYTES, publicReportIssues } from "./public-report";
 
 const config: ServiceConfig = { url: "https://example.supabase.co", serviceRoleKey: "service-key" };
 const smtp: SmtpSettings = { host: "smtp.ionos.de", port: 465, user: "mailer", pass: "secret", from: "noreply@emporobot.com" };
@@ -40,6 +43,8 @@ test("acknowledgement and decision mail name the reference, the ground and the c
   expect(decision.text).toContain("AGB Abschnitt 12");
   expect(decision.text).toContain("sechs Monaten");
   expect(decision.text).toContain("support@emporobot.com");
+  expect(decision.text).toContain("Artikel 17");
+  expect(decision.text).toContain("Artikel 20");
   expect(decision.text).toContain("Artikel 21");
   expect(decision.text).not.toMatch(/Geschäftsführ/i);
 });
@@ -171,6 +176,104 @@ test("a signed-in report receives an acknowledgement and a decision mails both s
   expect(bodies).toContain("Konto gesperrt");
   expect(sent.some((mail) => mail.to === "seller@example.com")).toBe(true);
   expect(sent.some((mail) => mail.to === "ada@example.com")).toBe(true);
+});
+
+test("a long statement uses the report body limit, not the analytics limit", async () => {
+  expect(MAX_BODY_BYTES).toBe(2048);
+  expect(PUBLIC_REPORT_BODY_BYTES).toBeGreaterThanOrEqual(16 * 1024);
+  const calls: string[] = [];
+  const fetchImpl: typeof fetch = async (input) => {
+    const url = String(input);
+    calls.push(url);
+    if (url.endsWith("/rpc/report_rate_pepper")) return json("pepper-value");
+    if (url.endsWith("/rpc/submit_public_content_report")) return json(report);
+    return json([]);
+  };
+  const deps = {
+    origins: new Set([origin]),
+    config,
+    fetchImpl,
+    smtp,
+    sendMail: async () => undefined,
+  };
+  const accepted = await handlePublicReport(
+    request({
+      content_ref: "https://emporobot.com/de/hilfe/",
+      category: "other",
+      statement: "x".repeat(4000),
+      name: "Ada Beispiel",
+      email: "ada@example.com",
+      good_faith: true,
+      locale: "de",
+    }),
+    deps,
+  );
+  expect(accepted.status).toBe(200);
+  const oversized = await handlePublicReport(
+    new Request("https://emporobot.com/functions/v1/report", {
+      method: "POST",
+      headers: { origin, "content-type": "application/json" },
+      body: JSON.stringify({ statement: "x".repeat(20_000) }),
+    }),
+    { ...deps, fetchImpl: async () => { throw new Error("should not call"); } },
+  );
+  expect(oversized.status).toBe(400);
+  expect(calls.some((url) => url.includes("submit_public_content_report"))).toBe(true);
+});
+
+test("the report rate hash ignores spoofable headers and requires json", async () => {
+  const hashes: string[] = [];
+  const fetchImpl: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/rpc/report_rate_pepper")) return json("pepper-value");
+    if (url.endsWith("/rpc/submit_public_content_report")) {
+      hashes.push(String(JSON.parse(String(init?.body ?? "{}")).p_rate_hash));
+      return json(report);
+    }
+    return json([]);
+  };
+  const deps = {
+    origins: new Set([origin]),
+    config,
+    fetchImpl,
+    smtp,
+    sendMail: async () => undefined,
+  };
+  const payload = {
+    content_ref: "https://emporobot.com/de/hilfe/",
+    category: "child_sexual_abuse",
+    statement: "Hinweis ohne Namen.",
+    good_faith: true,
+    locale: "de",
+  };
+  async function post(headers: Record<string, string>) {
+    return handlePublicReport(
+      new Request("https://emporobot.com/functions/v1/report", {
+        method: "POST",
+        headers: { origin, "content-type": "application/json", ...headers },
+        body: JSON.stringify(payload),
+      }),
+      deps,
+    );
+  }
+  expect((await post({ "cf-connecting-ip": "198.51.100.1", "x-forwarded-for": "198.51.100.1", "x-real-ip": "203.0.113.9" })).status).toBe(200);
+  expect((await post({ "cf-connecting-ip": "198.51.100.2", "x-forwarded-for": "198.51.100.8, 198.51.100.2", "x-real-ip": "203.0.113.9" })).status).toBe(200);
+  expect((await post({ "cf-connecting-ip": "198.51.100.3", "x-forwarded-for": "198.51.100.3" })).status).toBe(200);
+  expect((await post({ "x-real-ip": "203.0.113.10", "cf-connecting-ip": "198.51.100.4" })).status).toBe(200);
+  expect(hashes[0]).toBe(hashes[1]);
+  expect(hashes[0]).toBe(await sha256Hex("pepper-value|203.0.113.9"));
+  expect(hashes[2]).toBe(await sha256Hex("pepper-value|none"));
+  expect(hashes[3]).toBe(await sha256Hex("pepper-value|203.0.113.10"));
+  expect(platformClientIp(new Headers({ "cf-connecting-ip": "198.51.100.1", "x-forwarded-for": "198.51.100.1" }))).toBeNull();
+  const wrongType = await handlePublicReport(
+    new Request("https://emporobot.com/functions/v1/report", {
+      method: "POST",
+      headers: { origin, "content-type": "text/plain" },
+      body: JSON.stringify(payload),
+    }),
+    deps,
+  );
+  expect(wrongType.status).toBe(415);
 });
 
 function request(body: unknown, authorization?: string) {

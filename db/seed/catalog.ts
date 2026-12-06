@@ -187,6 +187,34 @@ export const SAMPLE_SHIPPING = [
 const CUSTOMS_LISTING_NUMBERS = new Set([2, 13, 17]);
 const PLUS_VAT_NUMBERS = new Set([2]);
 
+/** Fiktive Anbieter- und GPSR-Angaben. Keine echten Firmen, Adressen oder Nummern. */
+export const SAMPLE_TRADER_NOTICES = {
+  2: {
+    legalName: "Kontor Silbernaht Beispielgesellschaft",
+    legalForm: "Beispiel-GmbH",
+    street: "Beispielgasse 12",
+    postalCode: "00000",
+    city: "Silberfurt",
+    countryCode: "US",
+    email: "kontakt@silbernaht.example",
+    phone: "+1 555 010 0002",
+    registerName: "Beispielregister Silberfurt",
+    registerNumber: "HRB-BEISPIEL-2",
+    vatId: "US-BEISPIEL-0002",
+    manufacturerName: "Nähwerk Musterbau",
+    manufacturerAddress: "Musterkai 4, Beispielhafen",
+    manufacturerContact: "sicherheit@beispiel.invalid",
+    manufacturerInEu: false,
+    euResponsibleName: "EU-Stelle Beispiel",
+    euResponsibleAddress: "Beispielring 1, Musterstadt",
+    euResponsibleContact: "eu@beispiel.invalid",
+    productIdentifier: "Beispielserie SN-2",
+    safetyWarnings: "Beispielhinweis: vor dem Betrieb die Anleitung des Beispielgeräts lesen.",
+    weeeRegistration: "WEEE-BEISPIEL-0002",
+    lucidNumber: "LUCID-BEISPIEL-0002",
+  },
+} as const;
+
 export type SampleCategorySlug = (typeof CATEGORY_COPY)[number]["slug"];
 export type SampleConditionCode = (typeof CONDITION_COPY)[number]["code"];
 export type SampleListingStatus = (typeof LISTING_COPY)[number]["status"];
@@ -281,6 +309,32 @@ export function collectSeedText() {
     if (row.knownDefectsEn) parts.push(row.knownDefectsEn);
     if (row.customsNoteDe) parts.push(row.customsNoteDe);
     if (row.customsNoteEn) parts.push(row.customsNoteEn);
+    const notice = SAMPLE_TRADER_NOTICES[row.n as keyof typeof SAMPLE_TRADER_NOTICES];
+    if (notice) {
+      parts.push(
+        notice.legalName,
+        notice.legalForm,
+        notice.street,
+        notice.postalCode,
+        notice.city,
+        notice.countryCode,
+        notice.email,
+        notice.phone,
+        notice.registerName,
+        notice.registerNumber,
+        notice.vatId,
+        notice.manufacturerName,
+        notice.manufacturerAddress,
+        notice.manufacturerContact,
+        notice.euResponsibleName,
+        notice.euResponsibleAddress,
+        notice.euResponsibleContact,
+        notice.productIdentifier,
+        notice.safetyWarnings,
+        notice.weeeRegistration,
+        notice.lucidNumber,
+      );
+    }
   }
   return parts.join("\n");
 }

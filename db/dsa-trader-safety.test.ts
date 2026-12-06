@@ -196,6 +196,123 @@ test("a dealer listing cannot be released without trader and safety details", as
   });
 });
 
+test("a published dealer listing keeps its safety details", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Hanna", "haendler");
+    await db.exec("reset role");
+    await db.query(
+      `update profiles set
+         company_name = 'Hanna Handel', legal_form = 'e.K.', street = 'Kai 2',
+         postal_code = '50667', city = 'Köln', trader_email = 'hanna@example.com',
+         offers_lawful_goods = true
+       where id = $1`,
+      [SELLER],
+    );
+    const listing = await insertListing(SELLER, "published");
+    await db.query(
+      `insert into listing_product_safety (
+         listing_id, manufacturer_name, manufacturer_address, manufacturer_contact,
+         manufacturer_in_eu, product_identifier, safety_warnings
+       ) values ($1, 'Fernwerk', '1 Road, Kyoto', 'https://fernwerk.example/contact', true, 'Serie 9', 'Nicht ohne Schutzzaun betreiben.')`,
+      [listing],
+    );
+    const bare = await insertListing(SELLER, "published");
+    const before = await db.query<{ status: string }>(
+      "select status::text as status from listings where id = $1",
+      [bare],
+    );
+    expect(before.rows[0]?.status).toBe("published");
+
+    await asRole("authenticated", SELLER);
+    await expectRejectedMatching(/product_safety_required/, () =>
+      db.query("delete from listing_product_safety where listing_id = $1", [listing]),
+    );
+    await expectRejectedMatching(/product_safety_required/, () =>
+      db.query("update listing_product_safety set manufacturer_name = null where listing_id = $1", [listing]),
+    );
+    await expectRejectedMatching(/product_safety_required/, () =>
+      db.query("insert into listing_product_safety (listing_id) values ($1)", [bare]),
+    );
+    await db.query(
+      "update listing_product_safety set weee_registration = 'WEEE-BEISPIEL' where listing_id = $1",
+      [listing],
+    );
+    await db.exec("reset role");
+    const kept = await db.query<{ status: string; manufacturer_name: string; weee_registration: string }>(
+      `select listing.status::text as status, safety.manufacturer_name, safety.weee_registration
+       from listings as listing
+       join listing_product_safety as safety on safety.listing_id = listing.id
+       where listing.id = $1`,
+      [listing],
+    );
+    expect(kept.rows[0]).toMatchObject({ status: "published", manufacturer_name: "Fernwerk", weee_registration: "WEEE-BEISPIEL" });
+    expect((await db.query<{ status: string }>("select status::text as status from listings where id = $1", [bare])).rows[0]?.status).toBe("published");
+    await db.query("delete from listing_product_safety where listing_id = $1", [listing]);
+    expect((await db.query("select 1 from listing_product_safety where listing_id = $1", [listing])).rows).toEqual([]);
+    expect((await db.query<{ status: string }>("select status::text as status from listings where id = $1", [listing])).rows[0]?.status).toBe("published");
+  });
+});
+
+test("public notices share a global hourly cap and closed identities age out", async () => {
+  await scenario(async () => {
+    for (let index = 0; index < 30; index += 1) {
+      const hash = `${index.toString(16)}f`.padEnd(64, "a");
+      await submitPublic({
+        ref: `https://emporobot.com/global-${index}`,
+        hash,
+        email: `global-${index}@example.com`,
+        name: `Person ${index}`,
+      });
+    }
+    await expectRejectedMatching(/rate_limited/, () =>
+      submitPublic({
+        ref: "https://emporobot.com/global-late",
+        hash: "b".repeat(64),
+        email: "global-late@example.com",
+        name: "Spät",
+      }),
+    );
+  });
+});
+
+test("reporter name and email leave six months after a notice is closed", async () => {
+  await scenario(async () => {
+    const oldReport = await submitPublic({
+      ref: "https://emporobot.com/old-case",
+      hash: "c".repeat(64),
+      email: "old-case@example.com",
+      name: "Alt",
+    });
+    const recent = await submitPublic({
+      ref: "https://emporobot.com/recent-case",
+      hash: "d".repeat(64),
+      email: "recent-case@example.com",
+      name: "Neu",
+    });
+    await db.query(
+      "update content_reports set status = 'closed', decided_at = now() - interval '7 months' where id = $1",
+      [oldReport.rows[0]?.id],
+    );
+    await db.query(
+      "update content_reports set status = 'closed', decided_at = now() - interval '1 month' where id = $1",
+      [recent.rows[0]?.id],
+    );
+    const removed = await db.query<{ removed: number }>("select public.purge_closed_report_identities() as removed");
+    expect(Number(removed.rows[0]?.removed)).toBeGreaterThanOrEqual(1);
+    const rows = await db.query<{ id: string; reporter_name: string | null; reporter_email: string | null; statement: string }>(
+      "select id, reporter_name, reporter_email, statement from content_reports where id = any($1::uuid[])",
+      [[oldReport.rows[0]?.id, recent.rows[0]?.id]],
+    );
+    const aged = rows.rows.find((row) => row.id === oldReport.rows[0]?.id);
+    const fresh = rows.rows.find((row) => row.id === recent.rows[0]?.id);
+    expect(aged).toMatchObject({ reporter_name: null, reporter_email: null });
+    expect(aged?.statement.length).toBeGreaterThan(0);
+    expect(fresh).toMatchObject({ reporter_name: "Neu", reporter_email: "recent-case@example.com" });
+    await asRole("anon");
+    await expectRejectedMatching(/permission denied|42501/i, () => db.query("select public.purge_closed_report_identities()"));
+  });
+});
+
 test("admin restriction requires a reason and a legal ground", async () => {
   await scenario(async () => {
     await insertUser(ADMIN, "Admin");

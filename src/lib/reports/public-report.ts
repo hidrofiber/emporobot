@@ -46,11 +46,21 @@ export function validPublicReport(locale: Locale, draft: PublicReportDraft): Val
   };
 }
 
+/** Eigenes Body-Limit für den Meldeweg. 4000 Zeichen Begründung plus die übrigen Felder passen hinein. Das Analytics-Limit bleibt 2048. */
+export const PUBLIC_REPORT_BODY_BYTES = 16 * 1024;
+
+export function acceptsJson(request: Request) {
+  const media = (request.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
+  return media === "application/json";
+}
+
 export function publicReportCopy(locale: Locale) {
   if (locale === "de") {
     return {
       title: "Rechtswidrige Inhalte melden",
       lead: "Du kannst eine Meldung ohne Anmeldung senden. Emporobot prüft sie.",
+      required: "Pflicht",
+      optional: "freiwillig",
       contentRef: "Link oder Kennung des Inhalts",
       contentHint: "Zum Beispiel die Adresse des Inserats oder seine Kennung.",
       category: "Kategorie",
@@ -63,7 +73,7 @@ export function publicReportCopy(locale: Locale) {
       goodFaith: "Ich bestätige, dass die Angaben nach bestem Wissen richtig und vollständig sind.",
       submit: "Meldung senden",
       received: "Deine Meldung ist eingegangen.",
-      reference: (id: string) => `Die Vorgangsnummer lautet ${id}.`,
+      referenceLead: "Die Vorgangsnummer lautet ",
       mailed: "Eine Eingangsbestätigung geht an die angegebene E-Mail-Adresse.",
       mailFailed: "Die Meldung ist gespeichert. Die Eingangsbestätigung konnte nicht gesendet werden.",
       failed: "Die Meldung konnte nicht gespeichert werden.",
@@ -85,6 +95,8 @@ export function publicReportCopy(locale: Locale) {
   return {
     title: "Report illegal content",
     lead: "You can send a notice without signing in. Emporobot reviews it.",
+    required: "Required",
+    optional: "optional",
     contentRef: "Link or identifier of the content",
     contentHint: "For example the address of the listing or its identifier.",
     category: "Category",
@@ -97,7 +109,7 @@ export function publicReportCopy(locale: Locale) {
     goodFaith: "I confirm that the information is accurate and complete to the best of my knowledge.",
     submit: "Send notice",
     received: "Your notice has been received.",
-    reference: (id: string) => `The reference number is ${id}.`,
+    referenceLead: "The reference number is ",
     mailed: "An acknowledgement will be sent to the email address you gave.",
     mailFailed: "The notice is stored. The acknowledgement could not be sent.",
     failed: "The notice could not be stored.",

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Locale } from "@/i18n/routing";
-import { CONTACT_EMAIL, contactMailto, contactSubject, contactSubjectLabel, type ContactSubject } from "@/lib/contact";
+import { CONTACT_EMAIL, contactMailto, contactSubject, contactSubjectMenuLabel, type ContactSubject } from "@/lib/contact";
 import { PublicReportForm } from "./public-report-form";
 
 function tx(locale: Locale, de: string, en: string) {
@@ -118,8 +118,8 @@ export function ContactForm({ locale }: { locale: Locale }) {
           defaultValue="general"
           onChange={(event) => show(contactSubject(event.target.value))}
         >
-          <option value="general">{contactSubjectLabel(locale, "general")}</option>
-          <option value="dsa">{contactSubjectLabel(locale, "dsa")}</option>
+          <option value="general">{contactSubjectMenuLabel(locale, "general")}</option>
+          <option value="dsa">{contactSubjectMenuLabel(locale, "dsa")}</option>
         </select>
       </label>
       <label className="fld" htmlFor={messageId}>

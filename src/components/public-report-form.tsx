@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState, type FormEvent, type Ref } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type Ref } from "react";
 import type { Locale } from "@/i18n/routing";
-import { CONTACT_EMAIL, contactSubjectLabel } from "@/lib/contact";
+import { CONTACT_EMAIL, contactSubjectMenuLabel } from "@/lib/contact";
 import { publicCategoryOptions, publicReportCopy, publicReportIssues, validPublicReport, type PublicReportIssues } from "@/lib/reports/public-report";
 import { supabasePublicConfig } from "@/lib/supabase/config";
 
@@ -41,6 +41,13 @@ export function PublicReportForm({
   const [pending, setPending] = useState(false);
   const [reference, setReference] = useState("");
   const [mailed, setMailed] = useState<boolean | null>(null);
+  const doneStatusRef = useRef<HTMLParagraphElement>(null);
+  const identityOptional = category === "child_sexual_abuse";
+
+  useEffect(() => {
+    if (!reference) return;
+    doneStatusRef.current?.focus();
+  }, [reference]);
 
   function clear(field: keyof PublicReportIssues) {
     setIssues((current) => {
@@ -112,8 +119,15 @@ export function PublicReportForm({
     return (
       <form ref={formRef} className="contact-card form-card shape-card min-w-0 w-full max-w-full" data-dsa-form="done" aria-describedby={formErr}>
         <h1 className="form-title">{copy.title}</h1>
-        <p id={formErr} className="note" role="status">
-          {copy.received} {reference === "received" ? "" : copy.reference(reference)}{" "}
+        <p ref={doneStatusRef} id={formErr} className="note" role="status" tabIndex={-1}>
+          {copy.received}{" "}
+          {reference === "received" ? null : (
+            <>
+              {copy.referenceLead}
+              <code>{reference}</code>
+              {". "}
+            </>
+          )}
           {mailed ? copy.mailed : reference === "received" ? "" : copy.mailFailed}
         </p>
       </form>
@@ -133,12 +147,12 @@ export function PublicReportForm({
           value="dsa"
           onChange={(event) => onSubject(event.target.value === "dsa" ? "dsa" : "general")}
         >
-          <option value="general">{contactSubjectLabel(locale, "general")}</option>
-          <option value="dsa">{contactSubjectLabel(locale, "dsa")}</option>
+          <option value="general">{contactSubjectMenuLabel(locale, "general")}</option>
+          <option value="dsa">{contactSubjectMenuLabel(locale, "dsa")}</option>
         </select>
       </label>
       <label className="fld" htmlFor={contentId}>
-        <span>{copy.contentRef}</span>
+        <span>{copy.contentRef}, {copy.required}</span>
         <input
           id={contentId}
           className="input shape-ctrl w-full min-w-0 max-w-full"
@@ -161,7 +175,7 @@ export function PublicReportForm({
         ) : null}
       </label>
       <label className="fld min-w-0" htmlFor={categoryId}>
-        <span>{copy.category}</span>
+        <span>{copy.category}, {copy.required}</span>
         <select
           id={categoryId}
           className="input shape-ctrl w-full min-w-0 max-w-full"
@@ -188,7 +202,7 @@ export function PublicReportForm({
         ) : null}
       </label>
       <label className="fld" htmlFor={statementId}>
-        <span>{copy.statement}</span>
+        <span>{copy.statement}, {copy.required}</span>
         <textarea
           id={statementId}
           className="input textarea shape-ctrl w-full min-w-0 max-w-full"
@@ -211,7 +225,7 @@ export function PublicReportForm({
         ) : null}
       </label>
       <label className="fld" htmlFor={nameId}>
-        <span>{copy.name}</span>
+        <span>{copy.name}, {identityOptional ? copy.optional : copy.required}</span>
         <input
           id={nameId}
           className="input shape-ctrl w-full min-w-0 max-w-full"
@@ -233,7 +247,7 @@ export function PublicReportForm({
         ) : null}
       </label>
       <label className="fld" htmlFor={emailId}>
-        <span>{copy.email}</span>
+        <span>{copy.email}, {identityOptional ? copy.optional : copy.required}</span>
         <input
           id={emailId}
           className="input shape-ctrl w-full min-w-0 max-w-full"
@@ -267,7 +281,7 @@ export function PublicReportForm({
             clear("goodFaith");
           }}
         />
-        <span>{copy.goodFaith}</span>
+        <span>{copy.goodFaith} ({copy.required})</span>
       </label>
       {issues.goodFaith ? (
         <p id={faithErr} className="parts-note" role="status">

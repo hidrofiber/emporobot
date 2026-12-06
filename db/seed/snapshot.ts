@@ -8,6 +8,7 @@ import {
   SAMPLE_FX_SOURCE,
   SAMPLE_LISTINGS,
   SAMPLE_SELLERS,
+  SAMPLE_TRADER_NOTICES,
 } from "./catalog.ts";
 
 export function buildSnapshot() {
@@ -88,6 +89,9 @@ export function buildSnapshot() {
         customsNoteDe: row.customsNoteDe,
         customsNoteEn: row.customsNoteEn,
         status: row.status,
+        ...(SAMPLE_TRADER_NOTICES[row.n as keyof typeof SAMPLE_TRADER_NOTICES]
+          ? { traderNotice: SAMPLE_TRADER_NOTICES[row.n as keyof typeof SAMPLE_TRADER_NOTICES] }
+          : {}),
       };
     }),
   };

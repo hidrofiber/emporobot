@@ -7,8 +7,11 @@ export function isUuid(value: string) {
   return UUID.test(value);
 }
 
-export async function readJson(request: Request): Promise<{ ok: true; body: Record<string, unknown> } | { ok: false }> {
-  const body = await readLimitedBody(request);
+export async function readJson(
+  request: Request,
+  maxBytes?: number,
+): Promise<{ ok: true; body: Record<string, unknown> } | { ok: false }> {
+  const body = await readLimitedBody(request, maxBytes);
   if (!body.ok) return { ok: false };
   try {
     const text = new TextDecoder().decode(body.bytes).trim();

@@ -1,10 +1,10 @@
-import { clientIp } from "@/lib/analytics/ip";
+import { platformClientIp } from "@/lib/analytics/ip";
 import { sha256Hex } from "@/lib/analytics/hash";
 import { allowedRequestOrigin } from "@/lib/analytics/origin";
 import type { ServiceConfig } from "@/lib/analytics/service-role";
 import { notifyOrigins, smtpFromEnv, type EnquiryMail, type SmtpSettings } from "@/lib/enquiries/notify";
 import { reportAckMail } from "./mail";
-import { validPublicReport, type PublicReportDraft } from "./public-report";
+import { acceptsJson, PUBLIC_REPORT_BODY_BYTES, validPublicReport, type PublicReportDraft } from "./public-report";
 import { empty, json, readJson, root, rpc, rpcText, serviceHeaders } from "./edge";
 
 export type PublicReportDeps = {
@@ -25,9 +25,10 @@ export async function handlePublicReport(request: Request, deps: PublicReportDep
   const origin = allowedRequestOrigin(request.headers, deps.origins);
   if (request.method === "OPTIONS") return empty(204, origin);
   if (request.method !== "POST") return json(405, { error: "method" }, origin);
+  if (!acceptsJson(request)) return json(415, { error: "unsupported_media" }, origin);
   if (!deps.config) return json(503, { error: "unavailable" }, origin);
 
-  const parsed = await readJson(request);
+  const parsed = await readJson(request, PUBLIC_REPORT_BODY_BYTES);
   if (!parsed.ok) return json(400, { error: "invalid" }, origin);
   if (text(parsed.body.company_website).trim()) return json(200, { accepted: true }, origin);
 
@@ -45,7 +46,7 @@ export async function handlePublicReport(request: Request, deps: PublicReportDep
     return json(503, { error: "unavailable" }, origin);
   }
 
-  const ip = clientIp(request.headers);
+  const ip = platformClientIp(request.headers);
   const rateHash = await sha256Hex(`${pepper}|${ip ?? "none"}`);
   const inserted = await rpc(deps.config, deps.fetchImpl, "submit_public_content_report", {
     p_content_ref: report.contentRef,

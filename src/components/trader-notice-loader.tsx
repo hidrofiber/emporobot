@@ -27,22 +27,26 @@ export function TraderNoticeLoader({
 
   useEffect(() => {
     if (!dealer) return;
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) {
-      setPhase("error");
-      return;
-    }
     let cancel = false;
-    setPhase("loading");
-    void supabase.rpc("get_public_trader_notice", { p_listing_id: listingId }).then((response) => {
+    const supabase = getSupabaseBrowserClient();
+    const finish = (next: TraderNotice | null, failed: boolean) => {
       if (cancel) return;
+      setNotice(next);
+      setPhase(failed ? "error" : "ready");
+    };
+    if (!supabase) {
+      void Promise.resolve().then(() => finish(null, true));
+      return () => {
+        cancel = true;
+      };
+    }
+    void supabase.rpc("get_public_trader_notice", { p_listing_id: listingId }).then((response) => {
       if (response.error) {
-        setPhase("error");
+        finish(null, true);
         return;
       }
       const row = Array.isArray(response.data) ? response.data[0] : response.data;
-      setNotice(mapTraderNotice(row));
-      setPhase("ready");
+      finish(mapTraderNotice(row), false);
     });
     return () => {
       cancel = true;

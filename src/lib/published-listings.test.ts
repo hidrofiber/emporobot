@@ -7,7 +7,7 @@ import { showSampleNotices } from "@/lib/footer-sample";
 import { isSampleListing } from "@/lib/indexing";
 import { applyListingRedirects, listingRedirectRules, listingRedirectScript } from "@/lib/listing-redirects";
 import { assignListingPaths, listingMetaDescription, listingPublicSlug, slugifyListingTitle } from "@/lib/listing-path";
-import { catalogMode, PUBLIC_CATALOG_LIMIT, PUBLIC_LISTING_COLUMNS } from "@/lib/live-catalog";
+import { catalogMode, PUBLIC_LISTING_COLUMNS } from "@/lib/live-catalog";
 import { indexableListings, loadPublishedListings, readPublishedListings } from "@/lib/published-listings";
 import { isExampleCatalog, publishedSeedListings } from "@/lib/sample-catalog";
 import { isAllowedPublicKey } from "@/lib/supabase-public-key";

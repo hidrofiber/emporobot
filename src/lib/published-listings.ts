@@ -98,7 +98,7 @@ async function readFromEnv() {
   if (isPagesExport()) return [];
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
-  if (!url.trim() && !anonKey.trim()) {
+  if (!url.trim() || !anonKey.trim()) {
     console.warn(`[emporobot] NEXT_PUBLIC_SUPABASE_URL oder NEXT_PUBLIC_SUPABASE_ANON_KEY fehlt. ${SAMPLE_ONLY}`);
     return [];
   }

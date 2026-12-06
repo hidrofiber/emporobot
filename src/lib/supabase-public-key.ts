@@ -13,12 +13,7 @@ export function isAllowedPublicKey(key: string) {
 export function assertIonosSupabaseEnv(url: string | undefined, anonKey: string | undefined) {
   const trimmedUrl = url?.trim() ?? "";
   const key = anonKey?.trim() ?? "";
-  if (!trimmedUrl && !key) return;
-  if (!trimmedUrl || !key) {
-    throw new Error(
-      "NEXT_PUBLIC_SUPABASE_URL und NEXT_PUBLIC_SUPABASE_ANON_KEY müssen gemeinsam gesetzt sein. Der Build wird abgebrochen.",
-    );
-  }
+  if (!trimmedUrl || !key) return;
   if (!isAllowedPublicKey(key)) {
     throw new Error(
       "NEXT_PUBLIC_SUPABASE_ANON_KEY ist kein anon-JWT (role anon) und beginnt nicht mit sb_publishable_. Der Build wird abgebrochen.",

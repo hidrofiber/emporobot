@@ -25,8 +25,10 @@ function run(command: string, args: string[], extra?: Record<string, string>) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
+const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
+const supabaseKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? "";
 try {
-  assertIonosSupabaseEnv(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  if (supabaseUrl && supabaseKey) assertIonosSupabaseEnv(supabaseUrl, supabaseKey);
 } catch (error) {
   console.error(error instanceof Error ? error.message : "Der Supabase-Schlüssel ist nicht zulässig. Der Build wird abgebrochen.");
   process.exit(1);

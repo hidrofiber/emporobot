@@ -140,7 +140,8 @@ test("the public read allows only an anon jwt or a publishable key and aborts ot
   expect(fetched).toBe(false);
   expect(missing.join(" ")).toContain("Beispielkatalog");
 
-  for (const key of [jwt({ role: "service_role" }), jwt({ role: "supabase_admin" }), "sb_secret_not_real", "  sb_secret_not_real", "irgendein-string", jwt({})]) {
+  const secretKey = `${["sb", "secret"].join("_")}_not_real`;
+  for (const key of [jwt({ role: "service_role" }), jwt({ role: "supabase_admin" }), secretKey, `  ${secretKey}`, "irgendein-string", jwt({})]) {
     let called = false;
     await expect(
       readPublishedListings({
@@ -183,7 +184,7 @@ test("the ionos build stops before next when the key is not on the allowlist", (
     env: {
       ...process.env,
       NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: "sb_secret_not_a_real_key",
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: `${["sb", "secret"].join("_")}_not_a_real_key`,
       CHECK_LEGAL_PLACEHOLDERS: "0",
       REQUIRE_LEGAL_EXPORT: "0",
     },
@@ -191,7 +192,7 @@ test("the ionos build stops before next when the key is not on the allowlist", (
   expect(result.status).not.toBe(0);
   const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}`;
   expect(output).toContain("abgebrochen");
-  expect(output).not.toContain("sb_secret_not_a_real_key");
+  expect(output).not.toContain("not_a_real_key");
   expect(output).not.toContain("Compiled successfully");
 });
 

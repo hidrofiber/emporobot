@@ -8,15 +8,17 @@ export function LegalArticle({
   locale,
 }: {
   markdown: string;
-  draftNotice: string;
+  draftNotice?: string;
   renderLink: LegalLink;
   locale: Locale;
 }) {
   return (
     <>
-      <p role="note" className="mb-6 rounded-md border border-sand bg-sand-muted px-4 py-3 font-medium text-ink">
-        {draftNotice}
-      </p>
+      {draftNotice ? (
+        <p role="note" className="mb-6 rounded-md border border-sand bg-sand-muted px-4 py-3 font-medium text-ink">
+          {draftNotice}
+        </p>
+      ) : null}
       <article className="min-w-0 max-w-full break-words text-ink">
         {renderLegalMarkdown(markdown, renderLink, locale)}
       </article>

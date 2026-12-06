@@ -241,4 +241,15 @@ test("the footer turns the four info entries into links and keeps the legal link
   expect(english.footer.soon).toBe("Not available yet");
   expect(english.footer.samples).toBe("Samples");
   expect(messages.footer.samples).toBe("Beispiele");
+  expect(messages.footer.imprint).toBe("Impressum");
+  expect(messages.footer.privacy).toBe("Datenschutz");
+  expect(messages.footer.terms).toBe("Nutzungsbedingungen");
+  expect(messages.footer.contact).toBe("Kontakt");
+  expect(messages.footer.report).toBe("Meldung");
+  expect(english.footer.imprint).toBe("Legal notice");
+  expect(english.footer.privacy).toBe("Privacy");
+  expect(english.footer.terms).toBe("Terms of Use");
+  expect(english.footer.contact).toBe("Contact");
+  expect(english.footer.report).toBe("Report");
+  expect(footer).toContain('href="/kontakt/?betreff=dsa"');
 });

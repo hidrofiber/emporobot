@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { PrivateSaleNotice } from "./private-sale-notice";
 
 function tx(locale: Locale, de: string, en: string) {
   return locale === "de" ? de : en;
@@ -17,6 +18,7 @@ export function InquiryForm({
   currency,
   place,
   condition,
+  privateSeller = false,
 }: {
   locale: Locale;
   slug: string;
@@ -26,6 +28,7 @@ export function InquiryForm({
   currency: string;
   place: string;
   condition: string;
+  privateSeller?: boolean;
 }) {
   const [ok, setOk] = useState(false);
   const [ack, setAck] = useState(false);
@@ -98,7 +101,7 @@ export function InquiryForm({
             <span className="robot-art" dangerouslySetInnerHTML={{ __html: svg }} />
           </div>
           <div className="sum-body">
-            <h3>{title}</h3>
+            <h2>{title}</h2>
             <span className="cond shape-badge">{condition}</span>
             <span className="price">
               {price}
@@ -126,6 +129,7 @@ export function InquiryForm({
         }}
       >
         <h1 className="form-title">{tx(locale, "Kaufanfrage", "Purchase enquiry")}</h1>
+        {privateSeller ? <PrivateSaleNotice locale={locale} /> : null}
         <p className="form-lead">
           {tx(
             locale,
@@ -210,7 +214,7 @@ export function InquiryForm({
         </div>
         <div className="sum-body">
           <span className="ex-tag">{tx(locale, "Beispielbild", "Sample image")}</span>
-          <h3>{title}</h3>
+          <h2>{title}</h2>
           <span className="price">
             {price}
             <small>{currency}</small>

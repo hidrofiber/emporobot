@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LegalArticle } from "@/components/legal-article";
 import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
-import { DRAFT_NOTICE, LEGAL_ROBOTS, readLegalMarkdown, type LegalSlug } from "@/lib/legal/content";
+import { DRAFT_NOTICE, LEGAL_DRAFT, LEGAL_ROBOTS, readLegalMarkdown, type LegalSlug } from "@/lib/legal/content";
 import type { LegalLink } from "@/lib/legal/render";
 import { pageMetadata } from "@/lib/site";
 
@@ -66,7 +66,7 @@ export function createLegalPage(slug: LegalSlug) {
         <div className="wrap min-w-0">
           <LegalArticle
             markdown={readLegalMarkdown(locale, slug)}
-            draftNotice={DRAFT_NOTICE[locale]}
+            draftNotice={LEGAL_DRAFT ? DRAFT_NOTICE[locale] : undefined}
             renderLink={renderLink}
             locale={locale}
           />

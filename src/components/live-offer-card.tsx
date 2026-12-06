@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
+import { PLUS_VAT_PRICE } from "@/lib/consumer-notices";
 import {
   formatLivePrice,
   liveListingPath,
@@ -12,6 +13,7 @@ import {
   type LiveListing,
 } from "@/lib/live-catalog";
 import { conditionRank } from "@/lib/sample-catalog";
+import { BusinessCustomersNotice } from "./business-customers-notice";
 
 export function LiveOfferCard({ listing, locale }: { listing: LiveListing; locale: Locale }) {
   const t = useTranslations("market");
@@ -37,11 +39,13 @@ export function LiveOfferCard({ listing, locale }: { listing: LiveListing; local
           <span>{t(`categories.${listing.category}`)}</span>
           <span className="stype">{listing.seller.accountType === "dealer" ? t("liveDealer") : t("livePrivate")}</span>
         </div>
-        <h3 className="card-title">
+        <h2 className="card-title">
           <Link href={href}>{listing.title}</Link>
-        </h3>
+        </h2>
+        {listing.vatMode === "plus_vat" ? <BusinessCustomersNotice locale={locale} compact /> : null}
         <div className="price-row">
           <span className={listing.priceOnRequest ? "price is-request" : "price"}>{price}</span>
+          {listing.vatMode === "plus_vat" ? <span className="vat-note">{PLUS_VAT_PRICE[locale]}</span> : null}
         </div>
         <div className="loc">
           <span>

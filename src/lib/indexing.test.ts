@@ -33,7 +33,7 @@ test("sitemap leaves out pages that ask not to be indexed", () => {
 
 test("draft legal pages stay noindex and out of the sitemap", () => {
   expect(LEGAL_DRAFT).toBe(true);
-  expect(LEGAL_ROBOTS).toBe("noindex");
+  expect(LEGAL_ROBOTS).toBe(LEGAL_DRAFT ? "noindex" : "index, follow");
   for (const path of ["/impressum", "/impressum/", "/datenschutz", "/agb"]) {
     expect(isDraftLegalPath(path), path).toBe(true);
   }

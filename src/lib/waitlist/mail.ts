@@ -37,13 +37,13 @@ export function confirmationMail(input: {
   return {
     from: input.from,
     to: input.to,
-    subject: "Bitte bestätigen Sie Ihre E-Mail für Emporobot",
+    subject: "Bitte bestätige deine E-Mail für Emporobot",
     text: [
-      "Bitte bestätigen Sie Ihre E-Mail-Adresse für die Emporobot-Warteliste.",
+      "Bitte bestätige deine E-Mail-Adresse für die Emporobot-Warteliste.",
       "",
       `Bestätigen: ${confirmUrl}`,
       "",
-      "Wenn Sie das nicht waren, können Sie die Adresse sofort löschen:",
+      "Wenn du das nicht warst, kannst du die Adresse sofort löschen:",
       unsubscribeUrl,
       "",
       "Ohne Bestätigung löschen wir den Eintrag nach 7 Tagen.",

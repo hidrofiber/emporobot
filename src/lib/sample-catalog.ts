@@ -56,6 +56,7 @@ export type SampleListing = {
   title: string;
   category: CategoryId;
   sellerType: SellerType;
+  vatMode?: "private_no_vat" | "plus_vat";
   condition: ConditionCode;
   specs: Spec[];
   priceMajor: number;
@@ -504,6 +505,7 @@ export function seedToListing(row: SeedRow): SampleListing {
     title: row.title,
     category,
     sellerType: row.sellerType === "haendler" ? "haendler" : "privat",
+    vatMode: row.vatMode === "plus_vat" ? "plus_vat" : "private_no_vat",
     condition,
     specs,
     priceMajor: major,

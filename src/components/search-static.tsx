@@ -1,7 +1,9 @@
+import { PLUS_VAT_PRICE } from "@/lib/consumer-notices";
 import { conditionMeterOn } from "@/lib/condition-meter";
 import type { SearchCard } from "@/lib/search-hits";
 import { cardImageLabel } from "@/lib/search-a11y";
 import { conditionRank, formatAmount, type ConditionCode } from "@/lib/sample-catalog";
+import { BusinessCustomersNotice } from "./business-customers-notice";
 
 export function SearchStaticList({
   hits,
@@ -60,10 +62,12 @@ export function SearchStaticList({
                 <h2 className="card-title">
                   <a href={href}>{hit.title}</a>
                 </h2>
+                {hit.vatMode === "plus_vat" ? <BusinessCustomersNotice locale={locale} compact /> : null}
                 <div className="price-row">
                   <span className="price">
                     {formatAmount(locale, hit.priceMajor)}
                     <small>{hit.priceCurrency}</small>
+                    {hit.vatMode === "plus_vat" ? <span className="vat-note">{PLUS_VAT_PRICE[locale]}</span> : null}
                   </span>
                 </div>
               </div>

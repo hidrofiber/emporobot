@@ -50,12 +50,12 @@ export function reportAckMail(input: { from: string; to: string; locale: string;
     text: [
       "Guten Tag,",
       "",
-      "wir haben Ihre Meldung erhalten.",
+      "wir haben deine Meldung erhalten.",
       "",
       `Vorgangsnummer: ${reference}`,
       "",
       "Eine Person prüft die Meldung. Über Meldungen entscheiden wir nicht mit automatisierten Mitteln.",
-      "Wir schreiben Ihnen, sobald eine Entscheidung vorliegt.",
+      "Wir schreiben dir, sobald eine Entscheidung vorliegt.",
       "",
       "Emporobot",
     ].join("\n"),
@@ -81,16 +81,16 @@ export function decisionMail(input: NoticeMailInput, audience: "reporter" | "use
       : "The decision was not taken by automated means.";
   const complaint =
     locale === "de"
-      ? `Sie können innerhalb von sechs Monaten nach dieser Entscheidung kostenlos Beschwerde einlegen, per E-Mail an ${SUPPORT}.`
+      ? `Du kannst innerhalb von sechs Monaten nach dieser Entscheidung kostenlos Beschwerde einlegen, per E-Mail an ${SUPPORT}.`
       : `You may complain free of charge within six months of this decision by email to ${SUPPORT}.`;
   const article21 =
     locale === "de"
-      ? "Sie können sich an eine nach Artikel 21 DSA zugelassene außergerichtliche Streitbeilegungsstelle wenden. Die Europäische Kommission veröffentlicht eine Liste dieser Stellen. Der Weg zu den Gerichten bleibt offen."
+      ? "Du kannst dich an eine nach Artikel 21 DSA zugelassene außergerichtliche Streitbeilegungsstelle wenden. Die Europäische Kommission veröffentlicht eine Liste dieser Stellen. Der Weg zu den Gerichten bleibt offen."
       : "You may contact an out-of-court dispute settlement body certified under Article 21 of the DSA. The European Commission publishes a list of those bodies. You can still go to court.";
   const subject =
     locale === "de"
       ? audience === "reporter"
-        ? `Entscheidung zu Ihrer Meldung ${reference}`
+        ? `Entscheidung zu deiner Meldung ${reference}`
         : `Mitteilung zu einer Maßnahme, Vorgang ${reference}`
       : audience === "reporter"
         ? `Decision on your notice ${reference}`
@@ -98,8 +98,8 @@ export function decisionMail(input: NoticeMailInput, audience: "reporter" | "use
   const intro =
     locale === "de"
       ? audience === "reporter"
-        ? "zu Ihrer Meldung teilen wir Ihnen unsere Entscheidung mit."
-        : "wir teilen Ihnen die Gründe einer Maßnahme zu Ihrem Konto oder Inserat mit."
+        ? "zu deiner Meldung teilen wir dir unsere Entscheidung mit."
+        : "wir teilen dir die Gründe einer Maßnahme zu deinem Konto oder Inserat mit."
       : audience === "reporter"
         ? "this is our decision on your notice."
         : "we are telling you the reasons for a measure concerning your account or listing.";

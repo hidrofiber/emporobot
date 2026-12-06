@@ -72,6 +72,9 @@ test("migration filenames are supabase timestamps", async () => {
     "20261204100000_m4_purchase_request_status_values.sql",
     "20261204100100_m4_m5_enquiries_and_dsa.sql",
     "20261205100000_admin_analytics_v2.sql",
+    "20261205230000_plus_vat_dealers_only.sql",
+    "20261205230100_google_profile_after_age.sql",
+    "20261206000000_profile_consent_gate.sql",
     "20261206010000_dsa_trader_safety.sql",
   ]);
   for (const name of names) {

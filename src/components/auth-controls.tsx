@@ -16,12 +16,13 @@ export function AuthControls({
   const auth = useAuth();
   const label = accountLabel(auth.name, auth.email);
   const initials = accountInitials(auth.name, auth.email);
+  const accountName = label.includes(initials) ? label : `${initials}, ${label}`;
 
   if (auth.email) {
     if (variant === "header") {
       return (
         <span className="hdr-account">
-          <Link href="/konto" className="hdr-initials" title={label} aria-label={label}>
+          <Link href="/konto" className="hdr-initials" title={label} aria-label={accountName}>
             {initials}
           </Link>
           <button type="button" className="btn btn-ghost login" onClick={() => void auth.signOut()}>
@@ -32,7 +33,7 @@ export function AuthControls({
     }
     return (
       <div className="auth-menu">
-        <Link href="/konto" className="hdr-initials" title={label} aria-label={label} onClick={onNavigate}>
+        <Link href="/konto" className="hdr-initials" title={label} aria-label={accountName} onClick={onNavigate}>
           {initials}
         </Link>
         <button type="button" onClick={() => void auth.signOut()}>

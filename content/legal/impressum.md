@@ -1,26 +1,18 @@
 # Impressum
 
-<!--
-> **Entwurf v3 (prüfungsreif), Stand 30.11.2026. Nicht ohne anwaltliche Prüfung als endgültig veröffentlichen.** Keine Rechtsberatung. Eckige Klammern `[…]` sind Platzhalter, die Hidro Youssef ausfüllen muss (siehe `liste-platzhalter.md`). Stellen mit **⚖️ PRÜFEN** sollte eine Anwältin oder ein Anwalt ansehen.
-> Platzierung: Von jeder Seite aus mit höchstens zwei Klicks erreichbar, Link „Impressum“ im Footer (§ 5 DDG: „leicht erkennbar, unmittelbar erreichbar, ständig verfügbar“).
--->
-
 ## Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)
 
-**Hidro Youssef**<!-- [OPTIONAL: Geschäftsbezeichnung „Emporobot“ – nur als Zusatz zum vollen Namen, z. B. „Emporobot – Inhaber Hidro Youssef“] --><br>
+**Hidro Youssef**<br>
 Einzelunternehmer
 
 Waldburgstr. 32<br>
 53177 Bonn<br>
 Deutschland
 
-<!-- *(Ladungsfähige Anschrift erforderlich, kein Postfach. ⚖️ PRÜFEN, falls eine Geschäfts-/Coworking-Adresse genutzt werden soll.)* -->
-
 ## Kontakt
 
 E-Mail: support@emporobot.com<br>
 [Kontaktformular](/kontakt)
-<!-- z. B. kontakt@emporobot.com. Optional zusätzlich ein Kontaktformular; die E-Mail-Adresse ist Pflicht. -->
 
 ## Umsatzsteuer
 
@@ -28,30 +20,27 @@ Kleinunternehmer gemäß § 19 UStG, daher wird keine Umsatzsteuer ausgewiesen. 
 
 ## Register
 
-Keine Eintragung im Handelsregister. <!-- *(⚖️ PRÜFEN: Bei Eintragung als „e. K.“ hier Registergericht und HRA-Nummer ergänzen.)* -->
+Keine Eintragung im Handelsregister.
 
 ## Zentrale Kontaktstellen nach dem Digital Services Act (Art. 11 und 12 Verordnung (EU) 2022/2065)
 
-- **Für Behörden der Mitgliedstaaten, die EU-Kommission und das Gremium für digitale Dienste (Art. 11 DSA):** support@emporobot.com<!-- z. B. dsa@emporobot.com -->
-- **Für Nutzerinnen und Nutzer (Art. 12 DSA):** support@emporobot.com oder https://emporobot.com/de/kontakt/. Die Kommunikation ist schnell, direkt und nicht ausschließlich automatisiert möglich.
+- **Für Behörden der Mitgliedstaaten, die EU-Kommission und das Europäische Gremium für digitale Dienste (Art. 11 DSA):** support@emporobot.com
+- **Für Nutzerinnen und Nutzer (Art. 12 DSA):** support@emporobot.com oder über das [Kontaktformular](/kontakt). Sie erreichen dort einen Menschen; die Kommunikation läuft nicht ausschließlich automatisiert.
 - **Sprachen:** Deutsch und Englisch.
-- **Rechtswidrige Inhalte melden:** Über die Funktion „Melden“ an einem veröffentlichten Inserat (nur mit Anmeldung) oder über https://emporobot.com/de/kontakt/?betreff=dsa oder per E-Mail an support@emporobot.com (Art. 16 DSA, Einzelheiten in den Nutzungsbedingungen, Abschnitt 15). Eine Meldung an einem Profil gibt es nicht.
+- **Rechtswidrige Inhalte melden (Art. 16 DSA):** über die Funktion „Melden“ an jedem veröffentlichten Inserat (mit Anmeldung), über das Meldeformular unter https://emporobot.com/de/kontakt/?betreff=dsa oder per E-Mail an support@emporobot.com. Einzelheiten stehen in den Nutzungsbedingungen, Abschnitt 15.
 
-## Produktsicherheit – zentrale Kontaktstelle (Art. 22 Verordnung (EU) 2023/988, GPSR)
+## Produktsicherheit: Kontaktstelle (Art. 22 Verordnung (EU) 2023/988)
 
-Für Marktüberwachungsbehörden und für Verbraucherinnen und Verbraucher zu Fragen der Produktsicherheit: support@emporobot.com.
-<!-- kann identisch mit der DSA-Kontaktstelle sein -->
-<!-- *(⚖️ PRÜFEN: Registrierung von Emporobot als Online-Marktplatz im Safety-Gate-Portal vor Go-live.)* -->
+Für Marktüberwachungsbehörden sowie für Verbraucherinnen und Verbraucher zu Fragen der Produktsicherheit: support@emporobot.com (Deutsch und Englisch).
 
 ## Verbraucherstreitbeilegung
 
 Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
-<!-- Pflichthinweis nach § 36 VSBG nur ab mehr als 10 Beschäftigten bzw. sobald AGB verwendet werden und die Schwelle überschritten ist; als Klarstellung trotzdem empfohlen. Ein Link auf die EU-OS-Plattform darf nicht mehr gesetzt werden – die Plattform wurde am 20.07.2025 eingestellt, VO (EU) 2024/3228. -->
 
 ## Rolle als Vermittler
 
-Emporobot ist ein unabhängiger Online-Marktplatz und eine reine Vermittlungsplattform für neue und gebrauchte Roboter. Kaufverträge und Zahlungen kommen ausschließlich direkt zwischen den jeweiligen Käufern und Verkäufern zustande. Emporobot ist weder Verkäufer noch Vertragspartei dieser Kaufverträge, wickelt keine Zahlungen ab und bietet keinen Treuhandservice. Für Inserate sind die jeweiligen Verkäufer verantwortlich; die im Profil hinterlegten öffentlichen Angaben sind am Inserat abrufbar.
+Emporobot ist ein Online-Marktplatz, auf dem Verkäufer neue und gebrauchte Roboter inserieren und Kaufinteressenten Kaufanfragen senden können. Kaufverträge, Zahlung und Lieferung vereinbaren Käufer und Verkäufer ausschließlich direkt miteinander. Emporobot ist nicht Verkäufer und nicht Partei dieser Verträge, nimmt kein Geld entgegen und bietet keinen Treuhandservice. Für den Inhalt eines Inserats ist der jeweilige Verkäufer verantwortlich. Gewerbliche Verkäufer nennen ihre eigenen Anbieterangaben am Inserat.
 
 ## Haftung für Links
 
-Unsere Seiten können Links zu externen Websites Dritter enthalten, auf deren Inhalte wir keinen Einfluss haben. Für diese Inhalte ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Bei Bekanntwerden von Rechtsverletzungen entfernen wir solche Links umgehend.
+Unsere Seiten können Links zu Websites Dritter enthalten, auf deren Inhalte wir keinen Einfluss haben. Für diese Inhalte ist der jeweilige Anbieter verantwortlich. Erfahren wir von Rechtsverletzungen, entfernen wir solche Links umgehend.

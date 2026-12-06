@@ -305,6 +305,31 @@ function codeNodes(text: string, key: string) {
   );
 }
 
+function inlineText(nodes: Inline[]): string {
+  return nodes
+    .map((node) => {
+      switch (node.type) {
+        case "text":
+        case "code":
+        case "mark":
+          return node.text;
+        case "strong":
+        case "em":
+        case "link":
+          return inlineText(node.children);
+        default:
+          return "";
+      }
+    })
+    .join("");
+}
+
+/** Section numbers such as 8 or 4.2 become stable anchors (`/agb#8`). */
+export function headingAnchor(inlines: Inline[]) {
+  const match = /^(\d+(?:\.\d+)?[a-z]?)\b/.exec(inlineText(inlines).trim());
+  return match?.[1];
+}
+
 function InlineView({ nodes, renderLink }: { nodes: Inline[]; renderLink: LegalLink }) {
   return nodes.map((node, index) => renderInline(node, index, renderLink));
 }
@@ -368,8 +393,9 @@ export function renderLegalMarkdown(source: string, renderLink: LegalLink, local
     switch (block.type) {
       case "heading": {
         const Tag = `h${block.level}` as "h1" | "h2" | "h3" | "h4";
+        const anchor = headingAnchor(block.inlines);
         return (
-          <Tag key={key} className={HEADING[block.level]}>
+          <Tag key={key} id={anchor} className={HEADING[block.level]}>
             <InlineView nodes={block.inlines} renderLink={renderLink} />
           </Tag>
         );

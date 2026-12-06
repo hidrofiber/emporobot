@@ -15,6 +15,7 @@ import {
   type EnquiryIssues,
 } from "@/lib/enquiries/validate";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { PrivateSaleNotice } from "./private-sale-notice";
 import { useAuth } from "./auth-provider";
 
 function withQuery(locale: string, path: string) {
@@ -27,10 +28,12 @@ export function PurchaseEnquiry({
   locale,
   listingId,
   sellerId,
+  privateSeller = false,
 }: {
   locale: Locale;
   listingId: string;
   sellerId: string;
+  privateSeller?: boolean;
 }) {
   const auth = useAuth();
   const copy = enquiryCopy(locale);
@@ -101,6 +104,11 @@ export function PurchaseEnquiry({
     const enquiry = validEnquiry(draft);
     const supabase = getSupabaseBrowserClient();
     if (!enquiry || !supabase || !auth.userId) return;
+    const profile = await supabase.from("profiles").select("id").eq("id", auth.userId).maybeSingle();
+    if (!profile.data) {
+      window.location.assign(withQuery(locale, "/registrieren/"));
+      return;
+    }
     setPending(true);
     setFormError("");
     const result = await commitPurchaseEnquiry(
@@ -153,6 +161,7 @@ export function PurchaseEnquiry({
       {open ? (
         <PurchaseEnquiryFields
           locale={locale}
+          privateSeller={privateSeller}
           name={name}
           email={email}
           message={message}
@@ -189,6 +198,7 @@ export function PurchaseEnquiry({
 
 export function PurchaseEnquiryFields({
   locale,
+  privateSeller = false,
   name,
   email,
   message,
@@ -203,6 +213,7 @@ export function PurchaseEnquiryFields({
   onSubmit,
 }: {
   locale: Locale;
+  privateSeller?: boolean;
   name: string;
   email: string;
   message: string;
@@ -236,6 +247,7 @@ export function PurchaseEnquiryFields({
       }}
     >
       <h2>{copy.title}</h2>
+      {privateSeller ? <PrivateSaleNotice locale={locale} /> : null}
       <div className="field">
         <label className="flabel" htmlFor={nameId}>
           {copy.name}

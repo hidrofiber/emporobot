@@ -10,6 +10,7 @@ export type SearchCard = SearchDocument & {
   country: string;
   city: string;
   sellerType: SellerType;
+  vatMode: "private_no_vat" | "plus_vat";
   svg: string;
   saved?: boolean;
 };
@@ -25,6 +26,7 @@ export function toSearchCard(listing: SampleListing, order: number, svg: string)
     country: listing.country,
     city: listing.city,
     sellerType: listing.sellerType,
+    vatMode: listing.vatMode === "plus_vat" ? "plus_vat" : "private_no_vat",
     svg,
     saved: listing.saved,
   };

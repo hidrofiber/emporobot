@@ -15,6 +15,7 @@ const LISTING_COLUMNS = [
   "price_currency",
   "price_on_request",
   "negotiable",
+  "vat_mode",
   "location_country",
   "location_city",
   "created_at",

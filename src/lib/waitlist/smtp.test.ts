@@ -24,7 +24,7 @@ test("SMTPS speaks AUTH LOGIN on port 465 and never puts the password in the mes
   await sendSmtps(settings(password), {
     from: FROM_ADDRESS,
     to: "ada@example.com",
-    subject: "Bitte bestätigen Sie Ihre E-Mail für Emporobot",
+    subject: "Bitte bestätige deine E-Mail für Emporobot",
     text: "Bestätigen: https://emporobot.com/de/waitlist/confirm/?token=abc\n.\nZeile",
   }, script.connect);
 

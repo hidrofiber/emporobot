@@ -139,7 +139,18 @@ export function composeDescription(form: ListingForm, fallback: string) {
 
 const YEAR = /^(19|20)\d{2}$/;
 
-export function validateListingStep(step: number, form: ListingForm, imageCount: number): FieldErrors {
+/** „zzgl. MwSt.“ nur für Händler. Ohne bekannten Kontotyp bleiben alle bekannten Modi gültig. */
+export function vatModesForSeller(sellerType: string | null | undefined): readonly VatMode[] {
+  if (sellerType === "haendler") return VAT_MODES;
+  return VAT_MODES.filter((mode) => mode !== "plus_vat");
+}
+
+export function validateListingStep(
+  step: number,
+  form: ListingForm,
+  imageCount: number,
+  sellerType?: string | null,
+): FieldErrors {
   const errors: FieldErrors = {};
   if (step === 1 || step === 5) {
     if (!(CATEGORY_ORDER as readonly string[]).includes(form.category)) errors.category = "category";
@@ -155,7 +166,8 @@ export function validateListingStep(step: number, form: ListingForm, imageCount:
     const minor = majorToMinor(form.price);
     if (minor == null || minor <= 0) errors.price = "price";
     if (!(LISTING_CURRENCIES as readonly string[]).includes(form.currency)) errors.currency = "currency";
-    if (!(VAT_MODES as readonly string[]).includes(form.vatMode)) errors.vatMode = "vat";
+    const allowed = sellerType === undefined ? VAT_MODES : vatModesForSeller(sellerType);
+    if (!(allowed as readonly string[]).includes(form.vatMode)) errors.vatMode = "vat";
     if (!/^[A-Z]{2}$/.test(form.country)) errors.country = "country";
     if (!splitPlace(form.place).city) errors.place = "place";
     if (!(SHIPPING_KEYS as readonly string[]).includes(form.shipping)) errors.shipping = "shipping";

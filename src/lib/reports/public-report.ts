@@ -50,7 +50,7 @@ export function publicReportCopy(locale: Locale) {
   if (locale === "de") {
     return {
       title: "Rechtswidrige Inhalte melden",
-      lead: "Sie können eine Meldung ohne Anmeldung senden. Emporobot prüft sie.",
+      lead: "Du kannst eine Meldung ohne Anmeldung senden. Emporobot prüft sie.",
       contentRef: "Link oder Kennung des Inhalts",
       contentHint: "Zum Beispiel die Adresse des Inserats oder seine Kennung.",
       category: "Kategorie",
@@ -62,12 +62,12 @@ export function publicReportCopy(locale: Locale) {
       identityHint: "Pflicht, außer bei der Kategorie Kindesmissbrauch. Dort sind Name und E-Mail freiwillig.",
       goodFaith: "Ich bestätige, dass die Angaben nach bestem Wissen richtig und vollständig sind.",
       submit: "Meldung senden",
-      received: "Ihre Meldung ist eingegangen.",
+      received: "Deine Meldung ist eingegangen.",
       reference: (id: string) => `Die Vorgangsnummer lautet ${id}.`,
       mailed: "Eine Eingangsbestätigung geht an die angegebene E-Mail-Adresse.",
       mailFailed: "Die Meldung ist gespeichert. Die Eingangsbestätigung konnte nicht gesendet werden.",
       failed: "Die Meldung konnte nicht gespeichert werden.",
-      rate: "Es sind zu viele Meldungen in kurzer Zeit eingegangen. Bitte versuchen Sie es später erneut.",
+      rate: "Es sind zu viele Meldungen in kurzer Zeit eingegangen. Bitte versuch es später erneut.",
       unavailable: "Das Formular ist gerade nicht erreichbar.",
       contentMissing: "Bitte den Link oder die Kennung des Inhalts eintragen.",
       contentLong: "Der Link oder die Kennung ist zu lang.",
@@ -78,8 +78,8 @@ export function publicReportCopy(locale: Locale) {
       nameLong: "Der Name ist zu lang.",
       emailMissing: "Bitte eine E-Mail-Adresse eintragen.",
       emailInvalid: "Die E-Mail-Adresse ist nicht gültig.",
-      faithMissing: "Bitte bestätigen Sie, dass die Angaben nach bestem Wissen richtig und vollständig sind.",
-      mailtoLead: "Oder schreiben Sie an ",
+      faithMissing: "Bitte bestätige, dass die Angaben nach bestem Wissen richtig und vollständig sind.",
+      mailtoLead: "Oder schreib an ",
     };
   }
   return {

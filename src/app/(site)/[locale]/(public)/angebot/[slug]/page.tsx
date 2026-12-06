@@ -6,9 +6,12 @@ import { ListingGallery } from "@/components/listing-gallery";
 import { TrackOnce } from "@/components/track-once";
 import { OfferCard } from "@/components/offer-card";
 import { illustrationMarkup } from "@/components/robot-art";
+import { BusinessCustomersNotice } from "@/components/business-customers-notice";
+import { PrivateSaleNotice } from "@/components/private-sale-notice";
 import { SaveButton } from "@/components/save-button";
 import { isLocale, type Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
+import { PLUS_VAT_PRICE } from "@/lib/consumer-notices";
 import { conditionRank, formatAmount, formatSpec, publishedSeedListings, seedToListing, type SampleListing } from "@/lib/sample-catalog";
 import { pageMetadata } from "@/lib/site";
 
@@ -108,11 +111,14 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
               {listing.country} {listing.city}
             </span>
             <span>{t(`seller.${listing.sellerType}`)}</span>
+            {listing.sellerType === "privat" ? <PrivateSaleNotice locale={locale} /> : null}
           </div>
           <div className="price-box shape-card">
+            {listing.vatMode === "plus_vat" ? <BusinessCustomersNotice locale={locale} /> : null}
             <div className="price-big">
               {formatAmount(locale, listing.priceMajor)}
               <small>{listing.priceCurrency}</small>
+              {listing.vatMode === "plus_vat" ? <span className="vat-note">{PLUS_VAT_PRICE[locale]}</span> : null}
             </div>
             {listing.approxEurMajor != null ? (
               <p className="price-conv">

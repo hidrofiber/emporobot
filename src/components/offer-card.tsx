@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
+import { PLUS_VAT_PRICE } from "@/lib/consumer-notices";
 import { cardImageLabel } from "@/lib/search-a11y";
 import {
   conditionRank,
@@ -9,6 +10,7 @@ import {
   formatSpec,
   type SampleListing,
 } from "@/lib/sample-catalog";
+import { BusinessCustomersNotice } from "./business-customers-notice";
 import { RobotArt } from "./robot-art";
 import { SaveButton } from "./save-button";
 
@@ -90,11 +92,13 @@ export async function OfferCard({
           </dl>
         ) : null}
         {listing.forParts ? <span className="parts-note">{t("partsNote")}</span> : null}
+        {listing.vatMode === "plus_vat" ? <BusinessCustomersNotice locale={locale} compact /> : null}
         <div className="price-row">
           <span className="price">
             {price}
             <small>{listing.priceCurrency}</small>
           </span>
+          {listing.vatMode === "plus_vat" ? <span className="vat-note">{PLUS_VAT_PRICE[locale]}</span> : null}
           {listing.approxEurMajor != null ? (
             <span className="conv">≈ {formatAmount(locale, listing.approxEurMajor)} €</span>
           ) : null}
@@ -133,9 +137,11 @@ export async function FreshCard({ listing, locale }: { listing: SampleListing; l
           label={t(`conditionShort.${listing.condition}`)}
           title={t("conditionTitle", { label: full })}
         />
+        {listing.vatMode === "plus_vat" ? <BusinessCustomersNotice locale={locale} compact /> : null}
         <span className="price">
           {formatAmount(locale, listing.priceMajor)}
           <small>{listing.priceCurrency}</small>
+          {listing.vatMode === "plus_vat" ? <span className="vat-note">{PLUS_VAT_PRICE[locale]}</span> : null}
         </span>
         <span className="conv">
           {place}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
-import { INDEX_ROBOTS, NOINDEX_ROBOTS, robotsForPath } from "@/lib/indexing";
+import { INDEX_ROBOTS, isPagesExport, NOINDEX_ROBOTS, robotsForPath } from "@/lib/indexing";
 
 /** Öffentliche kanonische Origin. Beide Builds zeigen hierhin, damit die Pages-Kopie nicht konkurriert. */
 export const CANONICAL_ORIGIN = "https://emporobot.com";
@@ -111,7 +111,7 @@ export function entryMetadata(): Metadata {
       description: ENTRY_DESCRIPTION,
       images: images.twitter,
     },
-    robots: INDEX_ROBOTS,
+    robots: isPagesExport() ? NOINDEX_ROBOTS : INDEX_ROBOTS,
     alternates: {
       canonical: `${CANONICAL_ORIGIN}/`,
       languages: languageAlternates(),

@@ -56,11 +56,12 @@ test("the private-sale link is underlined and the enquiry summary does not skip 
   expect(filtersFn).not.toContain("<h3");
   const footerCss = readFileSync("src/styles/marketplace.css", "utf8");
   const footerRule = footerCss.slice(footerCss.indexOf(".ftr-base nav a {"), footerCss.indexOf(".ftr-base nav a {") + 280);
-  expect(footerRule).toContain("min-height: 24px");
-  expect(footerCss).toContain("min-height: 44px");
+  expect(footerRule).toContain("min-height: 44px");
+  expect(footerRule).toContain("margin: -10px -4px");
   expect(footerCss).toContain("min-width: 44px");
   const mockup = readFileSync("src/styles/mockup.css", "utf8");
-  expect(mockup).toContain(".ftr-base nav a{color:var(--color-text-secondary);display:inline-flex;align-items:center;min-height:24px");
+  expect(mockup).toContain(".ftr-base nav a{color:var(--color-text-secondary);display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px");
+  expect(mockup).toContain(".ftr ul a,.ftr ul button.linkish{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;padding:12px 4px;margin:-12px -4px");
   expect(mockup).toContain("min-width:44px");
   expect(mockup).toContain(".fgroup h2,.fgroup h3{");
 });

@@ -19,14 +19,17 @@ export function PublicFrame({
       <a className="skip-link" href="#inhalt">
         {skip}
       </a>
-      {sample ? (
-        <p className="demo-bar">
-          <strong>{sample.label}</strong>
-          {" · "}
-          {sample.text}
-        </p>
-      ) : null}
-      <SiteHeader />
+      <SiteHeader
+        banner={
+          sample ? (
+            <p className="demo-bar">
+              <strong>{sample.label}</strong>
+              {" · "}
+              {sample.text}
+            </p>
+          ) : null
+        }
+      />
       <div className="flex w-full min-w-0 flex-1 flex-col">{children}</div>
       <SiteFooter locale={locale} />
     </div>

@@ -81,6 +81,13 @@ test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside 
             footerMin: number;
             footerMinWidth: number;
             footerLinks: number;
+            columnMin: number;
+            sale: string;
+            ctaHeight: number;
+            ctaDisabled: boolean;
+            badges: number;
+            bannerHue: number | null;
+            footerSample: boolean;
           }>(`(() => {
             const html = document.documentElement;
             const main = document.querySelector("main");
@@ -89,6 +96,25 @@ test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside 
             const report = footer ? footer.querySelector('a[href*="betreff=dsa"]') : null;
             const noteLink = document.querySelector("[data-private-sale-notice] a");
             const footerLinks = [...document.querySelectorAll(".ftr-base nav a")];
+            const columnLinks = [...document.querySelectorAll(".ftr ul a")];
+            const banner = document.querySelector("[data-sample-sale-banner]");
+            const cta = document.querySelector(".price-actions .btn, .form-card .btn");
+            const hueOf = (color) => {
+              const match = String(color).match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
+              if (!match) return null;
+              const channels = [match[1], match[2], match[3]].map((value) => Number(value) / 255);
+              const max = Math.max(...channels);
+              const min = Math.min(...channels);
+              if (max - min < 0.08) return null;
+              const delta = max - min;
+              let hue;
+              if (max === channels[0]) hue = ((channels[1] - channels[2]) / delta) % 6;
+              else if (max === channels[1]) hue = (channels[2] - channels[0]) / delta + 2;
+              else hue = (channels[0] - channels[1]) / delta + 4;
+              hue = Math.round(hue * 60);
+              if (hue < 0) hue += 360;
+              return hue;
+            };
             const levels = [...document.querySelectorAll("main h1, main h2, main h3, main h4")].map((node) => Number(node.tagName.slice(1)));
             let headingJump = false;
             for (let index = 1; index < levels.length; index += 1) {
@@ -107,6 +133,13 @@ test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside 
               footerLinks: footerLinks.length,
               footerMin: footerLinks.length ? Math.min(...footerLinks.map((node) => node.getBoundingClientRect().height)) : 0,
               footerMinWidth: footerLinks.length ? Math.min(...footerLinks.map((node) => node.getBoundingClientRect().width)) : 0,
+              columnMin: columnLinks.length ? Math.min(...columnLinks.map((node) => node.getBoundingClientRect().height)) : 0,
+              sale: banner ? (banner.textContent || "").trim() : "",
+              ctaHeight: cta ? Math.round(cta.getBoundingClientRect().height) : 0,
+              ctaDisabled: Boolean(cta && cta.disabled),
+              badges: document.querySelectorAll(".sample-badge").length,
+              bannerHue: banner ? hueOf(getComputedStyle(banner).backgroundColor) : null,
+              footerSample: /Beispieldaten|Sample data/.test(footer ? footer.textContent || "" : ""),
             };
           })()`);
           const where = `${route} ${viewport.width} ${theme}`;
@@ -114,14 +147,33 @@ test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside 
           expect(measured.headingJump, where).toBe(false);
           expect(session.exceptions, where).toEqual([]);
           expect(measured.footerLinks, where).toBeGreaterThanOrEqual(5);
-          expect(measured.footerMin, where).toBeGreaterThanOrEqual(viewport.width < 640 ? 44 : 24);
+          expect(measured.footerMin, where).toBeGreaterThanOrEqual(44);
+          expect(measured.columnMin, where).toBeGreaterThanOrEqual(44);
+          expect(measured.footerSample, where).toBe(true);
           if (viewport.width < 640) expect(measured.footerMinWidth, where).toBeGreaterThanOrEqual(44);
           expect(measured.terms, where).toMatch(/Nutzungsbedingungen|Terms of Use/);
           expect(measured.report, where).toContain("betreff=dsa");
+          if (route.includes("/angebot/") || route.includes("/anfrage/")) {
+            expect(measured.sale, where).toMatch(/Beispielinserat – nicht kaufbar|Sample listing – not for sale/);
+            expect(measured.text, where).toMatch(/Noch nicht verfügbar|Not available yet/);
+            expect(measured.text, where).not.toMatch(/Anfrage aufgenommen|Enquiry received/);
+            expect(measured.ctaDisabled, where).toBe(true);
+            if (viewport.width < 640) expect(measured.ctaHeight, where).toBeGreaterThanOrEqual(44);
+            if (measured.bannerHue != null) {
+              expect(measured.bannerHue >= 170 && measured.bannerHue <= 300, `${where} hue ${measured.bannerHue}`).toBe(false);
+            }
+            if (axeSource) {
+              const violations = await session.evaluate<string[]>(`axe.run(document, { resultTypes: ["violations"] }).then((result) => result.violations.map((item) => item.id + ": " + item.nodes.slice(0, 2).map((node) => node.html.slice(0, 140)).join(" || ")))`);
+              expect(violations, where).toEqual([]);
+            }
+          }
           if (route.includes(`/angebot/${privat.id}`) || route.includes(`/anfrage/${privat.id}`)) {
             expect(measured.text, where).toMatch(/Privatverkauf:|Private sale:/);
             expect(measured.text, where).toMatch(/Abschnitt 8|Section 8/);
             if (route.includes(`/angebot/${privat.id}`)) expect(measured.underline, where).toBe(true);
+          }
+          if (route.endsWith("/suche/")) {
+            expect(measured.badges, where).toBeGreaterThan(0);
           }
           if (plusVat && route.includes(`/angebot/${plusVat.id}`)) {
             expect(measured.text, where).toMatch(/Angebot nur für Unternehmer|Business customers only/);

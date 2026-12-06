@@ -463,6 +463,11 @@ export function publishedSeedListings() {
   return sampleCatalog.listings.filter((row) => row.status === "published");
 }
 
+/** Der mitgelieferte Katalog ist Beispielmaterial, auch wenn getHomeCatalog source "seed" sagt. */
+export function isExampleCatalog() {
+  return sampleCatalog.kind === "example";
+}
+
 function sampleNumber(id: string, spread: number, floor: number) {
   const slice = id.replace(/\D/g, "").slice(-4);
   return floor + (Number(slice) % spread);

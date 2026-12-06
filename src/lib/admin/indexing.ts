@@ -1,10 +1,8 @@
 import { isAdminPath } from "@/lib/analytics/admin-path";
-import { ADMIN_ROBOTS_DISALLOW, NOINDEX_ROBOTS } from "@/lib/indexing";
+import { NOINDEX_ROBOTS } from "@/lib/indexing";
 
-/** Dreifaches noindex: Metadata, robots.txt und X-Robots-Tag in deploy/ionos/.htaccess. */
+/** noindex über Metadata und den X-Robots-Tag in deploy/ionos/.htaccess. robots.txt lässt den Pfad zu, damit Crawler das noindex lesen. */
 export const adminRobots = NOINDEX_ROBOTS;
-
-export { ADMIN_ROBOTS_DISALLOW };
 
 export function isAdminSitemapCandidate(path: string) {
   return isAdminPath(path) || path === "/admin" || path.startsWith("/admin/");

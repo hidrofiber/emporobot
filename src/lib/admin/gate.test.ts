@@ -7,7 +7,7 @@ import { adminCopy } from "./copy";
 import { addDays, berlinToday, customRange, presetRange, queryWindow } from "./dates";
 import { readAdminPublicEnv } from "./env";
 import { phaseFromEntry, type EntrySnapshot } from "./gate";
-import { adminRobots, ADMIN_ROBOTS_DISALLOW, isAdminSitemapCandidate } from "./indexing";
+import { adminRobots, isAdminSitemapCandidate } from "./indexing";
 import { adminHref } from "./paths";
 import { ADMIN_IDLE_MS, clearAdminIdle, formatIdleRemaining, readAdminIdle, touchAdminIdle } from "./session";
 
@@ -284,7 +284,6 @@ test("admin links, robots and the literal public env stay free of secrets", () =
   expect(adminHref("de", "")).toBe("/de/admin/");
   expect(adminHref("en", "/emporobot")).toBe("/emporobot/en/admin/");
   expect(adminRobots).toEqual({ index: false, follow: false });
-  expect(ADMIN_ROBOTS_DISALLOW).toEqual(["/admin", "/*/admin"]);
   expect(isAdminSitemapCandidate("/admin")).toBe(true);
   expect(isAdminSitemapCandidate("/de/admin")).toBe(true);
   expect(isAdminSitemapCandidate("/suche")).toBe(false);

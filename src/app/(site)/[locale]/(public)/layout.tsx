@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PublicFrame } from "@/components/public-frame";
 import { isLocale } from "@/i18n/routing";
-import { getHomeCatalog } from "@/lib/sample-catalog";
+import { isExampleCatalog } from "@/lib/sample-catalog";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export default async function PublicLayout({
@@ -18,7 +18,7 @@ export default async function PublicLayout({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "nav" });
   const sample =
-    !isSupabaseConfigured() && getHomeCatalog().source === "sample"
+    !isSupabaseConfigured() && isExampleCatalog()
       ? await getTranslations({ locale, namespace: "market" })
       : null;
 

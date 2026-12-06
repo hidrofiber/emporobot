@@ -29,6 +29,7 @@ import {
   type SearchState,
   type ShippingFilter,
 } from "@/lib/search-query";
+import { isSampleListing } from "@/lib/indexing";
 import { conditionRank, formatAmount, formatSpec, type ConditionCode } from "@/lib/sample-catalog";
 import { BusinessCustomersNotice } from "./business-customers-notice";
 import { SaveButton } from "./save-button";
@@ -555,6 +556,7 @@ export function SearchResults({ hits }: { hits: SearchCard[] }) {
                       <span>{t(`categories.${hit.category}`)}</span>
                       <span className="stype">{t(`seller.${hit.sellerType}`)}</span>
                     </div>
+                    {isSampleListing(hit.id) ? <span className="sample-badge">{t("sampleBadge")}</span> : null}
                     <h2 className="card-title">
                       <Link href={`/angebot/${hit.id}`}>{hit.title}</Link>
                     </h2>

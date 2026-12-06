@@ -469,9 +469,9 @@
     "privacyTitle": "Privacy",
     "termsTitle": "Terms of Use",
     "back": "Back to the homepage",
-    "imprintDescription": "Draft legal notice for Emporobot. Not yet legally reviewed.",
-    "privacyDescription": "Draft privacy policy for Emporobot. Not yet legally reviewed.",
-    "termsDescription": "Draft terms of use for Emporobot. Not yet legally reviewed."
+    "imprintDescription": "Legal notice for Emporobot. Who runs the marketplace.",
+    "privacyDescription": "Privacy policy for Emporobot. Which data the marketplace processes.",
+    "termsDescription": "Terms of use for Emporobot. What applies when you use the marketplace."
   },
   "sample": {
     "banner": "Sample data",

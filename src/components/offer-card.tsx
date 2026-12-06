@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
+import { isSampleListing } from "@/lib/indexing";
 import { PLUS_VAT_PRICE } from "@/lib/consumer-notices";
 import { cardImageLabel } from "@/lib/search-a11y";
 import {
@@ -54,6 +55,7 @@ export async function OfferCard({
   const t = await getTranslations({ locale, namespace: "market" });
   const full = t(`conditionFull.${listing.condition}`);
   const price = formatAmount(locale, listing.priceMajor);
+  const showSample = sampleCallout || isSampleListing(listing.id);
 
   return (
     <article
@@ -66,10 +68,10 @@ export async function OfferCard({
         </span>
         <RobotArt art={listing.art} idPrefix={listing.id} fit={listing.highlight ? "meet" : "slice"} />
         <span className="ex-tag">{t("exampleImage")}</span>
-        {listing.highlight && !sampleCallout ? <span className="hl-tag">{t("highlight")}</span> : null}
+        {listing.highlight && !showSample ? <span className="hl-tag">{t("highlight")}</span> : null}
       </Link>
       <div className="card-flags">
-        {sampleCallout ? <span className="sample-badge">{t("sampleBadge")}</span> : null}
+        {showSample ? <span className="sample-badge">{t("sampleBadge")}</span> : null}
         <ConditionBadge listing={listing} label={t(`conditionShort.${listing.condition}`)} title={t("conditionTitle", { label: full })} />
       </div>
       <SaveButton initiallySaved={listing.saved} label={t("save")} savedLabel={t("saved")} />
@@ -128,6 +130,7 @@ export async function FreshCard({ listing, locale }: { listing: SampleListing; l
         <RobotArt art={listing.art} idPrefix={`fresh-${listing.id}`} />
       </div>
       <div className="ftxt">
+        {isSampleListing(listing.id) ? <span className="sample-badge">{t("sampleBadge")}</span> : null}
         <span className="ago">
           {listing.minutesAgo != null ? t("minutesAgo", { count: listing.minutesAgo }) : listing.sellerName}
         </span>

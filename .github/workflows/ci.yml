@@ -57,7 +57,7 @@ jobs:
       - name: Check Pages 404 links
         env:
           REQUIRE_PAGES_EXPORT: "1"
-        run: npx vitest run src/lib/contact-link.test.ts
+        run: npx vitest run src/lib/contact-link.test.ts src/lib/indexing.test.ts
 
       - name: Check Pages social cards
         env:

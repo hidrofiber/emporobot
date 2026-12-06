@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, Search } from "lucide-react";
-import { Suspense, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -177,7 +177,7 @@ function PartsCategoryLink() {
   return <PartsAnchor active={active} />;
 }
 
-export function SiteHeader() {
+export function SiteHeader({ banner = null }: { banner?: ReactNode }) {
   const t = useTranslations("nav");
   const market = useTranslations("market");
   const pathname = usePathname();
@@ -227,6 +227,7 @@ export function SiteHeader() {
 
   return (
     <header className="hdr">
+      {banner}
       <div className="wrap hdr-row">
         <Link href="/" className="brand" aria-label={t("home")}>
           <Logo priority />

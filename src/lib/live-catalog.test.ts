@@ -82,7 +82,9 @@ test("the gallery images fill their frames and the footer sample mark follows th
   expect(showFooterSampleMark(false, "/")).toBe(true);
   expect(showFooterSampleMark(false, "/beispiele")).toBe(true);
   expect(showFooterSampleMark(true, "/")).toBe(false);
+  expect(showFooterSampleMark(true, "/", true)).toBe(true);
   expect(showFooterSampleMark(true, "/suche")).toBe(false);
+  expect(showFooterSampleMark(true, "/impressum", true)).toBe(true);
   expect(showFooterSampleMark(true, "/beispiele")).toBe(true);
   expect(showFooterSampleMark(true, "/beispiele/d1000000-0000-4000-8000-000000000002")).toBe(true);
 });

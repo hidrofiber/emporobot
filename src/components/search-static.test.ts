@@ -31,6 +31,7 @@ test("the search fallback lists every sample offer instead of a loading line", (
         home: "Startseite",
         breadcrumb: "Brotkrumen",
         exampleImage: "Beispielbild",
+        sampleBadge: "Beispiel",
         condition,
       },
     }),
@@ -41,6 +42,8 @@ test("the search fallback lists every sample offer instead of a loading line", (
   expect(html).toContain("/emporobot/de/angebot/");
   expect(html).toContain("Nebelwerk Gelenkarm, Beispielbild");
   expect(html.match(/<article/g)).toHaveLength(24);
+  expect(html.match(/class="sample-badge"/g)).toHaveLength(24);
+  expect(html).toContain("Beispiel");
 });
 
 test("the highlight illustration is fitted whole instead of cropped", () => {

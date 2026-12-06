@@ -3,6 +3,7 @@ import path from "node:path";
 import { expect, test } from "vitest";
 import { CATEGORY_ORDER } from "@/lib/catalog";
 import { PRIVATE_PREFIXES } from "@/lib/indexing";
+import { publishedSeedListings } from "@/lib/sample-catalog";
 
 const htaccess = readFileSync(path.join(process.cwd(), "deploy", "ionos", ".htaccess"), "utf8");
 
@@ -84,25 +85,57 @@ test("the apache file contains those language patterns and the export rules", ()
   expect(htaccess).toContain("<IfModule mod_headers.c>");
   expect(htaccess).toContain('"%{REQUEST_URI} =~ m#^/_next/static/#"');
   expect(htaccess).toContain('Header always set X-Robots-Tag "noindex, nofollow"');
-  const block = htaccess.slice(htaccess.indexOf("PRIVATE_PREFIXES"), htaccess.indexOf('X-Robots-Tag "noindex, nofollow"'));
-  const rule = block.match(/m#([^#]+)#/)?.[1] ?? "";
-  expect(rule).toContain("admin|konto");
-  const header = new RegExp(rule);
+  const privateBlock = directiveBlock(htaccess, "PRIVATE_PREFIXES");
+  expect(privateBlock.nofollow).toBe(true);
+  expect(privateBlock.rule).toContain("(de|en)/");
+  const header = new RegExp(privateBlock.rule);
   for (const prefix of PRIVATE_PREFIXES) {
     expect(header.test(`/de${prefix}/`), prefix).toBe(true);
     expect(header.test(`/en${prefix}`), prefix).toBe(true);
-    expect(header.test(`/admin`.replace("/admin", prefix)), prefix).toBe(true);
+    expect(header.test(prefix), prefix).toBe(true);
+    expect(header.test(`/de${prefix.slice(1)}/`), prefix).toBe(false);
   }
-  for (const url of ["/", "/de/", "/en/", "/de/suche/", "/en/kontakt/", "/de/hilfe/", "/de/impressum/", "/en/agb/"]) {
+  for (const url of ["/", "/de/", "/en/", "/de/suche/", "/en/kontakt/", "/de/hilfe/", "/de/impressum/", "/en/agb/", "/deadmin/", "/enkonto/", "/kontakt/"]) {
     expect(header.test(url), url).toBe(false);
   }
   for (const slug of CATEGORY_ORDER) {
     expect(header.test(`/de/kategorie/${slug}/`), slug).toBe(false);
   }
-  expect(header.test("/de/angebot/d1000000-0000-4000-8000-000000000001/")).toBe(false);
   expect(header.test("/de/konto/anfragen/")).toBe(true);
-  expect(header.test("/kontakt/")).toBe(false);
+  expect(header.test("/de/angebot/d1000000-0000-4000-8000-000000000001/")).toBe(false);
+
+  const examples = directiveBlock(htaccess, "EXAMPLE_LISTINGS");
+  expect(examples.follow).toBe(true);
+  expect(examples.nofollow).toBe(false);
+  const exampleRule = new RegExp(examples.rule);
+  expect(publishedSeedListings().length).toBe(24);
+  for (const row of publishedSeedListings()) {
+    expect(exampleRule.test(`/de/angebot/${row.id}/`), row.id).toBe(true);
+    expect(exampleRule.test(`/en/angebot/${row.id}`), row.id).toBe(true);
+  }
+  expect(exampleRule.test("/de/angebot/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/")).toBe(false);
+  expect(exampleRule.test("/de/kontakt/")).toBe(false);
+
+  const errors = directiveBlock(htaccess, "ERROR_PAGES");
+  expect(errors.nofollow).toBe(true);
+  const errorRule = new RegExp(errors.rule);
+  for (const url of ["/404.html", "/404/", "/404", "/_not-found/", "/_not-found"]) {
+    expect(errorRule.test(url), url).toBe(true);
+  }
+  expect(errorRule.test("/de/")).toBe(false);
+  expect(errorRule.test("/de/hilfe/")).toBe(false);
 });
+
+function directiveBlock(source: string, marker: string) {
+  const start = source.indexOf(marker);
+  const end = source.indexOf("</If>", start);
+  const slice = source.slice(start, end);
+  return {
+    rule: slice.match(/m#([^#]+)#/g)?.map((item) => item.slice(2, -1)).join("|") ?? "",
+    follow: slice.includes('"noindex, follow"'),
+    nofollow: slice.includes('"noindex, nofollow"'),
+  };
+}
 
 const DOCROOT = "/var/www/emporobot";
 

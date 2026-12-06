@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LegalArticle } from "@/components/legal-article";
 import { Link } from "@/i18n/navigation";
 import { isLocale } from "@/i18n/routing";
+import { NOINDEX_ROBOTS, isPagesExport } from "@/lib/indexing";
 import { DRAFT_NOTICE, LEGAL_DRAFT, LEGAL_ROBOTS, readLegalMarkdown, type LegalSlug } from "@/lib/legal/content";
 import type { LegalLink } from "@/lib/legal/render";
 import { pageMetadata } from "@/lib/site";
@@ -51,7 +52,7 @@ export function createLegalPage(slug: LegalSlug) {
         description: t(copy.description),
         path: copy.path,
       }),
-      robots: LEGAL_ROBOTS,
+      robots: isPagesExport() ? NOINDEX_ROBOTS : LEGAL_ROBOTS,
     };
   }
 

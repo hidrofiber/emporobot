@@ -41,7 +41,15 @@ test.skipIf(!required && !existsSync(marker))("the IONOS export has no /emporobo
   expect(alternateHref(entry, "x-default")).toBe("https://emporobot.com/en/");
   const robots = readFileSync(path.join(out, "robots.txt"), "utf8");
   expect(robots).toContain("Sitemap: https://emporobot.com/sitemap.xml");
+  expect(robots).toContain("Allow: /");
+  expect(robots).not.toContain("Disallow:");
   const sitemap = readFileSync(path.join(out, "sitemap.xml"), "utf8");
+  const locs = sitemap.match(/<loc>[^<]+<\/loc>/g) ?? [];
+  expect(locs).toHaveLength(30);
+  expect(sitemap).not.toContain("<loc>https://emporobot.com/</loc>");
+  expect(sitemap).toContain("<loc>https://emporobot.com/de/</loc>");
+  expect(sitemap).toContain("<loc>https://emporobot.com/en/</loc>");
+  expect(sitemap).not.toContain("/angebot/d1000000");
   expect(sitemap).toContain("https://emporobot.com/de/impressum/");
   expect(sitemap).toContain("https://emporobot.com/en/impressum/");
   expect(sitemap).toContain("https://emporobot.com/de/datenschutz/");
@@ -61,12 +69,14 @@ test.skipIf(!required && !existsSync(marker))("the IONOS export has no /emporobo
   expect(head).not.toContain("noindex");
   expect(readFileSync(marker, "utf8")).toContain("ErrorDocument 404 /404.html");
   expect(readFileSync(marker, "utf8")).toContain('X-Robots-Tag "noindex, nofollow"');
-  expect(robots).toContain("Disallow: /admin");
-  expect(robots).toContain("Disallow: /*/admin");
-  expect(robots).toContain("Disallow: /konto$");
-  expect(robots).toContain("Disallow: /*/inserat/");
-  expect(robots).toContain("Disallow: /*/anmelden/");
+  expect(readFileSync(marker, "utf8")).toContain('X-Robots-Tag "noindex, follow"');
   expect(sitemap).not.toMatch(/\/admin(?:\/|<)/);
+  const sampleListing = readFileSync(
+    path.join(out, "de", "angebot", "d1000000-0000-4000-8000-000000000002", "index.html"),
+    "utf8",
+  ).toLowerCase();
+  expect(sampleListing).toContain("noindex, follow");
+  expect(sampleListing).not.toContain("noindex, nofollow");
   expect(readFileSync(path.join(out, "de", "admin", "index.html"), "utf8").toLowerCase()).toContain("noindex");
   expect(readFileSync(path.join(out, "en", "admin", "index.html"), "utf8").toLowerCase()).toContain("noindex");
   const notFound = readFileSync(path.join(out, "404.html"), "utf8");

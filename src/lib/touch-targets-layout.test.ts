@@ -57,6 +57,8 @@ test.skipIf(!built || !chrome || !axeSource)(
               items: Box[];
               overlaps: string[];
               disabled: { w: number; h: number };
+              ring: string[];
+              clamp: string;
             }>(`(() => {
               const visible = (node) => {
                 const style = getComputedStyle(node);
@@ -70,6 +72,7 @@ test.skipIf(!built || !chrome || !axeSource)(
                 theme: [...document.querySelectorAll(".theme-pop > .icon-btn")],
                 menu: [...document.querySelectorAll(".icon-btn.menu")],
                 save: [...document.querySelectorAll(".similar .save, .price-actions .save-text")],
+                sell: [...document.querySelectorAll("header a.btn-solid.sell")],
                 select: [...document.querySelectorAll("header .search-cat select")],
                 cta: [...document.querySelectorAll(".price-actions > a.btn, .price-actions > button.btn:disabled, .buy-enquiry > .btn")],
                 similar: [...document.querySelectorAll(".similar .card-title a")],
@@ -111,6 +114,21 @@ test.skipIf(!built || !chrome || !axeSource)(
               host.appendChild(probe);
               const disabledBox = probe.getBoundingClientRect();
               probe.remove();
+              const nav = document.querySelector(".catnav");
+              nav.style.scrollBehavior = "auto";
+              const ring = [];
+              for (const [index, link] of [...nav.querySelectorAll("a")].entries()) {
+                link.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" });
+                const host = nav.getBoundingClientRect();
+                const box = link.getBoundingClientRect();
+                const tight = [];
+                if (box.top - 4 < host.top - 0.5) tight.push("oben");
+                if (box.bottom + 4 > host.bottom + 0.5) tight.push("unten");
+                if (box.left - 4 < host.left - 0.5) tight.push("links");
+                if (box.right + 4 > host.right + 0.5) tight.push("rechts");
+                if (tight.length) ring.push(index + " " + (link.textContent || "").trim().slice(0, 24) + " " + tight.join("+"));
+              }
+              const title = document.querySelector(".similar .card-title a");
               const html = document.documentElement;
               return {
                 overflow: html.scrollWidth > html.clientWidth + 1,
@@ -119,6 +137,8 @@ test.skipIf(!built || !chrome || !axeSource)(
                 items: items.map(({ group, index, w, h, label }) => ({ group, index, w, h, label })),
                 overlaps,
                 disabled: { w: disabledBox.width, h: disabledBox.height },
+                ring,
+                clamp: title ? getComputedStyle(title).webkitLineClamp : "",
               };
             })()`);
             const where = `${locale} ${viewport.width} ${theme}`;
@@ -141,6 +161,10 @@ test.skipIf(!built || !chrome || !axeSource)(
             atLeast44("save");
             atLeast44("cta");
             atLeast44("similar");
+            if (viewport.width >= 1024) atLeast44("sell");
+            else expect(of("sell"), where).toEqual([]);
+            expect(measured.ring, where).toEqual([]);
+            expect(measured.clamp, where).toBe("2");
             if (viewport.width >= 1152) atLeast44("select");
             else expect(of("select"), where).toEqual([]);
             expect(measured.disabled.w, `${where} disabled cta width`).toBeGreaterThanOrEqual(44);

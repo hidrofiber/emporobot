@@ -1538,8 +1538,9 @@ a.hdr-initials {
 .catnav {
   box-sizing: border-box;
   height: auto;
-  min-height: calc(44px + 4px + 1px);
-  padding-block: 2px;
+  /* 44 px Ziel, 4 px Fokusring oben und unten, 1 px Rahmen. overflow-x schneidet sonst den Ring. */
+  min-height: calc(44px + 8px + 1px);
+  padding-block: 4px;
   align-items: center;
 }
 
@@ -1608,13 +1609,13 @@ a.hdr-initials {
   align-items: center;
   min-height: 44px;
   overflow: visible;
-  -webkit-line-clamp: unset;
-  -webkit-box-orient: unset;
 }
 
 .similar .card-title a {
-  display: flex;
-  align-items: center;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   flex: 1 1 auto;
   box-sizing: border-box;
   width: 100%;

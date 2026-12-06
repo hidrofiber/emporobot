@@ -74,6 +74,7 @@ test("migration filenames are supabase timestamps", async () => {
     "20261205100000_admin_analytics_v2.sql",
     "20261205230000_plus_vat_dealers_only.sql",
     "20261205230100_google_profile_after_age.sql",
+    "20261206000000_profile_consent_gate.sql",
   ]);
   for (const name of names) {
     expect(name).toMatch(/^\d{14}_[a-z0-9_]+\.sql$/);

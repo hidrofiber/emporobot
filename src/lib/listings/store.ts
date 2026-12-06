@@ -167,7 +167,7 @@ export async function saveOwnedListing(input: {
   form: ListingForm;
   images: ListingImageDraft[];
 }) {
-  await ensureProfile(input.supabase, input.userId, input.locale);
+  await ensureProfile(input.supabase, input.userId);
   const categoryId = await categoryIdFor(input.supabase, input.form.category);
   const place = splitPlace(input.form.place);
   const minor = majorToMinor(input.form.price) ?? 0;
@@ -354,22 +354,14 @@ async function syncImages(supabase: SupabaseClient, userId: string, listingId: s
   }
 }
 
-async function ensureProfile(supabase: SupabaseClient, userId: string, locale: "de" | "en") {
+export function isProfileRequired(error: unknown) {
+  return error instanceof Error && error.message === "profile_required";
+}
+
+async function ensureProfile(supabase: SupabaseClient, userId: string) {
   const existing = await supabase.from("profiles").select("id").eq("id", userId).maybeSingle();
   if (existing.error) throw new Error("profile_failed");
-  if (existing.data) return;
-  const user = await supabase.auth.getUser();
-  const email = user.data.user?.email ?? "";
-  const local = email.split("@")[0]?.replace(/[^0-9A-Za-zÄÖÜäöüß ._'-]/g, "").trim().slice(0, 80);
-  const { error } = await supabase.from("profiles").insert({
-    id: userId,
-    display_name: local || (locale === "de" ? "Konto" : "Account"),
-    seller_type: "privat",
-    country: "DE",
-    locale,
-    display_currency: "EUR",
-  });
-  if (error) throw new Error("profile_failed");
+  if (!existing.data) throw new Error("profile_required");
 }
 
 async function categoryIdFor(supabase: SupabaseClient, slug: string) {

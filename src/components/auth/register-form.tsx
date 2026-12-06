@@ -77,7 +77,12 @@ function RegisterFields() {
 
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
-    const metadata: Record<string, string> = { seller_type: accountType, locale, age_confirmed: "true" };
+    const metadata: Record<string, string> = {
+      seller_type: accountType,
+      locale,
+      age_confirmed: "true",
+      terms_accepted: "true",
+    };
     if (accountType === "haendler") {
       const company = String(data.get("company_name") ?? "").trim();
       const vat = String(data.get("vat_id") ?? "").trim();

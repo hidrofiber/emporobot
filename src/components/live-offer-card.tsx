@@ -12,6 +12,7 @@ import {
   type LiveListing,
 } from "@/lib/live-catalog";
 import { conditionRank } from "@/lib/sample-catalog";
+import { BusinessCustomersNotice } from "./business-customers-notice";
 
 export function LiveOfferCard({ listing, locale }: { listing: LiveListing; locale: Locale }) {
   const t = useTranslations("market");
@@ -40,6 +41,7 @@ export function LiveOfferCard({ listing, locale }: { listing: LiveListing; local
         <h3 className="card-title">
           <Link href={href}>{listing.title}</Link>
         </h3>
+        {listing.vatMode === "plus_vat" ? <BusinessCustomersNotice locale={locale} compact /> : null}
         <div className="price-row">
           <span className={listing.priceOnRequest ? "price is-request" : "price"}>{price}</span>
         </div>

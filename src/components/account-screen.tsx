@@ -20,6 +20,14 @@ function tx(locale: Locale, de: string, en: string) {
   return locale === "de" ? de : en;
 }
 
+function plusVatSwitchHint(locale: Locale) {
+  return tx(
+    locale,
+    "Solange ein Inserat „zzgl. MwSt.“ hat, bleibt das Konto ein Händlerkonto. Stellen Sie die Preisangabe in diesen Inseraten zuerst um.",
+    "While a listing uses “plus VAT”, the account stays a business account. Change that price note on those listings first.",
+  );
+}
+
 export function AccountScreen({ locale, tab }: { locale: Locale; tab: Tab }) {
   const auth = useAuth();
   const [deleted, setDeleted] = useState(false);
@@ -323,6 +331,8 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [plusVatListings, setPlusVatListings] = useState(0);
+  const [startedAsDealer, setStartedAsDealer] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -337,9 +347,19 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
         if (cancel || !data) return;
         setDisplayName(String(data.display_name ?? ""));
         setCountry(String(data.country ?? "DE"));
-        setSellerType(data.seller_type === "haendler" ? "haendler" : "privat");
+        const dealer = data.seller_type === "haendler";
+        setSellerType(dealer ? "haendler" : "privat");
+        setStartedAsDealer(dealer);
         setCompany(String(data.company_name ?? ""));
         setVat(String(data.vat_id ?? ""));
+      });
+    void supabase
+      .from("listings")
+      .select("id", { count: "exact", head: true })
+      .eq("seller_id", userId)
+      .eq("vat_mode", "plus_vat")
+      .then(({ count }) => {
+        if (!cancel) setPlusVatListings(count ?? 0);
       });
     return () => {
       cancel = true;
@@ -351,6 +371,10 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
     const supabase = getSupabaseBrowserClient();
     if (!supabase || !displayName.trim()) {
       setError(tx(locale, "Bitte einen Anzeigenamen eintragen.", "Enter a display name."));
+      return;
+    }
+    if (sellerType === "privat" && startedAsDealer && plusVatListings > 0) {
+      setError(plusVatSwitchHint(locale));
       return;
     }
     setBusy(true);
@@ -368,7 +392,12 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
       .eq("id", userId);
     setBusy(false);
     if (saveError) {
-      setError(tx(locale, "Die Kontodaten konnten nicht gespeichert werden.", "The account details could not be saved."));
+      const blocked = /plus_vat/i.test(saveError.message);
+      setError(
+        blocked
+          ? plusVatSwitchHint(locale)
+          : tx(locale, "Die Kontodaten konnten nicht gespeichert werden.", "The account details could not be saved."),
+      );
       return;
     }
     setNotice(tx(locale, "Kontodaten gespeichert.", "Account details saved."));
@@ -431,6 +460,11 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
             <strong>{tx(locale, "Händler", "Business")}</strong>
           </label>
         </fieldset>
+        {sellerType === "privat" && startedAsDealer && plusVatListings > 0 ? (
+          <p className="ferr" role="status">
+            {plusVatSwitchHint(locale)}
+          </p>
+        ) : null}
         {sellerType === "haendler" ? (
           <>
             <div className="field">

@@ -33,6 +33,7 @@ import {
   listingImagePort,
   loadOwnedListing,
   loadSellerReviewHint,
+  isProfileRequired,
   saveOwnedListing,
   type ListingImageDraft,
 } from "@/lib/listings/store";
@@ -309,7 +310,11 @@ function ListingWizardForm({
         setDone(saved.status);
       }
       else setNotice(tx(locale, "Entwurf gespeichert.", "Draft saved."));
-    } catch {
+    } catch (error) {
+      if (isProfileRequired(error)) {
+        router.replace("/registrieren");
+        return;
+      }
       setNotice(tx(locale, "Das Inserat konnte nicht gespeichert werden.", "The listing could not be saved."));
     } finally {
       setBusy(false);

@@ -257,6 +257,7 @@ async function createProfile(consent: SignupConsent, fallbackName: string | null
   const displayName = consent.displayName.trim() || fallbackName?.trim() || "";
   const { error } = await supabase.rpc("complete_own_profile", {
     p_age_confirmed: true,
+    p_terms_accepted: true,
     p_seller_type: consent.sellerType,
     p_company_name: consent.company,
     p_vat_id: consent.vat,

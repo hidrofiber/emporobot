@@ -104,6 +104,11 @@ export function PurchaseEnquiry({
     const enquiry = validEnquiry(draft);
     const supabase = getSupabaseBrowserClient();
     if (!enquiry || !supabase || !auth.userId) return;
+    const profile = await supabase.from("profiles").select("id").eq("id", auth.userId).maybeSingle();
+    if (!profile.data) {
+      window.location.assign(withQuery(locale, "/registrieren/"));
+      return;
+    }
     setPending(true);
     setFormError("");
     const result = await commitPurchaseEnquiry(

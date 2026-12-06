@@ -101,7 +101,7 @@ export function InquiryForm({
             <span className="robot-art" dangerouslySetInnerHTML={{ __html: svg }} />
           </div>
           <div className="sum-body">
-            <h3>{title}</h3>
+            <h2>{title}</h2>
             <span className="cond shape-badge">{condition}</span>
             <span className="price">
               {price}
@@ -214,7 +214,7 @@ export function InquiryForm({
         </div>
         <div className="sum-body">
           <span className="ex-tag">{tx(locale, "Beispielbild", "Sample image")}</span>
-          <h3>{title}</h3>
+          <h2>{title}</h2>
           <span className="price">
             {price}
             <small>{currency}</small>

@@ -81,6 +81,7 @@ export function buildSnapshot() {
         sellerId: seller.id,
         sellerName: seller.displayName,
         sellerType: seller.sellerType,
+        vatMode: row.vatMode,
         image: row.imagePath,
         knownDefectsDe: row.knownDefectsDe,
         knownDefectsEn: row.knownDefectsEn,

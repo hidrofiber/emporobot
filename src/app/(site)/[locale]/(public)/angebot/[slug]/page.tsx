@@ -6,6 +6,7 @@ import { ListingGallery } from "@/components/listing-gallery";
 import { TrackOnce } from "@/components/track-once";
 import { OfferCard } from "@/components/offer-card";
 import { illustrationMarkup } from "@/components/robot-art";
+import { BusinessCustomersNotice } from "@/components/business-customers-notice";
 import { PrivateSaleNotice } from "@/components/private-sale-notice";
 import { SaveButton } from "@/components/save-button";
 import { isLocale, type Locale } from "@/i18n/routing";
@@ -112,6 +113,7 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
             {listing.sellerType === "privat" ? <PrivateSaleNotice locale={locale} /> : null}
           </div>
           <div className="price-box shape-card">
+            {listing.vatMode === "plus_vat" ? <BusinessCustomersNotice locale={locale} /> : null}
             <div className="price-big">
               {formatAmount(locale, listing.priceMajor)}
               <small>{listing.priceCurrency}</small>

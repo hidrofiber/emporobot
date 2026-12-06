@@ -1707,6 +1707,16 @@
 
 .ftr-base nav a {
   color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 3px 0;
+}
+
+@media (max-width: 639px) {
+  .ftr-base nav a {
+    min-height: 44px;
+  }
 }
 
 .legal {

@@ -16,9 +16,10 @@ const chrome = [
 
 const privat = publishedSeedListings().find((row) => row.sellerType === "privat");
 const dealer = publishedSeedListings().find((row) => row.sellerType === "haendler");
+const plusVat = publishedSeedListings().find((row) => row.vatMode === "plus_vat");
 
 test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside the viewport", async () => {
-  if (!privat || !dealer) throw new Error("missing sample listings");
+  if (!privat || !dealer || !plusVat) throw new Error("missing sample listings");
   const sample = path.join(root, "out/de/registrieren/index.html");
   if (!existsSync(sample)) throw new Error("out/ is missing");
   const server = await serveStatic(path.join(root, "out"));
@@ -31,6 +32,8 @@ test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside 
     `/de/anfrage/${privat.id}/`,
     `/en/anfrage/${privat.id}/`,
     `/de/angebot/${dealer.id}/`,
+    `/de/angebot/${plusVat.id}/`,
+    `/en/angebot/${plusVat.id}/`,
     `/de/registrieren/`,
     `/en/registrieren/`,
   ];
@@ -56,12 +59,23 @@ test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside 
             age: boolean;
             terms: string;
             report: string;
+            underline: boolean;
+            headingJump: boolean;
+            footerMin: number;
+            footerLinks: number;
           }>(`(() => {
             const html = document.documentElement;
             const main = document.querySelector("main");
             const footer = document.querySelector("footer");
             const terms = footer ? footer.querySelector('a[href*="/agb"]') : null;
             const report = footer ? footer.querySelector('a[href*="betreff=dsa"]') : null;
+            const noteLink = document.querySelector("[data-private-sale-notice] a");
+            const footerLinks = [...document.querySelectorAll(".ftr-base nav a")];
+            const levels = [...document.querySelectorAll("main h1, main h2, main h3, main h4")].map((node) => Number(node.tagName.slice(1)));
+            let headingJump = false;
+            for (let index = 1; index < levels.length; index += 1) {
+              if ((levels[index] ?? 0) > (levels[index - 1] ?? 0) + 1) headingJump = true;
+            }
             return {
               overflow: html.scrollWidth > html.clientWidth + 1,
               scrollWidth: html.scrollWidth,
@@ -70,16 +84,28 @@ test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside 
               age: Boolean(main && main.querySelector('input[name="age"]')),
               terms: terms ? (terms.textContent || "").trim() : "",
               report: report ? report.getAttribute("href") || "" : "",
+              underline: Boolean(noteLink && getComputedStyle(noteLink).textDecorationLine.includes("underline")),
+              headingJump,
+              footerLinks: footerLinks.length,
+              footerMin: footerLinks.length ? Math.min(...footerLinks.map((node) => node.getBoundingClientRect().height)) : 0,
             };
           })()`);
           const where = `${route} ${viewport.width} ${theme}`;
           expect(measured.overflow, `${where} ${measured.scrollWidth}/${measured.clientWidth}`).toBe(false);
+          expect(measured.headingJump, where).toBe(false);
           expect(session.exceptions, where).toEqual([]);
+          expect(measured.footerLinks, where).toBeGreaterThanOrEqual(5);
+          expect(measured.footerMin, where).toBeGreaterThanOrEqual(viewport.width < 640 ? 44 : 24);
           expect(measured.terms, where).toMatch(/Nutzungsbedingungen|Terms of Use/);
           expect(measured.report, where).toContain("betreff=dsa");
           if (route.includes(`/angebot/${privat.id}`) || route.includes(`/anfrage/${privat.id}`)) {
             expect(measured.text, where).toMatch(/Privatverkauf:|Private sale:/);
             expect(measured.text, where).toMatch(/Abschnitt 8|Section 8/);
+            if (route.includes(`/angebot/${privat.id}`)) expect(measured.underline, where).toBe(true);
+          }
+          if (plusVat && route.includes(`/angebot/${plusVat.id}`)) {
+            expect(measured.text, where).toMatch(/Angebot nur für Unternehmer|Business customers only/);
+            expect(measured.text, where).toMatch(/Beispiel|Sample/);
           }
           if (route.includes(`/angebot/${dealer.id}`)) {
             expect(measured.text, where).not.toMatch(/Privatverkauf:|Private sale:/);

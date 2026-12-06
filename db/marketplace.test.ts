@@ -170,7 +170,6 @@ test("row level security is enabled and the policy set is complete", async () =>
     "listings_insert",
     "listings_select",
     "listings_update",
-    "profiles_insert_own",
     "profiles_select_own",
     "profiles_update_own",
     "purchase_requests_admin_all",

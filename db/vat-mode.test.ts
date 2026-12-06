@@ -76,6 +76,30 @@ test("plus_vat is stored for dealers and rejected for private sellers", async ()
   });
 });
 
+test("switching a dealer to private is blocked while a plus_vat listing exists", async () => {
+  await scenario(async () => {
+    await insertUser(DEALER, "haendler");
+    await insertListing(DEALER, "plus_vat");
+    await expectRejected(() =>
+      db.query("update profiles set seller_type = 'privat' where id = $1", [DEALER]),
+    );
+    const kept = await db.query<{ seller_type: string; vat_mode: string }>(
+      `select profiles.seller_type::text as seller_type, listings.vat_mode
+       from profiles join listings on listings.seller_id = profiles.id
+       where profiles.id = $1`,
+      [DEALER],
+    );
+    expect(kept.rows[0]).toEqual({ seller_type: "haendler", vat_mode: "plus_vat" });
+    await db.query("update listings set vat_mode = 'private_no_vat' where seller_id = $1", [DEALER]);
+    await db.query("update profiles set seller_type = 'privat' where id = $1", [DEALER]);
+    const switched = await db.query<{ seller_type: string }>(
+      "select seller_type::text as seller_type from profiles where id = $1",
+      [DEALER],
+    );
+    expect(switched.rows[0]?.seller_type).toBe("privat");
+  });
+});
+
 test("a private plus_vat row that already exists is left in place", async () => {
   await scenario(async () => {
     await insertUser(PRIVATE, "privat");

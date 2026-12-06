@@ -150,7 +150,7 @@ insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000001'::uuid,
@@ -172,6 +172,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -193,7 +194,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -211,13 +213,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000002'::uuid,
@@ -239,6 +242,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'plus_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -260,7 +264,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -278,13 +283,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000003'::uuid,
@@ -306,6 +312,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -327,7 +334,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -345,13 +353,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000004'::uuid,
@@ -373,6 +382,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -394,7 +404,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -412,13 +423,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000005'::uuid,
@@ -440,6 +452,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -461,7 +474,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -479,13 +493,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000006'::uuid,
@@ -507,6 +522,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -528,7 +544,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -546,13 +563,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000007'::uuid,
@@ -574,6 +592,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -595,7 +614,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -613,13 +633,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000008'::uuid,
@@ -641,6 +662,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -662,7 +684,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -680,13 +703,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000009'::uuid,
@@ -708,6 +732,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -729,7 +754,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -747,13 +773,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-00000000000a'::uuid,
@@ -775,6 +802,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -796,7 +824,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -814,13 +843,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-00000000000b'::uuid,
@@ -842,6 +872,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -863,7 +894,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -881,13 +913,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-00000000000c'::uuid,
@@ -909,6 +942,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -930,7 +964,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -948,13 +983,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-00000000000d'::uuid,
@@ -976,6 +1012,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -997,7 +1034,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1015,13 +1053,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-00000000000e'::uuid,
@@ -1043,6 +1082,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1064,7 +1104,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1082,13 +1123,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-00000000000f'::uuid,
@@ -1110,6 +1152,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1131,7 +1174,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1149,13 +1193,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000010'::uuid,
@@ -1177,6 +1222,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1198,7 +1244,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1216,13 +1263,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000011'::uuid,
@@ -1244,6 +1292,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1265,7 +1314,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1283,13 +1333,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000012'::uuid,
@@ -1311,6 +1362,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1332,7 +1384,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1350,13 +1403,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000013'::uuid,
@@ -1378,6 +1432,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1399,7 +1454,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1417,13 +1473,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000014'::uuid,
@@ -1445,6 +1502,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1466,7 +1524,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1484,13 +1543,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000015'::uuid,
@@ -1512,6 +1572,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1533,7 +1594,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1551,13 +1613,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000016'::uuid,
@@ -1579,6 +1642,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1600,7 +1664,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1618,13 +1683,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000017'::uuid,
@@ -1646,6 +1712,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1667,7 +1734,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1685,13 +1753,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000018'::uuid,
@@ -1713,6 +1782,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1734,7 +1804,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1752,13 +1823,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-000000000019'::uuid,
@@ -1780,6 +1852,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1801,7 +1874,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1819,13 +1893,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-00000000001a'::uuid,
@@ -1847,6 +1922,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1868,7 +1944,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1886,13 +1963,14 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listings (
   id, seller_id, category_id, condition_code, title, description, offer_type,
   price_amount_minor, price_currency, location_country, location_city,
   shipping_options, customs_note, status, known_defects, self_disclosure_confirmed,
-  inspection_status, fee_bps, payment_mode, created_at, updated_at
+  inspection_status, fee_bps, payment_mode, vat_mode, created_at, updated_at
 )
 values (
   'd1000000-0000-4000-8000-00000000001b'::uuid,
@@ -1914,6 +1992,7 @@ values (
   'none'::public.inspection_status,
   0,
   'off_platform'::public.payment_mode,
+  'private_no_vat',
   timestamptz '2026-01-15 12:00:00+00',
   timestamptz '2026-01-15 12:00:00+00'
 )
@@ -1935,7 +2014,8 @@ on conflict (id) do update set
   self_disclosure_confirmed = excluded.self_disclosure_confirmed,
   inspection_status = excluded.inspection_status,
   fee_bps = excluded.fee_bps,
-  payment_mode = excluded.payment_mode
+  payment_mode = excluded.payment_mode,
+  vat_mode = excluded.vat_mode
 where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.category_id is distinct from excluded.category_id
    or public.listings.condition_code is distinct from excluded.condition_code
@@ -1953,7 +2033,8 @@ where public.listings.seller_id is distinct from excluded.seller_id
    or public.listings.self_disclosure_confirmed is distinct from excluded.self_disclosure_confirmed
    or public.listings.inspection_status is distinct from excluded.inspection_status
    or public.listings.fee_bps is distinct from excluded.fee_bps
-   or public.listings.payment_mode is distinct from excluded.payment_mode;
+   or public.listings.payment_mode is distinct from excluded.payment_mode
+   or public.listings.vat_mode is distinct from excluded.vat_mode;
 
 insert into public.listing_media (
   id, listing_id, storage_path, width, height, exif_stripped, sort, created_at, updated_at

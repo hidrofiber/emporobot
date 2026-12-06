@@ -518,7 +518,16 @@ body{background:var(--color-bg-base);font-feature-settings:"ss01" 0}
 .fld small,.fld-hint{color:var(--color-text-tertiary);font-size:var(--text-xs);line-height:1.5}
 .fld select.input{display:block;width:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .note code{font-family:var(--font-mono);overflow-wrap:anywhere}
-@media(max-width:639px){.form-card a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px}}
+.seller-notice a{color:inherit;text-decoration:underline;text-underline-offset:.18em}
+@media(max-width:639px){
+  .form-card a[href^="mailto:"],
+  .seller-notice a[href^="mailto:"]{
+    display:inline-flex;
+    align-items:center;
+    padding-block:calc((44px - 1lh) / 2);
+    margin-block:calc((1lh - 44px) / 2)
+  }
+}
 .input{display:flex;align-items:center;justify-content:space-between;min-height:2.75rem;padding:10px 14px;background:var(--color-bg-input);border:1px solid var(--color-border-strong);color:var(--color-text-primary);font-size:var(--text-md);line-height:1.5}
 .input.select svg{width:12px;height:12px;color:var(--color-text-tertiary)}
 .input.textarea{min-height:6.5rem;align-items:flex-start}

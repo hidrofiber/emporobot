@@ -1,6 +1,7 @@
 import { headerSafe, type EnquiryMail } from "@/lib/enquiries/notify";
+import { EMPOROBOT_SUPPORT_EMAIL } from "@/lib/contact";
 
-const SUPPORT = "support@emporobot.com";
+const SUPPORT = EMPOROBOT_SUPPORT_EMAIL;
 
 export type NoticeMeasure =
   | "listing_rejected"

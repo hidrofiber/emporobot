@@ -617,10 +617,12 @@ main.wrap {
 }
 
 @media (max-width: 639px) {
-  .form-card a[href^="mailto:"] {
+  .form-card a[href^="mailto:"],
+  .seller-notice a[href^="mailto:"] {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    padding-block: calc((44px - 1lh) / 2);
+    margin-block: calc((1lh - 44px) / 2);
   }
 }
 

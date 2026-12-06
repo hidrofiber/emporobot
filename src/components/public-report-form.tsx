@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent, type Ref } from "react";
 import type { Locale } from "@/i18n/routing";
-import { CONTACT_EMAIL, contactSubjectMenuLabel } from "@/lib/contact";
+import { EMPOROBOT_SUPPORT_EMAIL, contactSubjectMenuLabel } from "@/lib/contact";
 import { publicCategoryOptions, publicReportCopy, publicReportIssues, validPublicReport, type PublicReportIssues } from "@/lib/reports/public-report";
 import { supabasePublicConfig } from "@/lib/supabase/config";
 
@@ -10,7 +10,7 @@ export function ReportRateAlert({ locale, id }: { locale: Locale; id?: string })
   const copy = publicReportCopy(locale);
   return (
     <p id={id} className="parts-note" role="alert">
-      {copy.rate} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      {copy.rate} <a href={`mailto:${EMPOROBOT_SUPPORT_EMAIL}`}>{EMPOROBOT_SUPPORT_EMAIL}</a>.
     </p>
   );
 }
@@ -323,7 +323,7 @@ export function PublicReportForm({
       </div>
       <p className="break-words text-sm text-ink-secondary">
         {copy.mailtoLead}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        <a href={`mailto:${EMPOROBOT_SUPPORT_EMAIL}`}>{EMPOROBOT_SUPPORT_EMAIL}</a>.
       </p>
     </form>
   );

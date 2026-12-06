@@ -1,58 +1,97 @@
 import type { Locale } from "@/i18n/routing";
+import { EMPOROBOT_SUPPORT_EMAIL } from "@/lib/contact";
 import type { TraderNotice } from "@/lib/traders/fields";
 
-function contactClass(value: string) {
-  return value.includes("@") || /^https?:\/\//i.test(value) ? "kv-contact" : undefined;
+type NoticeRow = { label: string; value: string; href?: string };
+
+function isSupportEmail(value: string) {
+  return value.trim().toLowerCase() === EMPOROBOT_SUPPORT_EMAIL;
+}
+
+function linkFor(value: string) {
+  const trimmed = value.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return `mailto:${trimmed}`;
+  return undefined;
+}
+
+function traderEmailRow(locale: Locale, email: string): NoticeRow | null {
+  const trimmed = email.trim();
+  if (!trimmed) return null;
+  if (isSupportEmail(trimmed)) {
+    return {
+      label: locale === "de" ? "Kontakt" : "Contact",
+      value: locale === "de" ? "Über den Emporobot-Support" : "Via Emporobot support",
+      href: `mailto:${EMPOROBOT_SUPPORT_EMAIL}`,
+    };
+  }
+  return { label: locale === "de" ? "E-Mail" : "Email", value: trimmed, href: `mailto:${trimmed}` };
+}
+
+function textRow(label: string, value: string): NoticeRow | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  return { label, value: trimmed, href: linkFor(trimmed) };
+}
+
+function NoticeValue({ row }: { row: NoticeRow }) {
+  if (!row.href) return row.value;
+  return (
+    <a className="kv-contact" href={row.href}>
+      {row.value}
+    </a>
+  );
+}
+
+function NoticeList({ rows }: { rows: NoticeRow[] }) {
+  return (
+    <dl className="kv">
+      {rows.map((row) => (
+        <div key={row.label}>
+          <dt>{row.label}</dt>
+          <dd className={row.href ? "kv-contact" : undefined}>
+            <NoticeValue row={row} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
 export function SellerNotice({ locale, notice }: { locale: Locale; notice: TraderNotice }) {
   const de = locale === "de";
   const rows = [
-    [de ? "Firma oder Name" : "Company or name", notice.legalName],
-    [de ? "Rechtsform" : "Legal form", notice.legalForm],
-    [de ? "Straße" : "Street", notice.street],
-    [de ? "Postleitzahl" : "Postcode", notice.postalCode],
-    [de ? "Ort" : "City", notice.city],
-    [de ? "Land" : "Country", notice.countryCode],
-    [de ? "E-Mail" : "Email", notice.email],
-    [de ? "Telefon" : "Phone", notice.phone],
-    [de ? "Register" : "Register", [notice.registerName, notice.registerNumber].filter(Boolean).join(" ")],
-    [de ? "USt-IdNr." : "VAT number", notice.vatId],
-  ].filter((row) => row[1]);
+    textRow(de ? "Firma oder Name" : "Company or name", notice.legalName),
+    textRow(de ? "Rechtsform" : "Legal form", notice.legalForm),
+    textRow(de ? "Straße" : "Street", notice.street),
+    textRow(de ? "Postleitzahl" : "Postcode", notice.postalCode),
+    textRow(de ? "Ort" : "City", notice.city),
+    textRow(de ? "Land" : "Country", notice.countryCode),
+    traderEmailRow(locale, notice.email),
+    textRow(de ? "Telefon" : "Phone", notice.phone),
+    textRow(de ? "Register" : "Register", [notice.registerName, notice.registerNumber].filter(Boolean).join(" ")),
+    textRow(de ? "USt-IdNr." : "VAT number", notice.vatId),
+  ].filter((row): row is NoticeRow => row !== null);
   const safety = [
-    [de ? "Hersteller" : "Manufacturer", notice.manufacturerName],
-    [de ? "Anschrift des Herstellers" : "Manufacturer address", notice.manufacturerAddress],
-    [de ? "Kontakt des Herstellers" : "Manufacturer contact", notice.manufacturerContact],
-    [de ? "Verantwortliche Person in der EU" : "Responsible person in the EU", notice.euResponsibleName],
-    [de ? "Anschrift der verantwortlichen Person" : "Address of the responsible person", notice.euResponsibleAddress],
-    [de ? "Kontakt der verantwortlichen Person" : "Contact of the responsible person", notice.euResponsibleContact],
-    [de ? "Produktkennung" : "Product identifier", notice.productIdentifier],
-    [de ? "Warn- und Sicherheitshinweise" : "Warnings and safety information", notice.safetyWarnings],
-    [de ? "WEEE-Reg.-Nr." : "WEEE registration", notice.weeeRegistration],
-    [de ? "LUCID-Nummer" : "LUCID number", notice.lucidNumber],
-  ].filter((row) => row[1]);
+    textRow(de ? "Hersteller" : "Manufacturer", notice.manufacturerName),
+    textRow(de ? "Anschrift des Herstellers" : "Manufacturer address", notice.manufacturerAddress),
+    textRow(de ? "Kontakt des Herstellers" : "Manufacturer contact", notice.manufacturerContact),
+    textRow(de ? "Verantwortliche Person in der EU" : "Responsible person in the EU", notice.euResponsibleName),
+    textRow(de ? "Anschrift der verantwortlichen Person" : "Address of the responsible person", notice.euResponsibleAddress),
+    textRow(de ? "Kontakt der verantwortlichen Person" : "Contact of the responsible person", notice.euResponsibleContact),
+    textRow(de ? "Produktkennung" : "Product identifier", notice.productIdentifier),
+    textRow(de ? "Warn- und Sicherheitshinweise" : "Warnings and safety information", notice.safetyWarnings),
+    textRow(de ? "WEEE-Reg.-Nr." : "WEEE registration", notice.weeeRegistration),
+    textRow(de ? "LUCID-Nummer" : "LUCID number", notice.lucidNumber),
+  ].filter((row): row is NoticeRow => row !== null);
   return (
     <section className="panel shape-card seller-notice" aria-labelledby="seller-notice-title">
       <h2 id="seller-notice-title">{de ? "Anbieter" : "Seller details"}</h2>
-      <dl className="kv">
-        {rows.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd className={contactClass(value)}>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <NoticeList rows={rows} />
       {safety.length > 0 ? (
         <>
           <h3>{de ? "Produktsicherheit" : "Product safety"}</h3>
-          <dl className="kv">
-            {safety.map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd className={contactClass(value)}>{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <NoticeList rows={safety} />
         </>
       ) : null}
     </section>

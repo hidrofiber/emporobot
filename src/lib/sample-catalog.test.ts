@@ -68,8 +68,29 @@ test("the sample dealer Silbernaht shows the required seller details without inv
   expect(html).toContain("Nähwerk");
   expect(html).toContain("SN-2");
   expect(html).toContain("Nähwerk Kundendienst, Nebelstadt");
-  expect(html).toContain("support@emporobot.com");
+  expect(html).toContain('href="mailto:support@emporobot.com"');
+  expect(html).toContain(">Über den Emporobot-Support</a>");
+  expect(html).not.toContain(">support@emporobot.com<");
+  expect(html).not.toContain(">E-Mail<");
   expect(html).not.toMatch(/silbernaht\.example|Beispiel|Muster|Demo|\.invalid|USt-IdNr|WEEE|LUCID|Telefon|Register/);
+  const en = renderToStaticMarkup(createElement(SellerNotice, { locale: "en", notice: notice! }));
+  expect(en).toContain(">Contact<");
+  expect(en).toContain(">Via Emporobot support</a>");
+});
+
+test("a seller email that is not the platform address stays a mailto address", () => {
+  const row = publishedSeedListings().find((item) => item.id === "d1000000-0000-4000-8000-000000000002");
+  const notice = { ...seedToListing(row!).traderNotice!, email: "  Verkauf@Robotechnik.de " };
+  const html = renderToStaticMarkup(createElement(SellerNotice, { locale: "de", notice }));
+  expect(html).toContain(">E-Mail<");
+  expect(html).toContain('href="mailto:Verkauf@Robotechnik.de"');
+  expect(html).toContain(">Verkauf@Robotechnik.de</a>");
+  expect(html).not.toContain("Über den Emporobot-Support");
+  const spaced = renderToStaticMarkup(
+    createElement(SellerNotice, { locale: "de", notice: { ...notice, email: "  support@emporobot.com  " } }),
+  );
+  expect(spaced).toContain(">Über den Emporobot-Support</a>");
+  expect(spaced).toContain('href="mailto:support@emporobot.com"');
 });
 
 test("sample suggestions follow seed titles", () => {

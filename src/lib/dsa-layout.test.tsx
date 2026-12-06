@@ -163,13 +163,28 @@ test("DSA surfaces stay inside 390 and 1280 in both themes", async (ctx) => {
           })()`);
           expect(box.scroll, `${file} ${theme} ${width}`).toBeLessThanOrEqual(box.client + 1);
           if (file === "notice") {
-            const stack = await session.evaluate<{ align: string; width: number }>(`(() => {
+            const stack = await session.evaluate<{ align: string; width: number; mailHeight: number; pad: number; underline: boolean }>(`(() => {
               const value = document.querySelector(".seller-notice dd");
+              const link = document.querySelector(".seller-notice a[href^='mailto:']");
               const box = value ? value.getBoundingClientRect() : { width: 0 };
-              return { align: value ? getComputedStyle(value).textAlign : "", width: box.width };
+              const style = link ? getComputedStyle(link) : null;
+              return {
+                align: value ? getComputedStyle(value).textAlign : "",
+                width: box.width,
+                mailHeight: link ? link.getBoundingClientRect().height : 0,
+                pad: style ? Number.parseFloat(style.paddingTop) : 0,
+                underline: style ? style.textDecorationLine.includes("underline") : false,
+              };
             })()`);
             expect(stack.align, `${file} ${theme} ${width}`).toBe(width === 390 ? "left" : "right");
-            if (width === 390) expect(stack.width, `${file} ${theme}`).toBeGreaterThan(160);
+            expect(stack.underline, `${file} ${theme} ${width}`).toBe(true);
+            if (width === 390) {
+              expect(stack.width, `${file} ${theme}`).toBeGreaterThan(160);
+              expect(stack.mailHeight, `${file} ${theme} mailto`).toBeGreaterThanOrEqual(44);
+              expect(stack.pad, `${file} ${theme} mailto`).toBeGreaterThan(0);
+            } else {
+              expect(stack.pad, `${file} ${theme} mailto`).toBe(0);
+            }
           }
           if (file === "report" && width === 390) {
             const link = await session.evaluate<{ height: number }>(`(() => {

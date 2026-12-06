@@ -1,6 +1,9 @@
 import type { Locale } from "@/i18n/routing";
 
-export const CONTACT_EMAIL = "support@emporobot.com";
+/** Öffentliche Support-Adresse von Emporobot. Keine Händleradresse. */
+export const EMPOROBOT_SUPPORT_EMAIL = "support@emporobot.com";
+
+export const CONTACT_EMAIL = EMPOROBOT_SUPPORT_EMAIL;
 
 export type ContactSubject = "general" | "dsa";
 

@@ -187,31 +187,31 @@ export const SAMPLE_SHIPPING = [
 const CUSTOMS_LISTING_NUMBERS = new Set([2, 13, 17]);
 const PLUS_VAT_NUMBERS = new Set([2]);
 
-/** Fiktive Anbieter- und GPSR-Angaben. Keine echten Firmen, Adressen oder Nummern. */
+/** Anbieter- und GPSR-Angaben aus der Katalogwelt. Keine Domains, Telefon-, Register- oder USt-Nummern. */
 export const SAMPLE_TRADER_NOTICES = {
   2: {
-    legalName: "Kontor Silbernaht Beispielgesellschaft",
-    legalForm: "Beispiel-GmbH",
-    street: "Beispielgasse 12",
-    postalCode: "00000",
+    legalName: "Kontor Silbernaht",
+    legalForm: "Inc.",
+    street: "Silbersteg 4",
+    postalCode: "S-04",
     city: "Silberfurt",
     countryCode: "US",
-    email: "kontakt@silbernaht.example",
-    phone: "+1 555 010 0002",
-    registerName: "Beispielregister Silberfurt",
-    registerNumber: "HRB-BEISPIEL-2",
-    vatId: "US-BEISPIEL-0002",
-    manufacturerName: "Nähwerk Musterbau",
-    manufacturerAddress: "Musterkai 4, Beispielhafen",
-    manufacturerContact: "sicherheit@beispiel.invalid",
-    manufacturerInEu: false,
-    euResponsibleName: "EU-Stelle Beispiel",
-    euResponsibleAddress: "Beispielring 1, Musterstadt",
-    euResponsibleContact: "eu@beispiel.invalid",
-    productIdentifier: "Beispielserie SN-2",
-    safetyWarnings: "Beispielhinweis: vor dem Betrieb die Anleitung des Beispielgeräts lesen.",
-    weeeRegistration: "WEEE-BEISPIEL-0002",
-    lucidNumber: "LUCID-BEISPIEL-0002",
+    email: "",
+    phone: "",
+    registerName: "",
+    registerNumber: "",
+    vatId: "",
+    manufacturerName: "Nähwerk",
+    manufacturerAddress: "Nebelsteig 2, Nebelstadt",
+    manufacturerContact: "",
+    manufacturerInEu: true,
+    euResponsibleName: "",
+    euResponsibleAddress: "",
+    euResponsibleContact: "",
+    productIdentifier: "SN-2",
+    safetyWarnings: "Nicht ohne Schutzzaun betreiben.",
+    weeeRegistration: "",
+    lucidNumber: "",
   },
 } as const;
 

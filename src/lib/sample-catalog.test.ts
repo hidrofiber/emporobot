@@ -39,21 +39,35 @@ test("homepage catalog comes from the published sample seed", () => {
   }
 });
 
-test("the sample dealer Silbernaht shows fictional seller and safety details", () => {
+test("the sample dealer Silbernaht shows the required seller details without invented contacts", () => {
   const row = publishedSeedListings().find((item) => item.id === "d1000000-0000-4000-8000-000000000002");
   expect(row?.sellerName).toBe("Kontor Silbernaht");
   const listing = seedToListing(row!);
   const notice = listing.traderNotice;
-  expect(notice?.legalName).toContain("Beispiel");
-  expect(notice?.street).toContain("Beispiel");
-  expect(notice?.manufacturerInEu).toBe(false);
-  expect(notice?.euResponsibleName).toContain("Beispiel");
-  expect(notice?.productIdentifier).toContain("Beispiel");
-  expect(notice?.email.endsWith(".example") || notice?.email.endsWith(".invalid")).toBe(true);
+  expect(notice).toMatchObject({
+    legalName: "Kontor Silbernaht",
+    legalForm: "Inc.",
+    city: "Silberfurt",
+    manufacturerName: "Nähwerk",
+    productIdentifier: "SN-2",
+    manufacturerInEu: true,
+    email: "",
+    phone: "",
+    registerName: "",
+    registerNumber: "",
+    vatId: "",
+    manufacturerContact: "",
+    weeeRegistration: "",
+    lucidNumber: "",
+  });
+  expect(notice?.safetyWarnings).toBe("Nicht ohne Schutzzaun betreiben.");
   const html = renderToStaticMarkup(createElement(SellerNotice, { locale: "de", notice: notice! }));
   expect(html).toContain("Produktsicherheit");
-  expect(html).toContain("Beispielgasse 12");
-  expect(html).toContain("WEEE-BEISPIEL-0002");
+  expect(html).toContain("Kontor Silbernaht");
+  expect(html).toContain("Silbersteg 4");
+  expect(html).toContain("Nähwerk");
+  expect(html).toContain("SN-2");
+  expect(html).not.toMatch(/Beispiel|Muster|Demo|\.example|\.invalid|USt-IdNr|WEEE|LUCID|Telefon|Register/);
 });
 
 test("sample suggestions follow seed titles", () => {

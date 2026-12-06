@@ -253,6 +253,56 @@ test("a published dealer listing keeps its safety details", async () => {
   });
 });
 
+test("null required safety fields stay incomplete and cannot be saved on a published listing", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Hanna", "haendler");
+    await db.exec("reset role");
+    await db.query(
+      `update profiles set
+         company_name = 'Hanna Handel', legal_form = 'e.K.', street = 'Kai 2',
+         postal_code = '50667', city = 'Köln', trader_email = 'hanna@example.com',
+         offers_lawful_goods = true
+       where id = $1`,
+      [SELLER],
+    );
+    const listing = await insertListing(SELLER, "published");
+    await db.query(
+      `insert into listing_product_safety (
+         listing_id, manufacturer_name, manufacturer_address, manufacturer_contact,
+         manufacturer_in_eu, product_identifier, safety_warnings
+       ) values ($1, 'Fernwerk', '1 Road, Kyoto', 'Nähwerk Kundendienst, Nebelstadt', true, 'Serie 9', 'Nicht ohne Schutzzaun betreiben.')`,
+      [listing],
+    );
+    const ready = await db.query<{ complete: boolean | null; block: string | null }>(
+      `select public.listing_safety_complete($1) as complete,
+              public.trader_release_block($1, $2) as block`,
+      [listing, SELLER],
+    );
+    expect(ready.rows[0]?.complete).toBe(true);
+    expect(ready.rows[0]?.block).toBeNull();
+
+    await asRole("authenticated", SELLER);
+    await expectRejectedMatching(/product_safety_required/, () =>
+      db.query("update listing_product_safety set manufacturer_contact = null where listing_id = $1", [listing]),
+    );
+    await expectRejectedMatching(/product_safety_required/, () =>
+      db.query("update listing_product_safety set product_identifier = null where listing_id = $1", [listing]),
+    );
+
+    await db.exec("reset role");
+    await db.query("update listing_product_safety set manufacturer_contact = null where listing_id = $1", [listing]);
+    const cleared = await db.query<{ complete: boolean | null; block: string | null; status: string }>(
+      `select public.listing_safety_complete($1) as complete,
+              public.trader_release_block($1, $2) as block,
+              (select status::text from listings where id = $1) as status`,
+      [listing, SELLER],
+    );
+    expect(cleared.rows[0]?.complete).toBe(false);
+    expect(cleared.rows[0]?.block).toBe("product_safety_required");
+    expect(cleared.rows[0]?.status).toBe("published");
+  });
+});
+
 test("public notices share a global hourly cap and closed identities age out", async () => {
   await scenario(async () => {
     for (let index = 0; index < 30; index += 1) {

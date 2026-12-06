@@ -276,23 +276,27 @@ as $$
     where safety.listing_id = p_listing_id
       and char_length(btrim(coalesce(safety.manufacturer_name, ''))) between 1 and 200
       and char_length(btrim(coalesce(safety.manufacturer_address, ''))) between 1 and 500
+      and safety.manufacturer_contact is not null
       and (
-        safety.manufacturer_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
-        or safety.manufacturer_contact ~ '^https://[^[:space:]]+$'
-        or char_length(btrim(safety.manufacturer_contact)) between 3 and 300
+        coalesce(safety.manufacturer_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$', false)
+        or coalesce(safety.manufacturer_contact ~ '^https://[^[:space:]]+$', false)
+        or coalesce(char_length(btrim(safety.manufacturer_contact)) between 3 and 300, false)
       )
       and char_length(btrim(coalesce(safety.product_identifier, ''))) between 1 and 200
       and char_length(btrim(coalesce(safety.safety_warnings, ''))) between 1 and 4000
       and safety.manufacturer_in_eu is not null
       and (
-        safety.manufacturer_in_eu
+        coalesce(safety.manufacturer_in_eu, false)
         or (
-          char_length(btrim(coalesce(safety.eu_responsible_name, ''))) between 1 and 200
-          and char_length(btrim(coalesce(safety.eu_responsible_address, ''))) between 1 and 500
+          safety.eu_responsible_name is not null
+          and char_length(btrim(safety.eu_responsible_name)) between 1 and 200
+          and safety.eu_responsible_address is not null
+          and char_length(btrim(safety.eu_responsible_address)) between 1 and 500
+          and safety.eu_responsible_contact is not null
           and (
-            safety.eu_responsible_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
-            or safety.eu_responsible_contact ~ '^https://[^[:space:]]+$'
-            or char_length(btrim(safety.eu_responsible_contact)) between 3 and 300
+            coalesce(safety.eu_responsible_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$', false)
+            or coalesce(safety.eu_responsible_contact ~ '^https://[^[:space:]]+$', false)
+            or coalesce(char_length(btrim(safety.eu_responsible_contact)) between 3 and 300, false)
           )
         )
       )
@@ -403,29 +407,35 @@ begin
     raise exception 'product_safety_required' using errcode = '42501';
   end if;
 
-  complete :=
+  complete := coalesce(
     char_length(btrim(coalesce(new.manufacturer_name, ''))) between 1 and 200
     and char_length(btrim(coalesce(new.manufacturer_address, ''))) between 1 and 500
+    and new.manufacturer_contact is not null
     and (
-      new.manufacturer_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
-      or new.manufacturer_contact ~ '^https://[^[:space:]]+$'
-      or char_length(btrim(new.manufacturer_contact)) between 3 and 300
+      coalesce(new.manufacturer_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$', false)
+      or coalesce(new.manufacturer_contact ~ '^https://[^[:space:]]+$', false)
+      or coalesce(char_length(btrim(new.manufacturer_contact)) between 3 and 300, false)
     )
     and char_length(btrim(coalesce(new.product_identifier, ''))) between 1 and 200
     and char_length(btrim(coalesce(new.safety_warnings, ''))) between 1 and 4000
     and new.manufacturer_in_eu is not null
     and (
-      new.manufacturer_in_eu
+      coalesce(new.manufacturer_in_eu, false)
       or (
-        char_length(btrim(coalesce(new.eu_responsible_name, ''))) between 1 and 200
-        and char_length(btrim(coalesce(new.eu_responsible_address, ''))) between 1 and 500
+        new.eu_responsible_name is not null
+        and char_length(btrim(new.eu_responsible_name)) between 1 and 200
+        and new.eu_responsible_address is not null
+        and char_length(btrim(new.eu_responsible_address)) between 1 and 500
+        and new.eu_responsible_contact is not null
         and (
-          new.eu_responsible_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
-          or new.eu_responsible_contact ~ '^https://[^[:space:]]+$'
-          or char_length(btrim(new.eu_responsible_contact)) between 3 and 300
+          coalesce(new.eu_responsible_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$', false)
+          or coalesce(new.eu_responsible_contact ~ '^https://[^[:space:]]+$', false)
+          or coalesce(char_length(btrim(new.eu_responsible_contact)) between 3 and 300, false)
         )
       )
-    );
+    ),
+    false
+  );
   if not complete then
     raise exception 'product_safety_required' using errcode = '42501';
   end if;

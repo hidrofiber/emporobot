@@ -30,3 +30,26 @@ test("trader profiles and product safety stay incomplete until the required fiel
   safety.euResponsibleContact = "eu@example.com";
   expect(safetyIssues(safety)).toEqual({});
 });
+
+test("manufacturer contact accepts trimmed free text of 3 to 300 characters", () => {
+  const safety = {
+    ...emptyProductSafety(),
+    manufacturerName: "Fernwerk",
+    manufacturerAddress: "1 Road, Kyoto",
+    manufacturerInEu: true,
+    productIdentifier: "Serie 9",
+    safetyWarnings: "Nicht ohne Schutzzaun betreiben.",
+    manufacturerContact: "",
+  };
+  expect(safetyIssues(safety).manufacturerContact).toBe("missing");
+  safety.manufacturerContact = "  ab  ";
+  expect(safetyIssues(safety).manufacturerContact).toBe("invalid");
+  safety.manufacturerContact = " äöü ";
+  expect(safetyIssues(safety).manufacturerContact).toBeUndefined();
+  safety.manufacturerContact = "Nähwerk Kundendienst, Nebelstadt";
+  expect(safetyIssues(safety).manufacturerContact).toBeUndefined();
+  safety.manufacturerContact = "a".repeat(300);
+  expect(safetyIssues(safety).manufacturerContact).toBeUndefined();
+  safety.manufacturerContact = "a".repeat(301);
+  expect(safetyIssues(safety).manufacturerContact).toBe("long");
+});

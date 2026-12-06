@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requestAccountDeletion } from "@/lib/account/delete-client";
+import { focusInvalidAccountField } from "@/lib/account/focus-field";
 import { EnquiryInbox } from "./enquiry-inbox";
 import { liveListingPath } from "@/lib/live-catalog";
 import { formatListingPrice } from "@/lib/listings/form";
@@ -432,6 +433,7 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
           ? tx(locale, "Bitte ergänze die Pflichtangaben für Händler.", "Please add the required seller details.")
           : "",
       );
+      if (missingName || Object.keys(problems).length > 0) focusInvalidAccountField(missingName, problems);
       return;
     }
     setBusy(true);
@@ -607,7 +609,7 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
               <input id="vat" className="input shape-ctrl" name="vat_id" value={vat} onChange={(event) => { setVat(event.target.value); setError(""); }} />
             </div>
             <label className="checkline">
-              <input type="checkbox" checked={trader.lawfulGoods} aria-invalid={traderProblems.lawfulGoods ? true : undefined} aria-describedby={traderProblems.lawfulGoods ? "lawful-error" : undefined} onChange={(event) => { setTrader({ ...trader, lawfulGoods: event.target.checked }); dropIssue("lawfulGoods"); }} />
+              <input id="lawful-goods" type="checkbox" checked={trader.lawfulGoods} aria-invalid={traderProblems.lawfulGoods ? true : undefined} aria-describedby={traderProblems.lawfulGoods ? "lawful-error" : undefined} onChange={(event) => { setTrader({ ...trader, lawfulGoods: event.target.checked }); dropIssue("lawfulGoods"); }} />
               <span>{tx(locale, "Ich biete nur Waren an, die dem geltenden Recht entsprechen.", "I only offer goods that comply with applicable law.")}</span>
             </label>
             {traderProblems.lawfulGoods ? <p id="lawful-error" className="ferr" role="status">{traderFieldMessage(locale, "lawfulGoods", traderProblems.lawfulGoods)}</p> : null}

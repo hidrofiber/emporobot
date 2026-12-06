@@ -63,6 +63,27 @@ async function insertUser(
   );
 }
 
+async function completeDealer(sellerId: string, listingIds: string[]) {
+  await db.query(
+    `update profiles set
+       company_name = 'Dealer GmbH', legal_form = 'GmbH', street = 'Hafenweg 4',
+       postal_code = '53111', city = 'Bonn', trader_email = 'dealer@example.com',
+       offers_lawful_goods = true
+     where id = $1`,
+    [sellerId],
+  );
+  for (const listingId of listingIds) {
+    await db.query(
+      `insert into listing_product_safety (
+         listing_id, manufacturer_name, manufacturer_address, manufacturer_contact,
+         manufacturer_in_eu, product_identifier, safety_warnings
+       ) values ($1, 'Werk', 'Hafenweg 4, Bonn', 'safety@example.com', true, 'HX-1', 'Betriebsanleitung beachten.')
+       on conflict (listing_id) do nothing`,
+      [listingId],
+    );
+  }
+}
+
 async function insertDraft(sellerId: string, title: string) {
   const listing = await db.query<{ id: string }>(
     `insert into listings (
@@ -107,6 +128,21 @@ test("a dealer or new account cannot publish past review, and review blocks paus
     await insertUser(SELLER, "Veteran", "privat", "now() - interval '40 days'");
     await insertUser(NEWBIE, "Newbie", "privat");
     const dealerDraft = await insertDraft(DEALER, "Haendler");
+    await db.query(
+      `update profiles set
+         company_name = 'Dealer GmbH', legal_form = 'GmbH', street = 'Hafenweg 4',
+         postal_code = '53111', city = 'Bonn', trader_email = 'dealer@example.com',
+         offers_lawful_goods = true
+       where id = $1`,
+      [DEALER],
+    );
+    await db.query(
+      `insert into listing_product_safety (
+         listing_id, manufacturer_name, manufacturer_address, manufacturer_contact,
+         manufacturer_in_eu, product_identifier, safety_warnings
+       ) values ($1, 'Werk', 'Hafenweg 4, Bonn', 'safety@example.com', true, 'HX-1', 'Betriebsanleitung beachten.')`,
+      [dealerDraft],
+    );
     const veteranLive = await insertDraft(SELLER, "Bestand");
     await db.query("update listings set status = 'published' where id = $1", [veteranLive]);
     const veteranNext = await insertDraft(SELLER, "Weiteres");
@@ -208,6 +244,7 @@ test("dealers and new accounts cannot bypass review through paused, and a live l
     );
     const live = await insertDraft(SELLER, "Schon online");
     await db.query("update listings set status = 'published' where id = $1", [live]);
+    await completeDealer(DEALER, [pausedDealer.rows[0]!.id, dealerDraft]);
 
     await asRole("authenticated", DEALER);
     await db.query("update listings set published_at = now(), status = 'published' where id = $1", [
@@ -240,6 +277,7 @@ test("a dealer cannot forge published_at and then skip review", async () => {
   await scenario(async () => {
     await insertUser(DEALER, "Dealer", "haendler");
     const id = await insertDraft(DEALER, "Pause");
+    await completeDealer(DEALER, [id]);
     await asRole("authenticated", DEALER);
     await db.query("update listings set status = 'paused' where id = $1", [id]);
     await db.query("update listings set published_at = now() where id = $1", [id]);

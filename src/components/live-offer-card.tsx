@@ -39,9 +39,9 @@ export function LiveOfferCard({ listing, locale }: { listing: LiveListing; local
           <span>{t(`categories.${listing.category}`)}</span>
           <span className="stype">{listing.seller.accountType === "dealer" ? t("liveDealer") : t("livePrivate")}</span>
         </div>
-        <h3 className="card-title">
+        <h2 className="card-title">
           <Link href={href}>{listing.title}</Link>
-        </h3>
+        </h2>
         {listing.vatMode === "plus_vat" ? <BusinessCustomersNotice locale={locale} compact /> : null}
         <div className="price-row">
           <span className={listing.priceOnRequest ? "price is-request" : "price"}>{price}</span>

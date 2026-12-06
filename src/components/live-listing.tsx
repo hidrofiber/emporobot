@@ -13,6 +13,8 @@ import {
   type LiveListing,
 } from "@/lib/live-catalog";
 import { loadPublicListing } from "@/lib/live-catalog-client";
+import { mapTraderNotice, type TraderNotice } from "@/lib/traders/fields";
+import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { conditionRank } from "@/lib/sample-catalog";
 import { ListingMissing } from "./catalog-empty";
 import { ListingPhoto } from "./live-offer-card";
@@ -22,6 +24,7 @@ import { ReportListing } from "./report-listing";
 import { BusinessCustomersNotice } from "./business-customers-notice";
 import { PrivateSaleNotice } from "./private-sale-notice";
 import { SellerDisclosure } from "./seller-disclosure";
+import { SellerNotice } from "./seller-notice";
 
 function subscribe(onStoreChange: () => void) {
   window.addEventListener("popstate", onStoreChange);
@@ -39,6 +42,7 @@ export function LiveListing({ locale }: { locale: Locale }) {
   const [path = "", search = ""] = place.split("\n");
   const slug = known ? listingSlugFromLocation(path, search) : null;
   const [loaded, setLoaded] = useState<{ slug: string; failed: boolean; listing: LiveListing | null } | null>(null);
+  const [notice, setNotice] = useState<TraderNotice | null>(null);
   const [photo, setPhoto] = useState(0);
 
   useEffect(() => {
@@ -51,6 +55,15 @@ export function LiveListing({ locale }: { locale: Locale }) {
         return;
       }
       setLoaded({ slug, failed: false, listing: result.listing });
+      setNotice(null);
+      if (result.listing?.seller.accountType !== "dealer") return;
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      void supabase.rpc("get_public_trader_notice", { p_listing_id: result.listing.id }).then((response) => {
+        if (cancel || response.error) return;
+        const row = Array.isArray(response.data) ? response.data[0] : response.data;
+        setNotice(mapTraderNotice(row));
+      });
     });
     return () => {
       cancel = true;
@@ -167,6 +180,7 @@ export function LiveListing({ locale }: { locale: Locale }) {
             />
           </div>
           <ReportListing locale={locale} listingId={listing.id} />
+          {notice ? <SellerNotice locale={locale} notice={notice} /> : null}
           <SellerDisclosure
             seller={listing.seller}
             location={sellerLocation(listing.seller, listing.city, listing.country)}

@@ -336,7 +336,31 @@ export const sampleCatalog = {
       "knownDefectsEn": null,
       "customsNoteDe": "Beispielhinweis zur Ausfuhr, kein amtliches Dokument.",
       "customsNoteEn": "Sample export note, not an official document.",
-      "status": "published"
+      "status": "published",
+      "traderNotice": {
+        "legalName": "Kontor Silbernaht",
+        "legalForm": "Inc.",
+        "street": "Silbersteg 4",
+        "postalCode": "S-04",
+        "city": "Silberfurt",
+        "countryCode": "US",
+        "email": "support@emporobot.com",
+        "phone": "",
+        "registerName": "",
+        "registerNumber": "",
+        "vatId": "",
+        "manufacturerName": "Nähwerk",
+        "manufacturerAddress": "Nebelsteig 2, Nebelstadt",
+        "manufacturerContact": "Nähwerk Kundendienst, Nebelstadt",
+        "manufacturerInEu": true,
+        "euResponsibleName": "",
+        "euResponsibleAddress": "",
+        "euResponsibleContact": "",
+        "productIdentifier": "SN-2",
+        "safetyWarnings": "Nicht ohne Schutzzaun betreiben.",
+        "weeeRegistration": "",
+        "lucidNumber": ""
+      }
     },
     {
       "id": "d1000000-0000-4000-8000-000000000003",

@@ -5,11 +5,13 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requestAccountDeletion } from "@/lib/account/delete-client";
+import { focusInvalidAccountField } from "@/lib/account/focus-field";
 import { EnquiryInbox } from "./enquiry-inbox";
 import { liveListingPath } from "@/lib/live-catalog";
 import { formatListingPrice } from "@/lib/listings/form";
 import { deleteOwnedListing, listOwnedListings, setOwnedStatus, type OwnedListing } from "@/lib/listings/store";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { emptyTraderProfile, traderIssues, type TraderField, type TraderIssues, type TraderProfile } from "@/lib/traders/fields";
 import { useAuth } from "./auth-provider";
 import { ConfirmDialog } from "./confirm-dialog";
 import { useRecoveryCleanup } from "./use-recovery-cleanup";
@@ -18,6 +20,28 @@ type Tab = "listings" | "enquiries" | "details";
 
 function tx(locale: Locale, de: string, en: string) {
   return locale === "de" ? de : en;
+}
+
+function traderFieldMessage(locale: Locale, field: TraderField, issue: "missing" | "invalid" | "long") {
+  const copy: Record<string, [string, string]> = {
+    "legalName:missing": ["Bitte Firma oder vollen Namen eintragen.", "Enter the company or full name."],
+    "legalName:long": ["Der Name ist zu lang.", "The name is too long."],
+    "legalForm:missing": ["Bitte die Rechtsform eintragen.", "Enter the legal form."],
+    "legalForm:long": ["Die Rechtsform ist zu lang.", "The legal form is too long."],
+    "street:missing": ["Bitte Straße und Hausnummer eintragen.", "Enter the street and number."],
+    "street:long": ["Die Straße ist zu lang.", "The street is too long."],
+    "postalCode:missing": ["Bitte die Postleitzahl eintragen.", "Enter the postcode."],
+    "postalCode:long": ["Die Postleitzahl ist zu lang.", "The postcode is too long."],
+    "city:missing": ["Bitte den Ort eintragen.", "Enter the city."],
+    "city:long": ["Der Ort ist zu lang.", "The city is too long."],
+    "country:invalid": ["Bitte ein Land wählen.", "Choose a country."],
+    "email:missing": ["Bitte eine E-Mail-Adresse eintragen.", "Enter an email address."],
+    "email:invalid": ["Die E-Mail-Adresse ist nicht gültig.", "The email address is not valid."],
+    "phone:long": ["Die Telefonnummer ist zu lang.", "The phone number is too long."],
+    "lawfulGoods:missing": ["Bitte bestätige, dass du nur rechtmäßige Waren anbietest.", "Please confirm that you only offer lawful goods."],
+  };
+  const pair = copy[`${field}:${issue}`];
+  return pair ? tx(locale, pair[0], pair[1]) : "";
 }
 
 function plusVatSwitchHint(locale: Locale) {
@@ -38,7 +62,7 @@ export function AccountScreen({ locale, tab }: { locale: Locale; tab: Tab }) {
         <h1>{tx(locale, "Mein Konto", "My account")}</h1>
         <p className="lead">
           {tab === "details"
-            ? tx(locale, "Diese Angaben stehen auf deinen Inseraten. Firmenname und USt-IdNr. sind optional.", "These details appear on your listings. Company name and VAT number are optional.")
+            ? tx(locale, "Diese Angaben stehen auf deinen Inseraten. Als Händler brauchst du Firma und Anschrift; die USt-IdNr. ist optional.", "These details appear on your listings. As a business seller you need a company name and address; the VAT number is optional.")
             : tx(locale, "Inserate, Anfragen und Kontodaten an einem Ort. Emporobot vermittelt nur: Kauf und Zahlung laufen direkt zwischen Käufer und Verkäufer.", "Listings, enquiries and account details in one place. Emporobot only introduces the parties: purchase and payment happen directly between buyer and seller.")}
         </p>
       </div>
@@ -327,6 +351,9 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
   const [sellerType, setSellerType] = useState<"privat" | "haendler">("privat");
   const [company, setCompany] = useState("");
   const [vat, setVat] = useState("");
+  const [trader, setTrader] = useState<TraderProfile>(emptyTraderProfile);
+  const [traderProblems, setTraderProblems] = useState<TraderIssues>({});
+  const [nameMissing, setNameMissing] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
@@ -341,7 +368,7 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
     let cancel = false;
     void supabase
       .from("profiles")
-      .select("display_name, country, seller_type, company_name, vat_id")
+      .select("display_name, country, city, seller_type, company_name, vat_id, legal_form, street, postal_code, trader_email, phone, register_name, register_number, offers_lawful_goods")
       .eq("id", userId)
       .maybeSingle()
       .then(({ data }) => {
@@ -353,6 +380,20 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
         setStartedAsDealer(dealer);
         setCompany(String(data.company_name ?? ""));
         setVat(String(data.vat_id ?? ""));
+        setTrader({
+          legalName: String(data.company_name ?? ""),
+          legalForm: String(data.legal_form ?? ""),
+          street: String(data.street ?? ""),
+          postalCode: String(data.postal_code ?? ""),
+          city: String(data.city ?? ""),
+          country: String(data.country ?? "DE"),
+          email: String(data.trader_email ?? ""),
+          phone: String(data.phone ?? ""),
+          registerName: String(data.register_name ?? ""),
+          registerNumber: String(data.register_number ?? ""),
+          vatId: String(data.vat_id ?? ""),
+          lawfulGoods: data.offers_lawful_goods === true,
+        });
       });
     void supabase
       .from("listings")
@@ -367,14 +408,34 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
     };
   }, [userId]);
 
+  function dropIssue(key: keyof TraderIssues) {
+    setError("");
+    setTraderProblems((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const supabase = getSupabaseBrowserClient();
-    if (!supabase || !displayName.trim()) {
-      setError(tx(locale, "Bitte einen Anzeigenamen eintragen.", "Enter a display name."));
+    const missingName = !displayName.trim();
+    setNameMissing(missingName);
+    if (sellerType === "privat" && startedAsDealer && plusVatListings > 0) return;
+    const nextTrader = { ...trader, legalName: company, vatId: vat, country };
+    const problems = sellerType === "haendler" ? traderIssues(nextTrader) : {};
+    setTraderProblems(problems);
+    if (!supabase || missingName || Object.keys(problems).length > 0) {
+      setError(
+        Object.keys(problems).length > 0
+          ? tx(locale, "Bitte ergänze die Pflichtangaben für Händler.", "Please add the required seller details.")
+          : "",
+      );
+      if (missingName || Object.keys(problems).length > 0) focusInvalidAccountField(missingName, problems);
       return;
     }
-    if (sellerType === "privat" && startedAsDealer && plusVatListings > 0) return;
     setBusy(true);
     setError("");
     const { error: saveError } = await supabase
@@ -383,8 +444,17 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
         display_name: displayName.trim(),
         country,
         seller_type: sellerType,
-        company_name: sellerType === "haendler" ? company.trim() || null : null,
+        ...(sellerType === "haendler" ? { city: nextTrader.city.trim() } : {}),
+        company_name: sellerType === "haendler" ? company.trim() : null,
         vat_id: sellerType === "haendler" ? vat.trim() || null : null,
+        legal_form: sellerType === "haendler" ? nextTrader.legalForm.trim() : null,
+        street: sellerType === "haendler" ? nextTrader.street.trim() : null,
+        postal_code: sellerType === "haendler" ? nextTrader.postalCode.trim() : null,
+        trader_email: sellerType === "haendler" ? nextTrader.email.trim().toLowerCase() : null,
+        phone: sellerType === "haendler" ? nextTrader.phone.trim() || null : null,
+        register_name: sellerType === "haendler" ? nextTrader.registerName.trim() || null : null,
+        register_number: sellerType === "haendler" ? nextTrader.registerNumber.trim() || null : null,
+        offers_lawful_goods: sellerType === "haendler" ? nextTrader.lawfulGoods : false,
         locale,
       })
       .eq("id", userId);
@@ -397,6 +467,8 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
       setError(tx(locale, "Die Kontodaten konnten nicht gespeichert werden.", "The account details could not be saved."));
       return;
     }
+    setNameMissing(false);
+    setTraderProblems({});
     setNotice(tx(locale, "Kontodaten gespeichert.", "Account details saved."));
   }
 
@@ -430,7 +502,8 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
           <label className="flabel" htmlFor="display-name">
             {tx(locale, "Anzeigename", "Display name")}
           </label>
-          <input id="display-name" className="input shape-ctrl" name="display_name" autoComplete="nickname" value={displayName} aria-invalid={error ? true : undefined} onChange={(event) => { setDisplayName(event.target.value); setError(""); }} />
+          <input id="display-name" className="input shape-ctrl" name="display_name" autoComplete="nickname" value={displayName} aria-invalid={nameMissing ? true : undefined} aria-describedby={nameMissing ? "display-name-error" : undefined} onChange={(event) => { setDisplayName(event.target.value); setNameMissing(false); setError(""); }} />
+          {nameMissing ? <p id="display-name-error" className="ferr" role="status">{tx(locale, "Bitte einen Anzeigenamen eintragen.", "Enter a display name.")}</p> : null}
         </div>
         <div className="field">
           <label className="flabel" htmlFor="country">
@@ -449,7 +522,7 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
         <fieldset className="types">
           <legend>{tx(locale, "Kontotyp", "Account type")}</legend>
           <label className="type-card shape-card">
-            <input type="radio" name="seller_type" value="privat" checked={sellerType === "privat"} onChange={() => { setSellerType("privat"); setError(""); }} />
+            <input type="radio" name="seller_type" value="privat" checked={sellerType === "privat"} onChange={() => { setSellerType("privat"); setError(""); setTraderProblems({}); }} />
             <strong>{tx(locale, "Privat", "Private")}</strong>
           </label>
           <label className="type-card shape-card">
@@ -466,9 +539,68 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
           <>
             <div className="field">
               <label className="flabel" htmlFor="company">
-                {tx(locale, "Firmenname, optional", "Company name, optional")}
+                {tx(locale, "Firma oder voller Name", "Company or full name")}
               </label>
-              <input id="company" className="input shape-ctrl" name="company_name" autoComplete="organization" value={company} onChange={(event) => { setCompany(event.target.value); setError(""); }} />
+              <input id="company" className="input shape-ctrl" name="company_name" autoComplete="organization" value={company} aria-invalid={traderProblems.legalName ? true : undefined} aria-describedby={traderProblems.legalName ? "company-error" : undefined} onChange={(event) => { setCompany(event.target.value); dropIssue("legalName"); }} />
+              {traderProblems.legalName ? <p id="company-error" className="ferr" role="status">{traderFieldMessage(locale, "legalName", traderProblems.legalName)}</p> : null}
+            </div>
+            <div className="field">
+              <label className="flabel" htmlFor="legal-form">
+                {tx(locale, "Rechtsform", "Legal form")}
+              </label>
+              <input id="legal-form" className="input shape-ctrl" name="legal_form" value={trader.legalForm} aria-invalid={traderProblems.legalForm ? true : undefined} aria-describedby={traderProblems.legalForm ? "legal-form-error" : undefined} onChange={(event) => { setTrader({ ...trader, legalForm: event.target.value }); dropIssue("legalForm"); }} />
+              {traderProblems.legalForm ? <p id="legal-form-error" className="ferr" role="status">{traderFieldMessage(locale, "legalForm", traderProblems.legalForm)}</p> : null}
+            </div>
+            <div className="field">
+              <label className="flabel" htmlFor="street">
+                {tx(locale, "Straße und Hausnummer", "Street and number")}
+              </label>
+              <input id="street" className="input shape-ctrl" name="street" autoComplete="street-address" value={trader.street} aria-invalid={traderProblems.street ? true : undefined} aria-describedby={traderProblems.street ? "street-error" : undefined} onChange={(event) => { setTrader({ ...trader, street: event.target.value }); dropIssue("street"); }} />
+              {traderProblems.street ? <p id="street-error" className="ferr" role="status">{traderFieldMessage(locale, "street", traderProblems.street)}</p> : null}
+            </div>
+            <div className="grid-2">
+              <div className="field">
+                <label className="flabel" htmlFor="postal">
+                  {tx(locale, "Postleitzahl", "Postcode")}
+                </label>
+                <input id="postal" className="input shape-ctrl" name="postal_code" autoComplete="postal-code" value={trader.postalCode} aria-invalid={traderProblems.postalCode ? true : undefined} aria-describedby={traderProblems.postalCode ? "postal-error" : undefined} onChange={(event) => { setTrader({ ...trader, postalCode: event.target.value }); dropIssue("postalCode"); }} />
+                {traderProblems.postalCode ? <p id="postal-error" className="ferr" role="status">{traderFieldMessage(locale, "postalCode", traderProblems.postalCode)}</p> : null}
+              </div>
+              <div className="field">
+                <label className="flabel" htmlFor="city">
+                  {tx(locale, "Ort", "City")}
+                </label>
+                <input id="city" className="input shape-ctrl" name="city" autoComplete="address-level2" value={trader.city} aria-invalid={traderProblems.city ? true : undefined} aria-describedby={traderProblems.city ? "city-error" : undefined} onChange={(event) => { setTrader({ ...trader, city: event.target.value }); dropIssue("city"); }} />
+                {traderProblems.city ? <p id="city-error" className="ferr" role="status">{traderFieldMessage(locale, "city", traderProblems.city)}</p> : null}
+              </div>
+            </div>
+            <div className="field">
+              <label className="flabel" htmlFor="trader-email">
+                {tx(locale, "E-Mail", "Email")}
+              </label>
+              <input id="trader-email" className="input shape-ctrl" name="trader_email" type="email" autoComplete="email" value={trader.email} aria-invalid={traderProblems.email ? true : undefined} aria-describedby={traderProblems.email ? "trader-email-error" : undefined} onChange={(event) => { setTrader({ ...trader, email: event.target.value }); dropIssue("email"); }} />
+              {traderProblems.email ? <p id="trader-email-error" className="ferr" role="status">{traderFieldMessage(locale, "email", traderProblems.email)}</p> : null}
+            </div>
+            <div className="field">
+              <label className="flabel" htmlFor="phone">
+                {tx(locale, "Telefon, optional", "Phone, optional")}
+              </label>
+              <input id="phone" className="input shape-ctrl" name="phone" type="tel" autoComplete="tel" value={trader.phone} aria-invalid={traderProblems.phone ? true : undefined} aria-describedby={traderProblems.phone ? "phone-error" : undefined} onChange={(event) => { setTrader({ ...trader, phone: event.target.value }); dropIssue("phone"); }} />
+              {traderProblems.phone ? <p id="phone-error" className="ferr" role="status">{traderFieldMessage(locale, "phone", traderProblems.phone)}</p> : null}
+            </div>
+            <div className="grid-2">
+              <div className="field">
+                <label className="flabel" htmlFor="register-name">
+                  {tx(locale, "Register, optional", "Register, optional")}
+                </label>
+                <input id="register-name" className="input shape-ctrl" name="register_name" value={trader.registerName} onChange={(event) => { setTrader({ ...trader, registerName: event.target.value }); setError(""); }} />
+              </div>
+              <div className="field">
+                <label className="flabel" htmlFor="register-number">
+                  {tx(locale, "Registernummer, optional", "Register number, optional")}
+                </label>
+                <input id="register-number" className="input shape-ctrl" name="register_number" value={trader.registerNumber} onChange={(event) => { setTrader({ ...trader, registerNumber: event.target.value }); setError(""); }} />
+              </div>
             </div>
             <div className="field">
               <label className="flabel" htmlFor="vat">
@@ -476,6 +608,11 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
               </label>
               <input id="vat" className="input shape-ctrl" name="vat_id" value={vat} onChange={(event) => { setVat(event.target.value); setError(""); }} />
             </div>
+            <label className="checkline">
+              <input id="lawful-goods" type="checkbox" checked={trader.lawfulGoods} aria-invalid={traderProblems.lawfulGoods ? true : undefined} aria-describedby={traderProblems.lawfulGoods ? "lawful-error" : undefined} onChange={(event) => { setTrader({ ...trader, lawfulGoods: event.target.checked }); dropIssue("lawfulGoods"); }} />
+              <span>{tx(locale, "Ich biete nur Waren an, die dem geltenden Recht entsprechen.", "I only offer goods that comply with applicable law.")}</span>
+            </label>
+            {traderProblems.lawfulGoods ? <p id="lawful-error" className="ferr" role="status">{traderFieldMessage(locale, "lawfulGoods", traderProblems.lawfulGoods)}</p> : null}
           </>
         ) : null}
         {error ? (

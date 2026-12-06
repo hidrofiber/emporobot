@@ -39,6 +39,7 @@ import {
 } from "@/lib/listings/store";
 import type { ConditionCode, ShippingKey } from "@/lib/sample-catalog";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { emptyProductSafety, safetyIssues, type ProductSafety, type SafetyIssues } from "@/lib/traders/fields";
 import { useAuth } from "./auth-provider";
 import { useRecoveryCleanup } from "./use-recovery-cleanup";
 
@@ -165,6 +166,9 @@ function ListingWizardForm({
   const [review, setReview] = useState(false);
   const [sellerType, setSellerType] = useState<string | null>(null);
   const [sellerKnown, setSellerKnown] = useState(false);
+  const [traderReady, setTraderReady] = useState(true);
+  const [safety, setSafety] = useState<ProductSafety>(emptyProductSafety);
+  const [safetyErrors, setSafetyErrors] = useState<SafetyIssues>({});
   const [busy, setBusy] = useState(false);
   const [rotatingKey, setRotatingKey] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -232,6 +236,7 @@ function ListingWizardForm({
       if (cancel) return;
       setReview(listingNeedsReview(hint));
       setSellerType(hint.sellerType);
+      setTraderReady(hint.traderReady !== false);
       setSellerKnown(true);
     });
     return () => {
@@ -281,9 +286,14 @@ function ListingWizardForm({
     }
     if (mode === "publish") {
       const problem = validateListingStep(5, form, images.length, knownSeller);
+      const safetyProblem = sellerType === "haendler" ? safetyIssues(safety) : {};
       setErrors(problem);
-      if (Object.keys(problem).length > 0) {
-        setStep(problem.images ? 4 : problem.defects || problem.disclosure ? 3 : problem.price ? 2 : 1);
+      setSafetyErrors(safetyProblem);
+      if (!traderReady || Object.keys(problem).length > 0 || Object.keys(safetyProblem).length > 0) {
+        setStep(Object.keys(safetyProblem).length > 0 ? 3 : problem.images ? 4 : problem.defects || problem.disclosure ? 3 : problem.price ? 2 : 1);
+        if (!traderReady) {
+          setNotice(tx(locale, "Bitte ergänze zuerst die Händlerangaben im Profil.", "Please complete the seller details in your profile first."));
+        }
         return;
       }
     }
@@ -299,6 +309,7 @@ function ListingWizardForm({
         mode,
         form,
         images,
+        safety: sellerType === "haendler" ? safety : null,
       });
       loaded.current = saved.id;
       setListingId(saved.id);
@@ -315,7 +326,18 @@ function ListingWizardForm({
         router.replace("/registrieren");
         return;
       }
-      setNotice(tx(locale, "Das Inserat konnte nicht gespeichert werden.", "The listing could not be saved."));
+      const message = error instanceof Error ? error.message : "";
+      if (message.includes("trader_details_required")) {
+        setNotice(tx(locale, "Bitte ergänze zuerst die Händlerangaben im Profil.", "Please complete the seller details in your profile first."));
+      } else if (message.includes("product_safety_required")) {
+        setNotice(
+          status === "published"
+            ? tx(locale, "Die Pflichtangaben zur Produktsicherheit bleiben, solange das Inserat veröffentlicht ist.", "The required product-safety details stay in place while the listing is published.")
+            : tx(locale, "Bitte ergänze die Produktsicherheitsangaben.", "Please complete the product safety details."),
+        );
+      } else {
+        setNotice(tx(locale, "Das Inserat konnte nicht gespeichert werden.", "The listing could not be saved."));
+      }
     } finally {
       setBusy(false);
     }
@@ -479,7 +501,14 @@ function ListingWizardForm({
             />
           ) : null}
           {step === 2 ? <StepPrice locale={locale} form={form} errors={errors} modes={vatModes} onChange={update} /> : null}
-          {step === 3 ? <StepSpecs locale={locale} form={form} errors={errors} onChange={update} /> : null}
+          {step === 3 ? (
+            <>
+              <StepSpecs locale={locale} form={form} errors={errors} onChange={update} />
+              {sellerType === "haendler" ? (
+                <SafetyFields locale={locale} safety={safety} errors={safetyErrors} traderReady={traderReady} published={status === "published"} onChange={(next) => { setSafety(next); setSafetyErrors({}); }} />
+              ) : null}
+            </>
+          ) : null}
           {step === 4 ? (
             <ListingPhotoStep
               locale={locale}
@@ -679,6 +708,64 @@ function StepPrice({
         <span>{tx(locale, "Besichtigung nach Vereinbarung möglich", "Viewing by appointment is possible")}</span>
       </label>
     </>
+  );
+}
+
+function SafetyFields({
+  locale,
+  safety,
+  errors,
+  traderReady,
+  published,
+  onChange,
+}: {
+  locale: Locale;
+  safety: ProductSafety;
+  errors: SafetyIssues;
+  traderReady: boolean;
+  published: boolean;
+  onChange: (next: ProductSafety) => void;
+}) {
+  function set<K extends keyof ProductSafety>(key: K, value: ProductSafety[K]) {
+    onChange({ ...safety, [key]: value });
+  }
+  return (
+    <fieldset className="safety-fields">
+      <legend>{tx(locale, "Produktsicherheit", "Product safety")}</legend>
+      {!traderReady ? (
+        <p className="note">
+          {tx(locale, "Die Händlerangaben im Profil sind noch unvollständig.", "The seller details in your profile are still incomplete.")}{" "}
+          <Link href="/konto/daten">{tx(locale, "Profil öffnen", "Open profile")}</Link>
+        </p>
+      ) : null}
+      {published ? (
+        <p className="fhint">
+          {tx(
+            locale,
+            "Solange das Inserat veröffentlicht ist, kannst du die Pflichtangaben zur Produktsicherheit ergänzen, aber nicht leeren oder löschen.",
+            "While the listing is published, you can add to the required product-safety details, but you cannot clear or delete them.",
+          )}
+        </p>
+      ) : null}
+      <TextField locale={locale} label={tx(locale, "Herstellername", "Manufacturer name")} value={safety.manufacturerName} error={errors.manufacturerName} message={tx(locale, "Bitte den Hersteller eintragen.", "Enter the manufacturer.")} onChange={(value) => set("manufacturerName", value)} />
+      <AreaField locale={locale} label={tx(locale, "Anschrift des Herstellers", "Manufacturer address")} value={safety.manufacturerAddress} error={errors.manufacturerAddress} message={tx(locale, "Bitte die Anschrift eintragen.", "Enter the address.")} onChange={(value) => set("manufacturerAddress", value)} />
+      <TextField locale={locale} label={tx(locale, "Kontakt des Herstellers", "Manufacturer contact")} value={safety.manufacturerContact} error={errors.manufacturerContact} hint={tx(locale, "Du kannst eine E-Mail, Webadresse oder Postanschrift eintragen.", "You can enter an email, a web address or a postal address.")} message={errors.manufacturerContact === "long" ? tx(locale, "Der Kontakt ist zu lang.", "The contact is too long.") : tx(locale, "Bitte eine E-Mail, Webadresse oder Postanschrift eintragen.", "Enter an email, a web address or a postal address.")} onChange={(value) => set("manufacturerContact", value)} />
+      <label className="checkline">
+        <input type="checkbox" checked={safety.manufacturerInEu} onChange={(event) => set("manufacturerInEu", event.target.checked)} />
+        <span>{tx(locale, "Der Hersteller ist in der EU niedergelassen.", "The manufacturer is established in the EU.")}</span>
+      </label>
+      {!safety.manufacturerInEu ? (
+        <>
+          <TextField locale={locale} label={tx(locale, "Verantwortliche Person in der EU", "Responsible person in the EU")} value={safety.euResponsibleName} error={errors.euResponsibleName} message={tx(locale, "Bitte die verantwortliche Person eintragen.", "Enter the responsible person.")} onChange={(value) => set("euResponsibleName", value)} />
+          <AreaField locale={locale} label={tx(locale, "Anschrift der verantwortlichen Person", "Address of the responsible person")} value={safety.euResponsibleAddress} error={errors.euResponsibleAddress} message={tx(locale, "Bitte die Anschrift eintragen.", "Enter the address.")} onChange={(value) => set("euResponsibleAddress", value)} />
+          <TextField locale={locale} label={tx(locale, "Kontakt der verantwortlichen Person", "Contact of the responsible person")} value={safety.euResponsibleContact} error={errors.euResponsibleContact} hint={tx(locale, "Du kannst eine E-Mail, Webadresse oder Postanschrift eintragen.", "You can enter an email, a web address or a postal address.")} message={errors.euResponsibleContact === "long" ? tx(locale, "Der Kontakt ist zu lang.", "The contact is too long.") : tx(locale, "Bitte eine E-Mail, Webadresse oder Postanschrift eintragen.", "Enter an email, a web address or a postal address.")} onChange={(value) => set("euResponsibleContact", value)} />
+        </>
+      ) : null}
+      <TextField locale={locale} label={tx(locale, "Produktkennung (Typ, Modell, Serie oder Charge)", "Product identifier (type, model, serial or batch)")} value={safety.productIdentifier} error={errors.productIdentifier} message={tx(locale, "Bitte eine Produktkennung eintragen.", "Enter a product identifier.")} onChange={(value) => set("productIdentifier", value)} />
+      <AreaField locale={locale} label={tx(locale, "Warn- und Sicherheitshinweise", "Warnings and safety information")} value={safety.safetyWarnings} error={errors.safetyWarnings} message={tx(locale, "Bitte die Hinweise eintragen.", "Enter the safety information.")} onChange={(value) => set("safetyWarnings", value)} />
+      <TextField locale={locale} label={tx(locale, "WEEE-Reg.-Nr., optional", "WEEE registration, optional")} value={safety.weeeRegistration} error={errors.weeeRegistration} message="" hint={tx(locale, "Die Nummer aus dem Elektro-Altgeräte-Register, falls vorhanden.", "The number from the WEEE register, if you have one.")} onChange={(value) => set("weeeRegistration", value)} />
+      <TextField locale={locale} label={tx(locale, "LUCID-Nummer, optional", "LUCID number, optional")} value={safety.lucidNumber} error={errors.lucidNumber} message="" hint={tx(locale, "Die Nummer aus dem Verpackungsregister LUCID, falls vorhanden.", "The number from the LUCID packaging register, if you have one.")} onChange={(value) => set("lucidNumber", value)} />
+    </fieldset>
   );
 }
 

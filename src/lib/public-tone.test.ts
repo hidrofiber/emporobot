@@ -31,6 +31,28 @@ test("public German messages use du", () => {
   expect(hits).toEqual([]);
 });
 
+const PUBLIC_SOURCES = [
+  "src/components/public-report-form.tsx",
+  "src/components/seller-notice.tsx",
+  "src/components/listing-wizard.tsx",
+  "src/components/account-screen.tsx",
+  "src/lib/reports/public-report.ts",
+  "src/lib/reports/mail.ts",
+];
+
+test("new public German surfaces use du", () => {
+  const hits: string[] = [];
+  for (const file of PUBLIC_SOURCES) {
+    const lines = readFileSync(file, "utf8").split("\n");
+    lines.forEach((line, index) => {
+      let text = line;
+      for (const phrase of ALLOWED) text = text.split(phrase).join("");
+      if (FORMAL.test(text)) hits.push(`${file}:${index + 1}: ${line.trim()}`);
+    });
+  }
+  expect(hits).toEqual([]);
+});
+
 test("the blocked dealer switch is an informal hint", () => {
   const account = readFileSync("src/components/account-screen.tsx", "utf8");
   expect(account).toContain(

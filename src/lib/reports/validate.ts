@@ -4,6 +4,8 @@ export const REPORT_CATEGORIES = [
   { id: "counterfeit", de: "Produktfälschung oder Betrug", en: "Counterfeit or fraud" },
   { id: "prohibited", de: "Verbotene oder gefährliche Güter", en: "Prohibited or dangerous goods" },
   { id: "ip", de: "Urheber- oder Markenrecht", en: "Copyright or trademark" },
+  { id: "child_sexual_abuse", de: "Kindesmissbrauch", en: "Child sexual abuse" },
+  { id: "product_safety", de: "Produktsicherheit", en: "Product safety" },
   { id: "other", de: "Sonstiges", en: "Other" },
 ] as const;
 
@@ -36,24 +38,23 @@ export function reportCategoryLabel(locale: Locale, id: ReportCategoryId) {
   return locale === "de" ? row.de : row.en;
 }
 
-/**
- * submit_content_report verlangt Name und E-Mail (NOT NULL, Längen- und
- * Formatcheck) und good_faith = true. Die Felder sind deshalb Pflicht,
- * werden aber aus der Sitzung vorausgefüllt.
- */
+/** Name und E-Mail sind nur bei der Kategorie Kindesmissbrauch optional. */
 export function reportIssues(draft: ReportDraft): ReportIssues {
   const issues: ReportIssues = {};
   const category = REPORT_CATEGORIES.some((item) => item.id === draft.category) ? draft.category : "";
   const statement = draft.statement.trim();
   const name = draft.name.trim();
   const email = draft.email.trim().toLowerCase();
+  const identityOptional = category === "child_sexual_abuse";
   if (!category) issues.category = "missing";
   if (!statement) issues.statement = "missing";
   else if (statement.length > 4000) issues.statement = "long";
-  if (!name) issues.name = "missing";
-  else if (name.length > 200) issues.name = "long";
-  if (!email) issues.email = "missing";
-  else if (email.length > 254 || !EMAIL.test(email)) issues.email = "invalid";
+  if (!name) {
+    if (!identityOptional) issues.name = "missing";
+  } else if (name.length > 200) issues.name = "long";
+  if (!email) {
+    if (!identityOptional) issues.email = "missing";
+  } else if (email.length > 254 || !EMAIL.test(email)) issues.email = "invalid";
   if (!draft.goodFaith) issues.goodFaith = "missing";
   return issues;
 }
@@ -78,6 +79,7 @@ export type ReportArgs = {
   p_reporter_email: string;
   p_good_faith: true;
   p_urgent: false;
+  p_category: ReportCategoryId;
 };
 
 export function reportArgs(listingId: string, report: ValidReport): ReportArgs {
@@ -89,6 +91,7 @@ export function reportArgs(listingId: string, report: ValidReport): ReportArgs {
     p_reporter_email: report.email,
     p_good_faith: true,
     p_urgent: false,
+    p_category: report.category,
   };
 }
 

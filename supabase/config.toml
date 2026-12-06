@@ -56,3 +56,15 @@ verify_jwt = false
 
 [functions.waitlist-unsubscribe]
 verify_jwt = false
+
+# Öffentliche DSA-Meldung ohne Anmeldung. Die Funktion prüft Felder,
+# Honeypot und die gehashte Ratenbegrenzung selbst.
+[functions.submit-public-report]
+verify_jwt = false
+
+# Eingangsbestätigung und Entscheidungs-Mails. Die Funktion prüft das JWT.
+[functions.notify-content-report]
+verify_jwt = false
+
+[functions.notify-moderation-decision]
+verify_jwt = false

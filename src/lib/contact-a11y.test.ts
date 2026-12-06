@@ -58,7 +58,7 @@ test.skipIf(!chrome || !ionosPage)(
           await evaluate(page, `new Promise((resolve) => {
             const tick = () => {
               const ready = document.documentElement.dataset.contactReady === "true";
-              const select = document.querySelector("main form select[name=subject]");
+              const select = document.querySelector("main form:not([hidden]) select[name=subject]");
               const wantDsa = location.search.includes("betreff=dsa");
               if (ready && select && (!wantDsa || select.value === "dsa")) resolve(true);
               else setTimeout(tick, 50);
@@ -116,7 +116,7 @@ test.skipIf(!chrome || !ionosPage)(
       await waitReady(page);
       const wide = await evaluate<{ width: number }>(page, `new Promise((resolve) => {
         const tick = () => {
-          const form = document.querySelector("main form");
+          const form = document.querySelector("main form:not([hidden])");
           if (document.documentElement.dataset.contactReady === "true" && form) {
             resolve({ width: Math.round(form.getBoundingClientRect().width) });
             return;
@@ -136,7 +136,7 @@ test.skipIf(!chrome || !ionosPage)(
       await waitReady(page);
       const invalid = await evaluate<{ name: string | null; status: boolean }>(page, `new Promise((resolve) => {
         const tick = () => {
-          const form = document.querySelector("main form");
+          const form = document.querySelector("main form:not([hidden])");
           if (document.documentElement.dataset.contactReady !== "true" || !form) {
             setTimeout(tick, 50);
             return;
@@ -164,7 +164,7 @@ test.skipIf(!chrome || !ionosPage)(
             else setTimeout(tick, 50);
             return;
           }
-          const form = document.querySelector("main form");
+          const form = document.querySelector("main form:not([hidden])");
           form.querySelector("[name=name]").value = "Ada Beispiel";
           form.querySelector("[name=email]").value = "ada@example.com";
           form.querySelector("[name=message]").value = "Hallo";
@@ -186,26 +186,37 @@ test.skipIf(!chrome || !ionosPage)(
       page.events.length = 0;
       await page.send("Page.navigate", { url: `http://127.0.0.1:${port}/de/kontakt/?betreff=dsa` });
       await waitReady(page);
-      const dsaMailto = await evaluate<string>(page, `new Promise((resolve) => {
+      const dsaForm = await evaluate<{ invalid: string | null; title: string; mailto: boolean }>(page, `new Promise((resolve) => {
         const tick = () => {
-          const select = document.querySelector("main form select[name=subject]");
-          if (document.documentElement.dataset.contactReady === "true" && select && select.value === "dsa") {
-            const form = document.querySelector("main form");
-            form.querySelector("[name=name]").value = "Ada Beispiel";
-            form.querySelector("[name=email]").value = "ada@example.com";
-            form.querySelector("[name=message]").value = "https://emporobot.com/de/angebot/beispiel/";
+          const form = document.querySelector("main form[data-dsa-form]");
+          const select = form && form.querySelector("select[name=subject]");
+          if (document.documentElement.dataset.contactReady === "true" && form && select && select.value === "dsa") {
             form.requestSubmit();
-            resolve("submitted");
+            const check = () => {
+              const field = form.querySelector("[name=content_ref]");
+              if (field && field.getAttribute("aria-invalid") === "true") {
+                resolve({
+                  invalid: field.getAttribute("aria-invalid"),
+                  title: form.querySelector("h1") ? form.querySelector("h1").textContent : "",
+                  mailto: Boolean(form.querySelector("a[href^='mailto:support@emporobot.com']"))
+                });
+                return;
+              }
+              setTimeout(check, 50);
+            };
+            check();
             return;
           }
           setTimeout(tick, 50);
         };
         tick();
       })`);
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      const dsaHref = page.events.map((event) => event.params?.url || "").find((url) => url.startsWith("mailto:")) || String(dsaMailto);
-      expect(decodeURIComponent(dsaHref)).toContain("Rechtswidrige Inhalte melden (DSA)");
-      expect(decodeURIComponent(dsaHref)).toContain("Ada Beispiel");
+      expect(dsaForm).toEqual({
+        invalid: "true",
+        title: "Rechtswidrige Inhalte melden",
+        mailto: true,
+      });
+      expect(page.events.some((event) => String(event.params?.url || "").startsWith("mailto:"))).toBe(false);
     } finally {
       browserWs?.close();
       pageWs?.close();

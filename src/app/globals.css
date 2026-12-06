@@ -557,6 +557,12 @@ main.wrap {
   grid-template-columns: auto 1fr;
 }
 
+@media (max-width: 639px) {
+  .kv > div {
+    grid-template-columns: 1fr;
+  }
+}
+
 .lvl .lvl-n {
   font-family: var(--font-mono);
 }
@@ -603,11 +609,26 @@ main.wrap {
   text-underline-offset: 0.18em;
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-accent-text);
+}
+
 .form-card a[href^="mailto:"] {
   color: var(--color-accent-text);
   text-decoration: underline;
   text-underline-offset: 0.18em;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+  .form-card a[href^="mailto:"],
+  .seller-notice a[href^="mailto:"] {
+    display: inline-flex;
+    align-items: center;
+    padding-block: calc((44px - 1lh) / 2);
+    margin-block: calc((1lh - 44px) / 2);
+  }
 }
 
 .btn-primary:focus-visible,

@@ -189,6 +189,21 @@ test("a dealer or new account publish waits for review, an admin decision is aud
     await grantRole(OWNER, "owner");
 
     const dealerListing = await insertListing(DEALER, "draft", "Haendler");
+    await db.query(
+      `update profiles set
+         company_name = 'Dealer GmbH', legal_form = 'GmbH', street = 'Hafenweg 4',
+         postal_code = '53111', city = 'Bonn', trader_email = 'dealer@example.com',
+         offers_lawful_goods = true
+       where id = $1`,
+      [DEALER],
+    );
+    await db.query(
+      `insert into listing_product_safety (
+         listing_id, manufacturer_name, manufacturer_address, manufacturer_contact,
+         manufacturer_in_eu, product_identifier, safety_warnings
+       ) values ($1, 'Werk', 'Hafenweg 4, Bonn', 'safety@example.com', true, 'HX-1', 'Betriebsanleitung beachten.')`,
+      [dealerListing],
+    );
     const veteran = await insertListing(SELLER, "published", "Bestand");
     const again = await insertListing(SELLER, "draft", "Weiteres");
     const first = await insertListing(PLAIN, "draft", "Erstes");
@@ -228,7 +243,7 @@ test("a dealer or new account publish waits for review, an admin decision is aud
       db.query("select public.admin_decide_listing($1, 'rejected', '  ')", [merchant.id]),
     );
     await db.query("select public.admin_decide_listing($1, 'approved', '')", [merchant.id]);
-    await db.query("select public.admin_decide_listing($1, 'rejected', 'unvollstaendig')", [newbie.id]);
+    await db.query("select public.admin_decide_listing($1, 'rejected', 'unvollstaendig', 'AGB Abschnitt 12', 'rejected')", [newbie.id]);
 
     await asRole("authenticated", PLAIN, "aal2");
     await expectRejectedMatching(/admin required/, () =>
@@ -292,7 +307,7 @@ test("a report opens a queue row without unpublishing, and the decision is audit
     );
     await asRole("authenticated", OWNER, "aal2");
     await db.query("select public.admin_decide_report($1, 'review', 'wird geprueft')", [reportId]);
-    await db.query("select public.admin_decide_report($1, 'closed', 'kein verstoß erkennbar')", [reportId]);
+    await db.query("select public.admin_decide_report($1, 'closed', 'kein verstoß erkennbar', 'AGB Abschnitt 15')", [reportId]);
 
     await db.exec("reset role");
     const stored = await db.query<{ status: string }>("select status from content_reports where id = $1", [reportId]);
@@ -335,7 +350,7 @@ test("account actions reject self-lockout and missing aal2, and write the audit 
     await expectRejectedMatching(/self_lockout/, () =>
       db.query("select public.admin_request_confirmation('profile.delete', $1, 'loeschen')", [OWNER]),
     );
-    await db.query("select public.admin_set_account_state($1, 'suspended', 'missbrauch')", [PLAIN]);
+    await db.query("select public.admin_set_account_state($1, 'suspended', 'missbrauch', 'AGB Abschnitt 16')", [PLAIN]);
     await db.query("select public.admin_set_merchant_verification($1, true, 'unterlagen')", [PLAIN]);
     await db.query("select public.admin_set_user_role($1, 'moderator', true, 'team')", [PLAIN]);
 

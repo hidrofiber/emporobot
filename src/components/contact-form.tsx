@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Locale } from "@/i18n/routing";
-import { CONTACT_EMAIL, contactMailto, contactSubject, contactSubjectLabel } from "@/lib/contact";
+import { CONTACT_EMAIL, contactMailto, contactSubject, contactSubjectMenuLabel, type ContactSubject } from "@/lib/contact";
+import { PublicReportForm } from "./public-report-form";
 
 function tx(locale: Locale, de: string, en: string) {
   return locale === "de" ? de : en;
@@ -14,27 +15,27 @@ export function ContactForm({ locale }: { locale: Locale }) {
   const messageId = useId();
   const subjectId = useId();
   const noteId = useId();
-  const dsaId = useId();
-  const subjectRef = useRef<HTMLSelectElement>(null);
-  const dsaRef = useRef<HTMLParagraphElement>(null);
   const nameErrorId = useId();
   const emailErrorId = useId();
   const messageErrorId = useId();
   const [errors, setErrors] = useState<{ name?: string; email?: string; message?: string }>({});
+  const generalRef = useRef<HTMLFormElement>(null);
+  const dsaRef = useRef<HTMLFormElement>(null);
+  const subjectRef = useRef<HTMLSelectElement>(null);
+
+  function show(next: ContactSubject) {
+    if (generalRef.current) generalRef.current.hidden = next === "dsa";
+    if (dsaRef.current) dsaRef.current.hidden = next !== "dsa";
+    if (subjectRef.current) subjectRef.current.value = next;
+  }
 
   useEffect(() => {
-    const value = contactSubject(new URLSearchParams(window.location.search).get("betreff"));
-    if (subjectRef.current) subjectRef.current.value = value;
-    if (dsaRef.current) dsaRef.current.hidden = value !== "dsa";
+    show(contactSubject(new URLSearchParams(window.location.search).get("betreff")));
     document.documentElement.dataset.contactReady = "true";
     return () => {
       delete document.documentElement.dataset.contactReady;
     };
   }, []);
-
-  function onSubjectChange(event: FormEvent<HTMLSelectElement>) {
-    if (dsaRef.current) dsaRef.current.hidden = contactSubject(event.currentTarget.value) !== "dsa";
-  }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,7 +62,8 @@ export function ContactForm({ locale }: { locale: Locale }) {
   }
 
   return (
-    <form className="contact-card form-card shape-card min-w-0 w-full max-w-full" noValidate onSubmit={onSubmit} aria-describedby={noteId}>
+    <>
+    <form ref={generalRef} className="contact-card form-card shape-card min-w-0 w-full max-w-full" noValidate onSubmit={onSubmit} aria-describedby={noteId}>
       <h1 className="form-title">{tx(locale, "Kontakt", "Contact")}</h1>
       <p className="form-lead">
         {tx(
@@ -114,20 +116,12 @@ export function ContactForm({ locale }: { locale: Locale }) {
           name="subject"
           className="input shape-ctrl w-full min-w-0 max-w-full"
           defaultValue="general"
-          aria-describedby={dsaId}
-          onChange={onSubjectChange}
+          onChange={(event) => show(contactSubject(event.target.value))}
         >
-          <option value="general">{contactSubjectLabel(locale, "general")}</option>
-          <option value="dsa">{contactSubjectLabel(locale, "dsa")}</option>
+          <option value="general">{contactSubjectMenuLabel(locale, "general")}</option>
+          <option value="dsa">{contactSubjectMenuLabel(locale, "dsa")}</option>
         </select>
       </label>
-      <p id={dsaId} ref={dsaRef} className="note" hidden>
-        {tx(
-          locale,
-          "Für eine Meldung nach Art. 16 DSA nenne bitte die genaue URL des Inhalts, eine Begründung, deinen Namen und deine E-Mail-Adresse und bestätige, dass deine Angaben nach bestem Wissen richtig sind.",
-          "For a notice under Art. 16 DSA, please give the exact URL of the content, a statement of reasons, your name and email address, and confirm that the information is accurate to the best of your knowledge.",
-        )}
-      </p>
       <label className="fld" htmlFor={messageId}>
         <span>{tx(locale, "Nachricht", "Message")}</span>
         <textarea
@@ -165,5 +159,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
         .
       </p>
     </form>
+    <PublicReportForm locale={locale} formRef={dsaRef} onSubject={show} />
+    </>
   );
 }

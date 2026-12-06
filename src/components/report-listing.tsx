@@ -13,10 +13,29 @@ import {
   type ReportIssues,
 } from "@/lib/reports/validate";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { supabasePublicConfig } from "@/lib/supabase/config";
 import { useAuth } from "./auth-provider";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+async function sendReportAck(reportId: string) {
+  const config = supabasePublicConfig();
+  const supabase = getSupabaseBrowserClient();
+  if (!config || !supabase) return;
+  const session = await supabase.auth.getSession();
+  const jwt = session.data.session?.access_token ?? "";
+  if (!jwt) return;
+  await fetch(`${config.url.replace(/\/$/, "")}/functions/v1/notify-content-report`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${jwt}`,
+      apikey: config.anonKey,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ report_id: reportId }),
+  }).catch(() => undefined);
+}
 
 function withQuery(locale: string, path: string) {
   const queryAt = path.indexOf("?");
@@ -170,6 +189,7 @@ export function ReportDialog({
       return;
     }
     setReference(result.data);
+    void sendReportAck(result.data);
   }
 
   return (

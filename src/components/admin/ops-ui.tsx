@@ -111,6 +111,7 @@ export function ReasonDialog({
   danger,
   busy,
   error,
+  confirmDisabled,
   onCancel,
   onConfirm,
   children,
@@ -124,6 +125,7 @@ export function ReasonDialog({
   danger?: boolean;
   busy: boolean;
   error: string | null;
+  confirmDisabled?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
   children?: ReactNode;
@@ -161,7 +163,7 @@ export function ReasonDialog({
           {error ? <p className="ferr" role="status">{error}</p> : null}
           <div className="dialog-foot">
             <button className="btn btn-ghost shape-ctrl" type="button" onClick={onCancel}>{copy.cancel}</button>
-            <button className={danger ? "btn btn-danger shape-ctrl" : "btn btn-solid shape-ctrl"} type="submit" disabled={busy || reason.trim().length === 0}>{confirmLabel}</button>
+            <button className={danger ? "btn btn-danger shape-ctrl" : "btn btn-solid shape-ctrl"} type="submit" disabled={busy || reason.trim().length === 0 || confirmDisabled}>{confirmLabel}</button>
           </div>
         </form>
       </div>

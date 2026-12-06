@@ -4,6 +4,7 @@ import { downloadCsv, toCsv } from "@/lib/admin/csv";
 import { formatDay, formatStamp } from "@/lib/admin/dates";
 import { actionError, ROLE_CATALOG, type AccountRow, type AdminOps, type PendingAction } from "@/lib/admin/ops";
 import { accountStatusLabel, pendingTitle, roleLabel, type OpsCopy } from "@/lib/admin/ops-copy";
+import { notifyModerationDecision } from "@/lib/reports/notify-client";
 import { Badge, EmptyState, FilterSelect, PendingCard, ReasonDialog, SearchField, useClock } from "./ops-ui";
 
 type Dialog = "suspend" | "restrict" | "restore" | "verify" | "role" | "export" | "delete" | null;
@@ -31,6 +32,8 @@ export function UsersPanel({
   const [selected, setSelected] = useState<string | null>(ops.accounts[0]?.id ?? null);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [reason, setReason] = useState("");
+  const [basis, setBasis] = useState("");
+  const [basedOnReport, setBasedOnReport] = useState(false);
   const [role, setRole] = useState<(typeof ROLE_CATALOG)[number]>("moderator");
   const [grant, setGrant] = useState(true);
   const [typed, setTyped] = useState("");
@@ -53,6 +56,8 @@ export function UsersPanel({
   const close = () => {
     setDialog(null);
     setReason("");
+    setBasis("");
+    setBasedOnReport(false);
     setError(null);
     setTyped("");
     setAck(false);
@@ -185,9 +190,21 @@ export function UsersPanel({
           confirmLabel={dialog === "export" ? copy.requestExport : dialogTitle(copy, dialog)}
           busy={busy}
           error={error}
+          confirmDisabled={(dialog === "suspend" || dialog === "restrict") && basis.trim().length === 0}
           onCancel={close}
-          onConfirm={() => { void submit(copy, current, dialog, reason, role, grant, run); }}
+          onConfirm={() => { void submit(copy, current, dialog, reason, basis, basedOnReport, role, grant, run); }}
         >
+          {dialog === "suspend" || dialog === "restrict" ? (
+            <>
+              <label className="flabel" htmlFor="account-basis">{copy.legalBasis}</label>
+              <textarea id="account-basis" className="textarea shape-ctrl" value={basis} required onChange={(event) => setBasis(event.target.value)} />
+              <p className="fhint">{copy.legalBasisHint}</p>
+              <label className="checkline">
+                <input type="checkbox" checked={basedOnReport} onChange={(event) => setBasedOnReport(event.target.checked)} />
+                <span>{copy.basedOnReport}</span>
+              </label>
+            </>
+          ) : null}
           {dialog === "role" ? (
             <div className="tools">
               <FilterSelect label={copy.roles} value={role} onChange={(value) => setRole(value as (typeof ROLE_CATALOG)[number])} options={ROLE_CATALOG.map((item) => ({ value: item, label: roleLabel(copy, item) }))} />
@@ -255,13 +272,20 @@ async function submit(
   account: AccountRow,
   dialog: Exclude<Dialog, null | "delete">,
   reason: string,
+  basis: string,
+  basedOnReport: boolean,
   role: string,
   grant: boolean,
   run: (fn: string, args: Record<string, unknown>) => Promise<unknown>,
 ) {
   const clean = reason.trim();
-  if (dialog === "suspend") return run("admin_set_account_state", { p_user_id: account.id, p_status: "suspended", p_reason: clean });
-  if (dialog === "restrict") return run("admin_set_account_state", { p_user_id: account.id, p_status: "restricted", p_reason: clean });
+  const ground = basis.trim();
+  if (dialog === "suspend" || dialog === "restrict") {
+    const status = dialog === "suspend" ? "suspended" : "restricted";
+    const result = await run("admin_set_account_state", { p_user_id: account.id, p_status: status, p_reason: clean, p_legal_basis: ground, p_based_on_report: basedOnReport });
+    if (result !== null) void notifyModerationDecision({ user_id: account.id });
+    return result;
+  }
   if (dialog === "restore") return run("admin_set_account_state", { p_user_id: account.id, p_status: "active", p_reason: clean });
   if (dialog === "verify") return run("admin_set_merchant_verification", { p_user_id: account.id, p_verified: !account.merchantVerifiedAt, p_reason: clean });
   if (dialog === "role") return run("admin_set_user_role", { p_user_id: account.id, p_role: role, p_enabled: grant, p_reason: clean });
@@ -295,6 +319,7 @@ function note(copy: OpsCopy, caught: unknown) {
   if (code === "last") return copy.lastOwner;
   if (code === "early") return copy.tooEarly;
   if (code === "reason") return copy.reasonRequired;
+  if (code === "basis") return copy.basisRequired;
   if (code === "pending") return copy.alreadyPending;
   return copy.failed;
 }

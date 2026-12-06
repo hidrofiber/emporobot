@@ -1,6 +1,9 @@
 import type { Locale } from "@/i18n/routing";
 
-export const CONTACT_EMAIL = "support@emporobot.com";
+/** Öffentliche Support-Adresse von Emporobot. Keine Händleradresse. */
+export const EMPOROBOT_SUPPORT_EMAIL = "support@emporobot.com";
+
+export const CONTACT_EMAIL = EMPOROBOT_SUPPORT_EMAIL;
 
 export type ContactSubject = "general" | "dsa";
 
@@ -13,6 +16,14 @@ export function contactSubjectLabel(locale: Locale, subject: ContactSubject) {
     return locale === "de" ? "Rechtswidrige Inhalte melden (DSA)" : "Report illegal content (DSA)";
   }
   return locale === "de" ? "Kontakt über emporobot.com" : "Contact via emporobot.com";
+}
+
+/** Kurze Beschriftung für das schmale Betreff-Menü. Die E-Mail behält den langen Betreff. */
+export function contactSubjectMenuLabel(locale: Locale, subject: ContactSubject) {
+  if (subject === "dsa") {
+    return locale === "de" ? "Inhalte melden (DSA)" : "Report content (DSA)";
+  }
+  return locale === "de" ? "Allgemeine Nachricht" : "General message";
 }
 
 export function contactMailto(input: {

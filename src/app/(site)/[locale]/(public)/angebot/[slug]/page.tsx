@@ -101,6 +101,7 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
               {tx(locale, "Beispielinserat – nicht kaufbar", "Sample listing – not for sale")}
             </p>
           ) : null}
+          <div className="det-rest">
           <p className="overline">
             {t(`categories.${listing.category}`)} · {t("sampleLabel")}
           </p>
@@ -135,7 +136,7 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
             ) : null}
             <div className="price-actions">
               {isSampleListing(listing.id) ? (
-                <button type="button" className="btn btn-primary shape-ctrl" disabled>
+                <button type="button" className="btn shape-ctrl" disabled aria-describedby="sample-sale-reason">
                   {tx(locale, "Noch nicht verfügbar", "Not available yet")}
                 </button>
               ) : (
@@ -146,7 +147,7 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
               <SaveButton label={t("save")} savedLabel={t("saved")} text />
             </div>
             {isSampleListing(listing.id) ? (
-              <p className="price-hint">
+              <p id="sample-sale-reason" className="price-hint">
                 {tx(
                   locale,
                   "Das ist ein Beispielinserat. Du kannst hier keine Kaufanfrage senden.",
@@ -254,6 +255,7 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
             {defects ? <p className="price-hint">{defects}</p> : null}
             {customs ? <p className="price-hint">{customs}</p> : null}
           </section>
+          </div>
         </div>
       </div>
       {similar.length > 0 ? (

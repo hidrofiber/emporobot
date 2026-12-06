@@ -1,10 +1,7 @@
 /**
- * Beispielkatalog: der Hinweis bleibt auch im Live-Export.
- * Ein echter Katalog zeigt ihn ohne Live-Anbindung und auf /beispiele.
+ * Footer-Zusatz und Hinweisleiste nur, solange der ausgelieferte Katalog
+ * Beispielinserate ist. Ein echter Katalog schaltet beides von selbst ab.
  */
-export function showFooterSampleMark(live: boolean, pathname: string, exampleCatalog = false) {
-  if (exampleCatalog) return true;
-  if (!live) return true;
-  const path = pathname.split(/[?#]/)[0] ?? "";
-  return path.split("/").includes("beispiele");
+export function showSampleNotices(exampleCatalog: boolean) {
+  return exampleCatalog;
 }

@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import { InquiryForm } from "@/components/inquiry-form";
-import { showFooterSampleMark } from "@/lib/footer-sample";
+import { showSampleNotices } from "@/lib/footer-sample";
 import { isIndexableListing, isSampleListing } from "@/lib/indexing";
 import { LEGAL_DRAFT } from "@/lib/legal/content";
 import { isExampleCatalog, publishedSeedListings } from "@/lib/sample-catalog";
@@ -35,7 +35,9 @@ test("sample listings are labelled, not for sale, and do not fake a sent enquiry
   expect(isSampleListing(id)).toBe(true);
   expect(isIndexableListing(id)).toBe(false);
   expect(isSampleListing("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBe(false);
-  expect(showFooterSampleMark(true, "/de/", true)).toBe(true);
+  expect(showSampleNotices(true)).toBe(true);
+  expect(showSampleNotices(false)).toBe(false);
+  expect(showSampleNotices(isExampleCatalog())).toBe(true);
 
   const html = renderToStaticMarkup(
     createElement(InquiryForm, {
@@ -52,7 +54,10 @@ test("sample listings are labelled, not for sale, and do not fake a sent enquiry
   expect(html).toContain("Beispielinserat – nicht kaufbar");
   expect(html).toContain("Noch nicht verfügbar");
   expect(html).toContain("Du kannst hier keine Kaufanfrage senden.");
-  expect(html).toContain("disabled");
+  expect(html).toContain('disabled=""');
+  expect(html).toContain('aria-describedby="sample-sale-reason"');
+  expect(html).toContain('id="sample-sale-reason"');
+  expect(html).not.toContain("btn-primary");
   expect(html).not.toContain("Anfrage aufgenommen");
   expect(html).not.toContain("Alex Beispiel");
   expect(html).toContain("<h2>Silbernaht</h2>");

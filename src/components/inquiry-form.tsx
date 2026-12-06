@@ -38,10 +38,10 @@ export function InquiryForm({
             {tx(locale, "Kaufanfrage", "Purchase enquiry")}
           </h1>
           {privateSeller ? <PrivateSaleNotice locale={locale} /> : null}
-          <button type="button" className="btn btn-primary shape-ctrl" disabled>
+          <button type="button" className="btn shape-ctrl" disabled aria-describedby="sample-sale-reason">
             {tx(locale, "Noch nicht verfügbar", "Not available yet")}
           </button>
-          <p className="price-hint">
+          <p id="sample-sale-reason" className="price-hint">
             {tx(
               locale,
               "Das ist ein Beispielinserat. Du kannst hier keine Kaufanfrage senden.",

@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { publishedSeedListings } from "@/lib/sample-catalog";
@@ -6,6 +6,9 @@ import { launchHeadlessChrome, serveStatic } from "@/lib/testing/headless-chrome
 
 const root = process.cwd();
 const enabled = process.env.REQUIRE_CONSUMER_LAYOUT === "1";
+const axeSource = existsSync(path.join(root, "node_modules/axe-core/axe.min.js"))
+  ? readFileSync(path.join(root, "node_modules/axe-core/axe.min.js"), "utf8")
+  : "";
 const chrome = [
   "/opt/google/chrome/chrome",
   "/usr/bin/google-chrome",
@@ -36,8 +39,11 @@ test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside 
     `/en/angebot/${plusVat.id}/`,
     `/de/registrieren/`,
     `/en/registrieren/`,
+    `/de/suche/`,
+    `/en/suche/`,
   ];
   try {
+    if (axeSource) await session.install(axeSource);
     for (const viewport of [
       { width: 390, height: 844 },
       { width: 1280, height: 800 },
@@ -50,6 +56,17 @@ test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside 
           const response = await fetch(url);
           expect(response.status, route).toBe(200);
           await session.goto(url);
+          if (route.endsWith("/suche/")) {
+            await session.evaluate(`new Promise((resolve, reject) => {
+              let tries = 0;
+              const tick = () => {
+                if (document.querySelector("aside h2")) resolve(true);
+                else if (tries++ > 80) reject(new Error("search filters did not hydrate"));
+                else setTimeout(tick, 50);
+              };
+              tick();
+            })`);
+          }
           await session.evaluate(`document.documentElement.setAttribute("data-theme", ${JSON.stringify(theme)})`);
           const measured = await session.evaluate<{
             overflow: boolean;
@@ -62,6 +79,7 @@ test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside 
             underline: boolean;
             headingJump: boolean;
             footerMin: number;
+            footerMinWidth: number;
             footerLinks: number;
           }>(`(() => {
             const html = document.documentElement;
@@ -88,6 +106,7 @@ test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside 
               headingJump,
               footerLinks: footerLinks.length,
               footerMin: footerLinks.length ? Math.min(...footerLinks.map((node) => node.getBoundingClientRect().height)) : 0,
+              footerMinWidth: footerLinks.length ? Math.min(...footerLinks.map((node) => node.getBoundingClientRect().width)) : 0,
             };
           })()`);
           const where = `${route} ${viewport.width} ${theme}`;
@@ -96,6 +115,7 @@ test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside 
           expect(session.exceptions, where).toEqual([]);
           expect(measured.footerLinks, where).toBeGreaterThanOrEqual(5);
           expect(measured.footerMin, where).toBeGreaterThanOrEqual(viewport.width < 640 ? 44 : 24);
+          if (viewport.width < 640) expect(measured.footerMinWidth, where).toBeGreaterThanOrEqual(44);
           expect(measured.terms, where).toMatch(/Nutzungsbedingungen|Terms of Use/);
           expect(measured.report, where).toContain("betreff=dsa");
           if (route.includes(`/angebot/${privat.id}`) || route.includes(`/anfrage/${privat.id}`)) {
@@ -105,7 +125,17 @@ test.skipIf(!enabled || !chrome)("listing, enquiry and registration stay inside 
           }
           if (plusVat && route.includes(`/angebot/${plusVat.id}`)) {
             expect(measured.text, where).toMatch(/Angebot nur für Unternehmer|Business customers only/);
+            expect(measured.text, where).toMatch(/zzgl\. MwSt\.|plus VAT/);
             expect(measured.text, where).toMatch(/Beispiel|Sample/);
+          }
+          if (route.endsWith("/suche/")) {
+            expect(measured.text, where).toMatch(/Angebot nur für Unternehmer|Business customers only/);
+            expect(measured.text, where).toMatch(/zzgl\. MwSt\.|plus VAT/);
+            expect(measured.text, where).toMatch(/Silbernaht/);
+            if (axeSource) {
+              const violations = await session.evaluate<string[]>(`axe.run(document, { resultTypes: ["violations"] }).then((result) => result.violations.map((item) => item.id + ": " + item.nodes.slice(0, 2).map((node) => node.html.slice(0, 140)).join(" || ")))`);
+              expect(violations, where).toEqual([]);
+            }
           }
           if (route.includes(`/angebot/${dealer.id}`)) {
             expect(measured.text, where).not.toMatch(/Privatverkauf:|Private sale:/);

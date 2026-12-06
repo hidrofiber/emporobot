@@ -400,7 +400,7 @@
   },
   "waitlist": {
     "title": "In die Warteliste eintragen",
-    "intro": "Wir benachrichtigen Sie, wenn Emporobot startet. Keine erzwungenen Angaben, nur das Nötigste.",
+    "intro": "Wir benachrichtigen dich, wenn Emporobot startet. Keine erzwungenen Angaben, nur das Nötigste.",
     "emailLabel": "E-Mail-Adresse",
     "emailPlaceholder": "name@firma.de",
     "consentBefore": "Ich willige in die Verarbeitung meiner E-Mail-Adresse und meiner Sprache ein, damit Emporobot mich zum Start benachrichtigen kann. Hinweise stehen in der",
@@ -413,8 +413,8 @@
     "honeypot": "Website",
     "errors": {
       "invalid_email": "Bitte eine gültige E-Mail-Adresse eintragen.",
-      "consent_required": "Bitte stimmen Sie der Verarbeitung zu.",
-      "invalid_body": "Bitte prüfen Sie Ihre Eingaben.",
+      "consent_required": "Bitte stimme der Verarbeitung zu.",
+      "invalid_body": "Bitte prüfe deine Eingaben.",
       "forbidden": "Die Anfrage wurde abgelehnt.",
       "unavailable": "Das hat nicht geklappt. Bitte später noch einmal versuchen.",
       "rate_limited": "Zu viele Versuche. Bitte kurz warten."

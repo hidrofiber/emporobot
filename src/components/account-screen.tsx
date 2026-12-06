@@ -23,7 +23,7 @@ function tx(locale: Locale, de: string, en: string) {
 function plusVatSwitchHint(locale: Locale) {
   return tx(
     locale,
-    "Solange ein Inserat „zzgl. MwSt.“ hat, bleibt das Konto ein Händlerkonto. Stellen Sie die Preisangabe in diesen Inseraten zuerst um.",
+    "Solange ein Inserat „zzgl. MwSt.“ hat, bleibt dein Konto ein Händlerkonto. Stelle zuerst die Preisangabe in diesen Inseraten um.",
     "While a listing uses “plus VAT”, the account stays a business account. Change that price note on those listings first.",
   );
 }
@@ -333,6 +333,7 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
   const [busy, setBusy] = useState(false);
   const [plusVatListings, setPlusVatListings] = useState(0);
   const [startedAsDealer, setStartedAsDealer] = useState(false);
+  const [vatHold, setVatHold] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -373,10 +374,7 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
       setError(tx(locale, "Bitte einen Anzeigenamen eintragen.", "Enter a display name."));
       return;
     }
-    if (sellerType === "privat" && startedAsDealer && plusVatListings > 0) {
-      setError(plusVatSwitchHint(locale));
-      return;
-    }
+    if (sellerType === "privat" && startedAsDealer && plusVatListings > 0) return;
     setBusy(true);
     setError("");
     const { error: saveError } = await supabase
@@ -392,12 +390,11 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
       .eq("id", userId);
     setBusy(false);
     if (saveError) {
-      const blocked = /plus_vat/i.test(saveError.message);
-      setError(
-        blocked
-          ? plusVatSwitchHint(locale)
-          : tx(locale, "Die Kontodaten konnten nicht gespeichert werden.", "The account details could not be saved."),
-      );
+      if (/plus_vat/i.test(saveError.message)) {
+        setVatHold(true);
+        return;
+      }
+      setError(tx(locale, "Die Kontodaten konnten nicht gespeichert werden.", "The account details could not be saved."));
       return;
     }
     setNotice(tx(locale, "Kontodaten gespeichert.", "Account details saved."));
@@ -456,12 +453,12 @@ function Details({ locale, userId, onDeleted }: { locale: Locale; userId: string
             <strong>{tx(locale, "Privat", "Private")}</strong>
           </label>
           <label className="type-card shape-card">
-            <input type="radio" name="seller_type" value="haendler" checked={sellerType === "haendler"} onChange={() => { setSellerType("haendler"); setError(""); }} />
+            <input type="radio" name="seller_type" value="haendler" checked={sellerType === "haendler"} onChange={() => { setSellerType("haendler"); setVatHold(false); setError(""); }} />
             <strong>{tx(locale, "Händler", "Business")}</strong>
           </label>
         </fieldset>
-        {sellerType === "privat" && startedAsDealer && plusVatListings > 0 ? (
-          <p className="ferr" role="status">
+        {sellerType === "privat" && (vatHold || (startedAsDealer && plusVatListings > 0)) ? (
+          <p className="fhint" role="status">
             {plusVatSwitchHint(locale)}
           </p>
         ) : null}

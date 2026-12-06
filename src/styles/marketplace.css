@@ -1716,6 +1716,7 @@
 @media (max-width: 639px) {
   .ftr-base nav a {
     min-height: 44px;
+    min-width: 44px;
   }
 }
 

@@ -208,7 +208,7 @@ button,input,select{font:inherit;color:inherit}
 .ftr-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-10);padding-top:var(--space-5);border-top:1px solid var(--color-border-subtle);font-size:var(--text-xs);color:var(--color-text-tertiary)}
 .ftr-base nav{display:flex;gap:var(--space-4)}
 .ftr-base nav a{color:var(--color-text-secondary);display:inline-flex;align-items:center;min-height:24px;padding:3px 0}
-@media(max-width:639px){.ftr-base nav a{min-height:44px}}
+@media(max-width:639px){.ftr-base nav a{min-height:44px;min-width:44px}}
 /* Formularelemente (Filter) */
 .chk{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:var(--text-sm);color:var(--color-text-secondary);cursor:pointer}
 .chk .box{width:18px;height:18px;flex:none;border:1.5px solid var(--color-border-strong);background:var(--color-bg-input);display:flex;align-items:center;justify-content:center;border-radius:5px 1px 5px 1px;corner-shape:bevel}
@@ -248,8 +248,8 @@ button,input,select{font:inherit;color:inherit}
 @media(min-width:1024px){.filters{display:block;align-self:start}}
 .fgroup{padding:var(--space-4) 0;border-top:1px solid var(--color-border-subtle)}
 .fgroup:first-child{border-top:0;padding-top:0}
-.fgroup h3{margin:0 0 var(--space-2);font-size:var(--text-sm);font-weight:600;display:flex;justify-content:space-between;align-items:center}
-.fgroup h3 small{font-weight:400;color:var(--color-text-tertiary);font-size:var(--text-xs)}
+.fgroup h2,.fgroup h3{margin:0 0 var(--space-2);font-size:var(--text-sm);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.fgroup h2 small,.fgroup h3 small{font-weight:400;color:var(--color-text-tertiary);font-size:var(--text-xs)}
 .ftree{display:grid;gap:2px;font-size:var(--text-sm);color:var(--color-text-secondary)}
 .ftree a{padding:3px 0;display:flex;justify-content:space-between}
 .ftree a.sub{padding-left:14px}
@@ -293,6 +293,7 @@ button,input,select{font:inherit;color:inherit}
 .private-sale-note a{color:var(--color-accent-text);text-decoration:underline;text-underline-offset:0.18em}
 .business-only{margin:0 0 var(--space-3);max-width:100%;padding:10px 12px;border:1px solid var(--color-border-default);border-inline-start:3px solid var(--color-accent);font-weight:650;line-height:1.4;overflow-wrap:anywhere;color:var(--color-text-primary)}
 .business-only.is-compact{margin:0;padding:6px 8px;font-size:var(--text-xs)}
+.vat-note{font-size:var(--text-xs);font-weight:650;letter-spacing:0;margin-inline-start:8px;color:var(--color-text-primary)}
 .price-box{padding:var(--space-5);background:var(--color-bg-elevated);border:1px solid var(--color-border-default);display:flex;flex-direction:column;gap:var(--space-3)}
 .price-big{font-family:var(--font-price);font-size:var(--text-4xl);font-weight:700;letter-spacing:var(--tracking-tight);line-height:1}
 .price-big small{font-size:.4em;color:var(--color-text-secondary);font-weight:500;margin-left:6px;letter-spacing:.04em}

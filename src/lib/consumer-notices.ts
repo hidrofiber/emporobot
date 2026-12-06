@@ -17,5 +17,10 @@ export const BUSINESS_CUSTOMERS_NOTICE: Record<Locale, string> = {
   en: "Business customers only",
 };
 
+export const PLUS_VAT_PRICE: Record<Locale, string> = {
+  de: "zzgl. MwSt.",
+  en: "plus VAT",
+};
+
 /** Anker der Überschrift „8. …“ in beiden Sprachfassungen. */
 export const TERMS_SECTION_8 = "/agb#8";

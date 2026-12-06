@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
+import { PLUS_VAT_PRICE } from "@/lib/consumer-notices";
 import {
   formatLivePrice,
   listingSlugFromLocation,
@@ -149,7 +150,10 @@ export function LiveListing({ locale }: { locale: Locale }) {
           </div>
           <div className="price-box shape-card">
             {listing.vatMode === "plus_vat" ? <BusinessCustomersNotice locale={locale} /> : null}
-            <div className={listing.priceOnRequest ? "price-big is-request" : "price-big"}>{price}</div>
+            <div className={listing.priceOnRequest ? "price-big is-request" : "price-big"}>
+              {price}
+              {listing.vatMode === "plus_vat" ? <span className="vat-note">{PLUS_VAT_PRICE[locale]}</span> : null}
+            </div>
             {listing.manufacturer || listing.model ? (
               <p className="price-hint">
                 {[listing.manufacturer, listing.model].filter(Boolean).join(" ")}

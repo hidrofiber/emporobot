@@ -645,7 +645,7 @@ function StepPrice({
       </fieldset>
       {errors.vatMode || !modes.includes(form.vatMode) ? (
         <p className="ferr">
-          {tx(locale, "zzgl. MwSt. ist nur für Händler möglich. Bitte wählen Sie eine andere Angabe.", "Plus VAT is only available to dealers. Please choose another option.")}
+          {tx(locale, "zzgl. MwSt. ist nur für Händler möglich. Bitte wähle eine andere Angabe.", "Plus VAT is only available to dealers. Please choose another option.")}
         </p>
       ) : null}
       {form.vatMode === "plus_vat" && modes.includes("plus_vat") ? <BusinessCustomersNotice locale={locale} /> : null}

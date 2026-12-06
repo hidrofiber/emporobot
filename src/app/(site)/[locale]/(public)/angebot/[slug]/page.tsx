@@ -11,6 +11,7 @@ import { PrivateSaleNotice } from "@/components/private-sale-notice";
 import { SaveButton } from "@/components/save-button";
 import { isLocale, type Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
+import { PLUS_VAT_PRICE } from "@/lib/consumer-notices";
 import { conditionRank, formatAmount, formatSpec, publishedSeedListings, seedToListing, type SampleListing } from "@/lib/sample-catalog";
 import { pageMetadata } from "@/lib/site";
 
@@ -117,6 +118,7 @@ export async function ListingDetail({ locale, listing }: { locale: Locale; listi
             <div className="price-big">
               {formatAmount(locale, listing.priceMajor)}
               <small>{listing.priceCurrency}</small>
+              {listing.vatMode === "plus_vat" ? <span className="vat-note">{PLUS_VAT_PRICE[locale]}</span> : null}
             </div>
             {listing.approxEurMajor != null ? (
               <p className="price-conv">

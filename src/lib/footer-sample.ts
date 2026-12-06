@@ -1,10 +1,11 @@
-import { isSampleListing } from "@/lib/indexing";
+import { catalogMode } from "@/lib/live-catalog";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 /**
- * Hinweisleiste und Footer-Zusatz nur, solange der übergebene Katalog
- * mindestens ein Beispielinserat enthält. Sind nur echte Inserate da,
- * verschwinden beide von selbst.
+ * Globale Hinweisleiste und Footer-Zusatz nur im Katalogmodus sample.
+ * Im Live-Modus bleiben sie aus, auch wenn der Export noch Beispielseiten enthält:
+ * die Karten tragen „Beispiel“, die Beispiel-Detailseite ihr eigenes Banner.
  */
-export function showSampleNotices(listings: readonly { id: string }[]) {
-  return listings.some((row) => isSampleListing(row.id));
+export function showSampleNotices(mode: "live" | "sample" = catalogMode(isSupabaseConfigured())) {
+  return mode === "sample";
 }

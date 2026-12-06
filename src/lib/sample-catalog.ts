@@ -1,6 +1,6 @@
 import { sampleCatalog } from "@/data/sample-catalog";
 import { CATEGORY_ORDER, type CategoryId } from "@/lib/catalog";
-import { showSampleNotices } from "@/lib/footer-sample";
+import { isSampleListing } from "@/lib/indexing";
 import type { TraderNotice } from "@/lib/traders/fields";
 
 /**
@@ -464,9 +464,9 @@ export function publishedSeedListings() {
   return sampleCatalog.listings.filter((row) => row.status === "published");
 }
 
-/** True, solange der mitgelieferte Katalog mindestens ein Beispielinserat enthält. */
+/** True, solange die mitgelieferte Datendatei Beispielinserate enthält. Die Leiste folgt catalogMode. */
 export function isExampleCatalog() {
-  return showSampleNotices(publishedSeedListings());
+  return publishedSeedListings().some((row) => isSampleListing(row.id));
 }
 
 function sampleNumber(id: string, spread: number, floor: number) {

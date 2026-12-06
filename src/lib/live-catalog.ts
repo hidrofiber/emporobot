@@ -1,4 +1,5 @@
 import { isCategoryId, type CategoryId } from "@/lib/catalog";
+import { listingPublicSlug } from "@/lib/listing-path";
 import { formatListingPrice, type VatMode } from "@/lib/listings/form";
 import { CONDITION_ORDER, type ConditionCode } from "@/lib/sample-catalog";
 import { getBasePath } from "@/lib/site";
@@ -129,10 +130,12 @@ export function listingSlugFromLocation(pathname: string, search: string): strin
   }
 }
 
-export function liveListingPath(slug: string): string | null {
-  const safe = normalizeSlug(slug);
+/** Karten verlinken die lesbare Slug-URL. Ohne Titel bleibt die Query-Form der Fallback. */
+export function liveListingPath(id: string, title?: string): string | null {
+  const safe = normalizeSlug(id);
   if (!safe) return null;
-  return `/angebot/?slug=${safe}`;
+  if (!title?.trim()) return `/angebot/?slug=${safe}`;
+  return `/angebot/${listingPublicSlug(title, safe)}`;
 }
 
 export function localePath(locale: string, path: string) {

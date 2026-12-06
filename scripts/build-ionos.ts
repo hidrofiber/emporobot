@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { applyListingRedirects, listingRedirectRules, PUBLISHED_LISTING_CACHE } from "../src/lib/listing-redirects.ts";
+import { assertIonosSupabaseEnv } from "../src/lib/supabase-public-key.ts";
 
 const root = process.cwd();
 const env: NodeJS.ProcessEnv = {
@@ -22,6 +23,13 @@ function run(command: string, args: string[], extra?: Record<string, string>) {
     process.exit(1);
   }
   if (result.status !== 0) process.exit(result.status ?? 1);
+}
+
+try {
+  assertIonosSupabaseEnv(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+} catch (error) {
+  console.error(error instanceof Error ? error.message : "Der Supabase-Schlüssel ist nicht zulässig. Der Build wird abgebrochen.");
+  process.exit(1);
 }
 
 run("npm", ["run", "build"]);

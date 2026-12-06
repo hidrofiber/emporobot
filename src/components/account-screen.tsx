@@ -205,8 +205,8 @@ function Listings({ locale, userId }: { locale: Locale; userId: string }) {
                   </div>
                 </div>
                 <div className="acts">
-                  {row.status === "published" && liveListingPath(row.id) ? (
-                    <Link className="btn btn-ghost shape-ctrl" href={liveListingPath(row.id) ?? "/konto"}>
+                  {row.status === "published" && liveListingPath(row.id, row.title) ? (
+                    <Link className="btn btn-ghost shape-ctrl" href={liveListingPath(row.id, row.title) ?? "/konto"}>
                       {tx(locale, "Ansehen", "View")}
                     </Link>
                   ) : null}

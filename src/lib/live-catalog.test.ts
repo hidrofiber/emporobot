@@ -79,8 +79,8 @@ test("the gallery images fill their frames and the footer sample mark follows th
   const css = readFileSync("src/styles/mockup.css", "utf8");
   expect(css).toContain(".gal-main img,.gal-thumb img{width:100%;height:100%;object-fit:cover;display:block}");
   expect(css).toContain(".catalog-empty a.sec-link{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;padding-block:8px}");
-  expect(showSampleNotices([{ id: "d1000000-0000-4000-8000-000000000001" }])).toBe(true);
-  expect(showSampleNotices([{ id: LISTING }])).toBe(false);
+  expect(showSampleNotices("sample")).toBe(true);
+  expect(showSampleNotices("live")).toBe(false);
 });
 
 test("the empty catalog and the seller labels use the required copy", () => {
@@ -113,8 +113,9 @@ test("slug resolution accepts a query or a rewritten path and rejects injection"
   expect(listingSlugFromLocation("/de/angebot/", "?slug=kairo-h2")).toBeNull();
   expect(listingSlugFromLocation("/de/angebot/", "?slug=1%20or%20true")).toBeNull();
   expect(listingSlugFromLocation("/de/angebot/index.html", "")).toBeNull();
+  expect(liveListingPath(LISTING, "Nordarm R6")).toBe("/angebot/nordarm-r6-aaaaaaaa");
   expect(liveListingPath(LISTING)).toBe(`/angebot/?slug=${LISTING}`);
-  expect(liveListingPath("');drop table listings;--")).toBeNull();
+  expect(liveListingPath("');drop table listings;--", "Nordarm")).toBeNull();
 });
 
 test("images use the public bucket url and a cover-first order", () => {

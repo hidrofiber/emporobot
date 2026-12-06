@@ -1,8 +1,10 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { isPagesExport } from "@/lib/indexing";
 import { assignListingPaths } from "@/lib/listing-path";
 import { PUBLISHED_LISTING_CACHE } from "@/lib/listing-redirects";
 import { mapPublicCatalog, PUBLIC_CATALOG_LIMIT, PUBLIC_LISTING_COLUMNS, type LiveListing } from "@/lib/live-catalog";
+import { assertIonosSupabaseEnv } from "@/lib/supabase-public-key";
 
 export type IndexableListing = LiveListing & { slug: string; path: string };
 
@@ -11,11 +13,11 @@ const SAMPLE_ONLY = "Der Build verwendet nur den Beispielkatalog.";
 let pending: Promise<IndexableListing[]> | null = null;
 
 export function loadPublishedListings() {
+  if (isPagesExport()) return Promise.resolve([]);
   if (!pending) {
-    pending = loadUncached().catch(() => {
+    pending = loadUncached().catch((error: unknown) => {
       pending = null;
-      console.warn(`[emporobot] Veröffentlichte Inserate konnten nicht gelesen werden. ${SAMPLE_ONLY}`);
-      return [];
+      throw error;
     });
   }
   return pending;
@@ -52,26 +54,22 @@ export async function readPublishedListings(input: {
   const warn = input.warn ?? ((message: string) => console.warn(`[emporobot] ${message}`));
   const url = input.url.trim();
   const anonKey = input.anonKey.trim();
-  if (!url || !anonKey) {
+  if (!url && !anonKey) {
     warn(`NEXT_PUBLIC_SUPABASE_URL oder NEXT_PUBLIC_SUPABASE_ANON_KEY fehlt. ${SAMPLE_ONLY}`);
     return [];
   }
-  if (refusesKey(anonKey)) {
-    warn(`Der Supabase-Schlüssel ist keine öffentliche anon- oder Publishable-Kennung. ${SAMPLE_ONLY}`);
-    return [];
-  }
+  assertIonosSupabaseEnv(url, anonKey);
   const origin = publicOrigin(url);
   if (!origin) {
-    warn(`Die Supabase-URL muss https sein und ohne Zugangsdaten in der Adresse. ${SAMPLE_ONLY}`);
-    return [];
+    throw new Error("NEXT_PUBLIC_SUPABASE_URL muss https sein und ohne Zugangsdaten. Der Build wird abgebrochen.");
   }
   const fetchImpl = input.fetchImpl ?? fetch;
   try {
     const listed = await requestJson(fetchImpl, listingUrl(origin), anonKey);
-    const records = Array.isArray(listed) ? listed : [];
-    const sellerIds = [
-      ...new Set(records.map((row) => sellerIdOf(row)).filter((id) => id.length > 0)),
-    ].slice(0, PUBLIC_CATALOG_LIMIT);
+    if (!Array.isArray(listed)) {
+      throw new Error("Die Katalogantwort ist ungültig. Der Build wird abgebrochen.");
+    }
+    const sellerIds = [...new Set(listed.map((row) => sellerIdOf(row)).filter((id) => id.length > 0))].slice(0, PUBLIC_CATALOG_LIMIT);
     const sellers =
       sellerIds.length === 0
         ? []
@@ -79,31 +77,34 @@ export async function readPublishedListings(input: {
             method: "POST",
             body: JSON.stringify({ seller_ids: sellerIds }),
           });
+    if (sellerIds.length > 0 && !Array.isArray(sellers)) {
+      throw new Error("Die Verkäuferantwort ist ungültig. Der Build wird abgebrochen.");
+    }
     return indexableListings(listed, sellers, origin.origin, warn);
-  } catch {
-    warn(`Veröffentlichte Inserate konnten nicht gelesen werden. ${SAMPLE_ONLY}`);
-    return [];
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("Der Build wird abgebrochen")) throw error;
+    throw new Error("Veröffentlichte Inserate konnten nicht gelesen werden. Der Build wird abgebrochen.", { cause: error });
   }
 }
 
 async function loadUncached() {
-  try {
-    const rows = process.env.EMPOROBOT_LISTING_FIXTURE === "1" ? await readFixture() : await readFromEnv();
-    await persist(rows);
-    return rows;
-  } catch {
-    console.warn(`[emporobot] Veröffentlichte Inserate konnten nicht gelesen werden. ${SAMPLE_ONLY}`);
-    await persist([]).catch(() => undefined);
-    return [];
-  }
+  if (isPagesExport()) return [];
+  const rows = process.env.EMPOROBOT_LISTING_FIXTURE === "1" ? await readFixture() : await readFromEnv();
+  await persist(rows);
+  return rows;
 }
 
 async function readFromEnv() {
+  if (isPagesExport()) return [];
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+  if (!url.trim() && !anonKey.trim()) {
+    console.warn(`[emporobot] NEXT_PUBLIC_SUPABASE_URL oder NEXT_PUBLIC_SUPABASE_ANON_KEY fehlt. ${SAMPLE_ONLY}`);
+    return [];
+  }
+  assertIonosSupabaseEnv(url, anonKey);
   if (process.env.VITEST) return [];
-  return readPublishedListings({
-    url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-    anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
-  });
+  return readPublishedListings({ url, anonKey });
 }
 
 async function readFixture() {
@@ -142,7 +143,7 @@ function rpcUrl(origin: URL) {
 async function requestJson(fetchImpl: typeof fetch, url: URL, anonKey: string, extra?: { method?: string; body?: string }) {
   const response = await fetchImpl(url, {
     method: extra?.method ?? "GET",
-    cache: "force-cache",
+    cache: "no-store",
     headers: {
       apikey: anonKey,
       authorization: `Bearer ${anonKey}`,
@@ -172,15 +173,4 @@ function publicOrigin(value: string) {
   }
 }
 
-function refusesKey(key: string) {
-  if (key.startsWith("sb_secret_")) return true;
-  const parts = key.split(".");
-  if (parts.length !== 3) return false;
-  try {
-    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as { role?: unknown };
-    return payload.role === "service_role";
-  } catch {
-    return false;
-  }
-}
 

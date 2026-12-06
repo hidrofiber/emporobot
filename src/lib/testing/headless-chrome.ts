@@ -119,6 +119,12 @@ export class HeadlessSession {
     });
   }
 
+  async pressTab(): Promise<void> {
+    const key = { key: "Tab", code: "Tab", windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 };
+    await this.cdp.send("Input.dispatchKeyEvent", { type: "keyDown", ...key });
+    await this.cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...key });
+  }
+
   async goto(url: string): Promise<void> {
     const navigated = (await this.cdp.send("Page.navigate", { url })) as { errorText?: string };
     if (navigated.errorText) throw new Error(navigated.errorText);

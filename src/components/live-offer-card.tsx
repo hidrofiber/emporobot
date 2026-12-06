@@ -17,7 +17,7 @@ import { BusinessCustomersNotice } from "./business-customers-notice";
 
 export function LiveOfferCard({ listing, locale }: { listing: LiveListing; locale: Locale }) {
   const t = useTranslations("market");
-  const href = liveListingPath(listing.id) ?? "/suche";
+  const href = liveListingPath(listing.id, listing.title) ?? "/suche";
   const price = formatLivePrice(locale, listing, { onRequest: t("livePriceRequest"), negotiable: t("liveNegotiable") });
   const rank = conditionRank(listing.condition);
   const image = listing.images[0]?.url ?? null;

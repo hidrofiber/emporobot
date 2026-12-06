@@ -1,14 +1,16 @@
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { publicSitemapPaths, sitemapCandidates } from "@/app/sitemap";
-import { applyListingRedirects, listingRedirectRules, listingRedirectScript } from "@/lib/listing-redirects";
-import { assignListingPaths, listingMetaDescription, listingPublicSlug, slugifyListingTitle } from "@/lib/listing-path";
-import { PUBLIC_CATALOG_LIMIT, PUBLIC_LISTING_COLUMNS } from "@/lib/live-catalog";
-import { indexableListings, readPublishedListings } from "@/lib/published-listings";
-import { isExampleCatalog, publishedSeedListings } from "@/lib/sample-catalog";
 import { showSampleNotices } from "@/lib/footer-sample";
 import { isSampleListing } from "@/lib/indexing";
+import { applyListingRedirects, listingRedirectRules, listingRedirectScript } from "@/lib/listing-redirects";
+import { assignListingPaths, listingMetaDescription, listingPublicSlug, slugifyListingTitle } from "@/lib/listing-path";
+import { catalogMode, PUBLIC_CATALOG_LIMIT, PUBLIC_LISTING_COLUMNS } from "@/lib/live-catalog";
+import { indexableListings, loadPublishedListings, readPublishedListings } from "@/lib/published-listings";
+import { isExampleCatalog, publishedSeedListings } from "@/lib/sample-catalog";
+import { isAllowedPublicKey } from "@/lib/supabase-public-key";
 
 const LISTING = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const OTHER = "aaaaaaaa-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -95,27 +97,34 @@ test("indexable listings drop samples, missing sellers and private fields", () =
   }
 });
 
-test("the public read uses only the anon key and falls back when the database is missing", async () => {
-  const calls: string[] = [];
-  const fetchImpl: typeof fetch = async (input) => {
-    calls.push(String(input));
+test("the public read allows only an anon jwt or a publishable key and aborts otherwise", async () => {
+  const calls: { url: string; cache: string }[] = [];
+  let generation = 1;
+  const fetchImpl: typeof fetch = async (input, init) => {
+    calls.push({ url: String(input), cache: String(init?.cache ?? "") });
     const url = String(input);
     if (url.includes("/rpc/")) return new Response(JSON.stringify([seller]), { status: 200 });
-    return new Response(JSON.stringify([row(), row({ id: SAMPLE, title: "Beispielrobot" })]), { status: 200 });
+    const rows = generation === 1 ? [row(), row({ id: OTHER, title: "Zweiter Arm" })] : [row({ id: OTHER, title: "Zweiter Arm" })];
+    return new Response(JSON.stringify(rows), { status: 200 });
   };
-  const warnings: string[] = [];
-  const warn = (message: string) => warnings.push(message);
-  const listings = await readPublishedListings({
+  const first = await readPublishedListings({
     url: "https://example.supabase.co",
     anonKey: "sb_publishable_test",
     fetchImpl,
-    warn,
   });
-  expect(listings.map((item) => item.slug)).toEqual(["nordarm-r6-aaaaaaaa"]);
-  expect(calls[0]).toContain("status=eq.published");
-  expect(calls[0]).toContain(`limit=${PUBLIC_CATALOG_LIMIT}`);
-  expect(calls.join("\n")).not.toContain("service_role");
-  expect(warnings).toEqual([]);
+  expect(first.map((item) => item.id)).toEqual([LISTING, OTHER]);
+  expect(calls.every((call) => call.cache === "no-store")).toBe(true);
+  expect(calls[0]?.url).toContain("status=eq.published");
+  generation = 2;
+  const second = await readPublishedListings({
+    url: "https://example.supabase.co",
+    anonKey: jwt({ role: "anon" }),
+    fetchImpl,
+  });
+  expect(second.map((item) => item.id)).toEqual([OTHER]);
+  const sitemap = publicSitemapPaths(sitemapCandidates(second.map((item) => item.path)));
+  expect(sitemap.some((item) => item.includes("nordarm-r6-aaaaaaaa"))).toBe(false);
+  expect(sitemap).toContain("/angebot/zweiter-arm-aaaaaaaa");
 
   const missing: string[] = [];
   let fetched = false;
@@ -131,32 +140,90 @@ test("the public read uses only the anon key and falls back when the database is
   expect(fetched).toBe(false);
   expect(missing.join(" ")).toContain("Beispielkatalog");
 
-  const refused: string[] = [];
-  let refusedFetch = false;
-  await readPublishedListings({
-    url: "https://example.supabase.co",
-    anonKey: jwt({ role: "service_role" }),
-    fetchImpl: async () => {
-      refusedFetch = true;
-      return new Response("[]");
-    },
-    warn: (message) => refused.push(message),
-  });
-  expect(refusedFetch).toBe(false);
-  expect(refused.join(" ")).toContain("Beispielkatalog");
+  for (const key of [jwt({ role: "service_role" }), jwt({ role: "supabase_admin" }), "sb_secret_not_real", "  sb_secret_not_real", "irgendein-string", jwt({})]) {
+    let called = false;
+    await expect(
+      readPublishedListings({
+        url: "https://example.supabase.co",
+        anonKey: key,
+        fetchImpl: async () => {
+          called = true;
+          return new Response("[]");
+        },
+      }),
+    ).rejects.toThrow(/abgebrochen/);
+    expect(called, key).toBe(false);
+    expect(isAllowedPublicKey(key), key).toBe(false);
+  }
+  expect(isAllowedPublicKey("sb_publishable_test")).toBe(true);
+  expect(isAllowedPublicKey(jwt({ role: "anon" }))).toBe(true);
 
-  const down: string[] = [];
-  const empty = await readPublishedListings({
-    url: "https://example.supabase.co",
-    anonKey: "sb_publishable_test",
-    fetchImpl: async () => {
-      throw new Error("connect ECONNREFUSED");
+  await expect(
+    readPublishedListings({
+      url: "https://example.supabase.co",
+      anonKey: "sb_publishable_test",
+      fetchImpl: async () => {
+        throw new Error("connect ECONNREFUSED");
+      },
+    }),
+  ).rejects.toThrow(/abgebrochen/);
+  await expect(
+    readPublishedListings({
+      url: "https://example.supabase.co",
+      anonKey: "sb_publishable_test",
+      fetchImpl: async () => new Response("nope", { status: 500 }),
+    }),
+  ).rejects.toThrow(/abgebrochen/);
+});
+
+test("the ionos build stops before next when the key is not on the allowlist", () => {
+  const result = spawnSync(process.execPath, ["--experimental-strip-types", "scripts/build-ionos.ts"], {
+    cwd: process.cwd(),
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: "sb_secret_not_a_real_key",
+      CHECK_LEGAL_PLACEHOLDERS: "0",
+      REQUIRE_LEGAL_EXPORT: "0",
     },
-    warn: (message) => down.push(message),
   });
-  expect(empty).toEqual([]);
-  expect(down.join(" ")).toContain("Beispielkatalog");
-  expect(down.join(" ")).not.toContain("ECONNREFUSED");
+  expect(result.status).not.toBe(0);
+  const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}`;
+  expect(output).toContain("abgebrochen");
+  expect(output).not.toContain("sb_secret_not_a_real_key");
+  expect(output).not.toContain("Compiled successfully");
+});
+
+test("the pages export never reads the database", async () => {
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  const base = process.env.NEXT_PUBLIC_BASE_PATH;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  process.env.NEXT_PUBLIC_SITE_URL = "https://hidrofiber.github.io/emporobot";
+  process.env.NEXT_PUBLIC_BASE_PATH = "/emporobot";
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "sb_publishable_test";
+  const original = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = (async () => {
+    calls += 1;
+    throw new Error("pages must not fetch");
+  }) as typeof fetch;
+  try {
+    await expect(loadPublishedListings()).resolves.toEqual([]);
+    expect(calls).toBe(0);
+  } finally {
+    globalThis.fetch = original;
+    if (site === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = site;
+    if (base === undefined) delete process.env.NEXT_PUBLIC_BASE_PATH;
+    else process.env.NEXT_PUBLIC_BASE_PATH = base;
+    if (url === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    else process.env.NEXT_PUBLIC_SUPABASE_URL = url;
+    if (key === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = key;
+  }
 });
 
 test("sitemap entries and htaccess redirects use the readable path and skip samples", () => {
@@ -186,14 +253,17 @@ test("sitemap entries and htaccess redirects use the readable path and skip samp
   expect(listingRedirectScript([], "")).toBe("");
 });
 
-test("sample notices follow the listings that are actually shipped", () => {
-  expect(showSampleNotices(publishedSeedListings())).toBe(true);
+test("sample notices follow the catalog mode, including the mixed catalog", () => {
+  expect(publishedSeedListings().some((item) => isSampleListing(item.id))).toBe(true);
+  expect(showSampleNotices("sample")).toBe(true);
+  expect(showSampleNotices(catalogMode(false))).toBe(true);
+  expect(showSampleNotices("live")).toBe(false);
+  expect(showSampleNotices(catalogMode(true))).toBe(false);
   expect(isExampleCatalog()).toBe(true);
-  expect(showSampleNotices([{ id: LISTING }])).toBe(false);
-  expect(showSampleNotices([])).toBe(false);
-  const source = readFileSync(path.join(process.cwd(), "src/lib/sample-catalog.ts"), "utf8");
-  const start = source.indexOf("export function isExampleCatalog");
-  const body = source.slice(start, source.indexOf("export function", start + 20));
-  expect(body).toContain("showSampleNotices");
-  expect(body).not.toContain(".kind");
+  const layout = readFileSync(path.join(process.cwd(), "src/app/(site)/[locale]/(public)/layout.tsx"), "utf8");
+  const footer = readFileSync(path.join(process.cwd(), "src/components/footer-rights.tsx"), "utf8");
+  expect(layout).toContain("showSampleNotices()");
+  expect(layout).not.toContain("publishedSeedListings");
+  expect(footer).toContain("showSampleNotices()");
+  expect(footer).not.toContain("publishedSeedListings");
 });

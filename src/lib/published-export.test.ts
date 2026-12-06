@@ -96,8 +96,8 @@ test(
     await buildStaticExport(exportDir, {
       EMPOROBOT_LISTING_FIXTURE: "1",
       EMPOROBOT_PUBLISHED_LISTINGS_FILE: fixturePath,
-      NEXT_PUBLIC_SUPABASE_URL: "",
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: "",
+      NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: "sb_publishable_test",
       NEXT_PUBLIC_SITE_URL: "https://emporobot.com",
       NEXT_PUBLIC_ANALYTICS_ENABLED: "",
       NEXT_PUBLIC_WAITLIST_DOI_ENABLED: "",
@@ -120,6 +120,8 @@ test(
     expect(head).toContain("og:url");
     expect(head).not.toContain("noindex");
     expect(page).not.toContain("Beispielinserat – nicht kaufbar");
+    expect(page).not.toContain("demo-bar");
+    expect(page).not.toContain("· Beispieldaten");
     expect(page).not.toContain("geheim@example.com");
     expect(page).not.toContain(ORPHAN);
     expect(existsSync(path.join(root, exportDir, "de/angebot", SAMPLE))).toBe(false);

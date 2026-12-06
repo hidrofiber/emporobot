@@ -5,7 +5,6 @@ import { PublicFrame } from "@/components/public-frame";
 import { isLocale, routing } from "@/i18n/routing";
 import { NOINDEX_ROBOTS } from "@/lib/indexing";
 import { showSampleNotices } from "@/lib/footer-sample";
-import { publishedSeedListings } from "@/lib/sample-catalog";
 import { getOrigin } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -18,7 +17,7 @@ export default async function NotFound() {
   const locale = isLocale(current) ? current : routing.defaultLocale;
   const t = await getTranslations("notFound");
   const nav = await getTranslations({ locale, namespace: "nav" });
-  const sample = showSampleNotices(publishedSeedListings())
+  const sample = showSampleNotices()
     ? await getTranslations({ locale, namespace: "market" })
     : null;
 

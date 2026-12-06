@@ -5,6 +5,7 @@ import { PrivateSaleNotice } from "@/components/private-sale-notice";
 import { PurchaseEnquiry } from "@/components/purchase-enquiry";
 import { ReportListing } from "@/components/report-listing";
 import { SellerDisclosure } from "@/components/seller-disclosure";
+import { TraderNoticeLoader } from "@/components/trader-notice-loader";
 import { TrackOnce } from "@/components/track-once";
 import type { Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
@@ -93,6 +94,7 @@ export async function PublishedListing({ locale, listing }: { locale: Locale; li
               />
             </div>
             <ReportListing locale={locale} listingId={listing.id} />
+            <TraderNoticeLoader locale={locale} listingId={listing.id} dealer={listing.seller.accountType === "dealer"} />
             <SellerDisclosure
               seller={listing.seller}
               location={location}

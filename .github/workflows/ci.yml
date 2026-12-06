@@ -91,5 +91,8 @@ jobs:
           REQUIRE_CONSUMER_LAYOUT: "1"
         run: npx vitest run src/lib/consumer-layout.test.ts
 
+      - name: Touch targets at 390 and 1280
+        run: npx vitest run src/lib/touch-targets-layout.test.ts
+
       - name: Database tests
         run: npm run db:test

@@ -6,6 +6,15 @@ import { CONTACT_EMAIL, contactSubjectMenuLabel } from "@/lib/contact";
 import { publicCategoryOptions, publicReportCopy, publicReportIssues, validPublicReport, type PublicReportIssues } from "@/lib/reports/public-report";
 import { supabasePublicConfig } from "@/lib/supabase/config";
 
+export function ReportRateAlert({ locale, id }: { locale: Locale; id?: string }) {
+  const copy = publicReportCopy(locale);
+  return (
+    <p id={id} className="parts-note" role="alert">
+      {copy.rate} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+    </p>
+  );
+}
+
 export function PublicReportForm({
   locale,
   onSubject,
@@ -99,7 +108,7 @@ export function PublicReportForm({
       });
       const body = (await response.json().catch(() => null)) as { accepted?: boolean; reference?: string; mailed?: boolean; error?: string } | null;
       if (response.status === 429 || body?.error === "rate_limited") {
-        setFormError(copy.rate);
+        setFormError("rate");
         return;
       }
       if (!response.ok || !body?.accepted || !body.reference) {
@@ -300,7 +309,9 @@ export function PublicReportForm({
           onChange={(event) => setCompanyWebsite(event.target.value)}
         />
       </div>
-      {formError ? (
+      {formError === "rate" ? (
+        <ReportRateAlert locale={locale} id={formErr} />
+      ) : formError ? (
         <p id={formErr} className="parts-note" role="alert">
           {formError}
         </p>

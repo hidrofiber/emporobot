@@ -1,4 +1,5 @@
 import { isCategoryId, type CategoryId } from "@/lib/catalog";
+import { listingPublicSlug } from "@/lib/listing-path";
 import { formatListingPrice, type VatMode } from "@/lib/listings/form";
 import { CONDITION_ORDER, type ConditionCode } from "@/lib/sample-catalog";
 import { getBasePath } from "@/lib/site";
@@ -61,6 +62,36 @@ export type LiveQuery = {
   sort: LiveSort;
 };
 
+/** Dieselbe Spaltenliste wie der öffentliche Katalog-Client. Keine privaten Felder. */
+export const PUBLIC_CATALOG_LIMIT = 200;
+
+export const PUBLIC_LISTING_COLUMNS = [
+  "id",
+  "seller_id",
+  "title",
+  "description",
+  "manufacturer",
+  "model",
+  "offer_type",
+  "condition_code",
+  "price_amount_minor",
+  "price_currency",
+  "price_on_request",
+  "negotiable",
+  "vat_mode",
+  "location_country",
+  "location_city",
+  "created_at",
+  "payload",
+  "reach_runtime",
+  "year",
+  "operating_hours",
+  "defects_disclosure",
+  "known_defects",
+  "categories(slug)",
+  "listing_images(storage_path,is_cover,position)",
+].join(",");
+
 export const EMPTY_LIVE_QUERY: LiveQuery = {
   q: "",
   category: null,
@@ -99,10 +130,12 @@ export function listingSlugFromLocation(pathname: string, search: string): strin
   }
 }
 
-export function liveListingPath(slug: string): string | null {
-  const safe = normalizeSlug(slug);
+/** Karten verlinken die lesbare Slug-URL. Ohne Titel bleibt die Query-Form der Fallback. */
+export function liveListingPath(id: string, title?: string): string | null {
+  const safe = normalizeSlug(id);
   if (!safe) return null;
-  return `/angebot/?slug=${safe}`;
+  if (!title?.trim()) return `/angebot/?slug=${safe}`;
+  return `/angebot/${listingPublicSlug(title, safe)}`;
 }
 
 export function localePath(locale: string, path: string) {

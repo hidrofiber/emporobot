@@ -1,5 +1,8 @@
 import { routing } from "@/i18n/routing";
+import { EXAMPLE_LISTING_ID } from "@/lib/listing-redirects";
 import { isDraftLegalPath } from "@/lib/legal/draft";
+
+export { EXAMPLE_LISTING_ID };
 
 export const INDEX_ROBOTS = { index: true, follow: true } as const;
 export const NOINDEX_ROBOTS = { index: false, follow: false } as const;
@@ -45,10 +48,9 @@ export const PUBLIC_STATIC_PATHS = [
 ] as const;
 
 /**
- * IDs aus dem Beispielkatalog (kind "example", db/seed). Echte DB-Inserate
- * bekommen andere UUIDs und bleiben über isIndexableListing indexierbar.
+ * IDs aus dem Beispielkatalog. Lesbare Pfade echter Inserate
+ * (Titel-Slug plus kurze ID) sind keine Beispiel-IDs und bleiben indexierbar.
  */
-export const EXAMPLE_LISTING_ID = /^d1000000-0000-4000-8000-[0-9a-f]{12}$/;
 
 const LOCALE_PREFIX = new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`);
 
@@ -86,7 +88,7 @@ export function listingIdFromPath(input: string) {
   return match?.[1] ?? null;
 }
 
-/** Beispielkatalog nie. Jede andere Inserat-ID kann später indexiert werden. */
+/** Beispielkatalog nie. Lesbare Slugs und andere UUIDs können indexiert werden. */
 export function isIndexableListing(id: string) {
   return !isSampleListing(id);
 }

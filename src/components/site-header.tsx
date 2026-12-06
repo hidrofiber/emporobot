@@ -269,7 +269,15 @@ export function SiteHeader({ banner = null }: { banner?: ReactNode }) {
           </button>
         </nav>
       </div>
-      <nav className="catnav" aria-label={market("categoriesLabel")}>
+      <nav
+        className="catnav"
+        aria-label={market("categoriesLabel")}
+        onFocus={(event) => {
+          const target = event.target;
+          if (!(target instanceof HTMLElement) || target === event.currentTarget) return;
+          target.scrollIntoView({ inline: "nearest", block: "nearest" });
+        }}
+      >
         <Link href="/#kategorien" aria-current={activeCategory === "all" ? "page" : undefined}>
           {market("allCategories")}
         </Link>

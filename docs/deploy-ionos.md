@@ -20,7 +20,7 @@ Wenn die Liste leer ist:
 npm run build:ionos
 ```
 
-Das schreibt den Export nach `out/`, mit leerem `basePath`, Site-URL `https://emporobot.com`, der Prüfung der gebauten Rechtsseiten und der Datei `.htaccess`. Ein Probe-Export, der die Platzhalter-Prüfung auslässt:
+Das schreibt den Export nach `out/`, mit leerem `basePath`, Site-URL `https://emporobot.com`, der Prüfung der gebauten Rechtsseiten und der Datei `.htaccess`. Veröffentlichte Inserate werden nur gelesen, wenn `NEXT_PUBLIC_SUPABASE_URL` und `NEXT_PUBLIC_SUPABASE_ANON_KEY` gesetzt sind. Der Schlüssel muss ein anon-JWT (`role` `anon`) oder ein `sb_publishable_`-Schlüssel sein. Jeder andere Schlüssel, auch `service_role` und `sb_secret_`, bricht den Build ab, bevor Next startet. Fehlen beide Variablen, bleibt der Export beim Beispielkatalog. Ist die Umgebung gesetzt und die Datenbank nicht erreichbar oder antwortet sie mit einem Fehler, endet der Build mit einem Fehlercode. Ein solcher Export darf nicht hochgeladen werden. Ein Probe-Export, der die Platzhalter-Prüfung auslässt:
 
 ```bash
 CHECK_LEGAL_PLACEHOLDERS=0 npm run build:ionos

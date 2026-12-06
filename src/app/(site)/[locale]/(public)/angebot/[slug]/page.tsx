@@ -13,21 +13,33 @@ import { SaveButton } from "@/components/save-button";
 import { isLocale, type Locale } from "@/i18n/routing";
 import { conditionMeterOn } from "@/lib/condition-meter";
 import { PLUS_VAT_PRICE } from "@/lib/consumer-notices";
+import { PublishedListing } from "@/components/published-listing";
 import { conditionRank, formatAmount, formatSpec, publishedSeedListings, seedToListing, type SampleListing } from "@/lib/sample-catalog";
 import { isSampleListing } from "@/lib/indexing";
+import { listingMetaDescription } from "@/lib/listing-path";
+import { loadPublishedListings } from "@/lib/published-listings";
 import { pageMetadata } from "@/lib/site";
 
 function tx(locale: Locale, de: string, en: string) {
   return locale === "de" ? de : en;
 }
 
-export function generateStaticParams() {
-  return publishedSeedListings().map((row) => ({ slug: row.id }));
+export const dynamic = "force-static";
+
+export async function generateStaticParams() {
+  const published = await loadPublishedListings();
+  return [
+    ...publishedSeedListings().map((row) => ({ slug: row.id })),
+    ...published.map((row) => ({ slug: row.slug })),
+  ];
 }
 
-function findListing(slug: string) {
+async function resolveListing(slug: string) {
   const row = publishedSeedListings().find((item) => item.id === slug);
-  return row ? seedToListing(row) : undefined;
+  if (row) return { kind: "sample" as const, listing: seedToListing(row) };
+  const published = (await loadPublishedListings()).find((item) => item.slug === slug);
+  if (published) return { kind: "published" as const, listing: published };
+  return undefined;
 }
 
 export async function generateMetadata({
@@ -37,9 +49,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
-  const listing = findListing(slug);
-  if (!listing) return {};
+  const resolved = await resolveListing(slug);
+  if (!resolved) return {};
   setRequestLocale(locale);
+  if (resolved.kind === "published") {
+    return pageMetadata({
+      locale,
+      title: resolved.listing.title,
+      description: listingMetaDescription(resolved.listing.description, resolved.listing.title),
+      path: resolved.listing.path,
+    });
+  }
+  const listing = resolved.listing;
   return pageMetadata({
     locale,
     title: listing.title,
@@ -56,8 +77,16 @@ export default async function DetailPage({
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  const listing = findListing(slug);
-  if (!listing) notFound();
+  const resolved = await resolveListing(slug);
+  if (!resolved) notFound();
+  if (resolved.kind === "published") {
+    return (
+      <main id="inhalt" className="wrap" data-active-category={resolved.listing.category}>
+        <PublishedListing locale={locale} listing={resolved.listing} />
+      </main>
+    );
+  }
+  const listing = resolved.listing;
   const t = await getTranslations({ locale, namespace: "market" });
   return (
     <main id="inhalt" className="wrap" data-active-category={listing.category}>

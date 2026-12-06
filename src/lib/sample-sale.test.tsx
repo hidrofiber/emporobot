@@ -35,9 +35,9 @@ test("sample listings are labelled, not for sale, and do not fake a sent enquiry
   expect(isSampleListing(id)).toBe(true);
   expect(isIndexableListing(id)).toBe(false);
   expect(isSampleListing("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBe(false);
-  expect(showSampleNotices(true)).toBe(true);
-  expect(showSampleNotices(false)).toBe(false);
-  expect(showSampleNotices(isExampleCatalog())).toBe(true);
+  expect(showSampleNotices("sample")).toBe(true);
+  expect(showSampleNotices("live")).toBe(false);
+  expect(isExampleCatalog()).toBe(true);
 
   const html = renderToStaticMarkup(
     createElement(InquiryForm, {

@@ -182,9 +182,36 @@ test("DSA surfaces stay inside 390 and 1280 in both themes", async (ctx) => {
               expect(stack.width, `${file} ${theme}`).toBeGreaterThan(160);
               expect(stack.mailHeight, `${file} ${theme} mailto`).toBeGreaterThanOrEqual(44);
               expect(stack.pad, `${file} ${theme} mailto`).toBeGreaterThan(0);
+              const overlap = await session.evaluate<{ hitboxes: boolean; nextLine: boolean }>(`(() => {
+                const links = [...document.querySelectorAll(".seller-notice a")].map((node) => node.getBoundingClientRect());
+                const hitboxes = links.some((box, index) => links.slice(index + 1).some((other) => box.bottom > other.top + 0.5 && other.bottom > box.top + 0.5 && box.right > other.left && other.right > box.left));
+                const mail = document.querySelector(".seller-notice a[href^='mailto:']");
+                const row = mail?.closest(".kv > div");
+                const next = row?.nextElementSibling;
+                const mailBox = mail ? mail.getBoundingClientRect() : null;
+                const nextBox = next ? next.getBoundingClientRect() : null;
+                const nextLine = Boolean(mailBox && nextBox && mailBox.bottom > nextBox.top + 0.5);
+                return { hitboxes, nextLine };
+              })()`);
+              expect(overlap.hitboxes, `${file} ${theme} hitboxes`).toBe(false);
+              expect(overlap.nextLine, `${file} ${theme} next line`).toBe(false);
             } else {
               expect(stack.pad, `${file} ${theme} mailto`).toBe(0);
             }
+          }
+          if (file === "safety") {
+            const accent = await session.evaluate<{ accent: string; variable: string }>(`(() => {
+              const box = document.querySelector('input[type="checkbox"]');
+              const style = box ? getComputedStyle(box) : null;
+              return {
+                accent: style ? style.accentColor : "",
+                variable: getComputedStyle(document.documentElement).getPropertyValue("--color-accent-text").trim(),
+              };
+            })()`);
+            expect(accent.variable, `${theme} accent variable`).toMatch(/^#[0-9a-f]{6}$/i);
+            expect(accent.accent.replaceAll(" ", ""), `${theme} checkbox`).toBe(
+              theme === "dark" ? "rgb(198,244,50)" : "rgb(74,101,0)",
+            );
           }
           if (file === "report" && width === 390) {
             const link = await session.evaluate<{ height: number }>(`(() => {

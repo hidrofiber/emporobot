@@ -503,9 +503,22 @@ html[data-theme="light"] .konto .badge-aktiv {
 .konto .fhint,
 .report-layer .fhint,
 .buy-form .fhint {
-  margin: var(--space-2) 0 0;
+  margin: 6px 0 0;
   color: var(--color-text-tertiary);
   font-size: var(--text-xs);
+}
+
+.wiz .field > .fhint,
+.konto .field > .fhint,
+.report-layer .field > .fhint,
+.buy-form .field > .fhint,
+.wiz .lvls > .fhint {
+  margin-top: calc(6px - var(--space-2));
+}
+
+.wiz .safety-fields > .fhint,
+.form-card > .fhint {
+  margin-top: 0;
 }
 
 .wiz .types,

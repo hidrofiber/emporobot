@@ -52,4 +52,28 @@ test("manufacturer contact accepts trimmed free text of 3 to 300 characters", ()
   expect(safetyIssues(safety).manufacturerContact).toBeUndefined();
   safety.manufacturerContact = "a".repeat(301);
   expect(safetyIssues(safety).manufacturerContact).toBe("long");
+  safety.manufacturerName = "\t\n \r";
+  expect(safetyIssues(safety).manufacturerName).toBe("missing");
+  safety.manufacturerName = "Fernwerk";
+  safety.manufacturerContact = "\t\t\t";
+  expect(safetyIssues(safety).manufacturerContact).toBe("missing");
+  safety.manufacturerContact = "\n ab \t";
+  expect(safetyIssues(safety).manufacturerContact).toBe("invalid");
+  safety.manufacturerContact = "\r\nNähwerk\t";
+  expect(safetyIssues(safety).manufacturerContact).toBeUndefined();
+});
+
+test("a trader email rejects mailto query characters", () => {
+  const profile = {
+    ...emptyTraderProfile(),
+    legalName: "Hanna Handel",
+    legalForm: "e.K.",
+    street: "Kai 2",
+    postalCode: "50667",
+    city: "Köln",
+    country: "DE",
+    email: "x@y.z?subject=a&body=b",
+    lawfulGoods: true,
+  };
+  expect(traderIssues(profile).email).toBe("invalid");
 });

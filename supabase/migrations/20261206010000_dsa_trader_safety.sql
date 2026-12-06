@@ -15,17 +15,17 @@ alter table public.profiles
 alter table public.profiles drop constraint if exists profiles_legal_form_length;
 alter table public.profiles
   add constraint profiles_legal_form_length
-  check (legal_form is null or char_length(btrim(legal_form)) between 1 and 80);
+  check (legal_form is null or char_length(btrim(legal_form, E' \t\r\n')) between 1 and 80);
 
 alter table public.profiles drop constraint if exists profiles_street_length;
 alter table public.profiles
   add constraint profiles_street_length
-  check (street is null or char_length(btrim(street)) between 1 and 200);
+  check (street is null or char_length(btrim(street, E' \t\r\n')) between 1 and 200);
 
 alter table public.profiles drop constraint if exists profiles_postal_code_length;
 alter table public.profiles
   add constraint profiles_postal_code_length
-  check (postal_code is null or char_length(btrim(postal_code)) between 1 and 16);
+  check (postal_code is null or char_length(btrim(postal_code, E' \t\r\n')) between 1 and 16);
 
 alter table public.profiles drop constraint if exists profiles_trader_email_shape;
 alter table public.profiles
@@ -42,17 +42,17 @@ alter table public.profiles
 alter table public.profiles drop constraint if exists profiles_phone_length;
 alter table public.profiles
   add constraint profiles_phone_length
-  check (phone is null or char_length(btrim(phone)) between 1 and 40);
+  check (phone is null or char_length(btrim(phone, E' \t\r\n')) between 1 and 40);
 
 alter table public.profiles drop constraint if exists profiles_register_name_length;
 alter table public.profiles
   add constraint profiles_register_name_length
-  check (register_name is null or char_length(btrim(register_name)) between 1 and 120);
+  check (register_name is null or char_length(btrim(register_name, E' \t\r\n')) between 1 and 120);
 
 alter table public.profiles drop constraint if exists profiles_register_number_length;
 alter table public.profiles
   add constraint profiles_register_number_length
-  check (register_number is null or char_length(btrim(register_number)) between 1 and 40);
+  check (register_number is null or char_length(btrim(register_number, E' \t\r\n')) between 1 and 40);
 
 comment on column public.profiles.legal_form is
   'Rechtsform des Händlerkontos. Pflicht vor der Freigabe eines Händler-Inserats.';
@@ -87,11 +87,11 @@ as $$
     from public.profiles as profile
     where profile.id = p_user_id
       and profile.seller_type = 'haendler'
-      and char_length(btrim(coalesce(profile.company_name, ''))) between 1 and 200
-      and char_length(btrim(coalesce(profile.legal_form, ''))) between 1 and 80
-      and char_length(btrim(coalesce(profile.street, ''))) between 1 and 200
-      and char_length(btrim(coalesce(profile.postal_code, ''))) between 1 and 16
-      and char_length(btrim(coalesce(profile.city, ''))) between 1 and 80
+      and char_length(btrim(coalesce(profile.company_name, ''), E' \t\r\n')) between 1 and 200
+      and char_length(btrim(coalesce(profile.legal_form, ''), E' \t\r\n')) between 1 and 80
+      and char_length(btrim(coalesce(profile.street, ''), E' \t\r\n')) between 1 and 200
+      and char_length(btrim(coalesce(profile.postal_code, ''), E' \t\r\n')) between 1 and 16
+      and char_length(btrim(coalesce(profile.city, ''), E' \t\r\n')) between 1 and 80
       and profile.country ~ '^[A-Z]{2}$'
       and profile.trader_email = lower(profile.trader_email)
       and char_length(profile.trader_email) between 3 and 254
@@ -123,11 +123,11 @@ begin
   if new.seller_type::text is distinct from 'haendler' then
     return new;
   end if;
-  if char_length(btrim(coalesce(new.company_name, ''))) between 1 and 200
-     and char_length(btrim(coalesce(new.legal_form, ''))) between 1 and 80
-     and char_length(btrim(coalesce(new.street, ''))) between 1 and 200
-     and char_length(btrim(coalesce(new.postal_code, ''))) between 1 and 16
-     and char_length(btrim(coalesce(new.city, ''))) between 1 and 80
+  if char_length(btrim(coalesce(new.company_name, ''), E' \t\r\n')) between 1 and 200
+     and char_length(btrim(coalesce(new.legal_form, ''), E' \t\r\n')) between 1 and 80
+     and char_length(btrim(coalesce(new.street, ''), E' \t\r\n')) between 1 and 200
+     and char_length(btrim(coalesce(new.postal_code, ''), E' \t\r\n')) between 1 and 16
+     and char_length(btrim(coalesce(new.city, ''), E' \t\r\n')) between 1 and 80
      and new.country ~ '^[A-Z]{2}$'
      and new.trader_email = lower(new.trader_email)
      and char_length(new.trader_email) between 3 and 254
@@ -161,34 +161,34 @@ create table public.listing_product_safety (
   lucid_number text,
   updated_at timestamptz not null default now(),
   constraint listing_product_safety_name_length check (
-    manufacturer_name is null or char_length(btrim(manufacturer_name)) between 1 and 200
+    manufacturer_name is null or char_length(btrim(manufacturer_name, E' \t\r\n')) between 1 and 200
   ),
   constraint listing_product_safety_address_length check (
-    manufacturer_address is null or char_length(btrim(manufacturer_address)) between 1 and 500
+    manufacturer_address is null or char_length(btrim(manufacturer_address, E' \t\r\n')) between 1 and 500
   ),
   constraint listing_product_safety_contact_length check (
-    manufacturer_contact is null or char_length(btrim(manufacturer_contact)) between 3 and 300
+    manufacturer_contact is null or char_length(btrim(manufacturer_contact, E' \t\r\n')) between 3 and 300
   ),
   constraint listing_product_safety_eu_name_length check (
-    eu_responsible_name is null or char_length(btrim(eu_responsible_name)) between 1 and 200
+    eu_responsible_name is null or char_length(btrim(eu_responsible_name, E' \t\r\n')) between 1 and 200
   ),
   constraint listing_product_safety_eu_address_length check (
-    eu_responsible_address is null or char_length(btrim(eu_responsible_address)) between 1 and 500
+    eu_responsible_address is null or char_length(btrim(eu_responsible_address, E' \t\r\n')) between 1 and 500
   ),
   constraint listing_product_safety_eu_contact_length check (
-    eu_responsible_contact is null or char_length(btrim(eu_responsible_contact)) between 3 and 300
+    eu_responsible_contact is null or char_length(btrim(eu_responsible_contact, E' \t\r\n')) between 3 and 300
   ),
   constraint listing_product_safety_identifier_length check (
-    product_identifier is null or char_length(btrim(product_identifier)) between 1 and 200
+    product_identifier is null or char_length(btrim(product_identifier, E' \t\r\n')) between 1 and 200
   ),
   constraint listing_product_safety_warnings_length check (
-    safety_warnings is null or char_length(btrim(safety_warnings)) between 1 and 4000
+    safety_warnings is null or char_length(btrim(safety_warnings, E' \t\r\n')) between 1 and 4000
   ),
   constraint listing_product_safety_weee_length check (
-    weee_registration is null or char_length(btrim(weee_registration)) between 1 and 80
+    weee_registration is null or char_length(btrim(weee_registration, E' \t\r\n')) between 1 and 80
   ),
   constraint listing_product_safety_lucid_length check (
-    lucid_number is null or char_length(btrim(lucid_number)) between 1 and 80
+    lucid_number is null or char_length(btrim(lucid_number, E' \t\r\n')) between 1 and 80
   )
 );
 
@@ -274,29 +274,29 @@ as $$
     select 1
     from public.listing_product_safety as safety
     where safety.listing_id = p_listing_id
-      and char_length(btrim(coalesce(safety.manufacturer_name, ''))) between 1 and 200
-      and char_length(btrim(coalesce(safety.manufacturer_address, ''))) between 1 and 500
+      and char_length(btrim(coalesce(safety.manufacturer_name, ''), E' \t\r\n')) between 1 and 200
+      and char_length(btrim(coalesce(safety.manufacturer_address, ''), E' \t\r\n')) between 1 and 500
       and safety.manufacturer_contact is not null
       and (
         coalesce(safety.manufacturer_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$', false)
         or coalesce(safety.manufacturer_contact ~ '^https://[^[:space:]]+$', false)
-        or coalesce(char_length(btrim(safety.manufacturer_contact)) between 3 and 300, false)
+        or coalesce(char_length(btrim(safety.manufacturer_contact, E' \t\r\n')) between 3 and 300, false)
       )
-      and char_length(btrim(coalesce(safety.product_identifier, ''))) between 1 and 200
-      and char_length(btrim(coalesce(safety.safety_warnings, ''))) between 1 and 4000
+      and char_length(btrim(coalesce(safety.product_identifier, ''), E' \t\r\n')) between 1 and 200
+      and char_length(btrim(coalesce(safety.safety_warnings, ''), E' \t\r\n')) between 1 and 4000
       and safety.manufacturer_in_eu is not null
       and (
         coalesce(safety.manufacturer_in_eu, false)
         or (
           safety.eu_responsible_name is not null
-          and char_length(btrim(safety.eu_responsible_name)) between 1 and 200
+          and char_length(btrim(safety.eu_responsible_name, E' \t\r\n')) between 1 and 200
           and safety.eu_responsible_address is not null
-          and char_length(btrim(safety.eu_responsible_address)) between 1 and 500
+          and char_length(btrim(safety.eu_responsible_address, E' \t\r\n')) between 1 and 500
           and safety.eu_responsible_contact is not null
           and (
             coalesce(safety.eu_responsible_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$', false)
             or coalesce(safety.eu_responsible_contact ~ '^https://[^[:space:]]+$', false)
-            or coalesce(char_length(btrim(safety.eu_responsible_contact)) between 3 and 300, false)
+            or coalesce(char_length(btrim(safety.eu_responsible_contact, E' \t\r\n')) between 3 and 300, false)
           )
         )
       )
@@ -408,29 +408,29 @@ begin
   end if;
 
   complete := coalesce(
-    char_length(btrim(coalesce(new.manufacturer_name, ''))) between 1 and 200
-    and char_length(btrim(coalesce(new.manufacturer_address, ''))) between 1 and 500
+    char_length(btrim(coalesce(new.manufacturer_name, ''), E' \t\r\n')) between 1 and 200
+    and char_length(btrim(coalesce(new.manufacturer_address, ''), E' \t\r\n')) between 1 and 500
     and new.manufacturer_contact is not null
     and (
       coalesce(new.manufacturer_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$', false)
       or coalesce(new.manufacturer_contact ~ '^https://[^[:space:]]+$', false)
-      or coalesce(char_length(btrim(new.manufacturer_contact)) between 3 and 300, false)
+      or coalesce(char_length(btrim(new.manufacturer_contact, E' \t\r\n')) between 3 and 300, false)
     )
-    and char_length(btrim(coalesce(new.product_identifier, ''))) between 1 and 200
-    and char_length(btrim(coalesce(new.safety_warnings, ''))) between 1 and 4000
+    and char_length(btrim(coalesce(new.product_identifier, ''), E' \t\r\n')) between 1 and 200
+    and char_length(btrim(coalesce(new.safety_warnings, ''), E' \t\r\n')) between 1 and 4000
     and new.manufacturer_in_eu is not null
     and (
       coalesce(new.manufacturer_in_eu, false)
       or (
         new.eu_responsible_name is not null
-        and char_length(btrim(new.eu_responsible_name)) between 1 and 200
+        and char_length(btrim(new.eu_responsible_name, E' \t\r\n')) between 1 and 200
         and new.eu_responsible_address is not null
-        and char_length(btrim(new.eu_responsible_address)) between 1 and 500
+        and char_length(btrim(new.eu_responsible_address, E' \t\r\n')) between 1 and 500
         and new.eu_responsible_contact is not null
         and (
           coalesce(new.eu_responsible_contact ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$', false)
           or coalesce(new.eu_responsible_contact ~ '^https://[^[:space:]]+$', false)
-          or coalesce(char_length(btrim(new.eu_responsible_contact)) between 3 and 300, false)
+          or coalesce(char_length(btrim(new.eu_responsible_contact, E' \t\r\n')) between 3 and 300, false)
         )
       )
     ),
@@ -562,7 +562,7 @@ alter table public.content_reports
   add constraint content_reports_identity_required check (
     (
       status = 'closed'
-      and (reporter_name is null or char_length(btrim(reporter_name)) between 1 and 200)
+      and (reporter_name is null or char_length(btrim(reporter_name, E' \t\r\n')) between 1 and 200)
       and (
         reporter_email is null
         or (
@@ -574,7 +574,7 @@ alter table public.content_reports
     )
     or (
       category = 'child_sexual_abuse'
-      and (reporter_name is null or char_length(btrim(reporter_name)) between 1 and 200)
+      and (reporter_name is null or char_length(btrim(reporter_name, E' \t\r\n')) between 1 and 200)
       and (
         reporter_email is null
         or (
@@ -587,7 +587,7 @@ alter table public.content_reports
     or (
       category is distinct from 'child_sexual_abuse'
       and reporter_name is not null
-      and char_length(btrim(reporter_name)) between 1 and 200
+      and char_length(btrim(reporter_name, E' \t\r\n')) between 1 and 200
       and reporter_email is not null
       and reporter_email = lower(reporter_email)
       and char_length(reporter_email) between 3 and 254
@@ -597,7 +597,7 @@ alter table public.content_reports
 
 alter table public.content_reports
   add constraint content_reports_content_ref_length check (
-    content_ref is null or char_length(btrim(content_ref)) between 1 and 500
+    content_ref is null or char_length(btrim(content_ref, E' \t\r\n')) between 1 and 500
   );
 
 alter table public.content_reports
@@ -612,7 +612,7 @@ alter table public.content_reports
 
 alter table public.content_reports
   add constraint content_reports_legal_basis_length check (
-    legal_basis is null or char_length(btrim(legal_basis)) between 1 and 500
+    legal_basis is null or char_length(btrim(legal_basis, E' \t\r\n')) between 1 and 500
   );
 
 create index if not exists content_reports_rate_hash_idx
@@ -682,19 +682,19 @@ begin
   ) then
     raise exception 'invalid_report' using errcode = '42501';
   end if;
-  clean_ref := nullif(btrim(coalesce(p_content_ref, '')), '');
-  clean_statement := nullif(btrim(coalesce(p_statement, '')), '');
+  clean_ref := nullif(btrim(coalesce(p_content_ref, ''), E' \t\r\n'), '');
+  clean_statement := nullif(btrim(coalesce(p_statement, ''), E' \t\r\n'), '');
   if clean_ref is null or char_length(clean_ref) > 500
      or clean_statement is null or char_length(clean_statement) > 4000
-     or nullif(btrim(coalesce(p_subject, '')), '') is null
-     or char_length(btrim(p_subject)) > 200 then
+     or nullif(btrim(coalesce(p_subject, ''), E' \t\r\n'), '') is null
+     or char_length(btrim(p_subject, E' \t\r\n')) > 200 then
     raise exception 'invalid_report' using errcode = '42501';
   end if;
   if p_rate_hash is null or p_rate_hash !~ '^[0-9a-f]{64}$' then
     raise exception 'invalid_report' using errcode = '42501';
   end if;
-  clean_name := nullif(btrim(coalesce(p_reporter_name, '')), '');
-  clean_email := nullif(lower(btrim(coalesce(p_reporter_email, ''))), '');
+  clean_name := nullif(btrim(coalesce(p_reporter_name, ''), E' \t\r\n'), '');
+  clean_email := nullif(lower(btrim(coalesce(p_reporter_email, ''), E' \t\r\n')), '');
   if clean_name is not null and char_length(clean_name) > 200 then
     raise exception 'invalid_report' using errcode = '42501';
   end if;
@@ -760,7 +760,7 @@ begin
     reporter_locale
   ) values (
     locator,
-    btrim(p_subject),
+    btrim(p_subject, E' \t\r\n'),
     clean_statement,
     clean_name,
     clean_email,
@@ -828,8 +828,8 @@ begin
   ) then
     raise exception 'invalid_report' using errcode = '42501';
   end if;
-  clean_name := nullif(btrim(coalesce(p_reporter_name, '')), '');
-  clean_email := nullif(lower(btrim(coalesce(p_reporter_email, ''))), '');
+  clean_name := nullif(btrim(coalesce(p_reporter_name, ''), E' \t\r\n'), '');
+  clean_email := nullif(lower(btrim(coalesce(p_reporter_email, ''), E' \t\r\n')), '');
   if p_category is distinct from 'child_sexual_abuse'
      and (clean_name is null or clean_email is null) then
     raise exception 'identity required' using errcode = '42501';
@@ -870,8 +870,8 @@ begin
     content_ref
   ) values (
     p_listing_id,
-    btrim(p_subject),
-    btrim(p_statement),
+    btrim(p_subject, E' \t\r\n'),
+    btrim(p_statement, E' \t\r\n'),
     clean_name,
     clean_email,
     true,
@@ -910,7 +910,7 @@ alter table public.listing_reviews drop constraint if exists listing_reviews_leg
 alter table public.listing_reviews drop constraint if exists listing_reviews_measure_known;
 alter table public.listing_reviews
   add constraint listing_reviews_legal_basis_length
-  check (legal_basis is null or char_length(btrim(legal_basis)) between 1 and 500);
+  check (legal_basis is null or char_length(btrim(legal_basis, E' \t\r\n')) between 1 and 500);
 alter table public.listing_reviews
   add constraint listing_reviews_measure_known
   check (measure is null or measure in ('rejected', 'hidden', 'removed'));
@@ -930,10 +930,10 @@ alter table public.account_states drop constraint if exists account_states_decis
 alter table public.account_states drop constraint if exists account_states_legal_basis_length;
 alter table public.account_states
   add constraint account_states_decision_reason_length
-  check (decision_reason is null or char_length(btrim(decision_reason)) between 1 and 2000);
+  check (decision_reason is null or char_length(btrim(decision_reason, E' \t\r\n')) between 1 and 2000);
 alter table public.account_states
   add constraint account_states_legal_basis_length
-  check (legal_basis is null or char_length(btrim(legal_basis)) between 1 and 500);
+  check (legal_basis is null or char_length(btrim(legal_basis, E' \t\r\n')) between 1 and 500);
 
 create table public.moderation_notices (
   id uuid primary key default gen_random_uuid(),
@@ -957,8 +957,8 @@ create table public.moderation_notices (
       'report_closed'
     )
   ),
-  constraint moderation_notices_facts_length check (char_length(btrim(facts)) between 1 and 2000),
-  constraint moderation_notices_basis_length check (char_length(btrim(legal_basis)) between 1 and 500)
+  constraint moderation_notices_facts_length check (char_length(btrim(facts, E' \t\r\n')) between 1 and 2000),
+  constraint moderation_notices_basis_length check (char_length(btrim(legal_basis, E' \t\r\n')) between 1 and 500)
 );
 
 alter table public.moderation_notices enable row level security;
@@ -989,7 +989,7 @@ as $$
 declare
   clean text;
 begin
-  clean := nullif(btrim(coalesce(p_value, '')), '');
+  clean := nullif(btrim(coalesce(p_value, ''), E' \t\r\n'), '');
   if clean is null or char_length(clean) > p_max then
     raise exception '%', p_label using errcode = '42501';
   end if;
@@ -1027,7 +1027,7 @@ begin
   if p_decision not in ('approved', 'rejected') then
     raise exception 'not found' using errcode = 'P0002';
   end if;
-  clean := nullif(btrim(coalesce(p_reason, '')), '');
+  clean := nullif(btrim(coalesce(p_reason, ''), E' \t\r\n'), '');
   if p_decision = 'rejected' and (clean is null or char_length(clean) > 2000) then
     raise exception 'reason required' using errcode = '42501';
   end if;
@@ -1042,7 +1042,7 @@ begin
 
   if p_decision = 'rejected' then
     basis := public.clean_moderation_text(p_legal_basis, 500, 'legal basis required');
-    chosen := coalesce(nullif(btrim(coalesce(p_measure, '')), ''), 'rejected');
+    chosen := coalesce(nullif(btrim(coalesce(p_measure, ''), E' \t\r\n'), ''), 'rejected');
     if chosen not in ('rejected', 'hidden', 'removed') then
       raise exception 'invalid_measure' using errcode = '42501';
     end if;

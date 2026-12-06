@@ -318,6 +318,7 @@ button,input,select{font:inherit;color:inherit}
   .kv,.kv>div{grid-template-columns:1fr}
   .kv dt{padding:8px 0 0;border-bottom:0}
   .kv dd{text-align:left;padding:2px 0 8px}
+  .seller-notice .kv dd{padding-bottom:10px}
 }
 .kv-contact{overflow-wrap:anywhere}
 .seller{display:flex;gap:var(--space-3);align-items:center;margin-bottom:var(--space-3)}
@@ -528,6 +529,7 @@ body{background:var(--color-bg-base);font-feature-settings:"ss01" 0}
     margin-block:calc((1lh - 44px) / 2)
   }
 }
+input[type=checkbox],input[type=radio]{accent-color:var(--color-accent-text)}
 .input{display:flex;align-items:center;justify-content:space-between;min-height:2.75rem;padding:10px 14px;background:var(--color-bg-input);border:1px solid var(--color-border-strong);color:var(--color-text-primary);font-size:var(--text-md);line-height:1.5}
 .input.select svg{width:12px;height:12px;color:var(--color-text-tertiary)}
 .input.textarea{min-height:6.5rem;align-items:flex-start}

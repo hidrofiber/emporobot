@@ -609,6 +609,11 @@ main.wrap {
   text-underline-offset: 0.18em;
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-accent-text);
+}
+
 .form-card a[href^="mailto:"] {
   color: var(--color-accent-text);
   text-decoration: underline;

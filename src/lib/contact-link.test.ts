@@ -33,6 +33,28 @@ test("the contact mailto link is styled outside Tailwind layers", () => {
   expect(css).toContain(".form-card.contact-card {\n  max-width: 42rem;\n}");
 });
 
+test("checkbox and radio accent text clears AA in light and dark", () => {
+  const css = readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8");
+  const mockup = readFileSync(path.join(process.cwd(), "src/styles/mockup.css"), "utf8");
+  expect(css).toMatch(/input\[type="checkbox"\],\s*input\[type="radio"\]\s*\{[^}]*accent-color:\s*var\(--color-accent-text\)/);
+  expect(mockup).toContain("input[type=checkbox],input[type=radio]{accent-color:var(--color-accent-text)}");
+  const tokens = readFileSync(path.join(process.cwd(), "src/styles/tokens.css"), "utf8");
+  const lightStart = tokens.indexOf('[data-theme="light"] {');
+  const dark = tokens.slice(tokens.indexOf(":root,"), lightStart);
+  const light = tokens.slice(lightStart, tokens.indexOf("@media (prefers-color-scheme: light)"));
+  const pick = (block: string, name: string) => {
+    const match = block.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`));
+    if (!match?.[1]) throw new Error(`missing ${name}`);
+    return match[1];
+  };
+  for (const block of [dark, light]) {
+    const text = pick(block, "--color-accent-text");
+    for (const background of ["--color-bg-base", "--color-bg-elevated", "--color-bg-input", "--color-bg-subtle"]) {
+      expect(contrast(text, pick(block, background)), `${text} on ${background}`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
 test("accent text on the contact card clears AA in light and dark", () => {
   const tokens = readFileSync(path.join(process.cwd(), "src/styles/tokens.css"), "utf8");
   const lightStart = tokens.indexOf('[data-theme="light"] {');

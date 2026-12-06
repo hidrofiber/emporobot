@@ -1,7 +1,11 @@
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL = /^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/;
+
+function trimEdges(value: string) {
+  return value.replace(/^[ \t\r\n]+/, "").replace(/[ \t\r\n]+$/, "");
+}
 
 function contactIssue(value: string): "missing" | "invalid" | "long" | null {
-  const contact = value.trim();
+  const contact = trimEdges(value);
   if (!contact) return "missing";
   if (contact.length < 3) return "invalid";
   if (contact.length > 300) return "long";
@@ -130,10 +134,10 @@ export function emptyProductSafety(): ProductSafety {
 
 export function safetyIssues(safety: ProductSafety): SafetyIssues {
   const issues: SafetyIssues = {};
-  const name = safety.manufacturerName.trim();
-  const address = safety.manufacturerAddress.trim();
-  const identifier = safety.productIdentifier.trim();
-  const warnings = safety.safetyWarnings.trim();
+  const name = trimEdges(safety.manufacturerName);
+  const address = trimEdges(safety.manufacturerAddress);
+  const identifier = trimEdges(safety.productIdentifier);
+  const warnings = trimEdges(safety.safetyWarnings);
   if (!name) issues.manufacturerName = "missing";
   else if (name.length > 200) issues.manufacturerName = "long";
   if (!address) issues.manufacturerAddress = "missing";
@@ -145,8 +149,8 @@ export function safetyIssues(safety: ProductSafety): SafetyIssues {
   if (!warnings) issues.safetyWarnings = "missing";
   else if (warnings.length > 4000) issues.safetyWarnings = "long";
   if (!safety.manufacturerInEu) {
-    const euName = safety.euResponsibleName.trim();
-    const euAddress = safety.euResponsibleAddress.trim();
+    const euName = trimEdges(safety.euResponsibleName);
+    const euAddress = trimEdges(safety.euResponsibleAddress);
     if (!euName) issues.euResponsibleName = "missing";
     else if (euName.length > 200) issues.euResponsibleName = "long";
     if (!euAddress) issues.euResponsibleAddress = "missing";
@@ -154,8 +158,8 @@ export function safetyIssues(safety: ProductSafety): SafetyIssues {
     const euContactProblem = contactIssue(safety.euResponsibleContact);
     if (euContactProblem) issues.euResponsibleContact = euContactProblem;
   }
-  const weee = safety.weeeRegistration.trim();
-  const lucid = safety.lucidNumber.trim();
+  const weee = trimEdges(safety.weeeRegistration);
+  const lucid = trimEdges(safety.lucidNumber);
   if (weee.length > 80) issues.weeeRegistration = "long";
   if (lucid.length > 80) issues.lucidNumber = "long";
   return issues;

@@ -303,6 +303,50 @@ test("null required safety fields stay incomplete and cannot be saved on a publi
   });
 });
 
+test("whitespace, tabs and newlines do not count as a required safety value", async () => {
+  await scenario(async () => {
+    await insertUser(SELLER, "Hanna", "haendler");
+    await db.exec("reset role");
+    await db.query(
+      `update profiles set
+         company_name = 'Hanna Handel', legal_form = 'e.K.', street = 'Kai 2',
+         postal_code = '50667', city = 'Köln', trader_email = 'hanna@example.com',
+         offers_lawful_goods = true
+       where id = $1`,
+      [SELLER],
+    );
+    const listing = await insertListing(SELLER, "published");
+    await db.query(
+      `insert into listing_product_safety (
+         listing_id, manufacturer_name, manufacturer_address, manufacturer_contact,
+         manufacturer_in_eu, product_identifier, safety_warnings
+       ) values ($1, 'Fernwerk', '1 Road, Kyoto', 'Nähwerk Kundendienst, Nebelstadt', true, 'Serie 9', 'Nicht ohne Schutzzaun betreiben.')`,
+      [listing],
+    );
+    await asRole("authenticated", SELLER);
+    await expectRejectedMatching(/product_safety_required/, () =>
+      db.query("update listing_product_safety set manufacturer_name = $2 where listing_id = $1", [listing, "\t\n \r"]),
+    );
+    await expectRejectedMatching(/product_safety_required/, () =>
+      db.query("update listing_product_safety set manufacturer_contact = $2 where listing_id = $1", [listing, "\t\t\t"]),
+    );
+    await expectRejectedMatching(/trader_details_required/, () =>
+      db.query("update profiles set street = $2 where id = $1", [SELLER, " \t\r\n"]),
+    );
+    const kept = await db.query<{ name: string; contact: string; complete: boolean }>(
+      `select manufacturer_name as name, manufacturer_contact as contact,
+              public.listing_safety_complete($1) as complete
+       from listing_product_safety where listing_id = $1`,
+      [listing],
+    );
+    expect(kept.rows[0]).toMatchObject({
+      name: "Fernwerk",
+      contact: "Nähwerk Kundendienst, Nebelstadt",
+      complete: true,
+    });
+  });
+});
+
 test("public notices share a global hourly cap and closed identities age out", async () => {
   await scenario(async () => {
     for (let index = 0; index < 30; index += 1) {

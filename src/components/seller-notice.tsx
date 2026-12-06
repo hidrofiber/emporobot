@@ -4,15 +4,29 @@ import type { TraderNotice } from "@/lib/traders/fields";
 
 type NoticeRow = { label: string; value: string; href?: string };
 
+const MAIL = /^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/;
+
 function isSupportEmail(value: string) {
   return value.trim().toLowerCase() === EMPOROBOT_SUPPORT_EMAIL;
 }
 
+function httpsHref(value: string) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:") return url.href;
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+function mailtoHref(value: string) {
+  return MAIL.test(value) ? `mailto:${value}` : undefined;
+}
+
 function linkFor(value: string) {
   const trimmed = value.trim();
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return `mailto:${trimmed}`;
-  return undefined;
+  return httpsHref(trimmed) ?? mailtoHref(trimmed);
 }
 
 function traderEmailRow(locale: Locale, email: string): NoticeRow | null {
@@ -25,7 +39,7 @@ function traderEmailRow(locale: Locale, email: string): NoticeRow | null {
       href: `mailto:${EMPOROBOT_SUPPORT_EMAIL}`,
     };
   }
-  return { label: locale === "de" ? "E-Mail" : "Email", value: trimmed, href: `mailto:${trimmed}` };
+  return { label: locale === "de" ? "E-Mail" : "Email", value: trimmed, href: mailtoHref(trimmed) };
 }
 
 function textRow(label: string, value: string): NoticeRow | null {
@@ -36,8 +50,9 @@ function textRow(label: string, value: string): NoticeRow | null {
 
 function NoticeValue({ row }: { row: NoticeRow }) {
   if (!row.href) return row.value;
+  const external = row.href.startsWith("https:");
   return (
-    <a className="kv-contact" href={row.href}>
+    <a className="kv-contact" href={row.href} rel={external ? "noopener noreferrer nofollow ugc" : undefined}>
       {row.value}
     </a>
   );

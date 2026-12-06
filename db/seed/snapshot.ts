@@ -99,5 +99,5 @@ export function buildSnapshot() {
 
 export function renderSnapshotModule() {
   const json = JSON.stringify(buildSnapshot(), null, 2);
-  return `// Erzeugt aus db/seed/catalog.ts. Nicht von Hand ändern.\nexport const sampleCatalog = ${json} as const;\n`;
+  return `// Erzeugt aus db/seed/catalog.ts. Nicht von Hand ändern.\n// Beispielhinweise folgen den IDs in listings, nicht dem Feld kind.\nexport const sampleCatalog = ${json} as const;\n`;
 }

@@ -70,6 +70,14 @@ test("public pages are indexable and private pages stay noindex", () => {
     index: true,
     follow: true,
   });
+  const readable = "/angebot/nordarm-r6-aaaaaaaa";
+  expect(pageMetadata({ locale: "de", title: "Nordarm R6", description: "Sechs Achsen", path: readable }).robots).toEqual({
+    index: true,
+    follow: true,
+  });
+  expect(pageMetadata({ locale: "de", title: "Nordarm R6", description: "Sechs Achsen", path: readable }).alternates).toMatchObject({
+    canonical: "https://emporobot.com/de/angebot/nordarm-r6-aaaaaaaa/",
+  });
   expect(publishedSeedListings().length).toBe(24);
   for (const row of publishedSeedListings()) {
     expect(isIndexableListing(row.id), row.id).toBe(false);
@@ -78,8 +86,8 @@ test("public pages are indexable and private pages stay noindex", () => {
   }
 });
 
-test("the sitemap lists only locale URLs and robots.txt allows crawlers to read noindex", () => {
-  const entries = sitemap();
+test("the sitemap lists only locale URLs and robots.txt allows crawlers to read noindex", async () => {
+  const entries = await sitemap();
   const urls = entries.map((entry) => entry.url);
   expect(robots()).toEqual({
     rules: { userAgent: "*", allow: "/" },
@@ -114,16 +122,16 @@ test("the sitemap lists only locale URLs and robots.txt allows crawlers to read 
   expect(entries.every((entry) => /^https:\/\/emporobot\.com\/(de|en)\//.test(entry.url))).toBe(true);
 });
 
-test("the GitHub Pages build is noindex and ships no emporobot sitemap", () => {
+test("the GitHub Pages build is noindex and ships no emporobot sitemap", async () => {
   const site = process.env.NEXT_PUBLIC_SITE_URL;
   const base = process.env.NEXT_PUBLIC_BASE_PATH;
   process.env.NEXT_PUBLIC_SITE_URL = "https://hidrofiber.github.io/emporobot";
   process.env.NEXT_PUBLIC_BASE_PATH = "/emporobot";
   try {
-    expect(sitemap()).toEqual([]);
+    expect(await sitemap()).toEqual([]);
     expect(robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
     expect(entryMetadata().robots).toEqual(NOINDEX_ROBOTS);
-    for (const path of ["", "/suche", "/kategorie/humanoid", "/impressum", "/hilfe"]) {
+    for (const path of ["", "/suche", "/kategorie/humanoid", "/impressum", "/hilfe", "/angebot/nordarm-r6-aaaaaaaa"]) {
       const meta = pageMetadata({ locale: "de", title: "Pages", description: "Vorschau", path });
       expect(meta.robots, path).toEqual(NOINDEX_ROBOTS);
     }

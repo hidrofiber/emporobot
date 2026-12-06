@@ -1,4 +1,5 @@
 // Erzeugt aus db/seed/catalog.ts. Nicht von Hand ändern.
+// Beispielhinweise folgen den IDs in listings, nicht dem Feld kind.
 export const sampleCatalog = {
   "kind": "example",
   "generatedFrom": "db/seed/catalog.ts",

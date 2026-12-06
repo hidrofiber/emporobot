@@ -1,5 +1,6 @@
 import { sampleCatalog } from "@/data/sample-catalog";
 import { CATEGORY_ORDER, type CategoryId } from "@/lib/catalog";
+import { showSampleNotices } from "@/lib/footer-sample";
 import type { TraderNotice } from "@/lib/traders/fields";
 
 /**
@@ -7,7 +8,7 @@ import type { TraderNotice } from "@/lib/traders/fields";
  *
  * P2 (seeded listings) is not on main. `getHomeCatalog()` is the seam:
  * keep `HomeCatalog` and swap this module's body for the seed loader.
- * `source: "sample"` is what shows the Beispieldaten banner.
+ * Beispielhinweise hängen an Beispiel-IDs im Katalog, nicht am Feld kind.
  * Names, prices and places are invented. No real brands.
  */
 
@@ -463,9 +464,9 @@ export function publishedSeedListings() {
   return sampleCatalog.listings.filter((row) => row.status === "published");
 }
 
-/** Der mitgelieferte Katalog ist Beispielmaterial, auch wenn getHomeCatalog source "seed" sagt. */
+/** True, solange der mitgelieferte Katalog mindestens ein Beispielinserat enthält. */
 export function isExampleCatalog() {
-  return sampleCatalog.kind === "example";
+  return showSampleNotices(publishedSeedListings());
 }
 
 function sampleNumber(id: string, spread: number, floor: number) {

@@ -61,6 +61,36 @@ export type LiveQuery = {
   sort: LiveSort;
 };
 
+/** Dieselbe Spaltenliste wie der öffentliche Katalog-Client. Keine privaten Felder. */
+export const PUBLIC_CATALOG_LIMIT = 200;
+
+export const PUBLIC_LISTING_COLUMNS = [
+  "id",
+  "seller_id",
+  "title",
+  "description",
+  "manufacturer",
+  "model",
+  "offer_type",
+  "condition_code",
+  "price_amount_minor",
+  "price_currency",
+  "price_on_request",
+  "negotiable",
+  "vat_mode",
+  "location_country",
+  "location_city",
+  "created_at",
+  "payload",
+  "reach_runtime",
+  "year",
+  "operating_hours",
+  "defects_disclosure",
+  "known_defects",
+  "categories(slug)",
+  "listing_images(storage_path,is_cover,position)",
+].join(",");
+
 export const EMPTY_LIVE_QUERY: LiveQuery = {
   q: "",
   category: null,

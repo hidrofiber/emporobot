@@ -211,6 +211,37 @@ test("suspended and restricted sellers stay out of the public lookup and the cat
   });
 });
 
+test("anon does not see unpublished, DSA-removed or blocked listings in the public catalog select", async () => {
+  await scenario(async () => {
+    await insertUser(DEALER, "Ada Handel", "haendler", { company: "Ada Robotics", vat: "DE123", city: "Bonn" });
+    await insertUser(SUSPENDED, "Gesperrt", "haendler", { company: "Stop GmbH", vat: "DE1" });
+    await insertUser(RESTRICTED, "Eingeschränkt", "privat");
+    await db.query("insert into account_states (user_id, status) values ($1, 'suspended')", [SUSPENDED]);
+    await db.query("insert into account_states (user_id, status) values ($1, 'restricted')", [RESTRICTED]);
+    await insertListing({ sellerId: DEALER, title: "Sichtbar", status: "published" });
+    const removed = await insertListing({ sellerId: DEALER, title: "DSA entfernt", status: "hidden" });
+    await db.query("update listings set removed_at = now() where id = $1", [removed]);
+    for (const status of ["draft", "pending_review", "paused", "sold", "expired"] as const) {
+      await insertListing({ sellerId: DEALER, title: status, status });
+    }
+    await insertListing({ sellerId: SUSPENDED, title: "Gesperrtes Inserat", status: "published" });
+    await insertListing({ sellerId: RESTRICTED, title: "Eingeschränktes Inserat", status: "published" });
+
+    await asRole("anon");
+    const listings = await db.query<{ title: string; removed_at: string | null }>(
+      `select title, removed_at
+       from listings
+       order by title`,
+    );
+    expect(listings.rows.map((row) => row.title)).toEqual(["Sichtbar"]);
+    expect(listings.rows.every((row) => row.removed_at == null)).toBe(true);
+    const columns = listings.fields.map((field) => field.name);
+    for (const forbidden of ["email", "phone", "street", "role"]) {
+      expect(columns, forbidden).not.toContain(forbidden);
+    }
+  });
+});
+
 test("the public seller function is definer-only and not executable by public", async () => {
   const fn = await db.query<{ proname: string; prosecdef: boolean; proconfig: string[] | null }>(
     `select p.proname, p.prosecdef, p.proconfig

@@ -1,33 +1,12 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { supabasePublicConfig } from "@/lib/supabase/config";
-import { listingSlugFromLocation, mapPublicCatalog, type LiveListing } from "@/lib/live-catalog";
-
-const LISTING_COLUMNS = [
-  "id",
-  "seller_id",
-  "title",
-  "description",
-  "manufacturer",
-  "model",
-  "offer_type",
-  "condition_code",
-  "price_amount_minor",
-  "price_currency",
-  "price_on_request",
-  "negotiable",
-  "vat_mode",
-  "location_country",
-  "location_city",
-  "created_at",
-  "payload",
-  "reach_runtime",
-  "year",
-  "operating_hours",
-  "defects_disclosure",
-  "known_defects",
-  "categories(slug)",
-  "listing_images(storage_path,is_cover,position)",
-].join(",");
+import {
+  listingSlugFromLocation,
+  mapPublicCatalog,
+  PUBLIC_CATALOG_LIMIT,
+  PUBLIC_LISTING_COLUMNS,
+  type LiveListing,
+} from "@/lib/live-catalog";
 
 export type CatalogLoad =
   | { ok: true; listings: LiveListing[] }
@@ -40,13 +19,13 @@ export async function loadPublicCatalog(): Promise<CatalogLoad> {
   if (!config || !supabase) return { ok: false, reason: "off" };
   const listed = await supabase
     .from("listings")
-    .select(LISTING_COLUMNS)
+    .select(PUBLIC_LISTING_COLUMNS)
     .eq("status", "published")
     .order("created_at", { ascending: false })
-    .limit(200);
+    .limit(PUBLIC_CATALOG_LIMIT);
   if (listed.error) return { ok: false, reason: "error" };
   const rows = listed.data ?? [];
-  const sellerIds = [...new Set(rows.map((row) => String((row as { seller_id?: string }).seller_id ?? "")).filter(Boolean))].slice(0, 200);
+  const sellerIds = [...new Set(rows.map((row) => String((row as { seller_id?: string }).seller_id ?? "")).filter(Boolean))].slice(0, PUBLIC_CATALOG_LIMIT);
   const sellers =
     sellerIds.length === 0
       ? { data: [], error: null }
@@ -64,7 +43,7 @@ export async function loadPublicListing(slug: string): Promise<{ ok: true; listi
   const supabase = getSupabaseBrowserClient();
   if (!safe) return { ok: true, listing: null };
   if (!config || !supabase) return { ok: false, reason: "off" };
-  const listed = await supabase.from("listings").select(LISTING_COLUMNS).eq("id", safe).eq("status", "published").maybeSingle();
+  const listed = await supabase.from("listings").select(PUBLIC_LISTING_COLUMNS).eq("id", safe).eq("status", "published").maybeSingle();
   if (listed.error) return { ok: false, reason: "error" };
   if (!listed.data) return { ok: true, listing: null };
   const sellerId = String((listed.data as { seller_id?: string }).seller_id ?? "");

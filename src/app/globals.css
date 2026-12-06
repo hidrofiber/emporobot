@@ -1541,6 +1541,8 @@ a.hdr-initials {
   /* 44 px Ziel, 4 px Fokusring oben und unten, 1 px Rahmen. overflow-x schneidet sonst den Ring. */
   min-height: calc(44px + 8px + 1px);
   padding-block: 4px;
+  /* Tab legt den letzten Link sonst an den Rand. 4 px lassen den seitlichen Ring im sichtbaren Bereich. */
+  scroll-padding-inline: 4px;
   align-items: center;
 }
 

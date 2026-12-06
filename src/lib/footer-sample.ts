@@ -1,7 +1,10 @@
+import { isSampleListing } from "@/lib/indexing";
+
 /**
- * Footer-Zusatz und Hinweisleiste nur, solange der ausgelieferte Katalog
- * Beispielinserate ist. Ein echter Katalog schaltet beides von selbst ab.
+ * Hinweisleiste und Footer-Zusatz nur, solange der übergebene Katalog
+ * mindestens ein Beispielinserat enthält. Sind nur echte Inserate da,
+ * verschwinden beide von selbst.
  */
-export function showSampleNotices(exampleCatalog: boolean) {
-  return exampleCatalog;
+export function showSampleNotices(listings: readonly { id: string }[]) {
+  return listings.some((row) => isSampleListing(row.id));
 }

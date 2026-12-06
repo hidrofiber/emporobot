@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PublicFrame } from "@/components/public-frame";
 import { isLocale } from "@/i18n/routing";
 import { showSampleNotices } from "@/lib/footer-sample";
-import { isExampleCatalog } from "@/lib/sample-catalog";
+import { publishedSeedListings } from "@/lib/sample-catalog";
 
 export default async function PublicLayout({
   children,
@@ -17,7 +17,7 @@ export default async function PublicLayout({
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "nav" });
-  const sample = showSampleNotices(isExampleCatalog())
+  const sample = showSampleNotices(publishedSeedListings())
     ? await getTranslations({ locale, namespace: "market" })
     : null;
 

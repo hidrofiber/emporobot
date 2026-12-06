@@ -79,8 +79,8 @@ test("the gallery images fill their frames and the footer sample mark follows th
   const css = readFileSync("src/styles/mockup.css", "utf8");
   expect(css).toContain(".gal-main img,.gal-thumb img{width:100%;height:100%;object-fit:cover;display:block}");
   expect(css).toContain(".catalog-empty a.sec-link{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;padding-block:8px}");
-  expect(showSampleNotices(true)).toBe(true);
-  expect(showSampleNotices(false)).toBe(false);
+  expect(showSampleNotices([{ id: "d1000000-0000-4000-8000-000000000001" }])).toBe(true);
+  expect(showSampleNotices([{ id: LISTING }])).toBe(false);
 });
 
 test("the empty catalog and the seller labels use the required copy", () => {

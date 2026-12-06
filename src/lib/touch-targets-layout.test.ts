@@ -20,6 +20,13 @@ const chrome = [
 
 type Box = { group: string; index: number; w: number; h: number; label: string };
 
+test("the category bar reserves 4px of inline scroll padding for the focus ring", () => {
+  const css = readFileSync(path.join(root, "src/app/globals.css"), "utf8");
+  const start = css.indexOf(".catnav {");
+  const rule = css.slice(start, css.indexOf(".catnav a {", start));
+  expect(rule).toContain("scroll-padding-inline: 4px");
+});
+
 test.skipIf(!built || !chrome || !axeSource)(
   "listing touch targets are at least 44px and do not overlap",
   async () => {
@@ -59,7 +66,8 @@ test.skipIf(!built || !chrome || !axeSource)(
               disabled: { w: number; h: number };
               ring: string[];
               clamp: string;
-            }>(`(() => {
+              focused: { label: string; left: number; right: number; top: number; bottom: number };
+            }>(`(async () => {
               const visible = (node) => {
                 const style = getComputedStyle(node);
                 if (style.display === "none" || style.visibility === "hidden") return false;
@@ -116,8 +124,9 @@ test.skipIf(!built || !chrome || !axeSource)(
               probe.remove();
               const nav = document.querySelector(".catnav");
               nav.style.scrollBehavior = "auto";
+              const links = [...nav.querySelectorAll("a")];
               const ring = [];
-              for (const [index, link] of [...nav.querySelectorAll("a")].entries()) {
+              for (const [index, link] of links.entries()) {
                 link.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" });
                 const host = nav.getBoundingClientRect();
                 const box = link.getBoundingClientRect();
@@ -130,6 +139,19 @@ test.skipIf(!built || !chrome || !axeSource)(
               }
               const title = document.querySelector(".similar .card-title a");
               const html = document.documentElement;
+              nav.scrollTo({ left: 0, behavior: "instant" });
+              const last = links[links.length - 1];
+              last.focus();
+              await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+              const focusedHost = nav.getBoundingClientRect();
+              const focusedBox = last.getBoundingClientRect();
+              const focused = {
+                label: (last.textContent || "").trim(),
+                left: focusedBox.left - 4 - focusedHost.left,
+                right: focusedHost.right - (focusedBox.right + 4),
+                top: focusedBox.top - 4 - focusedHost.top,
+                bottom: focusedHost.bottom - (focusedBox.bottom + 4),
+              };
               return {
                 overflow: html.scrollWidth > html.clientWidth + 1,
                 scrollWidth: html.scrollWidth,
@@ -139,6 +161,7 @@ test.skipIf(!built || !chrome || !axeSource)(
                 disabled: { w: disabledBox.width, h: disabledBox.height },
                 ring,
                 clamp: title ? getComputedStyle(title).webkitLineClamp : "",
+                focused,
               };
             })()`);
             const where = `${locale} ${viewport.width} ${theme}`;
@@ -164,6 +187,10 @@ test.skipIf(!built || !chrome || !axeSource)(
             if (viewport.width >= 1024) atLeast44("sell");
             else expect(of("sell"), where).toEqual([]);
             expect(measured.ring, where).toEqual([]);
+            expect(measured.focused.left, `${where} ${measured.focused.label} ring left`).toBeGreaterThanOrEqual(-0.5);
+            expect(measured.focused.right, `${where} ${measured.focused.label} ring right`).toBeGreaterThanOrEqual(-0.5);
+            expect(measured.focused.top, `${where} ${measured.focused.label} ring top`).toBeGreaterThanOrEqual(-0.5);
+            expect(measured.focused.bottom, `${where} ${measured.focused.label} ring bottom`).toBeGreaterThanOrEqual(-0.5);
             expect(measured.clamp, where).toBe("2");
             if (viewport.width >= 1152) atLeast44("select");
             else expect(of("select"), where).toEqual([]);

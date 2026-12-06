@@ -1,8 +1,8 @@
 import { showSampleNotices } from "@/lib/footer-sample";
-import { isExampleCatalog } from "@/lib/sample-catalog";
+import { publishedSeedListings } from "@/lib/sample-catalog";
 
 export function FooterRights({ rights, sample }: { rights: string; sample: string }) {
-  const showSample = showSampleNotices(isExampleCatalog());
+  const showSample = showSampleNotices(publishedSeedListings());
   return (
     <span>
       {rights}

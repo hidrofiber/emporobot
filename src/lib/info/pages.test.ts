@@ -83,7 +83,7 @@ function blockTexts(block: InfoBlock): string[] {
   }
 }
 
-test("info pages keep the shared slug, indexable robots and the spec metadata", () => {
+test("info pages keep the shared slug, indexable robots and the spec metadata", async () => {
   for (const locale of routing.locales) {
     const catalog: InfoCatalog = infoMessages[locale];
     for (const slug of INFO_SLUGS) {
@@ -107,8 +107,9 @@ test("info pages keep the shared slug, indexable robots and the spec metadata", 
       expect(languageSwitchHref(copy.path, false, "betreff=dsa")).toBe(`${copy.path}?betreff=dsa`);
     }
   }
-  expect(sitemap().some((entry) => entry.url === "https://emporobot.com/de/ueber-uns/")).toBe(true);
-  expect(sitemap().some((entry) => entry.url === "https://emporobot.com/en/hilfe/")).toBe(true);
+  const entries = await sitemap();
+  expect(entries.some((entry) => entry.url === "https://emporobot.com/de/ueber-uns/")).toBe(true);
+  expect(entries.some((entry) => entry.url === "https://emporobot.com/en/hilfe/")).toBe(true);
   expect(infoMessages.de.about.title).toBe("Über uns");
   expect(infoMessages.en.about.title).toBe("About");
   expect(infoMessages.de.dealers.title).toBe("Für Händler");
